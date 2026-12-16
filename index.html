@@ -1,0 +1,2389 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BERNETICS · TOEFL Lab · 4.5+</title>
+<meta name="theme-color" content="#141517">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-sidebar:#141517;
+  --bg-main:#1C1D21;
+  --bg-card:#202227;
+  --bg-composer:#26282E;
+  --bg-hover:#292C33;
+  --bg-active:#30343D;
+  --gold:#FFD000;
+  --gold-matte:#E9C949;
+  --gold-soft:rgba(255,208,0,0.13);
+  --gold-border:rgba(255,208,0,0.38);
+  --gold-glow:rgba(255,208,0,0.22);
+  --bg:var(--bg-main);
+  --card:var(--bg-card);
+  --ink:#F5F6F8;
+  --mut:#9CA3AF;
+  --muted:#646B78;
+  --line:rgba(255,255,255,0.085);
+  --line-strong:rgba(255,255,255,0.15);
+  --acc:var(--gold);
+  --acc2:#38BDF8;
+  --ok:#10B981;
+  --warn:#F59E0B;
+  --bad:#EF4444;
+  --w:#FFD000;
+  --s:#38BDF8;
+  --r:#10B981;
+  --l:#FB923C;
+  --spring:cubic-bezier(0.16,1,0.3,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg-main);color:var(--ink);font:14.5px/1.55 'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,208,0,0.22);border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+
+/* BERNETICS App Shell */
+.app-shell{display:flex;min-height:100vh}
+.sidebar{
+  width:262px;flex-shrink:0;background:var(--bg-sidebar);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;padding:16px 12px 14px;position:sticky;top:0;height:100vh;overflow-y:auto;z-index:40;
+}
+.brand-lockup{display:flex;align-items:center;gap:11px;padding:2px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.brand-badge{
+  width:40px;height:40px;border-radius:11px;background:#1A1C22;border:1.5px solid var(--gold-border);
+  display:flex;align-items:center;justify-content:center;color:var(--gold);font-family:'Unbounded',sans-serif;font-weight:800;font-size:15px;
+  box-shadow:0 0 18px var(--gold-glow);flex-shrink:0;
+}
+.brand-title{font-family:'Unbounded',sans-serif;font-size:13.5px;font-weight:800;letter-spacing:0.04em;color:#fff;line-height:1.1}
+.brand-sub{font-size:9.5px;font-weight:700;letter-spacing:0.18em;color:var(--gold);margin-top:3px;text-transform:uppercase}
+
+nav.tabs{display:flex;flex-direction:column;gap:3px;margin:0 0 14px;border:0;padding:0}
+nav.tabs button{
+  display:flex;align-items:center;gap:9px;width:100%;text-align:left;
+  background:transparent;border:0;border-left:3px solid transparent;border-radius:9px;
+  color:var(--mut);font:600 13.5px/1.3 'Inter',sans-serif;padding:9px 11px;cursor:pointer;
+  transition:all .18s var(--spring);
+}
+nav.tabs button:hover{background:var(--bg-hover);color:var(--ink)}
+nav.tabs button.on{background:var(--gold-soft);color:var(--gold);border-left-color:var(--gold)}
+
+.side-metrics{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.metric-pill{
+  background:var(--bg-card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;
+  display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);
+}
+.metric-pill b{font-family:'JetBrains Mono',monospace;color:var(--gold);font-size:13.5px}
+.ai-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+  padding:9px 11px;border-radius:10px;background:var(--bg-composer);border:1px solid var(--line-strong);
+  color:var(--ink);font:600 12.5px/1.2 'Inter',sans-serif;cursor:pointer;transition:all .18s var(--spring);
+}
+.ai-btn:hover{border-color:var(--gold);color:var(--gold)}
+.ai-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ai-ok .ai-dot{background:var(--ok);box-shadow:0 0 8px rgba(16,185,129,.7)}
+.ai-warn .ai-dot{background:var(--warn);box-shadow:0 0 8px rgba(245,158,11,.7)}
+.ai-off .ai-dot{background:var(--bad)}
+
+.main-stage{flex:1;min-width:0;display:flex;flex-direction:column}
+.wrap{max-width:1080px;width:100%;margin:0 auto;padding:22px 24px 80px}
+header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+h1{font-family:'Unbounded',sans-serif;font-size:19px;margin:0;letter-spacing:-0.01em;color:#fff}
+h2{font-family:'Unbounded',sans-serif;font-size:12px;margin:0 0 12px;color:var(--gold-matte);text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+h3{font-size:15.5px;margin:16px 0 8px;color:#fff}
+.sub{color:var(--mut);font-size:13px}
+
+.card{
+  background:var(--bg-card);border:1px solid var(--line);border-radius:16px;
+  padding:18px 20px 20px;margin-bottom:16px;box-shadow:0 8px 28px rgba(0,0,0,0.22);
+}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:5px}
+input,select,textarea{
+  font:inherit;font-size:14px;color:var(--ink);background:var(--bg-composer);
+  border:1px solid var(--line-strong);border-radius:10px;padding:9px 12px;width:100%;
+  transition:border-color .18s,box-shadow .18s;
+}
+select option{background:var(--bg-sidebar);color:var(--ink)}
+textarea{min-height:210px;resize:vertical;line-height:1.6}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+
+button{
+  font:600 13.5px/1.2 'Inter',sans-serif;color:#141517;background:var(--gold);
+  border:0;border-radius:10px;padding:9px 16px;cursor:pointer;
+  transition:all .18s var(--spring);
+}
+button:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 6px 18px var(--gold-glow)}
+button:active{transform:translateY(0)}
+button.ghost{background:var(--bg-composer);color:var(--ink);border:1px solid var(--line-strong);font-weight:500;box-shadow:none}
+button.ghost:hover{border-color:var(--gold-border);color:var(--gold);filter:none;transform:none;box-shadow:none}
+button.sm{padding:6px 12px;font-size:12.5px;border-radius:8px}
+button:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
+
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border:1px solid var(--line-strong);border-radius:999px;font-size:12px;color:var(--mut);background:var(--bg-composer);text-decoration:none}
+.chip b{color:var(--ink);font-family:'JetBrains Mono',monospace}
+.chip.on{background:var(--gold-soft);color:var(--gold);border-color:var(--gold-border)}
+.chip.on b{color:var(--gold)}
+a.chip:hover{border-color:var(--gold);color:var(--gold)}
+a{color:var(--gold-matte)}
+
+.pill{font-size:11.5px;padding:3px 9px;border-radius:999px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.p-ok{background:rgba(16,185,129,.15);color:#34D399;border:1px solid rgba(16,185,129,.3)}
+.p-bad{background:rgba(239,68,68,.15);color:#F87171;border:1px solid rgba(239,68,68,.3)}
+.p-warn{background:rgba(245,158,11,.15);color:#FBBF24;border:1px solid rgba(245,158,11,.3)}
+.p-acc{background:var(--gold-soft);color:var(--gold);border:1px solid var(--gold-border)}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+.big{font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:700;letter-spacing:-.02em;color:var(--gold)}
+.bar{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px}
+.timer{font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:700;padding:4px 10px;border-radius:8px;background:var(--bg-composer);border:1px solid var(--line-strong)}
+.timer.low{color:#F87171;border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.12)}
+.timer.ok{color:var(--gold);border-color:var(--gold-border)}
+.hidden{display:none!important}
+.note{font-size:13px;color:var(--mut);line-height:1.6}
+.qbox{background:#181A1F;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.qbox-gold{background:linear-gradient(135deg,rgba(255,208,0,0.06),rgba(24,26,31,0.95));border:1px solid var(--gold-border);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chunk{border:1px solid var(--line-strong);background:var(--bg-composer);color:var(--ink);border-radius:9px;padding:8px 13px;cursor:pointer;font-size:14.5px;user-select:none;transition:all .15s}
+.chunk:hover{border-color:var(--gold);color:var(--gold)}
+.chunk.used{opacity:.25;cursor:default}
+.slot{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:2px solid var(--gold);min-height:38px;padding:3px 10px;margin:0 6px;border-radius:8px 8px 0 0;background:var(--gold-soft)}
+.slot .ph{color:var(--mut);font-size:13px}
+.slot .cc{background:var(--gold);color:#141517;font-weight:700;border-radius:6px;padding:2px 9px;font-size:13.5px;cursor:pointer}
+.slot .cc:hover{filter:brightness(1.1)}
+
+.res{margin-top:14px;padding:16px 18px;border-radius:14px;border:1px solid var(--line-strong);background:#17191E}
+.res.ok{border-color:rgba(16,185,129,.5);background:rgba(16,185,129,.08)}
+.res.bad{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.08)}
+.heat{display:grid;gap:8px}
+.heatrow{display:grid;grid-template-columns:1fr 90px 90px;gap:10px;align-items:center;font-size:13.5px}
+.task{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}
+.task input[type=checkbox]{width:auto;margin-top:3px;accent-color:var(--gold)}
+.planlist .t{font-weight:600;color:#fff}
+.planlist .d{font-size:12.5px;color:var(--mut);margin-top:2px}
+
+/* Speaking Human Studio */
+.studio-card{
+  display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;
+  background:linear-gradient(135deg,#191B21,#22252D);border:1px solid var(--line-strong);margin-bottom:14px;
+}
+.avatar-ring{
+  width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:'Unbounded',sans-serif;font-weight:800;font-size:17px;color:#141517;flex-shrink:0;
+  position:relative;transition:box-shadow .25s;
+}
+.avatar-ring.speaking{
+  animation:pulseRing 1.15s infinite ease-in-out;
+}
+@keyframes pulseRing{
+  0%{box-shadow:0 0 0 0 rgba(255,208,0,0.65)}
+  70%{box-shadow:0 0 0 14px rgba(255,208,0,0)}
+  100%{box-shadow:0 0 0 0 rgba(255,208,0,0)}
+}
+.eq-bars{display:inline-flex;align-items:flex-end;gap:3px;height:16px;margin-left:8px;opacity:.25}
+.eq-bars.on{opacity:1}
+.eq-bars span{width:3px;background:var(--gold);border-radius:2px;height:4px}
+.eq-bars.on span:nth-child(1){animation:eq .55s infinite alternate}
+.eq-bars.on span:nth-child(2){animation:eq .4s .1s infinite alternate}
+.eq-bars.on span:nth-child(3){animation:eq .65s .2s infinite alternate}
+.eq-bars.on span:nth-child(4){animation:eq .45s .05s infinite alternate}
+@keyframes eq{from{height:4px}to{height:16px}}
+
+.audio{
+  font-size:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;
+  background:#181A1F;display:flex;flex-direction:column;gap:10px;
+}
+.audio-top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.audio .tx{flex:1 1 260px;color:#F5F6F8;line-height:1.55}
+.audio-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rec{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rec audio{height:32px;max-width:230px;filter:invert(.92) hue-rotate(180deg)}
+
+.kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.kv:last-child{border-bottom:0}
+.small{font-size:12.5px}
+hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
+code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:12.5px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.metro-options{display:grid;gap:8px;margin:12px 0}
+
+/* Adaptive Hint Pills */
+.hint-pills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.hpill{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line-strong);background:var(--bg-composer);color:var(--mut)}
+.hpill.ok{border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.12);color:#34D399}
+.hpill.part{border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.12);color:#FBBF24}
+.greet-chip{display:inline-block;padding:4px 10px;margin:3px 6px 3px 0;border-radius:8px;background:var(--gold-soft);border:1px solid var(--gold-border);color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:12.5px;cursor:pointer}
+.greet-chip:hover{background:var(--gold);color:#141517}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal-box{background:var(--bg-card);border:1px solid var(--gold-border);border-radius:16px;max-width:540px;width:100%;padding:20px 22px;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+
+/* BERNETICS Micro-Animations & Walk Mode */
+@keyframes stageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{0%{opacity:0;transform:scale(.97) translateY(6px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes goldFlash{
+  0%{box-shadow:0 0 0 0 rgba(255,208,0,.85);border-color:var(--gold)}
+  50%{box-shadow:0 0 0 12px rgba(255,208,0,.18);border-color:var(--gold)}
+  100%{box-shadow:0 0 0 0 rgba(255,208,0,0);border-color:var(--gold-border)}
+}
+@keyframes walkPulse{
+  0%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,208,0,.55)}
+  60%{transform:scale(1.06);box-shadow:0 0 0 22px rgba(255,208,0,0)}
+  100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,208,0,0)}
+}
+#view > *{animation:stageIn .28s var(--spring) both}
+.card{transition:border-color .22s ease,box-shadow .22s ease}
+.card:hover{border-color:rgba(255,208,0,0.18);box-shadow:0 12px 34px rgba(0,0,0,0.32)}
+.res{animation:popIn .24s var(--spring) both}
+.bar i{transition:width .5s var(--spring)}
+.gold-flash{animation:goldFlash 1.8s ease-out 1;border-color:var(--gold)!important}
+.walk-stage{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:18px;border-radius:16px;background:linear-gradient(135deg,#181A20,#232630);border:1px solid var(--gold-border)}
+.walk-orb{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#FFE55C,#FFD000 65%,#B89200);color:#141517;font-size:34px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 24px var(--gold-glow);transition:transform .25s var(--spring)}
+.walk-orb.playing{animation:walkPulse 1.4s infinite ease-in-out}
+.mastery-row{display:grid;grid-template-columns:minmax(130px,1.2fr) 90px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.mastery-row:last-child{border-bottom:0}
+
+@media(max-width:860px){
+  .app-shell{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static;border-right:0;border-bottom:1px solid var(--line);padding:12px}
+  nav.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:10px}
+  nav.tabs button{border-left:0;border-bottom:2px solid transparent;justify-content:center;text-align:center;min-height:40px;padding:6px 4px;font-size:12px}
+  nav.tabs button.on{border-bottom-color:var(--gold);border-left-color:transparent}
+  .side-metrics{flex-direction:row;flex-wrap:wrap;padding-top:8px}
+  .metric-pill{flex:1 1 130px}
+  .wrap{padding:14px 12px 56px}
+  .grid.g2,.grid.g3{grid-template-columns:minmax(0,1fr)}
+  .card,.qbox{padding:14px;min-width:0;overflow-wrap:anywhere}
+  select,textarea,input{font-size:16px}
+  button,.chunk{min-height:42px}
+  .metro-options button{width:100%;text-align:left}
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand-lockup">
+      <div class="brand-badge">B</div>
+      <div>
+        <div class="brand-title">BERNETICS</div>
+        <div class="brand-sub">TOEFL LAB · 4.5+</div>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="side-metrics">
+      <div class="metric-pill"><span>До экзамена</span><b><span id="days">—</span> дн.</b></div>
+      <div class="metric-pill"><span>Текущий замер</span><b id="ovtop">—</b></div>
+      <div class="metric-pill"><span>Цель SFU</span><b>4.5 / ≥4.0</b></div>
+      <button class="ai-btn ai-off" id="aiSettingsBtn" type="button">
+        <span style="display:flex;align-items:center;gap:8px"><span class="ai-dot"></span><span id="aiStatusTxt">Проверка AI…</span></span>
+        <span style="font-size:11px;opacity:.7">⚙</span>
+      </button>
+      <button class="ai-btn ai-off" id="syncBtn" type="button">
+        <span style="display:flex;align-items:center;gap:8px"><span class="ai-dot"></span><span id="syncStatusTxt">Облако: проверка…</span></span>
+        <span style="font-size:11px;opacity:.7">☁</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-stage">
+    <div class="wrap">
+      <header class="top">
+        <div>
+          <h1>TOEFL iBT 2026 Studio</h1>
+          <div class="sub" id="hd">Home Edition · ориентир 13.01.2027</div>
+        </div>
+        <div class="row">
+          <span class="chip on"><b>Режим</b> 4 ч/день · 6 дн/нед</span>
+          <span class="chip"><b>Профиль</b> R 4.5 · L 4.5 · W 4.0 · S 4.0</span>
+        </div>
+      </header>
+
+      <div id="view"></div>
+
+      <p class="note" style="margin-top:22px">
+        Данные хранятся локально в браузере (<code>localStorage</code>). Официальные задания из 7 PDF ETS + живая нейросетевая озвучка носителей (Microsoft Neural TTS) + реальная AI-оценка Writing и Speaking по рубрикам ETS 2026.
+      </p>
+      <div class="row" style="margin-top:8px">
+        <button class="sm ghost" id="resetAll">Сбросить все мои результаты</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="aiModal" class="modal-bg hidden">
+  <div class="modal-box">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <h2 style="margin:0">Настройка нейросетевой оценки (AI)</h2>
+      <button class="sm ghost" id="aiModalClose">✕</button>
+    </div>
+    <div id="aiStatusGrid" class="qbox" style="margin-bottom:14px"></div>
+    <div style="margin-bottom:12px">
+      <label for="cfgGeminiKey">Google Gemini API Key (бесплатно в <a href="https://aistudio.google.com/apikey" target="_blank">Google AI Studio</a> — проверяет эссе И слушает твоё произношение в Speaking!)</label>
+      <input type="password" id="cfgGeminiKey" placeholder="AIza...">
+    </div>
+    <div style="margin-bottom:14px">
+      <label for="cfgGeminiModel">Модель Gemini</label>
+      <select id="cfgGeminiModel">
+        <option value="gemini-2.5-flash">gemini-2.5-flash (быстрая, бесплатный лимит, аудио + текст)</option>
+        <option value="gemini-2.5-pro">gemini-2.5-pro (максимальная глубина разбора)</option>
+      </select>
+    </div>
+    <div class="note" style="margin-bottom:14px">
+      <b>Без ключа Gemini:</b> запусти <code>Start-TOEFL-Lab.bat</code> — включится локальный <b>Whisper-Small (EN)</b> для расшифровки речи и (если запущен BERNETICS на порту 8080) локальная нейросеть <b>Qwen 3.8</b>. Если всё офлайн, всегда работает резервная проверка + кнопка копирования на разбор в Antigravity.
+    </div>
+    <div class="row" style="justify-content:flex-end">
+      <button class="sm ghost" id="aiModalCancel">Отмена</button>
+      <button class="sm" id="aiModalSave">Сохранить и проверить</button>
+    </div>
+  </div>
+</div>
+
+<div id="syncModal" class="modal-bg hidden">
+  <div class="modal-box">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <h2 style="margin:0">☁ Автосинхронизация между устройствами</h2>
+      <button class="sm ghost" id="syncModalClose">✕</button>
+    </div>
+    <div class="qbox" style="margin-bottom:12px">
+      <div class="kv"><span>Статус</span><b id="syncModalState">—</b></div>
+      <div class="note" style="margin-top:6px">Прогресс автоматически синхронизируется между ноутбуком, приложением на Pixel и любым другим браузером через твой приватный GitHub Gist (офлайн-попытки из метро аккуратно сливаются без потерь при появлении сети).</div>
+    </div>
+    <div class="row" style="margin-bottom:12px">
+      <button class="sm" id="syncNowBtn">↻ Синхронизировать сейчас</button>
+      <button class="sm ghost" id="copyMagicSyncBtn">🔗 Скопировать Magic-ссылку для другого устройства</button>
+    </div>
+    <div class="sub" id="magicCopyMsg" style="margin-bottom:10px;color:var(--gold)"></div>
+    <details class="qbox" style="margin-bottom:12px">
+      <summary class="sub" style="cursor:pointer">Ручной ввод Gist ID и токена (обычно не нужен)</summary>
+      <div style="margin-top:10px">
+        <label>Gist ID</label>
+        <input id="cfgSyncGist" placeholder="gist id">
+        <label style="margin-top:8px">GitHub Token (scope: gist)</label>
+        <input type="password" id="cfgSyncToken" placeholder="GitHub Personal Access Token (gist)">
+        <button class="sm" id="syncSaveManual" style="margin-top:10px">Сохранить и синхронизировать</button>
+      </div>
+    </details>
+  </div>
+</div>
+
+<script src="TOEFL_LAB_DATA.js"></script>
+<script src="TOEFL_CHECK.js"></script>
+<script src="TOEFL_ADAPTIVE.js"></script>
+<script src="TOEFL_AI_CLIENT.js"></script>
+<script src="TOEFL_MEGA_BANK.js"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js"></script>
+<script src="TOEFL_STUDIOS.js"></script>
+<script src="TOEFL_CURRICULUM.js"></script>
+<script src="TOEFL_COURSE_UI.js"></script>
+<script src="TOEFL_SYNC.js"></script>
+<script>
+(function(){
+"use strict";
+const D = window.ETS_DATA;
+const KEY = "toefl_lab_v1";
+const TARGET = {W:4, S:4, R:4, L:4};
+const TEST_DATE = new Date(2027,0,13);
+
+/* ---------------- состояние ---------------- */
+let S = {bas:[], email:[], disc:[], lnr:[], ti:[], calib:[], days:{}, metro:[]};
+try{ const p = JSON.parse(localStorage.getItem(KEY)); if(p) S = Object.assign(S,p); }catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function dayRec(){ const t=today(); if(!S.days[t]) S.days[t]={}; return S.days[t]; }
+function fmtDate(iso){ const p=iso.split("-"); return p[2]+"."+p[1]+"."+p[0]; }
+
+/* ---------------- банк заданий ---------------- */
+const ALL_BAS = [];
+D.tests.forEach(t=>{ if(t.bas && t.bas.length) t.bas.forEach(b=>ALL_BAS.push(b)); });
+const EMAILS = [], DISCS = [], LNRS = [], TIS = [];
+D.tests.forEach(t=>{
+  const E = Array.isArray(t.email)?t.email:(t.email?[t.email]:[]);
+  E.forEach((e,i)=>EMAILS.push(Object.assign({id:t.id+"-e"+i, src:t.label, official:t.official}, e)));
+  const Q = Array.isArray(t.discussion)?t.discussion:(t.discussion?[t.discussion]:[]);
+  Q.forEach((q,i)=>DISCS.push(Object.assign({id:t.id+"-d"+i, src:t.label, official:t.official}, q)));
+  const L = Array.isArray(t.lnr)?t.lnr:(t.lnr?[t.lnr]:[]);
+  L.forEach((l,i)=>LNRS.push(Object.assign({id:t.id+"-l"+i, src:t.label, official:t.official}, l)));
+  const I = Array.isArray(t.ti)?t.ti:(t.ti?[t.ti]:[]);
+  I.forEach((x,i)=>TIS.push(Object.assign({id:t.id+"-i"+i, src:t.label, official:t.official}, x)));
+});
+
+EMAILS.push(
+  {id:"lesson-2026-12-14-a",src:"14.12 · Письмо A",to:"Lab coordinator",subject:"Request to use a workspace",
+   situation:"Your class project uses a camera sensor, but your usual workspace is unavailable. Write to the lab coordinator. Explain what you are testing, request a specific time to use a workspace, and ask what equipment you may borrow."},
+  {id:"lesson-2026-12-14-b",src:"14.12 · Письмо B",to:"Workshop organiser",subject:"A schedule conflict",
+   situation:"You registered for a campus workshop but will miss its first half because of a class. Write to the organiser. Explain the conflict, suggest a practical way to catch up, and ask whether you should complete any preparation before arriving."}
+);
+if(window.ETS_MEGA){
+  if(ETS_MEGA.emails) ETS_MEGA.emails.forEach(e=>EMAILS.push(e));
+  if(ETS_MEGA.discussions) ETS_MEGA.discussions.forEach(d=>DISCS.push(d));
+  if(ETS_MEGA.bas) ETS_MEGA.bas.forEach(b=>ALL_BAS.push(b));
+  if(ETS_MEGA.speaking_lnr) ETS_MEGA.speaking_lnr.forEach(l=>LNRS.push(l));
+  if(ETS_MEGA.speaking_ti) ETS_MEGA.speaking_ti.forEach(x=>TIS.push(x));
+}
+
+
+/* Секционные баллы берутся из одного внешнего замера. Самооценка хранится отдельно. */
+const BASELINE = {date:"2026-12-12", source:"Magoosh Test 1", R:3.5, L:3.5, W:2, S:2.5};
+function latestBenchmark(){
+  return [BASELINE, ...S.calib].filter(c=>["R","L","W","S"].every(k=>
+    Number.isFinite(c[k]) && c[k]>=1 && c[k]<=6 && Number.isInteger(c[k]*2)
+  )).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0))[0];
+}
+function currentBands(){ return latestBenchmark(); }
+function overallOf(b){ return Math.round((b.W+b.S+b.R+b.L)/2)/2; }
+
+/* ---------------- адаптивный выбор BaS ---------------- */
+function tagStats(){
+  const m = {};
+  S.bas.forEach(r=>{ (r.tags||[]).forEach(t=>{ if(!m[t]) m[t]={n:0,err:0}; m[t].n++; if(!r.ok) m[t].err++; }); });
+  return m;
+}
+function adaptiveSet(n){
+  const st = tagStats();
+  // жёсткий анти-повтор: пункты, решённые в последние 20 попыток, выпадают из подборки
+  const recentIds = {}, seenIds = {};
+  S.bas.slice(-20).forEach(r=>{ recentIds[r.id]=(recentIds[r.id]||0)+1; });
+  S.bas.forEach(r=>{ seenIds[r.id]=(seenIds[r.id]||0)+1; });
+  const scored = ALL_BAS.map(b=>{
+    let s = 0;
+    (b.tags||[]).forEach(t=>{ const x = st[t]; if(x) s += (x.err/x.n); });
+    const rec = recentIds[b.id]||0, seen = seenIds[b.id]||0;
+    let score = s*1.2 - rec*1.6 - seen*0.10 + (b.official===false?0.05:0);
+    if(!seen) score += 0.8;                       // никогда не решённые — вперёд
+    return {b:b, score:score, seen:seen, fresh:rec===0};
+  });
+  scored.sort((a,b2)=>b2.score-a.score);
+  const pool = scored.filter(x=>x.fresh);
+  const use = pool.length>=n ? pool : scored;   // если свежих мало — берём лучшие из остальных
+  const out=[], usedTag={}, usedTest={};
+  for(const s of use){
+    if(out.length>=n) break;
+    const tags = s.b.tags||[];
+    const tid = String(s.b.id||"").split("-")[0];
+    const freshTag = tags.filter(t=>!usedTag[t]).length;
+    const freshTest = !usedTest[tid];
+    if(out.length>0 && freshTag===0 && !freshTest) continue;
+    out.push(s.b); tags.forEach(t=>usedTag[t]=(usedTag[t]||0)+1); usedTest[tid]=(usedTest[tid]||0)+1;
+  }
+  for(const s of use){ if(out.length>=n) break; if(out.indexOf(s.b)<0) out.push(s.b); }
+  return out.slice(0,n);
+}
+
+/* ---------------- рендер ---------------- */
+const $ = id=>document.getElementById(id);
+const esc = s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+let TAB = "today";
+
+const TABS = [
+  ["today","Сегодня"],["course","📚 Курс 30 дней"],["walk","🎧 В наушники"],["listening","Listening Studio"],["reading","Reading Studio"],["bas","Build a Sentence"],
+  ["email","Email (194)"],["disc","Discussion (115)"],["speaking","Speaking Studio"],
+  ["grammar","Грамматика · 12 времён"],["phrases","Фразы и заготовки"],["tests","Тесты ETS"],
+  ["metro","Метро"],["calib","Замеры"],["analytics","Аналитика"],["theory","Теория и форумы"]
+];
+
+function renderTabs(){
+  $("tabs").innerHTML = TABS.map(([id,name])=>`<button data-t="${id}" class="${TAB===id?"on":""}">${name}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{ TAB=b.dataset.t; render(); window.scrollTo(0,0); });
+}
+
+function topbar(){
+  const days = Math.max(0, Math.ceil((TEST_DATE-new Date())/86400000));
+  $("days").textContent = days;
+  const b = currentBands();
+  const ov = overallOf(b);
+  $("ovtop").textContent = ov==null ? "—" : String(ov).replace(".0","");
+  const d=new Date();
+  $("hd").textContent = "Home Edition · ориентир 13.01.2027 · дедлайн SFU 31.01.2027 · сегодня "+fmtDate(today())+" ("+["вс","пн","вт","ср","чт","пт","сб"][d.getDay()]+")";
+}
+
+/* ---------- фазы подготовки: план 13.12.2026 → 13.01.2027 ---------- */
+const PHASES = [
+  {
+    id:1, title:"Учимся писать", from:"2026-12-14", to:"2026-12-18",
+    goal:"Writing 2.0 → 2.5–3.0: Build a Sentence 8 из 10, и наконец научиться писать письмо и дискуссию",
+    why:"Writing — самая слабая секция, и поднять её тренировкой грамматики нельзя: составление предложений, письмо и дискуссию тренируем отдельно. Ты остановился на Email, потому что «не научился писать». Это не лень, а пробел в механике: пока нет структуры письма, каждый прогон сливает 10 минут в пустоту. Первая неделя поэтому не «ещё тесты», а разбор механики письма плюс тренировка BaS.",
+    tasks:[
+      {k:"method", t:"Разобрать метод письма — карточка в Email (25 мин)", d:"Читай и выписывай, а не «проходи мимо»: 5 скелетов фраз и тайминг 1 мин план / 5 мин текст / 1 мин проверка. Пока нет этого, письмо всегда будет упираться в «с чего начать».", btn:"email"},
+      {k:"bas", t:"Build a Sentence — 10 пунктов, 45 секунд на пункт", d:"Это отдельный тип задания Writing. Правило: собрать предложение и не ошибиться в слове, которое стоит в пропуске. Неверно = минус балл Writing, а не просто «неправильный ответ».", btn:"bas"},
+      {k:"email", t:"Write an Email — 2 письма по 7 минут", d:"Проверяй себя по 4 осям ETS прямо в интерфейсе: все 3 пункта задания, конкретика вместо общих слов, 110–140 слов, грамматика не мешает смыслу.", btn:"email"},
+      {k:"disc", t:"Academic Discussion — 2 поста по 10 минут", d:"Структура: тезис → пример из жизни → связь с мнением → вывод. Один пост — один абзац, 100–120 слов.", btn:"disc"},
+      {k:"lnr", t:"Listen and Repeat — 7 реплик с записью голоса", d:"Speaking — вторая слабая секция. Повтори исходную реплику по смыслу и словам в отведённое время.", btn:"speaking"}
+    ]
+  },
+  {
+    id:2, title:"Первый настоящий замер", from:"2026-12-19", to:"2026-12-24",
+    goal:"Записать результат свежего пробника по четырём секциям и выбрать приоритеты",
+    why:"Возьми новый пробник и сравни секции с замером 12 декабря. Запиши, сколько заданий пришлось пропустить по таймеру.",
+    tasks:[
+      {k:"test1", t:"Полный тест №1 — Writing + Speaking (19–20.12)", d:"В интерфейсе: BaS 10 → Email 7 мин → Discussion 10 мин → LnR 7 → 4 интервью по 45 с. С настоящими таймерами, без подсказок и без остановки.", btn:"tests"},
+      {k:"calib", t:"Внести баллы в «Замеры» (21–22.12)", d:"Сведи замер и результаты внешнего пробника: после этого прогресс считается в цифрах, а не на глаз, и можно сравнить секционные оценки двух полных пробников.", btn:"calib"},
+      {k:"read1", t:"Reading + Listening — первый честный замер по PDF (22–23.12)", d:"Один полный прогон по PDF из 7 официальных ETS: Reading — 35 оцениваемых пунктов, Listening — 35. Дальше — только таймер первого модуля, без бессмысленных повторов вслепую.", btn:null},
+      {k:"fixbas", t:"Разбор: 2 дня на ошибки BaS (23–24.12)", d:"Каждая ошибка в BaS = минус балл Writing. Выпиши повторяющиеся конструкции — это твой рабочий список на ближайшие две недели.", btn:"bas"},
+      {k:"email", t:"Email + Discussion — ещё 2 письма и 2 поста (24.12)", d:"После замера продолжай практику: письмо — самый быстрый способ поднять Writing. Между замерами — только новые тексты.", btn:"email"}
+    ]
+  },
+  {
+    id:3, title:"Точность и темп", from:"2026-12-25", to:"2027-01-01",
+    goal:"BaS стабильно 9–10 из 10, Writing 3.0+, Reading 4.0, Listening 4.0",
+    why:"После замера у тебя есть цифры, и эта фаза — не новая теория, а латание конкретных дыр: BaS на максимум, Reading и Listening до цели, темп письма — 7 минут без паники. Зимние праздники здесь главный риск: норма 2 часа в день жёсткая, потому что в этом месяце решается Writing.",
+    tasks:[
+      {k:"bas", t:"BaS — 15–20 пунктов в день, точность 90 %+", d:"Фаза про точность и темп, а не про новые правила. Проигранный пункт = потерянный балл Writing; время можно докупить точностью.", btn:"bas"},
+      {k:"email", t:"Email 1 + Discussion 1 каждый день, строго по таймеру", d:"Цель — попадать в структуру за 7 и 10 минут без паники: 110–140 слов, все три пункта, конкретика в просьбе.", btn:"email"},
+      {k:"ti", t:"Take an Interview — 4 ответа по 45 секунд", d:"Говори с первых 5 секунд: тезис → пример → следствие. Тишина = 0 баллов, поэтому договорить важнее, чем выглядеть гладко.", btn:"speaking"},
+      {k:"lnr", t:"Listen and Repeat — 7 реплик + запись и сравнение", d:"Сравнивай свою запись с образцом по 4 критериям ETS: ритм, паузы, ударения, гласные. Акцент не оценивается — ритм оценивается.", btn:"speaking"},
+      {k:"read2", t:"Reading + Listening — 30 минут в день по протоколу", d:"Reading: не перечитывай, держи в голове 3 вопроса. Listening: объявления — 60 % времени в тесте, диалоги — 40 %.", btn:null}
+    ]
+  },
+  {
+    id:4, title:"Замер №2, сводка, регистрация", from:"2027-01-02", to:"2027-01-05",
+    goal:"Подтвердить рост, купить тест 05.01 (250 $), собрать данные для грантов",
+    why:"Свежие секционные оценки помогают решить, успеваем ли к нужному сроку. Проверяй доставку результата и не бронируй слот только из-за даты в плане.",
+    tasks:[
+      {k:"test2", t:"Полный тест №2 — Writing + Speaking (02–03.01)", d:"Тот же протокол, что и 19–20.12. Сравнивай сырые баллы, а не ощущения: Writing 14+/20 и Speaking 16+/55 — это ориентир цели.", btn:"tests"},
+      {k:"summary", t:"Сравнить результаты внешних замеров", d:"Цель SFU: 4.5 общий, каждая секция от 4.0. Сравни минимум два свежих scored-пробника, прежде чем принимать решение о платном тесте.", btn:"calib"},
+      {k:"buy", t:"Купить тест на 13.01 — 05.01, 250 $ (05.01)", d:"Последний день без доплаты 49 $. Резерв 16.01 держим открытым до 08.01 — решение принимается по замеру №2, а не по надежде.", btn:null},
+      {k:"report", t:"Данные для SFU / AUBG / HKBU (05.01)", d:"Нужны баллы по секциям и коды TOEFL/IELTS. Бесплатных отчётов четыре: SFU, AUBG, HKBU и ещё один — выбери по ситуации с поступлением.", btn:null}
+    ]
+  },
+  {
+    id:5, title:"Сушка и тест", from:"2027-01-06", to:"2027-01-13",
+    goal:"12.01 — лёгкая сушка, 13.01 — сам тест Home Edition",
+    why:"Неделя перед экзаменом — не время для нового. Тренировка сверху даёт усталость и сбивает темп, который ты наработал. Сушка значит: сохранить форму, не выматывая себя. Тут важен не объём, а чтобы 13.01 ты был свежий и попал в свой обычный ритм.",
+    tasks:[
+      {k:"dry", t:"06–11.01 — сушка: BaS 10 + 1 письмо + 1 пост в день, темп без нового", d:"Не добавляй заданий: цель — сохранить форму. Повтори сложные конструкции, а остальное время удели самому слабому навыку по свежему замеру.", btn:"bas"},
+      {k:"backup", t:"08.01 — решение по резервному слоту 16.01", d:"Если замер №2 и сводка показали 4.5+ — идёшь 13.01. Если нет — переносишь на 16.01 и получаешь 3 лишних дня спокойной подготовки. Слот держим до этого дня.", btn:null},
+      {k:"light", t:"12.01 — лёгкая сушка, 30–40 минут", d:"Только 5 BaS по 45 секунд и 2 реплики LnR. Никаких полных прогонов: перед экзаменом новый материал = усталость и сбитый темп.", btn:"bas"},
+      {k:"check", t:"12.01 вечером — организационная проверка", d:"Дата и время теста в аккаунте ETS, камера и микрофон в комнате, заряженный ноутбук, интернет, тишина вокруг.", btn:null},
+      {k:"testday", t:"13.01 — сам тест, Home Edition", d:"За 15 минут до старта: вода, без кофеина, проверить звук микрофона. В тесте время идёт минуты: читай быстро, но вдумчиво.", btn:null}
+    ]
+  }
+];
+
+function phaseNow(){
+  const t = today();
+  for(let i=0;i<PHASES.length;i++){
+    if(t>=PHASES[i].from && t<=PHASES[i].to) return i;
+  }
+  return -1;
+}
+function phaseLabel(){
+  const i = phaseNow();
+  if(i>=0) return "Фаза "+(i+1)+" из "+PHASES.length+" · "+PHASES[i].title;
+  if(today()<PHASES[0].from) return "Сегодня — день запуска · завтра "+fmtDate(PHASES[0].from)+" начинается Фаза 1";
+  return "Все фазы пройдены · тест 13.01.2027";
+}
+
+/* Основной и дополнительный навык на день. Время указано без перерывов. */
+const TRAINING_DAYS = {
+  1:{title:"Writing · письмо + Reading",skill:"email",other:"Reading",
+    method:"Разбери косвенные вопросы, просьбы и тон письма. Собери 10 Build a Sentence, объясни порядок слов в ошибках. Напиши два письма на разные темы по 7 минут с разбором между попытками.",
+    transfer:"Возьми незнакомую ситуацию. Напиши одно письмо за 7 минут. Проверь три пункта задания и конкретность просьбы. Перепиши два слабых фрагмента, затем закрой исправления и сформулируй их заново."},
+  2:{title:"Speaking · повторение + Listening",skill:"speaking",other:"Listening",
+    method:"Запиши первые 7 Listen and Repeat с одного прослушивания. Отметь пропуски и замены. Отработай смысловые группы в сложных репликах и произнеси их ещё раз без текста.",
+    transfer:"Пройди свежие реплики и два вопроса Interview. Сравни первую и вторую запись по сохранённым словам и понятности ответа."},
+  3:{title:"Writing · дискуссия + Listening",skill:"disc",other:"Listening",
+    method:"Разбери тезис, причину, конкретный пример и ответ на мнение однокурсника. Напиши два поста по 10 минут с разбором между попытками. Повтори связки на новой теме.",
+    transfer:"Один новый пост за 10 минут и короткий Build a Sentence. Проверь, есть ли пример, который подтверждает тезис. Перепиши слабое место и запиши правило на завтра."},
+  4:{title:"Speaking · интервью + Reading",skill:"speaking",other:"Reading",
+    method:"Запиши четыре интервью по таймеру. В каждом проверь прямой ответ, причину и пример. Перезапиши два слабых ответа, затем возьми вопросы на другую тему.",
+    transfer:"Сделай новый набор Interview с первой попытки и короткий Listen and Repeat. Сравни количество полных ответов и пропущенных слов с предыдущим днём Speaking."},
+  5:{title:"Writing · секция целиком + Listening",skill:"tests",other:"Listening",
+    method:"Пройди свежую секцию Writing с тремя типами заданий. Проверь Build a Sentence и отдельно выпиши ошибки в письме и дискуссии. Сравни с понедельником и средой по конкретным ошибкам.",
+    transfer:"Повтори слабое письменное задание на новой теме. Сохрани первый и исправленный ответы для разбора."},
+  6:{title:"Speaking · секция целиком + Reading",skill:"speaking",other:"Reading",
+    method:"Пройди свежую секцию Speaking полностью. Запиши реплики и интервью. Отметь, где потерял часть исходной фразы или слишком поздно сформулировал главный ответ.",
+    transfer:"Выбери две повторяющиеся ошибки. Отработай их на новых репликах и вопросах, затем запиши последнюю попытку без подсказок."}
+};
+function dailyTraining(date){
+  if(date==="2026-12-18"||date==="2027-01-04") return {
+    title:"Контрольный пробник · 220 минут",
+    tasks:[
+      {k:"focusMock",t:"До 120 мин · полный пробник",d:"Свежий вариант, который выдаёт оценки четырёх секций. Один проход с таймером без подсказок.",btn:"calib"},
+      {k:"focusReview",t:"85 мин · разбор",d:"Разбери, где потерялись баллы: навык, структура, время или пропущенное задание. Сохрани письмо и один устный ответ для отдельной проверки.",btn:"analytics"},
+      {k:"focusLog",t:"15 мин · журнал",d:"Внеси источник и четыре секции. Сравни с порогом 4.5 overall и 4.0 в каждой.",btn:"calib"}
+    ]
+  };
+  const day=new Date(date+"T12:00:00").getDay();
+  if(day===0) return {title:"Воскресенье · отдых",tasks:[
+    {k:"focusOpt",t:"По желанию · до 20 минут лёгкого повторения",d:"Открой «Метро» и пройди один набор. Полный урок сегодня не нужен.",btn:"metro"}
+  ]};
+  const plan=TRAINING_DAYS[day];
+  const reading=plan.other==="Reading";
+  return {title:plan.title+" · 220 минут",tasks:[
+    {k:"focusRecall",t:"20 мин · повтор вчерашних ошибок",d:"Не открывая готовый ответ, восстанови две конструкции или заново запиши две реплики. Сверься и повтори проблемный пункт ещё раз.",btn:"metro"},
+    {k:"focusMain",t:"90 мин · основной навык",d:plan.method,btn:plan.skill},
+    {k:"focusTransfer",t:"60 мин · вторая попытка на новом задании",d:plan.transfer,btn:plan.skill},
+    {k:"focusOther",t:"35 мин · "+plan.other,d:reading?"Пройди 1 Complete the Words (C-Test), 1 Daily Life и 1 академический текст в Reading Studio.":"Пройди 5 Choose a Response (берегись Echo Trap!), 1 Announcement и 1 двухголосый Conversation в Listening Studio.",btn:reading?"reading":"listening"},
+    {k:"focusLog",t:"15 мин · журнал",d:"Сохрани результат первой попытки, результат на новом задании и две ошибки на повтор завтра.",btn:"analytics"}
+  ]};
+}
+
+function lessonDecember14(step){
+  if(step==="focusMain") return `
+    <details open class="qbox">
+      <summary><b>Теория · косвенный вопрос, просьба и структура письма</b></summary>
+      <p><b>1. Порядок слов.</b> Direct: <i>When does the lab open?</i> Indirect: <i>Could you tell me when the lab opens?</i> После <i>when</i> подлежащее <i>the lab</i> идёт перед глаголом <i>opens</i>. Вспомогательное <i>does</i> исчезает, а окончание возвращается к смысловому глаголу.</p>
+      <p><b>2. Вопрос «да / нет».</b> <i>Is the room available?</i> → <i>Could you confirm if the room is available?</i> Используй <i>if</i> или <i>whether</i> и обычный порядок слов.</p>
+      <p><b>3. Конкретная просьба.</b> <i>Would it be possible to use the lab on Thursday from 2 to 3 p.m.?</i> Адресат знает, какое действие от него ждут и на какое время.</p>
+      <p><b>4. Каркас письма.</b> Приветствие → цель в первой фразе → ответ на каждый пункт задания → короткое закрытие. Распредели 7 минут так: 1 на план, 5 на текст, 1 на проверку. Это рабочий тайминг для тренировки.</p>
+      <p>Разминка. Перестрой <i>Where is the sensor?</i>, <i>When does the workshop start?</i> и <i>Can I borrow a camera?</i> через <i>Could you tell me…?</i></p>
+      <details><summary>Показать варианты после своей попытки</summary><ol>
+        <li>Could you tell me where the sensor is?</li>
+        <li>Could you tell me when the workshop starts?</li>
+        <li>Could you tell me if I can borrow a camera?</li>
+      </ol></details>
+    </details>
+    <div class="row">
+      <button class="sm ghost" data-go="bas">Открыть Build a Sentence</button>
+      <button class="sm ghost" data-email="lesson-2026-12-14-a">Письмо A · 7 минут</button>
+    </div>`;
+  if(step==="focusTransfer") return `<button class="sm ghost" data-email="lesson-2026-12-14-b">Открыть письмо B · 7 минут</button>`;
+  if(step==="focusOther") return `
+    <details open class="qbox" style="margin-top:12px">
+      <summary><b>Reading · текст и 5 вопросов</b></summary>
+      <p class="note">Авторская тренировка. На первый проход поставь 8 минут. Если время истекло, отметь, на каком вопросе остановился. После первого прохода открой ключ и найди строку, которая подтверждает каждый ответ.</p>
+      <p><b>Why noisy sensors can still be useful</b></p>
+      <p>A team at a university workshop tested two sensors for a small robot. Sensor A reported distances twenty times a second, but some readings jumped whenever the robot’s motor was running. Sensor B gave nearly identical readings when the robot stood still. It updated only twice a second.</p>
+      <p>At first the team preferred Sensor B because its values looked more stable on a graph. In a moving test, however, the robot sometimes travelled several centimetres before Sensor B reported that an obstacle was nearby. The team then tried Sensor A again and programmed the robot to use the middle value from each group of five recent readings. This reduced the effect of isolated jumps.</p>
+      <p>The new setup stopped sooner in the moving test, though it still performed poorly near soft surfaces. The team concluded that the usefulness of a sensor depends on the task and should be evaluated under the conditions in which the robot will actually operate.</p>
+      <ol>
+        <li>What is the main point? A. Faster sensors are always better. B. Sensor choice depends on the task and testing conditions. C. Robots should always use two sensors.</li>
+        <li>What initially made Sensor B attractive? A. Stable values. B. Low cost. C. Fast updates.</li>
+        <li>Why did the team use the middle value? A. To make the motor faster. B. To measure longer distances. C. To reduce the effect of occasional jumps.</li>
+        <li>What remained a problem after the change? A. Soft surfaces. B. Lack of batteries. C. The robot stopped too soon.</li>
+        <li>What does <i>isolated</i> most nearly mean here? A. Expected. B. Occasional and separate. C. Long-lasting.</li>
+      </ol>
+      <details><summary>Ключ и основания</summary><p>1 B · вывод в последнем предложении. 2 A · <i>more stable on a graph</i>. 3 C · <i>reduced the effect of isolated jumps</i>. 4 A · <i>performed poorly near soft surfaces</i>. 5 B · речь об отдельных скачках среди нескольких показаний.</p></details>
+    </details>
+    `;
+  if(step==="focusLog") return `<button class="sm ghost" data-go="analytics">Открыть аналитику и экспорт</button>`;
+  return "";
+}
+let GUIDED_ACTIVE = false;
+
+function dayTheoryCard(dayOfWeek, stepKey){
+  if(stepKey==="focusRecall"){
+    return `<details open class="qbox"><summary><b>Мини-теория · Интервальный повтор (Active Recall)</b></summary>
+      <p class="note" style="margin-top:8px;color:var(--ink)">По исследованиям памяти (Kim &amp; Webb), попытка <b>вспомнить конструкцию без шпаргалки</b> перед новой темой закрепляет её в 3 раза сильнее перечитывания. Пройди 6 микро-заданий в «Метро» и 2–3 слабых пункта в <b>Грамматике</b>.</p>
+    </details>`;
+  }
+  if(stepKey==="focusOther"){
+    const isRead = [1,4,6].includes(dayOfWeek);
+    return isRead
+      ? `<details open class="qbox"><summary><b>Теория Reading 2026 · Роутер, C-Test и Daily Life</b></summary>
+          <ul class="note" style="margin:8px 0 0 18px;color:var(--ink);line-height:1.65">
+            <li><b>Complete the Words (C-Test):</b> сначала определи часть речи по соседям (перед сущ. → прилаг., после глагола → <code>-ly</code>), проверяй орфографию.</li>
+            <li><b>Read in Daily Life:</b> сначала читай вопрос, потом сканируй дату, цену, исключение (<i>only if, unless, no later than</i>).</li>
+            <li><b>Темп роутера:</b> не застревай на одном вопросе больше 45 секунд, иначе не дойдёшь до академического текста.</li>
+          </ul></details>`
+      : `<details open class="qbox"><summary><b>Теория Listening 2026 · Ловушка Echo Trap и сигналы</b></summary>
+          <ul class="note" style="margin:8px 0 0 18px;color:var(--ink);line-height:1.65">
+            <li><b>Choose a Response:</b> слушай самое первое слово и намерение (<code>Why don't we...?</code> = предложение; <code>I'm afraid...</code> = вежливый отказ). Не верь варианту, который просто повторяет слова из аудио (<b>Echo Trap</b>)!</li>
+            <li><b>Объявления и диалоги:</b> записывай 3 вещи: <i>что изменилось · почему · что делать студенту</i>.</li>
+          </ul></details>`;
+  }
+  if(dayOfWeek===1 || dayOfWeek===5){
+    return `<details open class="qbox"><summary><b>Теория Writing на Band 5.5–6.0 · Формула максимального балла</b></summary>
+      <ul class="note" style="margin:8px 0 0 18px;color:var(--ink);line-height:1.65">
+        <li><b>Build a Sentence (50% секции):</b> сначала глазами выкини 1 слово-дистрактор. В косвенных вопросах — прямой порядок слов: <code>Could you tell me when the lab opens?</code> (без <i>does</i>!).</li>
+        <li><b>Write an Email (7 мин):</b> точный регистр под адресата (<code>Dear Bakery Manager,</code> / <code>Dear Professor Smith,</code> / <code>Hi Kevin,</code>) + ВСЕ 3 пункта задания с конкретикой (дата, время, действие) + 110–150 слов.</li>
+        <li><b>Проверка:</b> после текста жми <b>«🤖 Оценить нейросетью (ETS 1–6)»</b> — она оценит по смыслу и покажет твой же текст на уровне Band 6.0.</li>
+      </ul></details>`;
+  }
+  if(dayOfWeek===3){
+    return `<details open class="qbox"><summary><b>Теория Academic Discussion на Band 6.0 · 10 минут</b></summary>
+      <ul class="note" style="margin:8px 0 0 18px;color:var(--ink);line-height:1.65">
+        <li><b>Каркас без шаблонов:</b> Чёткий тезис в 1-й фразе → живая реакция на имя студента (<code>While Maya makes a valid point...</code>) → НОВЫЙ аргумент + конкретный пример → вывод в 1 фразу.</li>
+        <li><b>Фишки на 5.5–6.0:</b> используй 1–2 сильные связки (<i>Whereas..., Furthermore..., Admittedly...</i>) и осторожные формулы (<i>tends to, significantly reduces</i>). Объём: 110–150 слов.</li>
+      </ul></details>`;
+  }
+  if(dayOfWeek===2 || dayOfWeek===4 || dayOfWeek===6){
+    return `<details open class="qbox"><summary><b>Теория Speaking 2026 · Живой носитель и темп без пауз</b></summary>
+      <ul class="note" style="margin:8px 0 0 18px;color:var(--ink);line-height:1.65">
+        <li><b>Listen and Repeat (7 реплик):</b> слушай живого носителя один раз (включи «Скрыть текст»), запоминай смысловыми группами и повторяй единым ритмом. Забыл 1–2 слова — не замолкай!</li>
+        <li><b>Take an Interview (4 × 45 сек):</b> стартуй в первые 5 секунд (<i>Прямой ответ → Причина → Конкретный пример</i>). <b>Следи за 2-частными вопросами:</b> отвечай на ОБЕ половины!</li>
+        <li><b>Проверка:</b> нажми <b>«🤖 Оценить (AI)»</b> — Whisper + нейросеть разберут твою речь, темп и ошибки.</li>
+      </ul></details>`;
+  }
+  return "";
+}
+
+function currentStructuredPlan(){
+  const date = today();
+  if(window.ETS_COURSE){
+    const p = ETS_COURSE.getDayPlan(date);
+    if(p) return {date, plan: p, st: ETS_COURSE.loadState()};
+  }
+  return null;
+}
+
+function guidedBannerHtml(){
+  if(!GUIDED_ACTIVE || TAB==="today") return "";
+  const cur = currentStructuredPlan();
+  if(!cur) return "";
+  const steps = cur.plan.steps;
+  const idx = steps.findIndex(s=>!cur.st.stepsDone[s.k]);
+  if(idx<0){ GUIDED_ACTIVE=false; return ""; }
+  const step = steps[idx];
+  return `<div class="qbox-gold" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+    <div>
+      <span class="pill p-acc">ДЕНЬ ${cur.plan.day} · ШАГ ${idx+1} ИЗ ${steps.length}</span>
+      <b style="margin-left:8px;color:#fff">${esc(step.t)}</b>
+      <div class="sub" style="margin-top:3px">${esc(cur.plan.phase)}</div>
+    </div>
+    <div class="row">
+      <button class="sm" id="guidedDoneNext" data-csk="${esc(step.k)}">${idx+1===steps.length?"✓ Завершить день":"✓ Шаг выполнен → Следующий шаг"}</button>
+      <button class="sm ghost" id="guidedBackToday">← В «Сегодня»</button>
+    </div>
+  </div>`;
+}
+
+function viewToday(){
+  const cur = currentStructuredPlan();
+  const date = today();
+  if(!cur) return `<div class="card">Курс загружается…</div>`;
+  const {plan, st} = cur;
+  const steps = plan.steps;
+  const doneCount = steps.filter(s=>st.stepsDone[s.k]).length;
+  const pct = Math.round((doneCount / Math.max(1, steps.length)) * 100);
+  const idx = steps.findIndex(s=>!st.stepsDone[s.k]);
+  const gStat = ETS_COURSE.summaryStats();
+
+  const roadmapHtml = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0">
+    ${steps.map((s,i)=>{
+      const isDone=!!st.stepsDone[s.k], isCur=i===idx;
+      return `<span class="hpill ${isDone?"ok":(isCur?"part":"")}" style="${isCur?"border-color:var(--gold);color:var(--gold)":""}">${isDone?"✓":(isCur?"▶":"○")} ${i+1}. ${esc((s.t.split("·")[1]||s.t).slice(0,44))}</span>`;
+    }).join("")}
+  </div>`;
+
+  const weakChips = gStat.weak.length
+    ? `<div style="margin-top:10px"><div class="sub" style="margin-bottom:6px;color:#F87171">Твои слабые юниты грамматики (нажми — откроется Правило → 6 прицельных заданий):</div>
+       <div class="row">${gStat.weak.slice(0,6).map(w=>`<button class="sm ghost" style="border-color:rgba(239,68,68,.45);color:#F87171" data-today-unit="${esc(w.id)}">⚠ ${esc(w.name)} →</button>`).join("")}</div></div>`
+    : (!st.diag.done ? `<div class="note" style="margin-top:8px">Пройди входную диагностику (24 вопроса) — здесь сразу появится карта твоих слабых и сильных тем грамматики.</div>` : "");
+
+  if(idx < 0){
+    return `<section class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2>${fmtDate(date)} · День ${plan.day} · ${esc(plan.phase)}</h2>
+        <span class="pill p-ok">100% выполнено ✓</span>
+      </div>
+      <div class="big" style="color:var(--ok);margin:8px 0">Все шаги на сегодня закрыты!</div>
+      <p class="note">${esc(plan.title)}</p>
+      ${roadmapHtml}
+      ${weakChips}
+      <div class="row" style="margin-top:14px">
+        <button class="sm" data-go="course">📚 Матрица 24 юнитов и план 30 дней</button>
+        <button class="sm ghost" data-go="walk">🎧 В наушники (Walk Mode)</button>
+        <button class="sm ghost" id="randMixEmail">🎲 Случайное письмо</button>
+        <button class="sm ghost" id="randMixSpeak">🎲 Случайный Speaking</button>
+      </div>
+    </section>`;
+  }
+
+  const step = steps[idx];
+  const dow = new Date(date + "T12:00:00").getDay();
+  const extraTheory = step.type === "app" ? dayTheoryCard(dow, step.tab==="reading"||step.tab==="listening"?"focusOther":"focusMain") : "";
+
+  return `<section class="card">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div>
+        <h2 style="margin:0">${fmtDate(date)} · День ${plan.day} · ${esc(plan.phase)}</h2>
+        <div class="sub">${esc(plan.title)} · <b>${esc(plan.hours)}</b></div>
+      </div>
+      <span class="pill p-acc">Сдано ≥9/10: ${gStat.mastered}/24 · 48ч ✓✓: ${gStat.retained||0}/24</span>
+    </div>
+    <div class="bar" style="margin:10px 0 4px"><i style="width:${Math.max(5,pct)}%;background:var(--gold)"></i></div>
+    ${roadmapHtml}
+
+    <div class="qbox-gold" style="margin-top:12px">
+      <div class="sub" style="color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.06em">Текущий шаг · ${idx+1} из ${steps.length} · Цикл «Правило → Прицельная практика → Закрепление»</div>
+      <h3 style="margin:5px 0 8px;font-size:18px">${esc(step.t)}</h3>
+      <p style="margin:0 0 14px;color:var(--ink)">${esc(step.d)}</p>
+      <div class="row">
+        <button id="startGuidedStep" data-steptype="${esc(step.type)}" data-stepunit="${esc(step.unit||"")}" data-tab="${esc(step.tab||"course")}">▶︎ Начать шаг ${idx+1} прямо сейчас →</button>
+        <button class="sm ghost" id="finishTodayStep" data-step="${esc(step.k)}">Отметить готовым ✓</button>
+      </div>
+    </div>
+
+    ${extraTheory}
+    ${weakChips}
+
+    <div class="row" style="margin-top:12px">
+      <button class="sm ghost" data-go="course">📅 Весь 30-дневный план и сроки SFU</button>
+      <button class="sm ghost" data-go="grammar">📘 Справочник 12 времён</button>
+      <button class="sm ghost" data-go="phrases">💬 Фразы Band 6.0</button>
+      <button class="sm ghost" data-go="walk">🎧 В наушники</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Быстрая случайная тренировка (как на экзамене)</h2>
+    <div class="row">
+      <button class="sm ghost" id="randMixEmail">🎲 Email (194)</button>
+      <button class="sm ghost" id="randMixDisc">🎲 Discussion (115)</button>
+      <button class="sm ghost" id="randMixSpeak">🎲 Speaking (${LNRS.length + TIS.length})</button>
+      <button class="sm ghost" data-go="listening">🎧 Listening Studio</button>
+      <button class="sm ghost" data-go="reading">📖 Reading Studio</button>
+    </div>
+  </section>`;
+}
+function bandPanel(){
+  const b = currentBands();
+  const label = b.source || "Внешний замер, введён вручную";
+  const overall=overallOf(b);
+  const meets=overall>=4.5 && ["W","S","R","L"].every(k=>b[k]>=4);
+  return `<p class="sub">${fmtDate(b.date)} · ${esc(label)}</p>
+    <p><b>Overall ${overall} / 6</b> · ${meets?"порог достигнут на этом замере":"цель 4.5 overall и минимум 4.0 в каждой секции"}</p>` + ["W","S","R","L"].map(k=>{
+    const name={W:"Writing",S:"Speaking",R:"Reading",L:"Listening"}[k];
+    return `<div class="kv"><span>${name}</span><b>${b[k]} / 6</b></div>`;
+  }).join("");
+}
+function recoPanel(){
+  const st=tagStats();
+  const rows=Object.keys(st).map(t=>({t:t,n:st[t].n,e:st[t].err})).sort((a,b)=>b.e-a.e);
+  const out=[];
+  rows.slice(0,4).forEach(r=>{ if(r.e>0) out.push(`<li><b>${esc(r.t)}</b> — ${r.e} из ${r.n} ошибок. ${esc(D.meta.tagHint[r.t]||"")}</li>`); });
+  if(!rows.length) out.push("<li>Пока нет данных. Сделай 10 Build a Sentence — и здесь появится разбор по типам конструкций.</li>");
+  out.push("<li>Для следующего замера возьми свежий полный пробник с оценкой всех четырёх секций. Результаты упражнений сравнивай по типам заданий.</li>");
+  return "<ul style='margin:0;padding-left:18px;line-height:1.6'>"+out.join("")+"</ul>";
+}
+
+/* ---------- методы Writing: как писать письмо и дискуссию ---------- */
+const WRITE_METHOD = {
+email:{title:"Как писать письмо — метод на 7 минут",
+html:`<div class="grid g2">
+  <div class="qbox"><div class="t" style="font-weight:700">Структура письма · 110–140 слов как учебный ориентир</div>
+    <div class="note" style="line-height:1.7">
+      1. <b>Цель</b> — одно предложение: «I am writing to ask about …». Кто вы, что пишете, зачем.<br>
+      2. <b>Пункт 1 задания</b> — факт + конкретика.<br>
+      3. <b>Пункт 2 задания</b> — почему это важно или что за этим стоит.<br>
+      4. <b>Пункт 3 задания</b> — просьба с конкретикой: срок, время, место, документы.<br>
+      5. <b>Закрытие</b> — «Thank you for your time. I look forward to your reply.» + подпись.
+    </div></div>
+  <div class="qbox"><div class="t" style="font-weight:700">Тайминг и проверка</div>
+    <div class="note" style="line-height:1.7">
+      7 минут = <b>1 мин</b> три тезиса в голове → <b>5 мин</b> писать → <b>1 мин</b> проверка.<br>
+      Проверка: все три пункта на месте? есть конкретика (не «узнать про требования», а «какие документы и до какого числа»)? есть дата или срок? 110–140 слов?
+    </div></div>
+</div>
+<div class="qbox"><div class="t" style="font-weight:700">Скелеты фраз</div>
+  <div class="note" style="line-height:1.8">
+    «I am writing to ask about …» · «First, I would like to tell you about …» ·
+    «Second, the reason this matters is that …» ·
+    «Finally, I would like to ask whether it would be possible to …» ·
+    «Thank you for your time. I look forward to your reply.»
+  </div></div>
+<div class="qbox"><div class="t" style="font-weight:700">Частые ошибки — как это бьёт по баллу</div>
+  <div class="note" style="line-height:1.8">
+    <b>Пропущен один из трёх пунктов</b> — минус балл по оси «развитие темы», это не «мелочь».<br>
+    <b>Меньше 100 слов</b> — нет развёрнутой мысли, та же потеря.<br>
+    <b>«I hope this email finds you well»</b> и вежливость вместо содержания — съедает время, балла не даёт.<br>
+    <b>Пересказ задания</b> («As stated in the task, I noticed…») вместо ответа.<br>
+    <b>Просьба без конкретики</b> — «tell me about the requirements» не отвечает на пункт задания.
+  </div></div>
+<div class="qbox"><div class="t" style="font-weight:700">Образец — написан мной, не из ETS</div>
+  <div class="note" style="line-height:1.75;color:var(--ink)">
+    <i>Тема: письмо в Технопарк о летней стажировке.</i><br><br>
+    Dear Ms. Koval,<br><br>
+    I am writing to ask about a research placement at your laboratory this summer.<br><br>
+    First, I would like to tell you about the project I completed with my school robotics club. I built a machine that sorts apples by size: a phone camera takes a picture of the conveyor belt, and the program moves the divider when it sees a large apple. My physics teacher recommended your laboratory because it works on the same kind of problem.<br><br>
+    Second, I would like to ask whether you accept high school students for a placement, and how long a project usually lasts.<br><br>
+    Finally, I would like to ask whether it would be possible to start in June and to work two days a week, so that I can also attend school.<br><br>
+    Thank you for your time. I look forward to your reply.<br><br>
+    Best regards,<br>Egor
+  </div>
+  <div class="note" style="margin-top:8px">Разбор: 4 блока, три пункта задания раскрыты, 125 слов, конкретика есть («June», «two days a week», «how long a project lasts»). Вот так и надо.</div></div>`},
+disc:{title:"Как писать дискуссию — метод на 10 минут",
+html:`<div class="grid g2">
+  <div class="qbox"><div class="t" style="font-weight:700">Четыре блока, 100–150 слов</div>
+    <div class="note" style="line-height:1.7">
+      1. <b>Тезис</b> — 1–2 предложения, прямое мнение: «In my view, …» или «I agree that …, but …».<br>
+      2. <b>Пример</b> — 2–3 предложения: конкретный случай, а не «многие люди считают».<br>
+      3. <b>Связь с мнением другого</b> — «The other student argues that …, which is true, but …».<br>
+      4. <b>Вывод</b> — одно предложение: что ты предлагаешь.
+    </div></div>
+  <div class="qbox"><div class="t" style="font-weight:700">Тайминг и проверка</div>
+    <div class="note" style="line-height:1.7">
+      10 минут = <b>1 мин</b> тезис и пример → <b>7 мин</b> писать → <b>2 мин</b> проверка.<br>
+      Проверка: есть ли тезис? есть ли конкретный пример? отреагировал ли ты на мнение другого? есть ли вывод, а не «I agree»?
+    </div></div>
+</div>
+<div class="qbox"><div class="t" style="font-weight:700">Главное правило</div>
+  <div class="note" style="line-height:1.8">
+    Нужна <b>новая мысль</b>. Не согласие («I agree with both students») и не пересказ чужих
+    комментариев — это ноль по оси «развитие темы». ETS ждёт твою позицию с аргументом.
+    Два чужих комментария под вопросом — это пример уровня, а не образец для копирования.
+  </div></div>
+<div class="qbox"><div class="t" style="font-weight:700">Образец — написан мной, не из ETS</div>
+  <div class="note" style="line-height:1.75;color:var(--ink)">
+    <i>Вопрос: обязательна ли школьная работа с публичной защитой?</i><br><br>
+    In my view, a public project is useful, but only if the deadline is realistic. A student who needs three weeks for a simple paper would be crushed by a public deadline, and the result would be either rushed work or a lot of stress for no real gain. On the other hand, the other student is right that an audience makes the work real: it is hard to hide a weak result in front of the class. I would therefore keep the requirement, but let students present their work inside the school first and publish it only after the teacher has approved it. That keeps the responsibility and removes the unfair pressure.
+  </div>
+  <div class="note" style="margin-top:8px">Разбор: тезис с оговоркой → свой пример → связь с мнением другого → своё предложение. 105 слов.</div></div>`}
+};
+
+
+/* ---------- вкладка Build a Sentence ---------- */
+let BAS = {set:[], idx:0, slots:[], used:[], t0:0, timer:null, results:[], mode:"adaptive", onDone:null};
+function viewBas(){
+  const opts = ["adaptive"].concat(D.tests.filter(t=>t.bas&&t.bas.length).map(t=>t.id));
+  const label = BAS.mode==="adaptive" ? "Адаптивно (10 лучших по твоим ошибкам)" :
+    (D.tests.find(t=>t.id===BAS.mode)||{}).label;
+  return `<div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div><h2 style="margin:0">Build a Sentence</h2><div class="sub">Официальные пункты ETS. Собираешь предложение из блоков — проверка автоматическая.</div></div>
+      <div class="row">
+        <select id="basset" style="width:auto">${opts.map(o=>`<option value="${o}" ${BAS.mode===o?"selected":""}>${o==="adaptive"?"Адаптивно":(D.tests.find(t=>t.id===o)||{}).label}</option>`).join("")}</select>
+        <button class="sm" id="basStart">Начать / заново</button>
+      </div>
+    </div>
+    <div id="basBody"></div>
+  </div>`;
+}
+function basStart(){
+  const set = BAS.mode==="adaptive" ? adaptiveSet(10) :
+    ALL_BAS.filter(b=> b.id.indexOf(BAS.mode+"-")===0);
+  BAS.set = set; BAS.idx=0; BAS.results=[]; render();
+}
+function basRender(){
+  const box=$("basBody"); if(!box) return;
+  if(!BAS.set.length){ box.innerHTML='<p class="note">Нажми «Начать».</p>'; return; }
+  if(BAS.idx>=BAS.set.length){
+    if(typeof BAS.onDone==="function"){ const f=BAS.onDone; BAS.onDone=null; f(BAS.results); return; }
+    const ok=BAS.results.filter(r=>r.ok).length;
+    const secs=BAS.results.map(r=>r.sec).filter(Boolean);
+    const avg=secs.length? Math.round(secs.reduce((a,b)=>a+b,0)/secs.length):0;
+    const bad={}; BAS.results.forEach(r=>{ if(!r.ok) (r.tags||[]).forEach(t=>bad[t]=(bad[t]||0)+1); });
+    const badList=Object.keys(bad).map(k=>`${k} (${bad[k]})`).join(", ");
+    box.innerHTML=`<div class="qbox"><div class="big">${ok} / ${BAS.results.length}</div>
+      <div class="sub">среднее время на пункт: ${avg} с (потолок 45)</div>
+      ${badList?`<div class="note" style="margin-top:8px">Ошибки по типам: <b>${esc(badList)}</b> — их и подтянет адаптивная подборка.</div>`:""}</div>
+      <button class="sm" id="basAgain">Ещё раз / другой набор</button>`;
+    $("basAgain").onclick=basStart;
+    return;
+  }
+  const it=BAS.set[BAS.idx];
+  if(BAS.slots.length!==it.sizes.length){ BAS.slots=it.sizes.map(()=>[]); BAS.used=[]; }
+  const tpl = it.tpl.replace(/\{(\d+)\}/g, (m,n)=>"@@"+n+"@@");
+  const parts = tpl.split(/(@@\d+@@)/);
+  let si=0;
+  const frame = parts.map(p=>{
+    const mm=p.match(/^@@(\d+)@@$/);
+    if(mm){
+      const i=si++; const filled=BAS.slots[i]||[];
+      return `<span class="slot" data-slot="${i}">${filled.length? filled.map((c,j)=>`<span class="cc" data-back="${i}-${j}">${esc(c.t)}</span>`).join("") : `<span class="ph">${"＿".repeat(Math.max(3,it.sizes[i]*2))}</span>`}</span>`;
+    }
+    return esc(p);
+  }).join("");
+  const bank = it.chunks.map((c,i)=>`<span class="chunk ${BAS.used.indexOf(i)>=0?"used":""}" data-ch="${i}">${esc(c)}</span>`).join("");
+  const el=Math.max(0,(Date.now()-BAS.t0)/1000);
+  box.innerHTML=`
+    ${it.ctx?`<div class="note" style="margin-bottom:6px">${esc(it.ctx)}</div>`:""}
+    <div class="qbox"><div style="font-size:19px;line-height:2.1;margin:6px 0">${frame}</div>
+      <div class="row" style="justify-content:space-between">
+        <span class="sub">${esc(it.test)} · пункт ${it.n} · ${(it.tags||[]).join(" · ")}</span>
+        <span class="timer" id="bastimer">45 с</span>
+      </div></div>
+    <div class="bank">${bank}</div>
+    <div id="basTipBox"></div>
+    <div class="row"><button id="basCheck">Проверить</button><button class="ghost sm" id="basSkip">Пропустить (ошибка)</button>
+      <button class="ghost sm" id="basHint">Напомнить правило</button>
+      <span id="basNext"></span>
+      <span class="sub" id="bastip">Кликай блоки — они встанут в предложение слева направо. ${(it.chunks||[]).length> (it.sizes||[]).reduce((a,b)=>a+b,0)? "В этом пункте один блок лишний (дистрактор) — его можно не использовать." : "Все блоки нужны."} Клик по блоку в предложении убирает его.</span></div>
+    <div id="basRes"></div>`;
+  if(BAS.lastIdx!==BAS.idx){
+    BAS.lastIdx=BAS.idx;
+    BAS.hintUsed=false;
+    const bb=$("basBody");
+    if(bb) window.scrollTo({top:Math.max(0, bb.getBoundingClientRect().top+window.scrollY-90), behavior:"auto"});
+  }
+  box.querySelectorAll(".chunk").forEach(c=>c.onclick=()=>basPick(c.dataset.ch));
+  box.querySelectorAll(".cc").forEach(c=>c.onclick=()=>basBack(c.dataset.back));
+  $("basCheck").onclick=()=>basCheck(false);
+  $("basSkip").onclick=()=>basCheck(true);
+  $("basHint").onclick=()=>{
+    const tag=(it.tags||[])[0]||"";
+    const tip=D.meta.tagHint[tag]||"Разбери порядок слов: вспомогательный глагол уходит, смысловой — в конец.";
+    const tb=$("basTipBox");
+    if(tb) tb.innerHTML=`<div class="note"><b>Правило типа «${esc(tag)}»:</b> ${esc(tip)}</div><div class="sub">Подсказка засчитана в этом пункте.</div>`;
+    BAS.hintUsed=true;
+  };
+  basTimerTick();
+}
+function activeSlot(){
+  for(let i=0;i<BAS.slots.length;i++){ if(BAS.slots[i].length < BAS.set[BAS.idx].sizes[i]) return i; }
+  return -1;
+}
+function basPick(ci){
+  const it=BAS.set[BAS.idx];
+  if(!BAS.t0) BAS.t0=Date.now();
+  if(BAS.used.indexOf(+ci)>=0) return;      // блок нельзя использовать дважды
+  const s=activeSlot();
+  if(s<0) return;
+  BAS.slots[s].push({t: it.chunks[ci], i: +ci});
+  BAS.used.push(+ci);
+  basRender();
+}
+function basBack(key){
+  const [i,j]=key.split("-").map(Number);
+  const o=BAS.slots[i][j];
+  if(!o) return;
+  BAS.slots[i].splice(j,1);
+  const idx=BAS.used.indexOf(o.i);          // убираем именно этот блок, а не первый с таким же текстом
+  if(idx>=0) BAS.used.splice(idx,1);
+  basRender();
+}
+function basCheck(skip){
+  const it=BAS.set[BAS.idx];
+  const secs = BAS.t0 ? Math.round((Date.now()-BAS.t0)/1000) : 0;
+  const exp=it.expected||[];
+  let ok=!skip;
+  if(!skip){
+    ok=exp.length===BAS.slots.length;
+    if(ok) exp.forEach((e,i)=>{ if(e.join("|")!==(BAS.slots[i]||[]).map(o=>o.t).join("|")) ok=false; });
+  }
+  S.bas.push({id:it.id, ok:ok, sec:secs, tags:it.tags||[], hint:!!BAS.hintUsed, ts:Date.now()});
+  const rec=dayRec(); rec.bas=(rec.bas||0)+1;
+  save();
+  const box=$("basBody");
+  const hint=D.meta.tagHint[(it.tags||[])[0]]||"";
+  const res=document.getElementById("basRes");
+  if(res){
+    res.className="res "+(ok?"ok":"bad");
+    res.innerHTML=`<b>${ok?"Верно":(skip?"Пропущено":"Неверно")}</b> · ${secs} с${BAS.hintUsed?" · с подсказкой":""}
+      ${ok?"":`<div style="margin-top:8px">Правильно: <b>${esc(it.answer)}</b></div>`}
+      <div class="note" style="margin-top:6px">${esc(hint)}</div>
+      ${it.note?`<div class="note">⚠ Опечатка в самом ETS PDF: в банке и в ключе по-разному. Правильным считается вариант из банка.</div>`:""}`;
+  }
+  BAS.results.push({ok:ok, sec:secs, tags:it.tags||[], hint:!!BAS.hintUsed});
+  BAS.idx++; BAS.slots=[]; BAS.used=[]; BAS.t0=0;
+  const nx=$("basNext");
+  if(nx){
+    nx.innerHTML=`<button class="sm" id="basNextBtn">Следующий пункт →</button>`;
+    $("basNextBtn").onclick=()=>basRender();
+  }
+  const bc=$("basCheck"); if(bc) bc.disabled=true;
+  const bsk=$("basSkip"); if(bsk) bsk.disabled=true;
+}
+function basTimerTick(){
+  const t=$("bastimer"); if(!t) return;
+  if(!BAS.t0){ t.textContent="45 с"; t.className="timer"; return; }
+  const left=Math.max(0, 45-Math.round((Date.now()-BAS.t0)/1000));
+  t.textContent=left+" с";
+  t.className="timer "+(left<=10?"low":"ok");
+  setTimeout(basTimerTick, 500);
+}
+
+/* ---------- адаптивные подсказки под конкретного адресата и тему ---------- */
+function currentWriteItem(){
+  const list = WD.tab==="email" ? EMAILS : DISCS;
+  return WD.item || list[WD.idx] || list[0];
+}
+function skelRender(){
+  const box=$("wSkelList"); if(!box) return;
+  const it=currentWriteItem();
+  if(WD.tab==="email"){
+    const ctx=ETS_ADAPTIVE.detectEmailContext(it);
+    box.innerHTML=`
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <span class="pill p-acc">${esc(ctx.register)}</span>
+        <span class="sub">Кликни по обращению, чтобы вставить в начало</span>
+      </div>
+      <div style="margin-bottom:8px">
+        <span class="sub">Подходящее обращение именно для этого задания: </span>
+        ${ctx.greetings.map(g=>`<span class="greet-chip" data-insgreet="${esc(g)}">${esc(g)}</span>`).join("")}
+      </div>
+      <div class="note" style="margin-bottom:8px"><b>Идея для 1-й фразы:</b> <i>${esc(ctx.openingHint)}</i></div>
+      <div class="note" style="margin-bottom:8px"><b>Что нужно раскрыть по смыслу (слова-шаблоны вроде First/Second необязательны):</b>
+        <ol style="margin:4px 0 0 18px;padding:0">${ctx.requirements.map(r=>`<li>${esc(r)}</li>`).join("")}</ol>
+      </div>
+      <div id="wLivePills" class="hint-pills"></div>`;
+    box.querySelectorAll("[data-insgreet]").forEach(el=>el.onclick=()=>{
+      const ta=$("wtext"); if(!ta) return;
+      const g=el.dataset.insgreet;
+      if(!ta.value.trim()){ ta.value=g+"\n\n"; }
+      else { ta.value=ta.value.replace(/^(dear|hi|hello|to whom)[^\n]*\n?/i, g+"\n"); if(!ta.value.startsWith(g)) ta.value=g+"\n\n"+ta.value; }
+      ta.dispatchEvent(new Event("input")); ta.focus();
+    });
+  } else {
+    const ctx=ETS_ADAPTIVE.detectDiscussionContext(it);
+    box.innerHTML=`
+      <div class="row" style="margin-bottom:6px"><span class="pill p-acc">${esc(ctx.register)}</span></div>
+      <div style="display:grid;gap:5px;margin-bottom:8px">
+        ${ctx.steps.map(s=>`<div class="note"><b style="color:var(--ink)">${esc(s.label)}:</b> <i>${esc(s.sample)}</i></div>`).join("")}
+      </div>
+      <div id="wLivePills" class="hint-pills"></div>`;
+  }
+  skelUpdate();
+}
+function skelUpdate(){
+  const pills=$("wLivePills"); if(!pills) return;
+  const it=currentWriteItem();
+  const text=($("wtext")&&$("wtext").value)||"";
+  const st = WD.tab==="email"
+    ? ETS_ADAPTIVE.liveEmailStatus(text, ETS_ADAPTIVE.detectEmailContext(it))
+    : ETS_ADAPTIVE.liveDiscStatus(text, ETS_ADAPTIVE.detectDiscussionContext(it));
+  pills.innerHTML = st.checks.map(c=>`<span class="hpill ${c.ok?"ok":(c.partial?"part":"")}">${c.ok?"✓":(c.partial?"◐":"○")} ${esc(c.label)}</span>`).join("");
+  const next=$("wHintNext");
+  if(next){
+    const miss=st.checks.filter(c=>!c.ok);
+    if(!miss.length){ next.innerHTML="Базовая структура на месте · нажми «Оценить нейросетью» для глубокого разбора по смыслу."; next.style.color="var(--ok)"; }
+    else { next.innerHTML="Следующий фокус: <b>"+esc(miss[0].label)+"</b>"; next.style.color="var(--gold-matte)"; }
+  }
+}
+function skelInsert(){
+  const ta=$("wtext"); if(!ta) return;
+  ta.value = ETS_ADAPTIVE.buildAdaptiveDraft(WD.tab==="email"?"email":"disc", currentWriteItem()) + "\n";
+  try{ ta.dispatchEvent(new Event("input")); }catch(e){}
+  ta.focus();
+}
+function skelHide(hidden){
+  WD.drafts=WD.drafts||{};
+  const st=WD.drafts[WD.tab]||(WD.drafts[WD.tab]={idx:0,items:{}});
+  st.noHints=hidden; WD.noHints=hidden; render();
+}
+
+/* ---------- Email / Discussion ---------- */
+let WD = {tab:"email", idx:0, idx2:0, text:"", t0:0, timer:null};
+function viewWrite(tab){
+  const list = tab==="email"?EMAILS:DISCS;
+  const it = WD.item || list[WD.idx] || list[0];
+  const rec=dayRec();
+  const minutes = tab==="email"?7:10;
+  const bullets = (it.bullets && it.bullets.length) ? it.bullets : (tab==="email"
+    ? ["Адресат и цель письма понятны с первой строки","Все 3 пункта из задания раскрыты с конкретикой","Есть просьба/дедлайн и вежливое закрытие","110–140 слов, оформление как в письме"]
+    : ["Тезис в первом предложении","Пример или деталь, а не общее место","Связь с мнением другого студента","Вывод; 100–150 слов"]);
+  return `<div class="card">
+    <details class="qbox" style="margin-bottom:12px">
+      <summary style="cursor:pointer;font-weight:700">${WRITE_METHOD[tab==="email"?"email":"disc"].title} — открой, если не знаешь, как писать</summary>
+      <div style="margin-top:12px">${WRITE_METHOD[tab==="email"?"email":"disc"].html}</div>
+    </details>
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div><h2 style="margin:0">${tab==="email"?"Write an Email":"Write for an Academic Discussion"}</h2>
+      <div class="sub">${esc(it.src)}${it.official?" · официальный пункт ETS":" · авторский тренировочный"}</div></div>
+      <div class="row">
+        ${WD.locked?"":(()=>{
+          const cats=["ALL"].concat(Array.from(new Set(list.map(x=>x.cat||(x.official?"Официальные ETS":"Базовые")))));
+          const curCat=WD.cat||"ALL";
+          const filtered=list.map((x,i)=>({x,i})).filter(o=>curCat==="ALL"||(o.x.cat||(o.x.official?"Официальные ETS":"Базовые"))===curCat);
+          return `<select id="wcat" style="width:auto;max-width:210px">${cats.map(c=>`<option value="${esc(c)}" ${c===curCat?"selected":""}>${c==="ALL"?"Все темы ("+list.length+")":esc(c)}</option>`).join("")}</select>
+            <select id="wpick" style="width:auto;max-width:260px">${filtered.map(o=>`<option value="${o.i}" ${o.i===WD.idx?"selected":""}>№${o.i+1} · ${esc((o.x.subject||o.x.question||o.x.src).slice(0,42))}</option>`).join("")}</select>
+            <button class="sm ghost" id="wrand" title="Случайная тема из выбранной категории">🎲 Случайная</button>`;
+        })()}
+        ${WD.locked?"":`<button class="sm ghost" id="wstart">Начать попытку</button>`}
+        <span class="timer" id="wtimer">${minutes}:00</span>
+      </div>
+    </div>
+    ${tab==="email" ? `
+      <div class="qbox"><div style="font-size:15px">${esc(it.situation)}</div>
+        <div class="note" style="margin-top:10px">To: ${esc(it.to||"—")}<br>Subject: ${esc(it.subject||"—")}</div></div>`
+    : `<div class="qbox"><div style="font-size:15px">${esc(it.question)}</div>
+        ${(it.comments||[]).length?`<hr class="sep"><div class="sub">Два ответа других студентов — это примеры уровня, не образцы для копирования:</div>
+        ${it.comments.map(c=>`<div class="note" style="margin-top:8px">— ${esc(c)}</div>`).join("")}`:""}</div>`}
+    ${WD.locked?"":(WD.noHints
+      ? `<div class="row" style="margin-bottom:12px"><button class="sm ghost" id="wShowHint">Показать подсказки</button><span class="sub">режим «без подсказок» — как в настоящем тесте</span></div>`
+      : `<div class="qbox" style="margin-bottom:12px">
+        <div class="row" style="justify-content:space-between;align-items:flex-start">
+          <div style="flex:1"><b>Каркас — держи перед глазами</b>
+            <div class="sub" id="wHintNext"></div></div>
+          <div class="row">
+            <button class="sm ghost" id="wSkeleton">Вставить каркас</button>
+            <button class="sm ghost" id="wHideHint">Без подсказок</button>
+          </div>
+        </div>
+        <div id="wSkelList" style="margin-top:8px"></div>
+      </div>`)}
+    <div class="row" style="gap:18px;margin-bottom:8px">
+      ${bullets.map((b,i)=>`<label style="display:flex;gap:6px;align-items:flex-start;margin:0"><input type="checkbox" data-bul="${i}" style="width:auto;margin-top:2px"><span>${esc(b)}</span></label>`).join("")}
+    </div>
+    <textarea id="wtext" placeholder="Пиши и проверяй текст до окончания времени.">${esc(WD.text)}</textarea>
+    <div class="sub" style="margin-top:6px">${WD.locked?"Таймер идёт от начала секции — как в настоящем тесте.":"Нажми «Начать попытку», когда прочитаешь метод и готов к таймеру. После 00:00 текст доступен для разбора."}</div>
+    <div class="row" style="justify-content:space-between;margin-top:8px">
+      <span class="sub" id="wcount">0 слов</span>
+      <div class="row">
+        <button class="sm ghost" id="wimprove">Проверить грамматику (Write &amp; Improve)</button>
+        <button class="sm" id="wsave">🤖 Оценить нейросетью (ETS 1–6)</button>
+      </div>
+    </div>
+    <div id="wres"></div>
+  </div>`;
+}
+function wCount(){ const t=($("wtext")||{}).value||""; return (t.trim().match(/[A-Za-zА-Яа-я']+/g)||[]).length; }
+function wTick(){
+  const timer=$("wtimer"), area=$("wtext");
+  if(!timer || !area) return;
+  const total=(WD.tab==="email"?7:10)*60;
+  const left=WD.t0 ? Math.max(0, Math.ceil((total*1000-(Date.now()-WD.t0))/1000)) : total;
+  timer.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+  timer.className="timer "+(WD.t0 && left<=60?"low":"ok");
+  area.readOnly=!WD.t0 || left===0;
+  const start=$("wstart"); if(start) start.disabled=!!WD.t0;
+  const submit=$("wsave"); if(submit) submit.disabled=!WD.t0;
+  clearTimeout(WD.timer);
+  if(WD.t0 && left>0) WD.timer=setTimeout(wTick,250);
+}
+
+/* ---------- Speaking: живой человек-носитель + нейросетевая оценка ---------- */
+let CURRENT_AUDIO = null;
+const REC = {};
+const REC_BLOBS = {};
+const REC_TXT = {};
+let TI_TIMER = null;
+
+const NATIVE_TTS_CACHE = {};
+function playNativeAudio(audioPath, fallbackText, voiceName, studioId, btn){
+  if(CURRENT_AUDIO){ try{ CURRENT_AUDIO.pause(); CURRENT_AUDIO.currentTime=0; }catch(e){} CURRENT_AUDIO=null; }
+  document.querySelectorAll(".avatar-ring.speaking").forEach(el=>el.classList.remove("speaking"));
+  document.querySelectorAll(".eq-bars.on").forEach(el=>el.classList.remove("on"));
+
+  const ring = studioId ? document.getElementById(studioId+"Ring") : null;
+  const eq = studioId ? document.getElementById(studioId+"Eq") : null;
+  const origTxt = btn ? btn.textContent : "";
+  const setAnim = (on)=>{
+    if(ring) ring.classList.toggle("speaking", on);
+    if(eq) eq.classList.toggle("on", on);
+    if(btn){ btn.classList.toggle("on", on); if(!on && origTxt) btn.textContent = origTxt; }
+  };
+
+  const playUrl = (url)=>{
+    const a = new Audio(url);
+    CURRENT_AUDIO = a;
+    a.onplay = ()=>{ setAnim(true); if(btn) btn.textContent = "🔊 Говорит носитель…"; };
+    a.onended = ()=>setAnim(false);
+    a.onerror = ()=>{ setAnim(false); fallbackSpeak(fallbackText, setAnim); };
+    a.play().catch(()=>{ setAnim(false); fallbackSpeak(fallbackText, setAnim); });
+  };
+
+  if(audioPath){ playUrl(audioPath); return; }
+  const ckey = (voiceName||"en-US-AriaNeural") + "|" + fallbackText;
+  if(NATIVE_TTS_CACHE[ckey]){ playUrl(NATIVE_TTS_CACHE[ckey]); return; }
+
+  const st = ETS_AI.getStatus();
+  const base = ETS_AI.loadCfg().serverUrl.replace(/\/$/,"");
+  if(st.server || location.protocol.startsWith("http")){
+    if(btn) btn.textContent = "⏳ Голос носителя…";
+    fetch(base+"/api/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:fallbackText,voice:voiceName||"en-US-AriaNeural"})})
+      .then(r=>r.ok?r.blob():Promise.reject())
+      .then(b=>{ const u=URL.createObjectURL(b); NATIVE_TTS_CACHE[ckey]=u; playUrl(u); })
+      .catch(()=>{ if(btn && origTxt) btn.textContent=origTxt; fallbackSpeak(fallbackText, setAnim); });
+  } else {
+    fallbackSpeak(fallbackText, setAnim);
+  }
+}
+
+function fallbackSpeak(text, setAnim){
+  if(!("speechSynthesis" in window)) return;
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="en-US"; u.rate=0.94;
+  const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.indexOf("en")===0);
+  if(vs.length) u.voice=vs.find(v=>/US/i.test(v.lang))||vs[0];
+  u.onstart=()=>setAnim(true);
+  u.onend=()=>setAnim(false);
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+function studioCardHtml(speaker, studioId, subtitle){
+  const sp = speaker || {name:"Dr. Rachel Lin",role:"Native Academic Interviewer",accent:"US · Natural",initials:"RL",hue:"#FFD000"};
+  return `<div class="studio-card">
+    <div class="avatar-ring" id="${studioId}Ring" style="background:${esc(sp.hue||"#FFD000")}">${esc(sp.initials||"RL")}</div>
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px">
+        <b style="color:#fff;font-size:14.5px">${esc(sp.name)}</b>
+        <span class="pill p-acc">${esc(sp.accent||"US Native")}</span>
+        <span class="eq-bars" id="${studioId}Eq"><span></span><span></span><span></span><span></span></span>
+      </div>
+      <div class="sub">${esc(sp.role)}${subtitle?" · "+esc(subtitle):""}</div>
+    </div>
+  </div>`;
+}
+
+function viewSpeaking(){
+  return `<div class="card">
+    <details class="qbox"><summary style="cursor:pointer;font-weight:700;color:var(--gold-matte)">Шпаргалка Speaking (TOEFL 2026) — живой формат</summary>
+      <div class="note" style="line-height:1.75;margin-top:10px">
+        <b>Listen and Repeat (7 реплик).</b> Слушай живого носителя один раз, затем сразу нажимай <b>«🎙 Записать»</b> и повторяй единым ритмическим куском. Забыл 1–2 слова — не замолкай, договаривай остаток фразы.
+        <br><br><b>Take an Interview (4 вопроса × 45 сек).</b> Без времени на подготовку: <i>прямой ответ в первые 5 секунд → причина → конкретный пример из жизни/учёбы → вывод в 1 фразу</i>. После записи жми <b>«🤖 Оценить (AI)»</b> — нейросеть послушает твоё реальное произношение, паузы, грамматику и содержание.
+      </div>
+    </details>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h2>Listen and Repeat · Носитель</h2><div id="lnrBox"></div></div>
+    <div class="card"><h2>Take an Interview · 45 сек</h2><div id="tiBox"></div></div>
+  </div>`;
+}
+
+function recBox(id){
+  return `<span class="rec" data-rec="${id}">
+    <button class="sm" data-recstart="${id}">🎙 Записать</button>
+    <button class="sm" style="background:var(--bad);color:#fff;display:none" data-recstop="${id}">⏹ Стоп</button>
+    <audio controls data-recaudio="${id}" style="display:none"></audio></span>`;
+}
+
+function recStart(id, btn, countdownSec){
+  if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)){
+    btn.textContent="Микрофон недоступен"; return;
+  }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+    if(!btn.isConnected){ stream.getTracks().forEach(t=>t.stop()); return; }
+    const mr=new MediaRecorder(stream);
+    const chunks=[];
+    mr.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop=()=>{
+      REC_TXT[id]=(mr.transcript||"").trim();
+      if(REC[id]===mr) delete REC[id];
+      const blob=new Blob(chunks,{type:(mr.mimeType||"audio/webm")});
+      REC_BLOBS[id]=blob;
+      const a=document.querySelector(`[data-recaudio="${id}"]`);
+      if(a){ a.src=URL.createObjectURL(blob); a.style.display="inline-block"; }
+      stream.getTracks().forEach(t=>t.stop());
+      if(TI_TIMER){ clearInterval(TI_TIMER); TI_TIMER=null; }
+    };
+    mr.start();
+    REC[id]=mr;
+    if(countdownSec){
+      let left=countdownSec;
+      const tEl=$("titimer");
+      if(tEl){ tEl.textContent=left+" с"; tEl.className="timer ok"; }
+      if(TI_TIMER) clearInterval(TI_TIMER);
+      TI_TIMER=setInterval(()=>{
+        left--;
+        if(tEl){ tEl.textContent=Math.max(0,left)+" с"; tEl.className="timer "+(left<=10?"low":"ok"); }
+        if(left<=0){ clearInterval(TI_TIMER); TI_TIMER=null; recStop(id); }
+      }, 1000);
+    }
+    try{
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(SR){
+        const sr=new SR(); sr.lang="en-US"; sr.continuous=true; sr.interimResults=false;
+        let buf="";
+        sr.onresult=e=>{ for(let i=e.resultIndex;i<e.results.length;i++){ if(e.results[i].isFinal) buf+=" "+e.results[i][0].transcript; } mr.transcript=(mr.transcript||"")+buf; };
+        sr.onerror=()=>{ try{ sr.abort(); }catch(x){} };
+        sr.start(); mr.sr=sr;
+      }
+    }catch(e){}
+    const box=btn.closest(".rec");
+    box.querySelector("[data-recstart]").style.display="none";
+    box.querySelector("[data-recstop]").style.display="inline-block";
+  }).catch(()=>{ btn.textContent="Нет доступа к микрофону"; });
+}
+function recStop(id){
+  const mr=REC[id]; if(!mr) return;
+  try{ mr.stop(); }catch(e){}
+  if(mr.sr){ try{ mr.sr.stop(); }catch(e){} }
+  const box=document.querySelector(`[data-rec="${id}"]`);
+  if(box){ box.querySelector("[data-recstart]").style.display="inline-block"; box.querySelector("[data-recstop]").style.display="none"; }
+}
+function wireRec(scope, countdownSec){
+  scope.querySelectorAll("[data-recstart]").forEach(b=>b.onclick=()=>recStart(b.dataset.recstart,b,countdownSec));
+  scope.querySelectorAll("[data-recstop]").forEach(b=>b.onclick=()=>recStop(b.dataset.recstop));
+}
+
+function renderSpeakingAiCard(res, whisperOnly){
+  if(whisperOnly){
+    const m=res.metrics||{};
+    const df=res.diff;
+    return `<div class="res" style="margin-top:8px;padding:12px">
+      <div class="row" style="justify-content:space-between">
+        <span class="pill p-acc">Whisper EN · локально</span>
+        <span class="sub">${m.duration_sec||"?"} с · ${m.wpm||0} слов/мин · пауз >0.9с: ${m.long_pauses||0}</span>
+      </div>
+      <div style="margin-top:8px"><b>Что услышал Whisper:</b> <i>«${esc(res.transcript)}»</i></div>
+      ${df?`<div class="note" style="margin-top:6px">Совпадение по словам: <b style="color:var(--gold)">${df.match_pct}%</b>${df.missed.length?` · пропущено: <code>${esc(df.missed.join(", "))}</code>`:""}</div>`:""}
+      <div class="sub" style="margin-top:6px">${esc(res.reason||"")}</div>
+    </div>`;
+  }
+  const score5 = res.score_5!=null ? res.score_5 : "—";
+  const band = res.band!=null ? Number(res.band).toFixed(1) : "—";
+  return `<div class="res ok" style="margin-top:8px;padding:13px">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <div><b style="font-size:16px;color:var(--gold)">Оценка: ${score5}/5 · Band ${band} / 6.0</b></div>
+      <span class="pill p-acc">${esc(res.provider||"AI Rater")}</span>
+    </div>
+    ${res.transcript?`<div class="note" style="margin-bottom:6px"><b style="color:var(--ink)">Твоя речь:</b> «${esc(res.transcript)}»</div>`:""}
+    <div style="margin-bottom:8px">${esc(res.verdict||"")}</div>
+    <div class="kv"><span>Произношение и ритм (${res.delivery?.score||"—"})</span><span>${esc(res.delivery?.note||"")}</span></div>
+    <div class="kv"><span>Грамматика и лексика (${res.language?.score||"—"})</span><span>${esc(res.language?.note||"")}</span></div>
+    <div class="kv"><span>Содержание / точность (${res.content?.score||"—"})</span><span>${esc(res.content?.note||"")}</span></div>
+    ${(res.missed_words&&res.missed_words.length)?`<div class="note" style="margin-top:6px">Пропущенные слова: <code>${esc(res.missed_words.join(", "))}</code></div>`:""}
+    ${(res.errors&&res.errors.length)?`<div style="margin-top:8px"><b>Что поправить:</b>${res.errors.map(e=>`<div class="note">• «${esc(e.said)}» → <b style="color:var(--ok)">«${esc(e.better)}»</b> (${esc(e.tip)})</div>`).join("")}</div>`:""}
+    ${res.model_answer?`<details style="margin-top:8px"><summary class="sub" style="cursor:pointer;color:var(--gold-matte)">Показать образцовый ответ (5.5–6.0)</summary><div class="note" style="margin-top:5px;color:var(--ink)">${esc(res.model_answer)}</div></details>`:""}
+  </div>`;
+}
+
+async function evaluateOneSpeaking(kind, recId, meta, outEl){
+  const blob = REC_BLOBS[recId];
+  const tx = REC_TXT[recId] || "";
+  if(!blob && !tx){
+    outEl.innerHTML=`<div class="note" style="color:var(--warn)">Сначала нажми «🎙 Записать» и проговори ответ.</div>`;
+    return null;
+  }
+  outEl.innerHTML=`<div class="note" style="color:var(--gold-matte)">Нейросеть слушает и оценивает запись…</div>`;
+  const b64 = blob ? await ETS_AI.blobToBase64(blob) : "";
+  const resp = await ETS_AI.gradeSpeaking(Object.assign({
+    kind,
+    audio_b64: b64,
+    mime_type: blob ? (blob.type||"audio/webm") : "audio/webm",
+    browser_transcript: tx,
+  }, meta));
+  if(resp.ai && resp.result){
+    outEl.innerHTML = renderSpeakingAiCard(resp.result, false);
+    return resp.result.score_5;
+  }
+  if(resp.whisper_only){
+    outEl.innerHTML = renderSpeakingAiCard(resp.data, true);
+    const pct = resp.data.diff ? resp.data.diff.match_pct : 70;
+    return Math.max(1, Math.min(5, Math.round(pct/20)));
+  }
+  outEl.innerHTML=`<div class="note" style="color:var(--warn)">${esc(resp.reason||"AI недоступен")}</div>`;
+  return null;
+}
+
+function lnrRender(){
+  const box=$("lnrBox"); if(!box) return;
+  const it=WD.lnrItem || LNRS[WD.idx%LNRS.length] || LNRS[0];
+  const audioArr = it.audio || [];
+  const sp = it.speaker || {name:"Liam Carter",role:"Campus Coordinator",accent:"Canada · Native",initials:"LC",hue:"#10B981"};
+  box.innerHTML=`
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="row"><select id="lnrpick" style="width:auto;max-width:250px">${WD.locked?"":LNRS.map((x,i)=>`<option value="${i}" ${i===(WD.idx%LNRS.length)?"selected":""}>№${i+1} · ${esc(x.src)}</option>`).join("")}</select>${WD.locked?"":`<button class="sm ghost" id="lnrRand">🎲 Случайный</button>`}</div>
+      <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer"><input type="checkbox" id="lnrBlind" style="width:auto"><span>Скрыть текст (режим экзамена)</span></label>
+    </div>
+    ${studioCardHtml(sp, "lnrStudio", it.scenario)}
+    ${it.lines.map((l,i)=>`<div class="audio">
+      <div class="audio-top"><div class="tx lnr-tx" data-lnrtx="${i}"><b>${i+1}.</b> ${esc(l)}</div></div>
+      <div class="audio-controls">
+        <button class="sm ghost" data-say="${i}">▶︎ Слушать носителя</button>
+        ${recBox("lnr"+i)}
+        <button class="sm ghost" data-lnrai="${i}">🤖 Оценить (AI)</button>
+      </div>
+      <div id="lnrAiOut${i}"></div>
+    </div>`).join("")}
+    <div class="row" style="justify-content:space-between;margin-top:12px">
+      <span class="sub" id="lnrOk">Запиши реплики и нажми оценку</span>
+      <button class="sm" id="lnrSave">Оценить и сохранить весь сет</button>
+    </div>`;
+
+  const blind=$("lnrBlind");
+  if(blind) blind.onchange=()=>{
+    box.querySelectorAll(".lnr-tx").forEach(el=>{ el.style.filter = blind.checked ? "blur(6px)" : "none"; });
+  };
+  box.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{
+    const idx=+b.dataset.say;
+    playNativeAudio(audioArr[idx], it.lines[idx], sp.voice, "lnrStudio", b);
+  });
+  box.querySelectorAll("[data-lnrai]").forEach(b=>b.onclick=()=>{
+    const idx=+b.dataset.lnrai;
+    evaluateOneSpeaking("lnr", "lnr"+idx, {scenario:it.scenario, target_text:it.lines[idx]}, $("lnrAiOut"+idx));
+  });
+  wireRec(box, 0);
+  const lp=$("lnrpick"); if(lp) lp.onchange=e=>{ WD.idx=+e.target.value; lnrRender(); }; const lr=$("lnrRand"); if(lr) lr.onclick=()=>{ WD.idx=Math.floor(Math.random()*LNRS.length); lnrRender(); };
+  $("lnrSave").onclick=async()=>{
+    const ok=$("lnrOk"); if(ok) ok.textContent="Оцениваю все записанные реплики…";
+    const sc=[];
+    for(let i=0;i<it.lines.length;i++){
+      if(REC_BLOBS["lnr"+i] || REC_TXT["lnr"+i]){
+        const v=await evaluateOneSpeaking("lnr","lnr"+i,{scenario:it.scenario,target_text:it.lines[i]},$("lnrAiOut"+i));
+        sc.push(Number.isFinite(v)?v:0);
+      } else {
+        sc.push(0);
+      }
+    }
+    const total=sc.reduce((a,b)=>a+b,0);
+    const band=ETS_CHECK.lnrBand(total);
+    S.lnr.push({id:it.id,scores:sc,total:total,band:band,auto:true,ts:Date.now()});
+    const rec=dayRec(); rec.lnr=true; rec.lnrScores=sc; save();
+    WD.lastScore=total;
+    if(ok) ok.textContent=`Сохранено: ${total} / 35 · Band ${band.toFixed(1)}`;
+    if(WD.onSave){ const f=WD.onSave; WD.onSave=null; setTimeout(f,600); }
+  };
+}
+
+function tiRender(){
+  const box=$("tiBox"); if(!box) return;
+  const it=WD.tiItem || TIS[WD.idx2%TIS.length] || TIS[0];
+  const audioArr = it.audio || [];
+  const sp = it.speaker || {name:"Dr. Rachel Lin",role:"Research Interviewer",accent:"US · Academic",initials:"RL",hue:"#FFD000"};
+  box.innerHTML=`
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="row"><select id="tipick" style="width:auto;max-width:250px">${WD.locked?"":TIS.map((x,i)=>`<option value="${i}" ${i===(WD.idx2%TIS.length)?"selected":""}>№${i+1} · ${esc(x.src)}</option>`).join("")}</select>${WD.locked?"":`<button class="sm ghost" id="tiRand">🎲 Случайный</button>`}</div>
+      <span class="timer ok" id="titimer">45 с</span>
+    </div>
+    ${studioCardHtml(sp, "tiStudio", it.scenario)}
+    ${it.questions.map((q,i)=>`<div class="audio">
+      <div class="audio-top"><div class="tx"><b>Вопрос ${i+1}.</b> ${esc(q)}</div></div>
+      <div class="audio-controls">
+        <button class="sm ghost" data-tisay="${i}">▶︎ Слушать интервьюера</button>
+        ${recBox("ti"+i)}
+        <button class="sm ghost" data-tiai="${i}">🤖 Оценить ответ (AI)</button>
+      </div>
+      <div id="tiAiOut${i}"></div>
+    </div>`).join("")}
+    <div class="row" style="justify-content:space-between;margin-top:12px">
+      <span class="sub" id="tiOk">При старте записи включается таймер 45 сек</span>
+      <button class="sm" id="tiSave">Оценить и сохранить интервью</button>
+    </div>`;
+
+  box.querySelectorAll("[data-tisay]").forEach(b=>b.onclick=()=>{
+    const idx=+b.dataset.tisay;
+    playNativeAudio(audioArr[idx], it.questions[idx], sp.voice, "tiStudio", b);
+  });
+  box.querySelectorAll("[data-tiai]").forEach(b=>b.onclick=()=>{
+    const idx=+b.dataset.tiai;
+    evaluateOneSpeaking("ti", "ti"+idx, {scenario:it.scenario, question:it.questions[idx]}, $("tiAiOut"+idx));
+  });
+  wireRec(box, 45);
+  const tp=$("tipick"); if(tp) tp.onchange=e=>{ WD.idx2=+e.target.value; tiRender(); }; const tr=$("tiRand"); if(tr) tr.onclick=()=>{ WD.idx2=Math.floor(Math.random()*TIS.length); tiRender(); };
+  $("tiSave").onclick=async()=>{
+    const ok=$("tiOk"); if(ok) ok.textContent="Оцениваю ответы интервью…";
+    const sc=[];
+    for(let i=0;i<it.questions.length;i++){
+      if(REC_BLOBS["ti"+i] || REC_TXT["ti"+i]){
+        const v=await evaluateOneSpeaking("ti","ti"+i,{scenario:it.scenario,question:it.questions[i]},$("tiAiOut"+i));
+        sc.push(Number.isFinite(v)?v:0);
+      } else {
+        sc.push(0);
+      }
+    }
+    const total=sc.reduce((a,b)=>a+b,0);
+    const band=ETS_CHECK.tiBand(total);
+    S.ti.push({id:it.id,scores:sc,total:total,band:band,auto:true,ts:Date.now()});
+    const rec=dayRec(); rec.ti=true; save();
+    WD.lastScore=total;
+    if(ok) ok.textContent=`Сохранено: ${total} / 20 · Band ${band.toFixed(1)}`;
+    if(WD.onSave){ const f=WD.onSave; WD.onSave=null; setTimeout(f,600); }
+  };
+}
+
+/* ---------- Калибровка ---------- */
+function viewCalib(){
+  const c=S.calib[S.calib.length-1];
+  return `<div class="card">
+    <h2>Внешние замеры TOEFL</h2>
+    <p class="note">Перенеси четыре секционных результата из одного пробника или отчёта ETS. Оценки упражнений остаются отдельно.</p>
+    <div><label for="cSource">Источник результата</label><input id="cSource" placeholder="Например, Magoosh Test 2 или ETS score report"></div>
+    <div class="grid g3">
+      <div><label>Дата теста</label><input type="date" id="cDate" value="${c?c.date:today()}"></div>
+      <div><label>Reading (1–6)</label><input type="number" id="cR" step="0.5" min="1" max="6" value="${c&&c.R!=null?c.R:""}"></div>
+      <div><label>Listening (1–6)</label><input type="number" id="cL" step="0.5" min="1" max="6" value="${c&&c.L!=null?c.L:""}"></div>
+      <div><label>Writing (1–6)</label><input type="number" id="cW" step="0.5" min="1" max="6" value="${c&&c.W!=null?c.W:""}"></div>
+      <div><label>Speaking (1–6)</label><input type="number" id="cS" step="0.5" min="1" max="6" value="${c&&c.S!=null?c.S:""}"></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button id="cSave">Сохранить замер</button>
+      <span class="note" id="cStatus"></span></div>
+  </div>`;
+}
+
+/* ---------- Аналитика ---------- */
+function viewAnalytics(){
+  const b=currentBands();
+  const st=tagStats();
+  const tags=Object.keys(st);
+  const days={};
+  S.bas.forEach(r=>{ const d=new Date(r.ts).toISOString().slice(0,10); days[d]=(days[d]||0)+(r.ok?1:0); });
+  const dkeys=Object.keys(days).sort();
+  const maxn=Math.max(1, ...dkeys.map(k=>S.bas.filter(r=>new Date(r.ts).toISOString().slice(0,10)===k).length));
+  const W=520,H=170,pl=26,pb=22,pt=10,pr=8;
+  const xs=dkeys.map((k,i)=> pl + (dkeys.length===1?0:i*(W-pl-pr)/(dkeys.length-1)));
+  const ys=n=> pt + (1-n/maxn)*(H-pt-pb);
+  let svg="";
+  for(let i=0;i<=maxn;i++){ const y=ys(i); svg+=`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="var(--line)"/><text x="${pl-5}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--mut)">${i}</text>`; }
+  let path="";
+  dkeys.forEach((k,i)=>{ path += (i?"L":"M")+xs[i]+","+ys(days[k]); });
+  svg += `<path d="${path}" fill="none" stroke="var(--w)" stroke-width="2.5"/>`;
+  dkeys.forEach((k,i)=>{ svg+=`<circle cx="${xs[i]}" cy="${ys(days[k])}" r="3" fill="var(--w)"><title>${fmtDate(k)}: ${days[k]} верно</title></circle>`+
+    `<text x="${xs[i]}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--mut)">${fmtDate(k)}</text>`; });
+  return `<div class="grid g2">
+    <div class="card"><h2>Баллы по секциям</h2>${bandPanel()}
+      <hr class="sep"><div class="kv"><span>Общий (среднее 4 секций)</span><span><b>${overallOf(b)==null?"—":String(overallOf(b)).replace(".0","")}</b></span></div>
+      <div class="note">Среднее четырёх секций последнего внесённого замера, округлённое до 0,5.</div></div>
+    <div class="card"><h2>Build a Sentence: ошибки по типам конструкций</h2>
+      ${tags.length?`<div class="heat">${tags.map(t=>{ const x=st[t]; const pct=Math.round(x.err/x.n*100);
+        const col = pct>=50?"var(--bad)":(pct>=25?"var(--warn)":"var(--ok)");
+        return `<div class="heatrow"><span>${esc(t)}</span><span class="sub">${x.err} из ${x.n}</span>
+          <span class="bar"><i style="width:${pct}%;background:${col}"></i></span></div>`; }).join("")}</div>
+        <div class="note" style="margin-top:10px">Адаптивная подборка в «Сегодня» сперва даёт пункты с этими типами — это и есть адаптация подготовки.</div>`
+      :`<p class="note">Пока нет данных. Сделай 10 Build a Sentence.</p>`}</div>
+  </div>
+  <div class="card"><h2>Последние упражнения</h2>
+    ${[
+      ["Email",S.email,"band",6],["Academic Discussion",S.disc,"band",6],
+      ["Listen and Repeat",S.lnr,"total",35],["Take an Interview",S.ti,"total",20]
+    ].map(([label,entries,key,max])=>{
+      const last=entries.at(-1);
+      return `<div class="kv"><span>${label}</span><b>${last && Number.isFinite(last[key])?last[key]+" / "+max:"—"}</b></div>`;
+    }).join("")}
+    <p class="note">Writing и Speaking оценены автоматически по правилам приложения — это не официальные баллы ETS. Для прогресса по TOEFL используй вкладку «Замеры».</p>
+  </div>
+  <div class="card"><h2>Владение темами (Метро · адаптивная статистика)</h2>
+    <div class="sub" style="margin-bottom:6px">Слабые темы наверху — кликай ▶︎ чтобы отработать, или → чтобы открыть правило в Грамматике.</div>
+    ${renderMasteryBoard(8)}
+  </div>
+  <div class="card"><h2>Динамика верных ответов Build a Sentence по дням</h2>
+    ${dkeys.length>1?`<svg viewBox="0 0 ${W} ${H}">${svg}</svg><div class="legend"><span><i style="background:var(--w)"></i>верных ответов в день</span></div>`
+      :`<p class="note">Нужно минимум два дня с замерами.</p>`}
+    <div class="row" style="margin-top:12px"><button class="sm ghost" id="expAll">Экспорт всех данных (JSON)</button></div>
+  </div>`;
+}
+
+/* ---------- Теория ---------- */
+const THEORY = [
+ ["Build a Sentence","10 пунктов, 50 % Writing","Слова даны блоками, порядок твой. Главная ловушка — косвенный вопрос: Do you know if/whether + прямой порядок слов. Ещё: who/which/that в придаточном, will без to, пассив be + ed."],
+ ["Write an Email","7 минут, 5 raw-баллов","Три пункта из задания — все три обязательны. Структура: адресат → цель → 3 пункта с конкретикой → просьба с датой → вежливое закрытие. 110–140 слов. Не переписывай."],
+ ["Academic Discussion","10 минут, 5 raw-баллов","Тезис → пример → связь с мнением другого → вывод. Нужна НОВАЯ мысль, а не согласие и не пересказ. 100–150 слов."],
+ ["Listen and Repeat","7 реплик, 35 raw-баллов Speaking","Услышал → повторил вслух. Точность важнее скорости: 4 из 5 = одно-два пропущенных слова. Держи окончания -s/-ed и не теряй конец фразы."],
+ ["Take an Interview","4 ответа по 45 секунд","Без подготовки. Тезис в первые 5 секунд, потом причина, потом конкретный пример. Не молчать: тишина = 0."],
+ ["Read in Daily Life","часть Reading","Практика поиска конкретной детали в письмах и объявлениях. Не перечитывай всё."],
+ ["Complete the Words","часть Reading","Ритм и формула: восстанови слово по форме и звучанию. Тренируется на автомате после 20–30 пунктов."],
+ ["Read an Academic Passage","часть Reading","Вопросы сначала, потом текст. Ищи опору в тексте на «why/imply/purpose»."],
+ ["Listen and Choose a Response","самый лёгкий тип Speaking","Обычная бытовая реакция. Слушай, кто говорит и чего хочет."],
+ ["Listen to an Announcement","самый сложный тип Listening","Сигналы: but, actually, in fact, the point is. Отметь главное раньше деталей."],
+ ["Listen to a Conversation","часть Listening","Следи за сменой темы и за тем, кто что предлагает."],
+ ["Listen to an Academic Talk","часть Listening","Лекция: следи за структурой (пример, гипотеза, вывод)."]
+];
+const FORUM = [
+ ["Главная находка сообщества","На форумах (r/ToeflAdvice, r/Toefl) повторяется одно: Build a Sentence решает Writing, и 70–80 % ошибок там — это косвенные вопросы с wh- и if-/whether-клаузами. Наш трекер ставит именно эти типы первыми в адаптивной подборке."],
+ ["Про оценки","Форумные «калькуляторы» (raw/20×6) — народная арифметика, а не официальная шкала ETS. Официально ETS не публикует перевод сырых баллов нового формата в полосы. Поэтому: 19–20.12 — пробник, его результат можно записать отдельно."],
+ ["Про тайминг","Главная жалоба — Reading «не успел», потому что роутер съедает время. Стратегия из сообщества: сначала роутер под жёстким потолком, потом — до модуля. Чинится тренировкой за 2 недели."],
+ ["Про речь","Listen and Repeat: 8–12 секунд на реплику, точность важнее скорости; если потерял конец фразы — продолжай, полное предложение с одной ошибкой всё равно может получить 4."],
+ ["Про формат","Официальные PDF ETS — самые честные бесплатные материалы: они калиброваны, с ключами и объяснениями. Банки от третьих лиц (Magoosh и подобные) дают собственные AI-оценки, которые не совпадают с ETS и потому не годятся для калибровки."],
+ ["Про нагрузку","Рекомендация из сообщества: 60–75 % времени — на timed practice, 25–40 % — на разбор и стратегию. То есть сначала решаем, потом разбираем."]
+];
+function viewTheory(){
+  const pb = window.ETS_LIBRARY && ETS_LIBRARY.band6_playbook;
+  const res26 = window.ETS_LIBRARY && ETS_LIBRARY.resources_2026 || [];
+  const pbHtml = pb ? `<div class="card">
+    <h2>${esc(pb.title)}</h2>
+    <div class="qbox-gold" style="margin-bottom:12px"><b>Математика округления ETS 2026:</b> ${esc(pb.math)}</div>
+    <div class="grid g3" style="margin-bottom:14px">${pb.pillars.map(([t,d])=>`<div class="qbox" style="margin:0"><b style="color:var(--gold)">${esc(t)}</b><div class="note" style="margin-top:6px;color:var(--ink)">${esc(d)}</div></div>`).join("")}</div>
+    <details class="qbox"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">Сравнение: Write an Email — Band 3.0 vs Band 6.0</summary>
+      <div class="note" style="margin:8px 0"><b>Задание:</b> ${esc(pb.comparison_email.scenario)}</div>
+      <div class="grid g2">
+        <div class="res bad" style="margin:0"><b>Band 3.0 (слабо)</b><pre style="white-space:pre-wrap;font-family:'Inter',sans-serif;margin:8px 0">${esc(pb.comparison_email.band3)}</pre><div class="note">${esc(pb.comparison_email.band3_why)}</div></div>
+        <div class="res ok" style="margin:0"><b>Band 6.0 (идеал ETS)</b><pre style="white-space:pre-wrap;font-family:'Inter',sans-serif;margin:8px 0">${esc(pb.comparison_email.band6)}</pre><div class="note">${esc(pb.comparison_email.band6_why)}</div></div>
+      </div>
+    </details>
+    <details class="qbox"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">Сравнение: Academic Discussion — Band 3.0 vs Band 6.0</summary>
+      <div class="note" style="margin:8px 0"><b>Задание:</b> ${esc(pb.comparison_disc.scenario)}</div>
+      <div class="grid g2">
+        <div class="res bad" style="margin:0"><b>Band 3.0 (слабо)</b><pre style="white-space:pre-wrap;font-family:'Inter',sans-serif;margin:8px 0">${esc(pb.comparison_disc.band3)}</pre><div class="note">${esc(pb.comparison_disc.band3_why)}</div></div>
+        <div class="res ok" style="margin:0"><b>Band 6.0 (идеал ETS)</b><pre style="white-space:pre-wrap;font-family:'Inter',sans-serif;margin:8px 0">${esc(pb.comparison_disc.band6)}</pre><div class="note">${esc(pb.comparison_disc.band6_why)}</div></div>
+      </div>
+    </details>
+  </div>` : "";
+  const resHtml = res26.length ? `<div class="card"><h2>Актуальные официальные и бесплатные ресурсы TOEFL 2026</h2>
+    ${res26.map(([name,url,desc])=>`<div class="kv"><div><a href="${esc(url)}" target="_blank" style="font-weight:700">${esc(name)} ↗</a><div class="sub">${esc(desc)}</div></div></div>`).join("")}
+  </div>` : "";
+  return pbHtml + resHtml + `<div class="card"><h2>12 типов заданий — что спрашивают и как бьётся</h2>
+    <div class="grid g2">${THEORY.map(t=>`<div class="qbox"><div class="t" style="font-weight:700">${t[0]}</div>
+      <div class="sub" style="margin:2px 0 6px">${t[1]}</div><div class="note">${t[2]}</div></div>`).join("")}</div></div>
+  <div class="card"><h2>Свежий разбор форумов TOEFL 2026 (r/ToeflAdvice · r/TOEFL)</h2>
+    ${(window.ETS_LIBRARY&&ETS_LIBRARY.forum_intel||[]).map(f=>`<div class="qbox" style="margin-bottom:10px">
+      <div class="row" style="justify-content:space-between;margin-bottom:4px"><b style="color:var(--gold)">${esc(f.title)}</b><span class="pill p-acc">${esc(f.sec)}</span></div>
+      <div class="note" style="color:var(--ink)">${esc(f.body)}</div>
+    </div>`).join("")}</div>
+  <div class="card"><h2>Дополнительные заметки сообщества</h2>
+    ${FORUM.map(f=>`<div style="margin-bottom:12px"><b>${f[0]}.</b> <span>${f[1]}</span></div>`).join("")}</div>
+  <div class="card"><h2>Как ETS оценивает Writing и Speaking</h2>
+    <div class="note">Writing (AI, 4 оси): механика (грамматика, пунктуация, структура предложений) · язык (диапазон и разнообразие слов) · развитие темы (конкретные примеры, поддержка позиции) · связность (порядок, переходы). Social conventions — отдельно для Email.
+    Speaking: Listen and Repeat — точность повторения + беглость + язык + организация; Take an Interview — беглость, разборчивость, язык, организация. Ошибка в 1–2 словах при полном предложении обычно не роняет балл ниже 4.</div></div>`;
+}
+
+/* ---------- вкладка «Тесты» (полный прогон официального теста) ---------- */
+let RUN = null;
+
+function viewTestList(){
+  const off = D.tests.filter(t=>t.official);
+  const rows = off.map(t=>{
+    const mail=t.email, disc=t.discussion, lnr=t.lnr, ti=t.ti;
+    return `<div class="task"><div style="flex:1">
+      <div class="t">${esc(t.label)}</div>
+      <div class="d">Build a Sentence ${t.bas.length} · Write an Email · Academic Discussion · Listen and Repeat ${lnr.lines.length} · Take an Interview ${ti.questions.length}</div>
+      <div class="d">Письмо: «${esc(mail.subject)}» · Дискуссия: ${esc(String(disc.question).slice(0,72))}…</div>
+    </div>
+    <div class="row">
+      <button class="sm" data-run="${t.id}">Пройти Writing + Speaking</button>
+      <a class="chip" href="${esc(t.url)}" target="_blank">PDF на ets.org</a>
+      ${t.pdf?`<a class="chip" href="${esc(t.pdf)}" target="_blank">локальный PDF</a>`:""}
+    </div></div>`;
+  }).join("");
+  return `<div class="card">
+    <h2>Семь официальных тестов ETS — новый формат</h2>
+    <div class="note" style="margin-bottom:12px">
+      Каждый тест — настоящий тест ETS в формате 2026: Writing (Build a Sentence + Write an Email +
+      Academic Discussion) и Speaking (Listen and Repeat + Take an Interview).
+      Здесь ты проходишь Writing и Speaking с настоящими таймерами и автопроверкой.
+      Reading и Listening проходятся по PDF ETS — там тексты и аудио (ссылки справа), их в приложение
+      не переносим намеренно.
+    </div>
+    <div class="planlist">${rows}</div>
+    <hr class="sep">
+    <div class="note">Все 7 тестов разобраны программно: <b>70</b> пунктов Build a Sentence с ключами,
+    7 писем, 7 дискуссий, 7 наборов Listen and Repeat, 7 наборов Take an Interview.
+    Пункты не повторяются: адаптивная подборка сначала даёт то, что ты ещё не решал, и не выдаёт
+    свежие пункты дважды подряд.</div>
+  </div>`;
+}
+
+function viewTests(){
+  if(!RUN) return viewTestList();
+  const t = D.tests.find(x=>x.id===RUN.tid);
+  const steps = [["bas","Build a Sentence"],["email","Write an Email"],["disc","Academic Discussion"],
+                 ["lnr","Listen and Repeat"],["ti","Take an Interview"]];
+  const si = steps.findIndex(s=>s[0]===RUN.phase);
+  const head = `<div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><h2 style="margin:0">${esc(t.label)}</h2>
+        <div class="sub">Официальный тест ETS · Writing + Speaking · один пункт за раз, как в тесте</div></div>
+      <div class="row">${steps.map((s,i)=>`<span class="chip ${i===si?"on":""}">${i+1}. ${s[1]}</span>`).join("")}</div>
+    </div>
+    <div class="note" style="margin-top:10px">Reading и Listening этого теста — в PDF ETS:
+      <a href="${esc(t.url)}" target="_blank">открыть на ets.org</a>${t.pdf?` · <a href="${esc(t.pdf)}" target="_blank">локальная копия</a>`:""}.
+      Тайминги роутера и запись голоса в PDF не работают — поэтому Writing и Speaking идут здесь.</div>
+  </div>`;
+  if(RUN.phase==="bas"){
+    BAS.onDone=(res)=>{
+      RUN.basOk=res.filter(r=>r.ok).length;
+      RUN.basSec=Math.round(res.reduce((a,b)=>a+(b.sec||0),0)/(res.length||1));
+      nextPhase("email");
+    };
+    return head + `<div class="card"><div id="basBody"></div></div>`;
+  }
+  if(RUN.phase==="email"||RUN.phase==="disc"){
+    const raw = RUN.phase==="email" ? t.email : t.discussion;
+    const it = Object.assign({id:t.id+"-"+RUN.phase, src:t.label, official:true}, raw);
+    WD.tab=RUN.phase; WD.item=it; WD.locked=true; WD.text=""; WD.t0=RUN.t0;
+    WD.onSave=()=>{ if(RUN.phase==="email"){ RUN.email=WD.lastScore; nextPhase("disc"); }
+                    else { RUN.disc=WD.lastScore; nextPhase("lnr"); } };
+    return head + viewWrite(RUN.phase);
+  }
+  if(RUN.phase==="lnr"){
+    WD.locked=true; WD.lnrItem=t.lnr; WD.t0=RUN.t0;
+    WD.onSave=()=>{ RUN.lnr=WD.lastScore; nextPhase("ti"); };
+    return head + `<div class="card"><h2>Listen and Repeat</h2><div id="lnrBox"></div></div>`;
+  }
+  if(RUN.phase==="ti"){
+    WD.locked=true; WD.tiItem=t.ti; WD.t0=RUN.t0;
+    WD.onSave=()=>{ RUN.ti=WD.lastScore; nextPhase("done"); };
+    return head + `<div class="card"><h2>Take an Interview</h2><div id="tiBox"></div></div>`;
+  }
+  return head + viewRunSummary(t);
+}
+
+function viewRunSummary(t){
+  
+  const row=(a,b)=>`<div class="kv"><span>${a}</span><span><b>${b}</b></span></div>`;
+  return `<div class="card">
+    <h2>Итоги: ${esc(t.label)}</h2>
+    <div class="grid g2">
+      <div class="qbox"><div class="t" style="font-weight:700;margin-bottom:6px">Writing</div>
+        ${row("Build a Sentence", RUN.basOk+" / 10")}
+        ${row("Write an Email", (RUN.email!=null&&RUN.email!==""?Number(RUN.email).toFixed(1)+" / 6":"—"))}
+        ${row("Academic Discussion", (RUN.disc!=null&&RUN.disc!==""?Number(RUN.disc).toFixed(1)+" / 6":"—"))}
+        ${row("Оценка Writing", ETS_CHECK.writingBand(RUN.basOk,RUN.email,RUN.disc).toFixed(1)+" / 6")}
+        </div>
+      <div class="qbox"><div class="t" style="font-weight:700;margin-bottom:6px">Speaking</div>
+        ${row("Listen and Repeat", RUN.lnr+" / 35")}
+        ${row("Take an Interview", RUN.ti+" / 20")}
+        ${row("Оценка Speaking", ETS_CHECK.speakingBand(RUN.lnr,RUN.ti).toFixed(1)+" / 6")}
+        </div>
+    </div>
+    <div class="note" style="margin-top:12px">Среднее время на пункт Build a Sentence: ${RUN.basSec} с (потолок 45).
+      Письмо и речь оценены приложением по объективным проверкам: структура, грамматика, покрытие пунктов, запись речи. Это оценка по правилам, а не официальный балл ETS — настоящую полосу ставит только ETS.</div>
+    <div class="row" style="margin-top:12px">
+      <button class="sm" id="runAgain">Пройти этот тест ещё раз</button>
+      <button class="sm ghost" id="runBack">К списку тестов</button>
+      <button class="sm ghost" id="runAnal">Открыть аналитику</button>
+    </div></div>`;
+}
+
+function startTest(tid){
+  const t=D.tests.find(x=>x.id===tid);
+  if(!t) return;
+  RUN={tid:tid, phase:"bas", basOk:0, basSec:0, email:0, disc:0, lnr:0, ti:0, t0:Date.now()};
+  WD.locked=true; WD.item=null; WD.lnrItem=null; WD.tiItem=null; WD.text=""; WD.t0=RUN.t0; WD.onSave=null;
+  BAS.set=t.bas.slice(); BAS.idx=0; BAS.slots=[]; BAS.used=[]; BAS.t0=0; BAS.results=[];
+  TAB="tests"; render();
+}
+function nextPhase(p){ RUN.phase=p; RUN.t0=Date.now(); WD.t0=RUN.t0; render(); }
+function wireTests(){
+  if(!RUN){
+    document.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>startTest(b.dataset.run));
+    return;
+  }
+  const t=D.tests.find(x=>x.id===RUN.tid);
+  if(RUN.phase==="bas") basRender();
+  else if(RUN.phase==="email"||RUN.phase==="disc") wireWrite();
+  else if(RUN.phase==="lnr") lnrRender();
+  else if(RUN.phase==="ti") tiRender();
+  else {
+    const a=$("runAgain"); if(a) a.onclick=()=>startTest(RUN.tid);
+    const b=$("runBack"); if(b) b.onclick=()=>{ RUN=null; WD.locked=false; render(); };
+    const c=$("runAnal"); if(c) c.onclick=()=>{ TAB="analytics"; render(); };
+  }
+}
+
+/* ---------- сборка ---------- */
+function render(){
+  clearTimeout(WD.timer);
+  Object.keys(REC).forEach(recStop);
+  renderTabs(); topbar();
+  const v=$("view");
+  const gbar = guidedBannerHtml();
+  if(TAB==="today") v.innerHTML=viewToday();
+  else if(TAB==="metro"){ v.innerHTML=viewMetro(); wireMetro(); }
+  else if(TAB==="tests"){ v.innerHTML=viewTests(); wireTests(); }
+  else if(TAB==="bas"){ v.innerHTML=viewBas(); basRender(); }
+  else if(TAB==="email"||TAB==="disc"){ WD.tab=TAB; WD.item=null; WD.locked=false; WD.onSave=null; WD.drafts=WD.drafts||{}; const state=writingDraft(TAB); WD.idx=state.idx; WD.text=state.draft.text; WD.t0=state.draft.t0; WD.noHints=!!(WD.drafts[TAB]&&WD.drafts[TAB].noHints); v.innerHTML=viewWrite(TAB); wireWrite(); }
+  else if(TAB==="speaking"){ WD.locked=false; WD.onSave=null; WD.lnrItem=null; WD.tiItem=null; v.innerHTML=viewSpeaking(); lnrRender(); tiRender(); }
+  else if(TAB==="calib"){ v.innerHTML=viewCalib(); wireCalib(); }
+  else if(TAB==="analytics"){ v.innerHTML=viewAnalytics(); wireAnalytics(); }
+  else if(TAB==="course"){ v.innerHTML=ETS_COURSE.viewCourse(); ETS_COURSE.wireCourse(t=>{ TAB=t; render(); window.scrollTo(0,0); }, render); }
+  else if(TAB==="walk"){ v.innerHTML=ETS_STUDIOS.viewWalk(); ETS_STUDIOS.wireWalk(render); }
+  else if(TAB==="listening"){ v.innerHTML=ETS_STUDIOS.viewListening(); ETS_STUDIOS.wireListening(render); }
+  else if(TAB==="reading"){ v.innerHTML=ETS_STUDIOS.viewReading(); ETS_STUDIOS.wireReading(render); }
+  else if(TAB==="grammar"){ v.innerHTML=ETS_STUDIOS.viewGrammar(); ETS_STUDIOS.wireGrammar(render); }
+  else if(TAB==="phrases"){ v.innerHTML=ETS_STUDIOS.viewPhrases(); ETS_STUDIOS.wirePhrases(render); }
+  else if(TAB==="theory") v.innerHTML=viewTheory();
+  v.querySelectorAll("[data-email]").forEach(button=>button.onclick=()=>{
+    const index=EMAILS.findIndex(item=>item.id===button.dataset.email);
+    if(index>=0) selectWritingTask("email",index);
+  });
+  // обработчики «Сегодня»
+  v.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ TAB=b.dataset.go; render(); });
+  if(gbar && TAB!=="today"){ v.insertAdjacentHTML("afterbegin", gbar); }
+  const gNext=$("guidedDoneNext");
+  if(gNext) gNext.onclick=()=>{
+    const k=gNext.dataset.csk;
+    if(k && window.ETS_COURSE) ETS_COURSE.markStepDone(k);
+    TAB="today"; render(); window.scrollTo(0,0);
+  };
+  const gBack=$("guidedBackToday");
+  if(gBack) gBack.onclick=()=>{ TAB="today"; render(); window.scrollTo(0,0); };
+  const sgs=$("startGuidedStep");
+  if(sgs) sgs.onclick=()=>{
+    GUIDED_ACTIVE=true;
+    const stype=sgs.dataset.steptype, sunit=sgs.dataset.stepunit, stab=sgs.dataset.tab||"course";
+    if(stype==="diag" && window.ETS_COURSE){ ETS_COURSE.openDiagnostic(); TAB="course"; render(); window.scrollTo(0,0); return; }
+    if(stype==="retention" && window.ETS_COURSE){ ETS_COURSE.openRetention(); TAB="course"; render(); window.scrollTo(0,0); return; }
+    if(stype==="unit" && sunit && window.ETS_COURSE){ ETS_COURSE.openUnitLesson(sunit); TAB="course"; render(); window.scrollTo(0,0); return; }
+    TAB=stab; render(); window.scrollTo(0,0);
+  };
+  v.querySelectorAll("[data-today-unit]").forEach(b=>b.onclick=()=>{
+    if(window.ETS_COURSE){ ETS_COURSE.openUnitLesson(b.dataset.todayUnit); TAB="course"; render(); window.scrollTo(0,0); }
+  });
+  const rts=$("resetTodaySteps");
+  if(rts) rts.onclick=()=>{ S.days[today()]={}; save(); render(); };
+  const rme=$("randMixEmail");
+  if(rme) rme.onclick=()=>{ WD.cat="ALL"; selectWritingTask("email", Math.floor(Math.random()*EMAILS.length)); };
+  const rmd=$("randMixDisc");
+  if(rmd) rmd.onclick=()=>{ WD.cat="ALL"; selectWritingTask("disc", Math.floor(Math.random()*DISCS.length)); };
+  const rms=$("randMixSpeak");
+  if(rms) rms.onclick=()=>{ WD.idx=Math.floor(Math.random()*LNRS.length); WD.idx2=Math.floor(Math.random()*TIS.length); TAB="speaking"; render(); window.scrollTo(0,0); };
+  const finishStep=$("finishTodayStep");
+  if(finishStep) finishStep.onclick=()=>{
+    if(window.ETS_COURSE) ETS_COURSE.markStepDone(finishStep.dataset.step);
+    dayRec()[finishStep.dataset.step]=true;
+    save();
+    render();
+    window.scrollTo(0,0);
+  };
+  const ed=$("exportDays"); if(ed) ed.onclick=exportAll;
+  const rs=$("resetAll");
+  if(rs) rs.onclick=()=>{
+    if(rs.dataset.arm!=="1"){
+      rs.dataset.arm="1";
+      rs.textContent="Нажми ещё раз, чтобы стереть всё (отменить — закрой вкладку)";
+      setTimeout(()=>{ if(rs.isConnected){ rs.dataset.arm="0"; rs.textContent="Сбросить все мои результаты (очистить localStorage)"; } }, 6000);
+      return;
+    }
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    S={bas:[],email:[],disc:[],lnr:[],ti:[],calib:[],days:{},metro:[]};
+    rs.dataset.arm="0"; rs.textContent="Сбросить все мои результаты (очистить localStorage)";
+    render();
+  };
+  const bs=$("basset"); if(bs) bs.onchange=e=>{ BAS.mode=e.target.value; basStart(); };
+  const bst=$("basStart"); if(bst) bst.onclick=basStart;
+}
+function writingDraft(tab){
+  WD.drafts=WD.drafts||{};
+  const state=WD.drafts[tab]||(WD.drafts[tab]={idx:0, items:{}});
+  state.items=state.items||{};
+  const draft=state.items[state.idx]||(state.items[state.idx]={text:"",t0:0});
+  return {idx:state.idx,draft};
+}
+function selectWritingTask(tab,index){
+  writingDraft(tab);
+  WD.drafts[tab].idx=index;
+  TAB=tab;
+  render();
+}
+function wireWrite(){
+  const ta=$("wtext"); if(!ta) return;
+  const upd=()=>{ const c=$("wcount"); if(c) c.textContent=wCount()+" слов"; };
+  const start=$("wstart"); if(start) start.onclick=()=>{ WD.t0=Date.now(); writingDraft(WD.tab).draft.t0=WD.t0; wTick(); ta.focus(); };
+  ta.oninput=()=>{ WD.text=ta.value; if(!WD.locked && WD.drafts){ const dr=writingDraft(WD.tab).draft; dr.text=ta.value; dr.t0=WD.t0; } skelUpdate(); upd(); };
+  upd();
+  wTick();
+  const wp=$("wpick"); if(wp) wp.onchange=e=>selectWritingTask(WD.tab,Number(e.target.value));
+  const wc=$("wcat"); if(wc) wc.onchange=e=>{
+    WD.cat=e.target.value;
+    const list=WD.tab==="email"?EMAILS:DISCS;
+    const first=list.findIndex(x=>WD.cat==="ALL"||(x.cat||(x.official?"Официальные ETS":"Базовые"))===WD.cat);
+    selectWritingTask(WD.tab, first>=0?first:0);
+  };
+  const wr=$("wrand"); if(wr) wr.onclick=()=>{
+    const list=WD.tab==="email"?EMAILS:DISCS;
+    const curCat=WD.cat||"ALL";
+    const pool=list.map((x,i)=>({x,i})).filter(o=>curCat==="ALL"||(o.x.cat||(o.x.official?"Официальные ETS":"Базовые"))===curCat);
+    if(pool.length){ const pick=pool[Math.floor(Math.random()*pool.length)]; selectWritingTask(WD.tab, pick.i); }
+  };
+  const wsk=$("wSkeleton"); if(wsk) wsk.onclick=skelInsert;
+  const whh=$("wHideHint"); if(whh) whh.onclick=()=>skelHide(true);
+  const wsh=$("wShowHint"); if(wsh) wsh.onclick=()=>skelHide(false);
+  skelRender();
+  const wi=$("wimprove"); if(wi) wi.onclick=()=>{ window.open("https://writeandimprove.com","_blank"); };
+  const ws=$("wsave"); if(ws) ws.onclick=async()=>{
+    const it = WD.item || (WD.tab==="email"?EMAILS:DISCS)[WD.idx];
+    const res=$("wres");
+    if(!WD.text.trim()){ res.innerHTML='<div class="res bad">Сначала напиши ответ.</div>'; return; }
+    ws.disabled=true;
+    res.innerHTML='<div class="res"><b style="color:var(--gold)">🤖 Нейросеть проверяет текст по алгоритмам ETS TOEFL iBT 2026…</b><div class="sub" style="margin-top:4px">Оцениваем смысл, раскрытие всех пунктов, логику, грамматику и естественность стиля.</div></div>';
+
+    const elapsed = WD.t0 ? Math.round((Date.now()-WD.t0)/1000) : 0;
+    const aiResp = await ETS_AI.gradeWriting(WD.tab, it, WD.text, elapsed);
+    ws.disabled=false;
+
+    let finalBand = 3.0, words = wCount(), errCount = 0;
+
+    if(aiResp.ai && aiResp.result){
+      const r = aiResp.result;
+      finalBand = Number(r.band)||3.5;
+      errCount = (r.errors||[]).length;
+      const ax = r.axes||{};
+      const axCard = (title, obj)=> obj ? `<div class="qbox" style="margin:0"><div class="kv"><span>${title}</span><b style="color:var(--gold)">${Number(obj.score||0).toFixed(1)} / 6</b></div><div class="note">${esc(obj.note||"")}</div></div>` : "";
+      res.innerHTML=`<div class="res ok">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <div>
+            <div class="big">${finalBand.toFixed(1)} <span style="font-size:16px;color:var(--mut)">/ 6.0 · raw ${r.raw_5!=null?r.raw_5:"—"}/5</span></div>
+            <div style="margin-top:4px">${esc(r.verdict||"")}</div>
+          </div>
+          <span class="pill p-acc">${esc(r.provider||"AI ETS Rater")}</span>
+        </div>
+        <div class="grid g2" style="margin-top:12px">
+          ${axCard("Раскрытие задания (Content)", ax.content)}
+          ${axCard("Логика и связность (Organization)", ax.organization)}
+          ${axCard("Грамматика (Language Use)", ax.grammar)}
+          ${axCard("Лексика и тон (Vocabulary)", ax.vocabulary)}
+        </div>
+        ${(r.bullet_check&&r.bullet_check.length)?`<div class="qbox" style="margin-top:12px"><b>Проверка пунктов по смыслу</b>
+          ${r.bullet_check.map(b=>`<div class="kv"><span>${b.status==="done"?"✓":(b.status==="partial"?"◐":"✗")} ${esc(b.requirement)}</span><span class="sub" style="text-align:right">${esc(b.note||"")}</span></div>`).join("")}
+        </div>`:""}
+        ${(r.errors&&r.errors.length)?`<div class="qbox" style="margin-top:12px"><b>Ошибки и исправления (${r.errors.length})</b>
+          ${r.errors.map(e=>`<div class="kv"><span style="max-width:52%"><span style="color:#F87171">«${esc(e.original)}»</span> → <b style="color:#34D399">«${esc(e.fix)}»</b></span><span class="sub" style="text-align:right">${esc(e.reason||"")}</span></div>`).join("")}
+        </div>`:`<div class="qbox" style="margin-top:12px;color:#34D399">Грубых грамматических ошибок не найдено.</div>`}
+        ${r.next_step?`<div class="qbox-gold" style="margin-top:12px"><b>Главный фокус на следующую попытку:</b> ${esc(r.next_step)}</div>`:""}
+        ${r.model_rewrite?`<details class="qbox" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">Показать твоё же письмо на уровне Band 5.5–6.0</summary><pre style="white-space:pre-wrap;font-family:'Inter',sans-serif;margin:10px 0 0;color:var(--ink);line-height:1.6">${esc(r.model_rewrite)}</pre></details>`:""}
+        <div class="row" style="margin-top:12px">
+          <button class="sm" id="axSave">Сохранить результат в журнал</button>
+          <span class="sub" id="axOk"></span>
+        </div>
+      </div>`;
+    } else {
+      // Офлайн-резерв + кнопка копирования промпта в Antigravity
+      const rep = ETS_CHECK.checkWriting(WD.text, it, WD.tab);
+      finalBand = rep.band; words = rep.words; errCount = rep.errors.length;
+      res.innerHTML=`<div class="res">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <b style="font-size:20px;color:var(--gold)">Офлайн-оценка: ${rep.band.toFixed(1)} / 6</b>
+          <span class="pill p-warn">Локальный резерв</span>
+        </div>
+        <div class="note" style="margin-bottom:10px;color:#FBBF24">${esc(aiResp.reason||"")}</div>
+        <div class="row" style="margin-bottom:12px">
+          <button class="sm" id="openAiFromRes">⚙ Подключить Gemini AI (20 сек)</button>
+          <button class="sm ghost" id="copyAntigravity">📋 Скопировать промпт на разбор в Antigravity</button>
+          <span class="sub" id="copyAgOk"></span>
+        </div>
+        <div class="kv"><span>Объём</span><b>${rep.words} слов · ${rep.sentences} предложений</b></div>
+        ${rep.errors.length?`<div class="qbox" style="margin-top:10px"><b>Базовые ошибки (${rep.errors.length})</b>${rep.errors.slice(0,10).map(e=>`<div class="kv"><span>${esc(e.msg)}${e.quote?" — «"+esc(e.quote)+"»":""}</span><b>${esc(e.fix)}</b></div>`).join("")}</div>`:""}
+        <div class="row" style="margin-top:12px">
+          <button class="sm" id="axSave">Сохранить результат</button>
+          <span class="sub" id="axOk"></span>
+        </div>
+      </div>`;
+      const oa=$("openAiFromRes"); if(oa) oa.onclick=openAiModal;
+      const ca=$("copyAntigravity"); if(ca) ca.onclick=()=>{
+        const p=ETS_AI.buildAntigravityPrompt(WD.tab, it, WD.text);
+        navigator.clipboard.writeText(p).then(()=>{ const o=$("copyAgOk"); if(o) o.textContent="Скопировано — вставь в чат Antigravity!"; });
+      };
+    }
+
+    const saveBtn=$("axSave");
+    if(saveBtn) saveBtn.onclick=()=>{
+      const rec=dayRec();
+      const entry={id:it.id, text:WD.text, band:finalBand, errors:errCount, words:words, auto:true, ai:!!aiResp.ai, ts:Date.now()};
+      if(WD.tab==="email"){ S.email.push(entry); rec.email=true; }
+      else { S.disc.push(entry); rec.disc=true; }
+      save(); WD.lastScore=finalBand;
+      const ok=$("axOk"); if(ok) ok.textContent=`Записано: ${finalBand.toFixed(1)} / 6 · ${words} слов`;
+      topbar();
+      if(WD.onSave){ const f=WD.onSave; WD.onSave=null; setTimeout(f,600); return; }
+      saveBtn.textContent="Сохранено ✓"; saveBtn.disabled=true;
+    };
+  };
+}
+function wireCalib(){
+  const s=$("cSave"); if(!s) return;
+  s.onclick=()=>{
+    const num=(id)=>{ const v=$(id).value; return v===""?null:parseFloat(v); };
+    const entry={date:$("cDate").value||today(), source:$("cSource").value.trim(), R:num("cR"), L:num("cL"), W:num("cW"), S:num("cS"), ts:Date.now()};
+    if(!entry.source || !["R","L","W","S"].every(k=>Number.isFinite(entry[k])&&entry[k]>=1&&entry[k]<=6&&Number.isInteger(entry[k]*2))){
+      $("cStatus").textContent="Укажи источник и все четыре оценки от 1 до 6 с шагом 0,5."; return;
+    }
+    S.calib.push(entry);
+    save(); render();
+  };
+}
+/* ---------- Метро: проверенный банк + адаптивное мастерство по темам + переход → в Грамматику ---------- */
+/* ФОРМАТ: [id, topic, question, CORRECT_ANSWER, WRONG_ANSWER, explanation] — card[3] ВСЕГДА правильный ответ! */
+const METRO = [
+  ["m01","Косвенный вопрос","Could you tell me ___?","when the workshop opens","when does the workshop open","После Could you tell me используем прямой порядок: подлежащее → глагол (без does)."],
+  ["m02","Косвенный вопрос","Do you know ___?","where the lab is","where is the lab","В косвенном вопросе всегда прямой порядок слов: where the lab is."],
+  ["m03","Косвенный вопрос","I was wondering ___ on Friday.","if the room is available","if is the room available","После if/whether идёт подлежащее, потом глагол: if the room is available."],
+  ["m04","Герундий / Инфинитив","The group agreed to ___ the results.","present","presenting","После agree to нужен чистый инфинитив (V1): agreed to present."],
+  ["m05","Герундий / Инфинитив","We are interested in ___ a new sensor.","testing","test","После предлога in всегда используется герундий (-ing): interested in testing."],
+  ["m06","Сравнения","The team completed the design ___ than planned.","earlier","early","Сравнение с than требует сравнительной степени: earlier than."],
+  ["m07","Словообразование","The data supports the researchers’ ___.","conclusion","conclude","После притяжательной формы researchers’ требуется существительное: conclusion."],
+  ["m08","Пассив","The prototype was ___ with a new camera.","equipped","equip","Пассивный залог: be + V3 → was equipped."],
+  ["m09","Регистр Email","Ты пишешь сотруднику лаборатории. Какая просьба точнее?","Could I use the lab on Thursday from 2 to 3 p.m.?","I want lab access sometime.","Конкретная дата и время позволяют адресату сразу подтвердить слот."],
+  ["m10","Регистр Email","Ты опоздаешь на встречу. Как лучше помочь адресату решить ситуацию?","I may be 15 minutes late. Would 2:15 work for you?","Sorry, something came up.","В деловом письме важно указать точную задержку и предложить новое время."],
+  ["m11","Регистр Email","Как вежливо запросить информацию о сроке?","Could you confirm the deadline for submitting the form?","When deadline submit the form?","Вежливая формула Could you confirm + noun + for + V-ing."],
+  ["m12","Дискуссия","Как лучше развить тезис о работе в группе?","In my robotics team, one student tested the camera while another adjusted the lighting.","Group work is helpful for many reasons, so it is helpful.","Конкретный пример из практики резко поднимает балл (вода не оценивается)."],
+  ["m13","Дискуссия","Однокурсник пишет, что проекты сложно оценивать. Как добавить свою мысль?","I see Leo’s point. Individual logs could show what each team member contributed.","Leo is wrong. I like group work.","Зрелая реакция признаёт аргумент оппонента и предлагает конкретное решение."],
+  ["m14","Чтение","The lab will reopen on Monday. Bookings made for Friday will be moved to Tuesday. На какой день перенесут запись с пятницы?","Tuesday","Monday","Monday — дата открытия лабы, а записи с пятницы переносятся на Tuesday."],
+  ["m15","Чтение","Students who already paid need only show their receipt. Everyone else must pay at the door. Что должен предъявить тот, кто уже заплатил?","A receipt","A new payment","'show their receipt' относится к тем, кто уже оплатил."],
+  ["m16","Чтение","The sensors remained accurate indoors, whereas wind reduced their accuracy outside. Что снизило точность?","Wind","Indoor lighting","Whereas вводит контраст: точность на улице снизил именно ветер (wind)."],
+  ["m17","Чтение","Submit a draft by Friday. The final version is due one week later. Что сдаётся в пятницу?","The draft","The final version","Пятничный дедлайн относится именно к черновику (the draft)."],
+  ["m18","Словообразование","The changes led to a ___ reduction in energy use.","significant","significantly","Перед существительным reduction нужно прилагательное significant."]
+];
+if(window.ETS_MEGA && ETS_MEGA.metro) ETS_MEGA.metro.forEach(m=>METRO.push(m));
+
+const TOPIC_TO_GRAMMAR = {
+  "Косвенный вопрос": "c-ind-wh",
+  "Порядок слов": "c-ind-wh",
+  "Времена": "t-pp",
+  "Условные": "c-cond",
+  "Герундий / Инфинитив": "c-ger",
+  "Предлоги": "c-ger",
+  "Пассив": "c-pass",
+  "Неисчисляемые": "c-art",
+  "Артикли": "c-art",
+  "Согласование": "c-sva",
+  "Словообразование": "c-sva",
+  "Форма слова": "c-sva",
+  "Сравнения": "c-con",
+  "Связки": "c-con",
+  "Регистр Email": "c-mod",
+  "Письмо": "c-mod",
+  "Дискуссия": "c-inv",
+  "Ловушка Listening": "theory",
+  "Чтение": "theory"
+};
+
+function topicMasteryStats(){
+  const cardById = {};
+  METRO.forEach(c=>{ cardById[c[0]] = c; });
+  const stats = {};
+  METRO.forEach(c=>{
+    if(!stats[c[1]]) stats[c[1]] = {topic:c[1], ok:0, err:0, total:0, recentErr:0};
+  });
+  S.metro.forEach((r, idx)=>{
+    const c = cardById[r.id];
+    if(!c) return;
+    const st = stats[c[1]];
+    st.total++;
+    if(r.ok) st.ok++; else st.err++;
+    if(!r.ok && idx >= S.metro.length - 12) st.recentErr++;
+  });
+  return Object.values(stats).map(st=>{
+    // Байесовское сглаживание: 0/0 -> 33%, 2/5 -> 38% (слабая!), 10/10 -> 85%+ (усвоена!)
+    const score = Math.round(((st.ok + 1) / (st.total + 3)) * 100);
+    const rawPct = st.total ? Math.round((st.ok / st.total) * 100) : 0;
+    let status = "new", label = "Не начата", color = "var(--mut)", weight = 1.5;
+    if(st.total > 0){
+      if(st.ok >= 6 && rawPct >= 82){
+        status = "mastered"; label = "Усвоено ✓"; color = "var(--ok)"; weight = 0.28;
+      } else if(rawPct < 60 || st.err >= 2){
+        status = "weak"; label = "Подтянуть ⚠"; color = "var(--bad)"; weight = 3.6;
+      } else {
+        status = "learning"; label = "В работе"; color = "var(--warn)"; weight = 1.6;
+      }
+    }
+    return Object.assign(st, {score, rawPct, status, label, color, weight});
+  }).sort((a,b)=>b.weight - a.weight || a.score - b.score);
+}
+
+let metroQueue=[], metroIndex=0, metroAnswer=null, metroTopicFilter="ALL";
+const optionOrder=card=>Number(card[0].slice(1))%2===0?[1,0]:[0,1];
+
+function buildAdaptiveMetroQueue(topicFilter){
+  const masteryMap = {};
+  topicMasteryStats().forEach(s=>{ masteryMap[s.topic] = s; });
+  const recentIds = new Set(S.metro.slice(-10).map(r=>r.id));
+  const pool = METRO.filter(c=>!topicFilter || topicFilter==="ALL" || c[1]===topicFilter);
+  return pool.map(card=>{
+    const m = masteryMap[card[1]] || {weight:1.5};
+    const last = S.metro.filter(r=>r.id===card[0]).sort((a,b)=>b.ts-a.ts)[0];
+    let prio = m.weight;
+    if(last && !last.ok) prio += 2.2;            // Ошибся на карточке — вернуть быстрее!
+    if(!last) prio += 0.9;                       // Новая карточка — вперёд
+    if(recentIds.has(card[0])) prio -= 1.8;      // Анти-повтор подряд
+    return {card, score: prio + Math.random()*0.75};
+  }).sort((a,b)=>b.score-a.score).slice(0,8).map(x=>x.card);
+}
+
+function jumpToTopicRule(topic){
+  const target = TOPIC_TO_GRAMMAR[topic] || "c-ind-wh";
+  if(target === "theory"){
+    TAB = "theory"; render(); window.scrollTo(0,0); return;
+  }
+  ETS_STUDIOS.openGrammarRule(target);
+  TAB = "grammar"; render();
+}
+
+function renderMasteryBoard(limit){
+  const list = topicMasteryStats();
+  const shown = limit ? list.slice(0, limit) : list;
+  return `<div style="margin-top:8px">
+    ${shown.map(st=>`<div class="mastery-row">
+      <div><b style="color:#fff">${esc(st.topic)}</b><div class="sub">${st.ok} верно · ${st.err} ошиб.</div></div>
+      <span class="pill ${st.status==="mastered"?"p-ok":(st.status==="weak"?"p-bad":(st.status==="learning"?"p-warn":""))}">${st.label}</span>
+      <div class="bar"><i style="width:${st.total?Math.max(8,st.rawPct):0}%;background:${st.color}"></i></div>
+      <div class="row" style="gap:5px;flex-wrap:nowrap">
+        <button class="sm ghost" data-train-topic="${esc(st.topic)}" title="Тренировать эту тему">▶︎</button>
+        <button class="sm ghost" data-go-topic="${esc(st.topic)}" title="Пояснение в Грамматике">→</button>
+      </div>
+    </div>`).join("")}
+  </div>`;
+}
+
+function viewMetro(){
+  const records=S.metro;
+  const seen=records.filter(r=>new Date(r.ts).toDateString()===new Date().toDateString());
+  const card=metroQueue[metroIndex];
+  const isDone = metroQueue.length>0 && !card;
+  return `<div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <div>
+        <h2 style="margin:0">Метро · умная тренировка без звука</h2>
+        <div class="sub">Тема скрыта до ответа. Слабые темы рекомендуются чаще (3.6×), усвоенные (10/10) — реже.</div>
+      </div>
+      <span class="pill p-acc">Сегодня: ${seen.filter(r=>r.ok).length} / ${seen.length}</span>
+    </div>
+
+    ${!card ? `
+      ${isDone ? `<div class="res ok" style="margin-bottom:12px"><b>Серия из ${metroQueue.length} вопросов завершена!</b><div class="sub">Статистика по темам обновлена ниже — алгоритм подстроил следующие рекомендации.</div></div>` : ""}
+      <div class="row" style="margin:12px 0">
+        <button id="metroStart">${metroQueue.length?"Ещё 8 адаптивных вопросов":"▶︎ Начать 8 адаптивных вопросов"}</button>
+        ${metroTopicFilter!=="ALL"?`<button class="sm ghost" id="metroClearFilter">Сбросить фильтр темы (${esc(metroTopicFilter)})</button>`:""}
+      </div>
+    ` : `
+      <div class="row" style="justify-content:space-between;margin:8px 0">
+        <span class="sub">Вопрос ${metroIndex+1} из ${metroQueue.length}${metroAnswer===null?" · Тема откроется после ответа":""}</span>
+        ${metroAnswer!==null?`<span class="pill p-acc">Тема: ${esc(card[1])}</span>`:""}
+      </div>
+      <div class="qbox" style="font-size:16px;color:#fff">${esc(card[2])}</div>
+      <div class="metro-options">${optionOrder(card).map(i=>{
+        const style = metroAnswer!==null
+          ? (i===0 ? "border-color:var(--ok);background:rgba(16,185,129,.18);color:#fff"
+             : (i===metroAnswer ? "border-color:var(--bad);background:rgba(239,68,68,.16);color:#F87171" : ""))
+          : "";
+        return `<button class="ghost" style="text-align:left;${style}" data-option="${i}" ${metroAnswer===null?"":"disabled"}>${esc(card[3+i])}</button>`;
+      }).join("")}</div>
+      ${metroAnswer===null?"":`<div class="res ${metroAnswer===0?"ok":"bad"}">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <b>${metroAnswer===0?"Верно ✓":"Ошибка · Правильный ответ: "+esc(card[3])}</b>
+          <button class="sm" data-go-topic="${esc(card[1])}">→ Пояснение темы «${esc(card[1])}» в Грамматике</button>
+        </div>
+        <p style="margin:4px 0 0;color:var(--ink)">${esc(card[5])}</p>
+      </div>
+      <button id="metroNext" style="margin-top:10px">${metroIndex+1===metroQueue.length?"Итоги серии →":"Следующий вопрос →"}</button>`}
+    `}
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><h2 style="margin:0">Статистика владения темами (Адаптивный алгоритм)</h2>
+      <div class="sub">Наверху — темы, где больше ошибок (система даёт их чаще). Нажми ▶︎ для тренировки темы или → для правила.</div></div>
+    </div>
+    ${renderMasteryBoard(0)}
+    <hr class="sep">
+    <div class="row"><button id="metroExport" class="sm ghost">Экспорт практики (JSON)</button>
+      <label style="margin:0">Импорт с другого устройства<input id="metroImport" type="file" accept=".json,application/json"></label>
+      <span id="metroStatus" class="sub" role="status"></span>
+    </div>
+  </div>`;
+}
+
+function wireMetro(){
+  const start=$("metroStart");
+  if(start) start.onclick=()=>{
+    metroQueue = buildAdaptiveMetroQueue(metroTopicFilter);
+    metroIndex=0; metroAnswer=null; render();
+  };
+  const cf=$("metroClearFilter");
+  if(cf) cf.onclick=()=>{ metroTopicFilter="ALL"; metroQueue=buildAdaptiveMetroQueue("ALL"); metroIndex=0; metroAnswer=null; render(); };
+  document.querySelectorAll("[data-option]").forEach(button=>button.onclick=()=>{
+    if(metroAnswer!==null) return;
+    metroAnswer=Number(button.dataset.option);
+    S.metro.push({id:metroQueue[metroIndex][0],ok:metroAnswer===0,ts:Date.now()});
+    save(); render();
+  });
+  const next=$("metroNext");
+  if(next) next.onclick=()=>{ metroIndex++; metroAnswer=null; render(); };
+  document.querySelectorAll("[data-go-topic]").forEach(b=>b.onclick=()=>jumpToTopicRule(b.dataset.goTopic));
+  document.querySelectorAll("[data-train-topic]").forEach(b=>b.onclick=()=>{
+    metroTopicFilter=b.dataset.trainTopic;
+    metroQueue=buildAdaptiveMetroQueue(metroTopicFilter);
+    metroIndex=0; metroAnswer=null; render(); window.scrollTo(0,0);
+  });
+  const ex=$("metroExport");
+  if(ex) ex.onclick=()=>downloadData({format:"toefl-lab-metro-v1",metro:S.metro},"toefl-metro-"+today());
+  const im=$("metroImport");
+  if(im) im.onchange=async e=>{
+    const file=e.target.files[0]; if(!file) return;
+    try{
+      if(file.size>2000000) throw Error("size");
+      const data=JSON.parse(await file.text());
+      if(data.format!=="toefl-lab-metro-v1" || !Array.isArray(data.metro)) throw Error("format");
+      const ids=new Set(METRO.map(card=>card[0]));
+      const key=r=>r.id+":"+r.ts+":"+r.ok;
+      const known=new Set(S.metro.map(key));
+      let added=0;
+      for(const r of data.metro){
+        if(!r || !ids.has(r.id) || typeof r.ok!=="boolean" || !Number.isSafeInteger(r.ts) || r.ts<0 || r.ts>Date.now()+86400000 || known.has(key(r))) continue;
+        S.metro.push({id:r.id,ok:r.ok,ts:r.ts}); known.add(key(r)); added++;
+      }
+      save(); render(); $("metroStatus").textContent="Добавлено попыток: "+added;
+    }catch{ $("metroStatus").textContent="Выбери JSON из кнопки «Экспорт практики»."; }
+  };
+}
+function wireAnalytics(){
+  const e=$("expAll"); if(e) e.onclick=exportAll;
+  document.querySelectorAll("[data-go-topic]").forEach(b=>b.onclick=()=>jumpToTopicRule(b.dataset.goTopic));
+  document.querySelectorAll("[data-train-topic]").forEach(b=>b.onclick=()=>{
+    metroTopicFilter=b.dataset.trainTopic; metroQueue=buildAdaptiveMetroQueue(metroTopicFilter);
+    metroIndex=0; metroAnswer=null; TAB="metro"; render(); window.scrollTo(0,0);
+  });
+}
+function downloadData(data,filename){
+  const blob=new Blob([JSON.stringify(data,null,1)],{type:"application/json"});
+  const url=URL.createObjectURL(blob), a=document.createElement("a");
+  a.href=url; a.download=filename+".json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportAll(){ downloadData(S,"toefl-lab-"+today()); }
+
+
+function updateAiBadge(){
+  const btn=$("aiSettingsBtn"), txt=$("aiStatusTxt");
+  if(!btn || !txt) return;
+  const s = ETS_AI.statusSummary();
+  btn.className = "ai-btn " + s.cls;
+  txt.textContent = s.label;
+}
+function openAiModal(){
+  const m=$("aiModal"); if(!m) return;
+  const cfg=ETS_AI.loadCfg();
+  $("cfgGeminiKey").value = cfg.geminiKey || "";
+  $("cfgGeminiModel").value = cfg.geminiModel || "gemini-2.5-flash";
+  const st = ETS_AI.getStatus();
+  $("aiStatusGrid").innerHTML = `
+    <div class="kv"><span>Локальный сервер (toefl_server.py)</span><b>${st.server?"✓ Онлайн":"✗ Не запущен"}</b></div>
+    <div class="kv"><span>Whisper-Small (EN, распознавание речи)</span><b>${st.whisper?"✓ Готов":"— (нужен сервер)"}</b></div>
+    <div class="kv"><span>BERNETICS Local LLM (порт 8080)</span><b>${st.local_llm_online?"✓ Онлайн":"— Офлайн"}</b></div>
+    <div class="kv"><span>Google Gemini API</span><b>${(cfg.geminiKey||st.gemini_configured)?"✓ Ключ подключён":"✗ Не задан"}</b></div>`;
+  m.classList.remove("hidden");
+}
+function closeAiModal(){ const m=$("aiModal"); if(m) m.classList.add("hidden"); }
+if($("aiSettingsBtn")) $("aiSettingsBtn").onclick = openAiModal;
+if($("aiModalClose")) $("aiModalClose").onclick = closeAiModal;
+if($("aiModalCancel")) $("aiModalCancel").onclick = closeAiModal;
+if($("aiModalSave")) $("aiModalSave").onclick = async()=>{
+  ETS_AI.saveCfg({
+    geminiKey: $("cfgGeminiKey").value.trim(),
+    geminiModel: $("cfgGeminiModel").value,
+  });
+  await ETS_AI.refreshStatus();
+  updateAiBadge();
+  closeAiModal();
+};
+
+
+function updateSyncBadge(st){
+  const btn=$("syncBtn"), txt=$("syncStatusTxt");
+  if(!btn || !txt || !st) return;
+  const cls = st.state==="ok" ? "ai-ok" : (st.state==="warn"||st.state==="busy" ? "ai-warn" : "ai-off");
+  btn.className = "ai-btn " + cls;
+  txt.textContent = st.text || "Облако";
+  const ms=$("syncModalState"); if(ms) ms.textContent = st.text || "—";
+}
+function openSyncModal(){
+  const m=$("syncModal"); if(!m || !window.ETS_SYNC) return;
+  const cfg=ETS_SYNC.loadCfg();
+  $("cfgSyncGist").value = cfg.gistId || "";
+  $("cfgSyncToken").value = cfg.token || "";
+  const ms=$("syncModalState"); if(ms) ms.textContent = ETS_SYNC.getStatus().text;
+  $("magicCopyMsg").textContent = "";
+  m.classList.remove("hidden");
+}
+if($("syncBtn")) $("syncBtn").onclick = openSyncModal;
+if($("syncModalClose")) $("syncModalClose").onclick = ()=>$("syncModal").classList.add("hidden");
+if($("syncNowBtn")) $("syncNowBtn").onclick = ()=>window.ETS_SYNC && ETS_SYNC.syncNow(false);
+if($("copyMagicSyncBtn")) $("copyMagicSyncBtn").onclick = ()=>{
+  const link = window.ETS_SYNC ? ETS_SYNC.getMagicLink() : "";
+  if(!link){ $("magicCopyMsg").textContent = "Сначала подключи облако на ноутбуке или Pixel."; return; }
+  navigator.clipboard.writeText(link).then(()=>{
+    $("magicCopyMsg").textContent = "Magic-ссылка скопирована! Открой её на любом другом устройстве — облако подключится в 1 клик (не пересылай чужим).";
+  });
+};
+if($("syncSaveManual")) $("syncSaveManual").onclick = async()=>{
+  if(!window.ETS_SYNC) return;
+  ETS_SYNC.saveCfg($("cfgSyncGist").value.trim(), $("cfgSyncToken").value.trim());
+  await ETS_SYNC.syncNow(false);
+  $("syncModal").classList.add("hidden");
+};
+if(window.ETS_SYNC){
+  ETS_SYNC.init({
+    onStatus: updateSyncBadge,
+    onMerged: (mergedLab)=>{
+      S = Object.assign({bas:[],email:[],disc:[],lnr:[],ti:[],calib:[],days:{},metro:[]}, mergedLab);
+      if(window.ETS_COURSE && ETS_COURSE.reloadState) ETS_COURSE.reloadState();
+      render();
+    }
+  });
+}
+ETS_AI.refreshStatus().then(updateAiBadge);
+if("serviceWorker" in navigator && location.protocol==="https:"){
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
+render();
+})();
+</script>
+</body>
+</html>

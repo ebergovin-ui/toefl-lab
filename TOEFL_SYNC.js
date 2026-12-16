@@ -1,0 +1,318 @@
+/* TOEFL_SYNC.js — Автоматическая облачная синхронизация прогресса между ПК, Pixel и любым браузером.
+   Хранит данные в приватном GitHub Gist пользователя (toefl_lab_sync.json) с умным слиянием без потери
+   офлайн-прогресса. Токен НИКОГДА не вшит в публичный сайт:
+   - в Android-приложении на Pixel подхватывается автоматически через AndroidLab.getSyncConfig();
+   - на ноутбуке подхватывается автоматически с локального сервера (/api/sync-config);
+   - на любом новом браузере подключается за 1 клик по Magic-ссылке или в модалке «☁ Синхронизация». */
+window.ETS_SYNC = (function () {
+  "use strict";
+
+  const CFG_KEY = "toefl_sync_cfg_v1";
+  const LAB_KEY = "toefl_lab_v1";
+  const COURSE_KEY = "toefl_course_v1";
+
+  let STATUS = { state: "idle", text: "Облако: проверка…", lastSync: 0, configured: false };
+  let pushTimer = null;
+  let syncing = false;
+  let onStatusCb = null;
+  let onDataMergedCb = null;
+
+  function loadCfg() {
+    try {
+      const p = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
+      return { gistId: p.gistId || "", token: p.token || "" };
+    } catch (e) {
+      return { gistId: "", token: "" };
+    }
+  }
+
+  function saveCfg(gistId, token) {
+    const cfg = { gistId: String(gistId || "").trim(), token: String(token || "").trim() };
+    try {
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    } catch (e) {}
+    STATUS.configured = !!(cfg.gistId && cfg.token);
+    notify();
+    return cfg;
+  }
+
+  function notify() {
+    if (typeof onStatusCb === "function") onStatusCb(STATUS);
+  }
+
+  function setStatus(state, text) {
+    STATUS.state = state;
+    STATUS.text = text;
+    if (state === "ok") STATUS.lastSync = Date.now();
+    notify();
+  }
+
+  function fmtTime(ts) {
+    if (!ts) return "";
+    const d = new Date(ts);
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+
+  /* Автоподхват конфигурации без ручного ввода (Pixel App, Magic Link #sync=..., или локальный сервер ПК) */
+  async function bootstrapConfig() {
+    // 1. Magic Link из URL-хэша (#sync=base64(json)) — сразу очищаем хэш из адресной строки!
+    try {
+      if (location.hash && location.hash.startsWith("#sync=")) {
+        const raw = atob(decodeURIComponent(location.hash.slice(6)));
+        const obj = JSON.parse(raw);
+        if (obj.gistId && obj.token) {
+          saveCfg(obj.gistId, obj.token);
+          history.replaceState(null, "", location.pathname + location.search);
+        }
+      }
+    } catch (e) {}
+
+    // 2. Личное Android-приложение на Pixel (AndroidLab bridge)
+    try {
+      if (window.AndroidLab && typeof window.AndroidLab.getSyncConfig === "function") {
+        const raw = window.AndroidLab.getSyncConfig();
+        if (raw) {
+          const obj = JSON.parse(raw);
+          if (obj.gistId && obj.token) saveCfg(obj.gistId, obj.token);
+        }
+      }
+    } catch (e) {}
+
+    // 3. Локальный сервер на ноутбуке (http://127.0.0.1:7878 или LAN)
+    let cfg = loadCfg();
+    if (!cfg.gistId || !cfg.token) {
+      const candidates = [];
+      if (location.protocol.startsWith("http") && (location.hostname === "127.0.0.1" || location.hostname === "localhost" || /^192\.168\.|^10\.|^172\./.test(location.hostname))) {
+        candidates.push(location.origin);
+      }
+      candidates.push("http://127.0.0.1:7878");
+      for (const base of candidates) {
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 900);
+          const r = await fetch(base + "/api/sync-config", { signal: ctrl.signal });
+          clearTimeout(t);
+          if (r.ok) {
+            const d = await r.json();
+            if (d.gistId && d.token) {
+              cfg = saveCfg(d.gistId, d.token);
+              break;
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
+    STATUS.configured = !!(cfg.gistId && cfg.token);
+    if (!STATUS.configured) {
+      setStatus("off", "Облако: настроить");
+    }
+    return cfg;
+  }
+
+  /* Умное слияние локального и облачного состояния БЕЗ потери офлайн-ответов */
+  function mergeArray(a, b, keyFn) {
+    const out = [];
+    const seen = new Set();
+    for (const item of [...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])]) {
+      if (!item) continue;
+      const k = keyFn(item);
+      if (!seen.has(k)) {
+        seen.add(k);
+        out.push(item);
+      }
+    }
+    out.sort((x, y) => (x.ts || 0) - (y.ts || 0));
+    return out;
+  }
+
+  function mergeLab(localObj, remoteObj) {
+    const L = localObj || {};
+    const R = remoteObj || {};
+    const merged = {
+      bas: mergeArray(L.bas, R.bas, (x) => `${x.id}|${x.ts}|${x.ok}`),
+      email: mergeArray(L.email, R.email, (x) => `${x.id}|${x.ts}|${x.words}`),
+      disc: mergeArray(L.disc, R.disc, (x) => `${x.id}|${x.ts}|${x.words}`),
+      lnr: mergeArray(L.lnr, R.lnr, (x) => `${x.id}|${x.ts}|${x.total}`),
+      ti: mergeArray(L.ti, R.ti, (x) => `${x.id}|${x.ts}|${x.total}`),
+      calib: mergeArray(L.calib, R.calib, (x) => `${x.date}|${x.source}|${x.ts}`),
+      metro: mergeArray(L.metro, R.metro, (x) => `${x.id}|${x.ts}|${x.ok}`),
+      days: {},
+    };
+    const allDays = new Set([...Object.keys(L.days || {}), ...Object.keys(R.days || {})]);
+    allDays.forEach((d) => {
+      merged.days[d] = Object.assign({}, (R.days || {})[d] || {}, (L.days || {})[d] || {});
+    });
+    return merged;
+  }
+
+  function mergeCourse(localObj, remoteObj) {
+    const L = localObj || {};
+    const R = remoteObj || {};
+    const out = {
+      units: {},
+      diag: {
+        done: !!(L.diag && L.diag.done) || !!(R.diag && R.diag.done),
+        answers: Object.assign({}, (R.diag && R.diag.answers) || {}, (L.diag && L.diag.answers) || {}),
+      },
+      stepsDone: Object.assign({}, R.stepsDone || {}, L.stepsDone || {}),
+    };
+    const allU = new Set([...Object.keys(L.units || {}), ...Object.keys(R.units || {})]);
+    allU.forEach((uid) => {
+      const lu = (L.units || {})[uid] || {};
+      const ru = (R.units || {})[uid] || {};
+      out.units[uid] = {
+        ruleRead: !!lu.ruleRead || !!ru.ruleRead,
+        bestOk: Math.max(lu.bestOk || 0, ru.bestOk || 0),
+        bestTypeOk: Math.max(lu.bestTypeOk || 0, ru.bestTypeOk || 0),
+        lastOk: (lu.passedAt || 0) >= (ru.passedAt || 0) ? (lu.lastOk ?? ru.lastOk ?? null) : (ru.lastOk ?? lu.lastOk ?? null),
+        passedAt: Math.max(lu.passedAt || 0, ru.passedAt || 0),
+        retained: !!lu.retained || !!ru.retained,
+      };
+    });
+    return out;
+  }
+
+  function readLocalJson(key) {
+    try {
+      return JSON.parse(localStorage.getItem(key) || "{}");
+    } catch (e) {
+      return {};
+    }
+  }
+
+  let _suppressHook = false;
+  function writeLocalQuiet(key, obj) {
+    _suppressHook = true;
+    try {
+      localStorage.setItem(key, JSON.stringify(obj));
+    } catch (e) {}
+    _suppressHook = false;
+  }
+
+  async function syncNow(pushOnly) {
+    const cfg = loadCfg();
+    if (!cfg.gistId || !cfg.token) {
+      setStatus("off", "Облако: настроить");
+      return false;
+    }
+    if (!navigator.onLine) {
+      setStatus("warn", "Офлайн · синхр. при сети");
+      return false;
+    }
+    if (syncing) return false;
+    syncing = true;
+    setStatus("busy", "☁ Синхронизация…");
+
+    const headers = {
+      Authorization: "Bearer " + cfg.token,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json",
+    };
+
+    try {
+      let remoteLab = {}, remoteCourse = {};
+      if (!pushOnly) {
+        const gr = await fetch("https://api.github.com/gists/" + encodeURIComponent(cfg.gistId), {
+          headers,
+          cache: "no-store",
+        });
+        if (!gr.ok) throw new Error("Gist GET HTTP " + gr.status);
+        const gd = await gr.json();
+        const fileObj = gd.files && gd.files["toefl_lab_sync.json"];
+        if (fileObj && fileObj.content) {
+          const parsed = JSON.parse(fileObj.content);
+          remoteLab = parsed.toefl_lab_v1 || {};
+          remoteCourse = parsed.toefl_course_v1 || {};
+        }
+      }
+
+      const localLab = readLocalJson(LAB_KEY);
+      const localCourse = readLocalJson(COURSE_KEY);
+      const mergedLab = pushOnly ? localLab : mergeLab(localLab, remoteLab);
+      const mergedCourse = pushOnly ? localCourse : mergeCourse(localCourse, remoteCourse);
+
+      const changedLocally =
+        JSON.stringify(mergedLab) !== JSON.stringify(localLab) ||
+        JSON.stringify(mergedCourse) !== JSON.stringify(localCourse);
+
+      if (changedLocally) {
+        writeLocalQuiet(LAB_KEY, mergedLab);
+        writeLocalQuiet(COURSE_KEY, mergedCourse);
+      }
+
+      const payload = {
+        version: 1,
+        updated_at: Date.now(),
+        toefl_lab_v1: mergedLab,
+        toefl_course_v1: mergedCourse,
+      };
+      const pr = await fetch("https://api.github.com/gists/" + encodeURIComponent(cfg.gistId), {
+        method: "PATCH",
+        headers,
+        body: JSON.stringify({
+          files: { "toefl_lab_sync.json": { content: JSON.stringify(payload) } },
+        }),
+      });
+      if (!pr.ok) throw new Error("Gist PATCH HTTP " + pr.status);
+
+      setStatus("ok", "☁ Синхр. · " + fmtTime(Date.now()));
+      if (changedLocally && typeof onDataMergedCb === "function") {
+        onDataMergedCb(mergedLab, mergedCourse);
+      }
+      syncing = false;
+      return true;
+    } catch (e) {
+      setStatus("warn", "☁ Ошибка · повтор при сети");
+      syncing = false;
+      return false;
+    }
+  }
+
+  function schedulePush() {
+    if (_suppressHook) return;
+    const cfg = loadCfg();
+    if (!cfg.gistId || !cfg.token) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => syncNow(false), 1800);
+  }
+
+  /* Перехватываем localStorage.setItem, чтобы ЛЮБОЕ сохранение прогресса автоматически уходило в облако! */
+  const origSetItem = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, v) {
+    origSetItem.apply(this, arguments);
+    if (this === localStorage && (k === LAB_KEY || k === COURSE_KEY)) {
+      schedulePush();
+    }
+  };
+
+  function getMagicLink() {
+    const cfg = loadCfg();
+    if (!cfg.gistId || !cfg.token) return "";
+    const base = "https://ebergovin-ui.github.io/toefl-lab/";
+    const hash = encodeURIComponent(btoa(JSON.stringify(cfg)));
+    return base + "#sync=" + hash;
+  }
+
+  async function init(opts) {
+    onStatusCb = opts && opts.onStatus;
+    onDataMergedCb = opts && opts.onMerged;
+    await bootstrapConfig();
+    if (STATUS.configured) {
+      await syncNow(false);
+    }
+    window.addEventListener("online", () => syncNow(false));
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") syncNow(false);
+    });
+  }
+
+  return {
+    init,
+    syncNow,
+    loadCfg,
+    saveCfg,
+    getStatus: () => STATUS,
+    getMagicLink,
+  };
+})();
