@@ -277,14 +277,153 @@ window.ETS_COURSE = (function () {
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
 
-  function isStepDone(s) {
-    if (!s) return false;
-    if (ST.stepsDone && ST.stepsDone[s.k]) return true;
+  function readLabSafe() {
+    try { return JSON.parse(localStorage.getItem("toefl_lab_v1") || "{}"); }
+    catch (e) { return {}; }
+  }
+
+  /* Автоматический подсчёт прогресса любого шага очереди за указанный день */
+  function stepProgress(s, isoDate) {
+    if (!s) return { done: false, cur: 0, need: 1 };
+    const day = isoDate || isoOfTs(Date.now());
     if (s.type === "unit" && s.unit) {
       const code = unitStatus(s.unit).code;
-      return code === "perfect" || code === "passed" || code === "retained";
+      const ok = code === "perfect" || code === "passed" || code === "retained";
+      return { done: ok || !!ST.stepsDone[s.k], cur: ok ? 1 : 0, need: 1 };
     }
-    return false;
+    if (s.type === "diag") {
+      const cnt = Object.keys((ST.diag && ST.diag.answers) || {}).length;
+      const ok = !!(ST.diag && ST.diag.done) || cnt >= 24 || !!ST.stepsDone[s.k];
+      return { done: ok, cur: Math.min(24, cnt), need: 24 };
+    }
+    const g = s.goal;
+    if (g && g.k) {
+      const lab = readLabSafe();
+      const onDay = (arr) => (Array.isArray(arr) ? arr : []).filter((x) => x && isoOfTs(x.ts) === day);
+      let cur = 0;
+      if (g.k === "email") cur = new Set(onDay(lab.email).map((x) => x.id || x.ts)).size;
+      else if (g.k === "disc") cur = new Set(onDay(lab.disc).map((x) => x.id || x.ts)).size;
+      else if (g.k === "bas") cur = onDay(lab.bas).length;
+      else if (g.k === "metro") cur = onDay(lab.metro).length;
+      else if (g.k === "lnr") cur = onDay(lab.lnr).length;
+      else if (g.k === "ti") cur = onDay(lab.ti).length;
+      else if (g.k.startsWith("read_") || g.k.startsWith("list_") || g.k === "walk") {
+        const logs = onDay(lab.studioLog).filter((x) => x.kind === g.k);
+        cur = new Set(logs.map((x) => x.id)).size;
+      }
+      const need = g.need || g.at || 1;
+      const ok = cur >= need || !!ST.stepsDone[s.k];
+      if (g.at) return { done: ok, cur: cur >= g.at ? 1 : 0, need: 1, totalToday: cur };
+      return { done: ok, cur: Math.min(need, cur), need };
+    }
+    return { done: !!ST.stepsDone[s.k], cur: ST.stepsDone[s.k] ? 1 : 0, need: 1 };
+  }
+
+  function isStepDone(s, isoDate) {
+    return stepProgress(s, isoDate).done;
+  }
+
+  /* Разворачивает крупные шаги дня (напр. «2 письма + BaS 10») в чёткую цепочку атомарных заданий с автозачётом! */
+  function expandStepsToQueue(steps) {
+    const out = [];
+    let emailNum = 0, discNum = 0;
+    for (const s of steps || []) {
+      const txt = String(s.t || "");
+      const low = txt.toLowerCase();
+      if (s.type === "unit" || s.type === "review" || s.type === "diag" || s.type === "retention") {
+        out.push(s);
+        continue;
+      }
+      const added = [];
+      // 1. Письма Email
+      const em = txt.match(/(\d+)\s*письм/i);
+      if (em || s.tab === "email") {
+        const n = em ? Number(em[1]) : 1;
+        for (let i = 0; i < n; i++) {
+          emailNum++;
+          added.push({
+            k: `${s.k}_em${emailNum}`,
+            type: "app",
+            tab: "email",
+            fresh: true,
+            goal: { k: "email", at: emailNum },
+            t: `15 мин · Email #${emailNum} (новая тема + AI-оценка)`,
+            d: emailNum === 1 ? "Напиши первое письмо (можно в режиме «Учусь · ∞» с подсказками) и нажми «Оценить»." : "Напиши ещё одно письмо на новую тему — засчитается автоматически после оценки!",
+          });
+        }
+      }
+      // 2. Academic Discussion
+      const dm = txt.match(/(\d+)\s*пост/i);
+      if (dm || s.tab === "disc") {
+        const n = dm ? Number(dm[1]) : 1;
+        for (let i = 0; i < n; i++) {
+          discNum++;
+          added.push({
+            k: `${s.k}_dc${discNum}`,
+            type: "app",
+            tab: "disc",
+            fresh: true,
+            goal: { k: "disc", at: discNum },
+            t: `15 мин · Discussion #${discNum} (новая тема + AI-оценка)`,
+            d: "Выбери позицию, сошлись на студента по имени, добавь пример и оцени нейросетью.",
+          });
+        }
+      }
+      // 3. Speaking Listen & Repeat / Take an Interview
+      if (s.tab === "speaking" || /listen\s*&?\s*repeat/i.test(txt)) {
+        const lm = txt.match(/(\d+)\s*сет/i);
+        const n = lm ? Number(lm[1]) : 3;
+        added.push({
+          k: `${s.k}_lnr`,
+          type: "app",
+          tab: "speaking",
+          goal: { k: "lnr", need: n },
+          t: `25 мин · Speaking · Listen & Repeat (${n} сета)`,
+          d: "Слушай живого носителя и повторяй вслух в микрофон — засчитается автоматически.",
+        });
+      }
+      // 4. Build a Sentence
+      const bm = txt.match(/bas\s*\((\d+)\)/i);
+      if (bm || s.tab === "bas") {
+        const n = bm ? Number(bm[1]) : 10;
+        added.push({
+          k: `${s.k}_bas`,
+          type: "app",
+          tab: "bas",
+          goal: { k: "bas", need: n },
+          t: `15 мин · Build a Sentence (${n} заданий)`,
+          d: "Собери предложения из максимально перемешанных слов (тема скрыта до проверки).",
+        });
+      }
+      // 5. Reading Studio
+      if (s.tab === "reading" || /daily life|c-test|academic passage/i.test(txt)) {
+        const rdl = txt.match(/(\d+)\s*daily life/i);
+        const rct = txt.match(/(\d+)\s*c-test/i);
+        const rac = txt.match(/(\d+)\s*academic/i);
+        if (rdl) added.push({ k: `${s.k}_rdl`, type: "app", tab: "reading", submode: "daily", goal: { k: "read_daily", need: Number(rdl[1]) }, t: `15 мин · Reading · Daily Life (${rdl[1]} текста)`, d: "Ответь на вопросы по коротким повседневным текстам." });
+        if (rct) added.push({ k: `${s.k}_rct`, type: "app", tab: "reading", submode: "ctw", goal: { k: "read_ctw", need: Number(rct[1]) }, t: `10 мин · Reading · C-Test (${rct[1]} текст)`, d: "Допиши пропущенные половинки слов и нажми «Проверить»." });
+        if (rac) added.push({ k: `${s.k}_rac`, type: "app", tab: "reading", submode: "academic", goal: { k: "read_academic", need: Number(rac[1]) }, t: `15 мин · Reading · Academic (${rac[1]} текст)`, d: "Прочитай академический отрывок и ответь на вопросы." });
+      }
+      // 6. Listening Studio
+      if (s.tab === "listening" || /choose a response|announcement/i.test(txt)) {
+        const lc = txt.match(/(\d+)\s*choose/i);
+        const la = txt.match(/(\d+)\s*announcement/i);
+        if (lc) added.push({ k: `${s.k}_lc`, type: "app", tab: "listening", submode: "choose", goal: { k: "list_choose", need: Number(lc[1]) }, t: `15 мин · Listening · Choose a Response (${lc[1]})`, d: "Слушай реплику и выбирай естественный ответ (без Echo Trap!)." });
+        if (la) added.push({ k: `${s.k}_la`, type: "app", tab: "listening", submode: "announcements", goal: { k: "list_announcements", need: Number(la[1]) }, t: `10 мин · Listening · Announcements (${la[1]})`, d: "Короткие кампусные объявления + вопросы." });
+      }
+      // 7. Walk Mode + Metro
+      if (s.type === "walk" || /наушники/i.test(low)) {
+        const wn = txt.match(/(\d+)\s*эпизод/i);
+        added.push({ k: `${s.k}_w`, type: "walk", tab: "walk", goal: { k: "walk", need: wn ? Number(wn[1]) : 1 }, t: `12 мин · 🎧 В наушники (Walk Mode, ${wn ? wn[1] : 1} эп.)`, d: "Прослушай на прогулке/в дороге и повторяй вслух на шаге shadowing." });
+      }
+      if (s.tab === "metro" || /метро/i.test(low)) {
+        added.push({ k: `${s.k}_m`, type: "app", tab: "metro", goal: { k: "metro", need: 8 }, t: `8 мин · Метро (8 адаптивных карточек)`, d: "Быстрая серия без звука — слабые темы выпадают чаще." });
+      }
+
+      if (added.length) added.forEach((a) => out.push(a));
+      else out.push(s);
+    }
+    return out;
   }
 
   function getExtraMasteredForDate(isoDate, plannedUnits) {
@@ -317,7 +456,7 @@ window.ETS_COURSE = (function () {
     // - Юнит, сданный РАНЕЕ (до isoDate), на будущий день превращается в быстрый 5-мин повтор (10 новых без правила),
     //   а на его место автоматически подставляется следующий ещё несданный юнит (с приоритетом на ошибки диагностики!).
     const baseUnits = Array.isArray(base.units) ? base.units : [];
-    if (!baseUnits.length) return base;
+    if (!baseUnits.length) return Object.assign({}, base, { steps: expandStepsToQueue(base.steps) });
 
     const todoUnits = Object.keys(C.unit_drills).filter((uid) => {
       const c = unitStatus(uid).code;
@@ -378,9 +517,9 @@ window.ETS_COURSE = (function () {
       });
     }
 
-    if (!replacedAny && !reviewUnits.length) return base;
+    if (!replacedAny && !reviewUnits.length) return Object.assign({}, base, { steps: expandStepsToQueue(base.steps) });
     return Object.assign({}, base, {
-      steps: nextSteps,
+      steps: expandStepsToQueue(nextSteps),
       title: replacedAny ? base.title + " · адаптивно под опережение" : base.title,
     });
   }
@@ -538,7 +677,8 @@ window.ETS_COURSE = (function () {
         }</div>
       </div>
       <div class="row" style="margin-top:14px">
-        <button id="cuMoreNew" ${passed ? 'class="sm"' : ""}>🎲 Ещё 10 новых вопросов${unseenLeft > 0 ? ` (осталось ${unseenLeft})` : " (новый круг)"}</button>
+        ${passed ? `<button id="cuNextPlan">▶︎ Следующее задание по плану →</button>` : ""}
+        <button id="cuMoreNew" ${passed ? 'class="sm ghost"' : ""}>🎲 Ещё 10 новых вопросов${unseenLeft > 0 ? ` (осталось ${unseenLeft})` : " (новый круг)"}</button>
         ${!passed ? `<button class="sm ghost" id="cuRetryUnit">Перечитать правило</button>` : ""}
         ${nextTodo ? `<button ${passed ? "" : 'class="sm ghost"'} id="cuGoNextUnit" data-uid="${esc(nextTodo)}">▶︎ Следующий юнит: ${esc(C.unit_names[nextTodo])}</button>` : ""}
         <button class="sm ghost" id="cuBackMatrix2">Матрица всех 24 юнитов</button>
@@ -976,6 +1116,8 @@ window.ETS_COURSE = (function () {
       } else UI.drillIdx++;
       rerender();
     };
+    const np = document.getElementById("cuNextPlan");
+    if (np) np.onclick = () => { if (window.ETS_LAUNCH_NEXT) window.ETS_LAUNCH_NEXT(); else goTab("today"); };
     const mn = document.getElementById("cuMoreNew");
     if (mn) mn.onclick = () => { openUnitLesson(UI.activeUnit, true); rerender(); window.scrollTo(0, 0); };
     const ru = document.getElementById("cuRetryUnit");
@@ -1044,6 +1186,7 @@ window.ETS_COURSE = (function () {
     getDayPlan,
     getExtraMasteredForDate,
     isStepDone,
+    stepProgress,
     summaryStats,
     unitStatus,
     loadState: () => ST,

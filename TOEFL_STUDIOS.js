@@ -114,6 +114,20 @@ window.ETS_STUDIOS = (function () {
      ========================================================================= */
   const LS = { mode: "choose", idx: 0, rate: "-4%", picked: {} };
 
+  function logStudio(kind, id) {
+    try {
+      const lab = JSON.parse(localStorage.getItem("toefl_lab_v1") || "{}");
+      const arr = Array.isArray(lab.studioLog) ? lab.studioLog : [];
+      const day = new Date().toDateString();
+      const exists = arr.some((x) => x && x.kind === kind && x.id === String(id) && new Date(x.ts || 0).toDateString() === day);
+      if (!exists) {
+        arr.push({ kind, id: String(id), ts: Date.now() });
+        lab.studioLog = arr.slice(-400);
+        localStorage.setItem("toefl_lab_v1", JSON.stringify(lab));
+      }
+    } catch (e) {}
+  }
+
   function viewListening() {
     const M = window.ETS_MEGA && window.ETS_MEGA.listening;
     if (!M) return `<div class="card">Банк Listening не загружен.</div>`;
@@ -281,12 +295,14 @@ window.ETS_STUDIOS = (function () {
       b.onclick = () => {
         const it = M.choose[LS.idx % M.choose.length];
         LS.picked[it.id] = Number(b.dataset.lsopt);
+        logStudio("list_choose", it.id);
         rerender();
       };
     });
     document.querySelectorAll("[data-lsq]").forEach((b) => {
       b.onclick = () => {
         LS.picked[b.dataset.lsq] = Number(b.dataset.lsoi);
+        logStudio("list_" + LS.mode, String(b.dataset.lsq).split("-q")[0]);
         rerender();
       };
     });
@@ -412,8 +428,11 @@ window.ETS_STUDIOS = (function () {
             inp.style.background = "rgba(239,68,68,.16)";
           }
         });
+        const R = window.ETS_MEGA && window.ETS_MEGA.reading;
+        const ctwIt = R && R.ctw && R.ctw[RS.idx];
+        logStudio("read_ctw", (ctwIt && ctwIt.id) || ("ctw-" + RS.idx));
         const r = document.getElementById("ctwRes");
-        if (r) r.innerHTML = `<b style="color:var(--gold)">Результат: ${ok} из ${tot}</b>`;
+        if (r) r.innerHTML = `<b style="color:var(--gold)">Результат: ${ok} из ${tot}</b> <span class="sub">· засчитано ✓</span>`;
       };
     }
     const rev = document.getElementById("ctwReveal");
@@ -428,6 +447,7 @@ window.ETS_STUDIOS = (function () {
     document.querySelectorAll("[data-rsq]").forEach((b) => {
       b.onclick = () => {
         RS.picked[b.dataset.rsq] = Number(b.dataset.rsoi);
+        logStudio("read_" + RS.mode, String(b.dataset.rsq).split("-q")[0]);
         rerender();
       };
     });
@@ -1093,6 +1113,7 @@ window.ETS_STUDIOS = (function () {
         };
         el.onpause = () => { WS.playing = false; const orb = document.getElementById("walkOrb"); if (orb) orb.classList.remove("playing"); };
         el.onplay = () => { WS.playing = true; const orb = document.getElementById("walkOrb"); if (orb) orb.classList.add("playing"); };
+        el.ontimeupdate = () => { if (el.duration > 20 && el.currentTime / el.duration >= 0.55) logStudio("walk", ep.id); };
         if ("mediaSession" in navigator) {
           try {
             navigator.mediaSession.metadata = new MediaMetadata({
@@ -1142,8 +1163,10 @@ window.ETS_STUDIOS = (function () {
   return {
     viewListening,
     wireListening,
+    openListeningMode: (mode) => { const m = mode || "choose"; if (LS.mode !== m) { LS.mode = m; LS.idx = 0; } },
     viewReading,
     wireReading,
+    openReadingMode: (mode) => { const m = mode || "daily"; if (RS.mode !== m) { RS.mode = m; RS.idx = 0; RS.ctwChecked = false; } },
     viewGrammar,
     wireGrammar,
     openGrammarRule,

@@ -147,6 +147,7 @@ window.ETS_SYNC = (function () {
       ti: mergeArray(L.ti, R.ti, (x) => `${x.id}|${x.ts}|${x.total}`),
       calib: mergeArray(L.calib, R.calib, (x) => `${x.date}|${x.source}|${x.ts}`),
       metro: mergeArray(L.metro, R.metro, (x) => `${x.id}|${x.ts}|${x.ok}`),
+      studioLog: mergeArray(L.studioLog, R.studioLog, (x) => `${x.kind}|${x.id}|${new Date(x.ts || 0).toDateString()}`),
       days: {},
     };
     const allDays = new Set([...Object.keys(L.days || {}), ...Object.keys(R.days || {})]);
