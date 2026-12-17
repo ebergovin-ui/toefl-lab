@@ -8,6 +8,15 @@ window.ETS_ADAPTIVE = (function () {
     return String(to || "").trim();
   }
 
+  function smartTitle(str) {
+    // Поднимает первую букву только у слов в начале или после пробела (не ломает Registrar's, Co-op, QuickFix, HR!)
+    return String(str || "")
+      .trim()
+      .split(/\s+/)
+      .map((w) => (w && /^[a-z]/.test(w) ? w[0].toUpperCase() + w.slice(1) : w))
+      .join(" ");
+  }
+
   function detectEmailContext(it) {
     const to = cleanTo(it.to);
     const subj = String(it.subject || "").trim();
@@ -17,72 +26,124 @@ window.ETS_ADAPTIVE = (function () {
 
     let register = "Полуформальный / деловой";
     let greetings = [];
+    let greetNotes = [];
     let closing = "Best regards,\nYahor";
 
-    // 1. Конкретное имя с титулом (Mr. Williams, Ms. Clark, Dr. ..., Prof. ...)
-    if (/^(mr\.?|ms\.?|mrs\.?|dr\.?|prof\.?|professor)\s+[a-z]/i.test(to)) {
-      register = "Формальный (личное обращение)";
-      greetings = [`Dear ${to},`];
+    const addG = (g, note) => {
+      if (g && !greetings.includes(g)) {
+        greetings.push(g);
+        greetNotes.push(note);
+      }
+    };
+
+    const NOT_PERSON_LAST = /^(classmates|everyone|students|group|team|editor|manager|coordinator|administration|management|office|desk|support|service|center|centre|department|committee|jury|lab|fablab|shop|store|bakery|cafe|bistro|restaurant|hotel|hostel|clinic|gym|club|society|orchestra|library|museum|studio|salon|corner|laundry|airline|airlines|delivery|repair|cleaners|florist|workshop|storeroom|storage|admin|hr|lead|chair|supervisor|director|advisor|adviser|technician|organizer|organiser|host|reception|concierge|maintainer|recruiter|founder|client|mentor|coworker|roommate|classmate|partner|tenant|landlord|nutritionist|librarian|driver|staff|share|found|admissions|insurance|supplier|provider|council|board|union|kitchen|press|media|room|helpdesk|bank|pharmacy|station|airport|transit|post)$/i;
+
+    const titleMatch = to.match(/\b(Mr\.?|Ms\.?|Mrs\.?|Dr\.?|Prof\.?|Professor)\s+([A-Z][a-zA-Z'-]+)/);
+    const rolePersonMatch = to.match(/^(.+?)\s+([A-Z][a-z]{2,14})$/);
+    const IS_HUMAN_ROLE = /\b(roommate|classmate|partner|teammate|coworker|colleague|friend|neighbor|neighbour|flatmate|peer|tenant|tutor|instructor|assistant|mentor|manager|recruiter|founder|client|supervisor|lead|leader|coach|coordinator|advisor|adviser|director|editor|owner|developer|engineer|representative|member|student|captain|president)$/i;
+
+    // 1. В адресате есть титул + фамилия (например, "Mr. Williams" или "Landlord Mr. Kovacs")
+    if (titleMatch) {
+      const person = `${titleMatch[1]} ${titleMatch[2]}`;
+      register = "Формальный (личное обращение по фамилии)";
+      addG(`Dear ${person},`, `«Уважаемый(ая) ${person},» — всегда обращаемся по фамилии, без должности (без Landlord)`);
       closing = "Sincerely,\nYahor Biarhovin";
     }
-    // 2. Одно имя коллеги / однокурсника (Kevin, Maria, Alex)
-    else if (/^[A-Z][a-z]+$/.test(to) && !/^(classmates|editor|manager|coordinator|team|administration)$/i.test(to)) {
-      register = "Дружелюбно-деловой (коллега / однокурсник)";
-      greetings = [`Hi ${to},`, `Dear ${to},`];
+    // 2. Одно имя (Kevin, Maria, Alex)
+    else if (/^[A-Z][a-z]{2,14}$/.test(to) && !NOT_PERSON_LAST.test(to)) {
+      register = "Дружелюбно-деловой (знакомый / коллега)";
+      addG(`Hi ${to},`, `«Привет, ${to},» — естественно для знакомого, однокурсника или коллеги`);
+      addG(`Dear ${to},`, `«Дорогой(ая) ${to},» — чуть более вежливый нейтральный вариант`);
       closing = "Best,\nYahor";
     }
-    // 3. Группа однокурсников / студентов
-    else if (/classmates|everyone|students|group|team/i.test(lowTo) && !lowTo.includes("@")) {
+    // 3. Роль + личное имя (Roommate Daniel, Classmate Clara, HR Recruiter Elena, Mentor James, TA Maya...)
+    else if (rolePersonMatch && IS_HUMAN_ROLE.test(rolePersonMatch[1].trim()) && !NOT_PERSON_LAST.test(rolePersonMatch[2]) && !lowTo.includes("@")) {
+      const roleLow = rolePersonMatch[1].toLowerCase();
+      const fname = rolePersonMatch[2];
+      const isPeer = /roommate|classmate|friend|neighbor|neighbour|partner|teammate|coworker|colleague|flatmate|peer|buddy|student|tenant/i.test(roleLow);
+      if (isPeer) {
+        register = "Дружелюбно-деловой (ровесник / коллега)";
+        addG(`Hi ${fname},`, `«Привет, ${fname},» — на английском не пишут «Dear Roommate ${fname}», просто имя!`);
+        addG(`Hello ${fname},`, `«Здравствуй, ${fname},» — чуть спокойнее и нейтральнее`);
+        closing = "Best,\nYahor";
+      } else {
+        register = "Вежливый деловой (по имени)";
+        addG(`Dear ${fname},`, `«Уважаемый(ая) ${fname},» — корректно, без нагромождения должности перед именем`);
+        addG(`Hello ${fname},`, `«Здравствуйте, ${fname},» — современный деловой тон`);
+        closing = "Best regards,\nYahor";
+      }
+    }
+    // 4. Группа однокурсников / студентов
+    else if (/\b(classmates|everyone|students|group|teammates)\b/i.test(lowTo) && !lowTo.includes("@")) {
       register = "Нейтральный (обращение к группе)";
-      greetings = ["Hi everyone,", `Dear ${to},`];
+      addG("Hi everyone,", "«Привет всем,» — лучший вариант для письма группе однокурсников");
+      addG(`Dear ${smartTitle(to)},`, `«Уважаемые ${smartTitle(to)},» — чуть более официально`);
       closing = "Best,\nYahor";
     }
-    // 4. Email-адрес вида role@domain.com
+    // 5. Email-адрес вида role@domain.com (НИКОГДА не лепим склеенный домен без пробелов!)
     else if (lowTo.includes("@")) {
       register = "Формальный (организация / отдел)";
       const [localPart, domainPart] = to.split("@");
       const localLow = localPart.toLowerCase();
-      const orgRaw = domainPart.split(".")[0].replace(/[-_]+/g, " ");
-      const orgName = orgRaw.replace(/\b\w/g, (c) => c.toUpperCase());
+      const domKey = domainPart.split(".")[0].toLowerCase();
 
       if (localLow.includes("editor")) {
-        greetings = ["Dear Editor,", `Dear ${orgName} Editorial Team,`];
+        addG("Dear Editor,", "«Уважаемый редактор,» — ты пишешь редактору (из адреса editor@), идеальный вариант ETS!");
+        addG("Dear Editorial Team,", "«Уважаемая редакция,» — универсально, если не знаешь конкретного человека");
+        if (domKey === "sunshinepoetrymagazine") {
+          addG("Dear Sunshine Poetry Magazine Team,", "«Уважаемая команда журнала Sunshine Poetry Magazine,» — с пробелами");
+        }
       } else if (localLow.includes("sales")) {
-        greetings = ["Dear Sales Team,", `Dear ${orgName} Administration,`];
+        addG("Dear Sales Team,", "«Уважаемый отдел продаж,» — из адреса sales@");
+        addG("Dear Customer Support Team,", "«Уважаемая служба поддержки,» — запасной вариант");
       } else if (localLow.includes("mentor")) {
-        greetings = ["Dear Mentoring Coordinator,", "Dear Engineering Faculty Team,"];
+        addG("Dear Mentoring Coordinator,", "«Уважаемый координатор программы наставничества,» — из адреса mentoring@");
+        addG("Dear Engineering Faculty Team,", "«Уважаемая команда инженерного факультета,» — альтернатива");
       } else if (localLow.includes("event")) {
-        greetings = ["Dear Events Team,", "Dear Workshop Organizers,"];
+        addG("Dear Events Team,", "«Уважаемая команда организаторов,» — из адреса events@");
+        addG("Dear Event Organizers,", "«Уважаемые организаторы мероприятия,» — альтернатива");
       } else if (localLow.includes("international")) {
-        greetings = ["Dear International Office,", "Dear Admissions Team,"];
+        addG("Dear International Office,", "«Уважаемый международный отдел,» — из адреса international@");
+        addG("Dear Admissions Team,", "«Уважаемая приёмная комиссия,» — альтернатива");
       } else if (localLow.includes("summer") || localLow.includes("program")) {
-        greetings = ["Dear Program Coordinator,", "Dear Admissions Committee,"];
+        addG("Dear Program Coordinator,", "«Уважаемый координатор программы,» — из адреса программы");
+        addG("Dear Admissions Committee,", "«Уважаемая приёмная комиссия,» — альтернатива");
       } else if (localLow.includes("open.day") || localLow.includes("admissions")) {
-        greetings = ["Dear Admissions Coordinator,", "Dear Physics Department Team,"];
+        addG("Dear Admissions Coordinator,", "«Уважаемый координатор приёмной комиссии,» — лучший вариант");
+        addG("Dear Physics Department Team,", "«Уважаемая команда кафедры физики,» — альтернатива");
       } else if (localLow.includes("hello") || localLow.includes("info") || localLow.includes("support")) {
-        greetings = [`Dear ${orgName} Team,`, `Dear Administration of ${orgName},`];
+        if (domKey === "hackathon") {
+          addG("Dear Hackathon Team,", "«Уважаемая команда хакатона,» — из адреса hackathon.by");
+          addG("Dear Hackathon Organizers,", "«Уважаемые организаторы хакатона,» — альтернатива");
+        } else {
+          addG("Dear Support Team,", "«Уважаемая команда поддержки,» — безопасно и естественно");
+          addG("Dear Sir or Madam,", "«Уважаемые дамы и господа,» — строгий официальный вариант");
+        }
       } else {
-        const roleClean = localPart.replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-        greetings = [`Dear ${roleClean} Team,`, `Dear Administration of ${orgName},`];
+        const roleClean = smartTitle(localPart.replace(/[._-]+/g, " "));
+        addG(`Dear ${roleClean} Team,`, `«Уважаемая команда ${roleClean},» — взято из начала адреса ${localPart}@`);
+        addG("Dear Sir or Madam,", "«Уважаемые дамы и господа,» — официальный запасной вариант");
       }
       closing = "Thank you for your time and assistance.\nBest regards,\nYahor";
     }
-    // 5. Должность или организация без @ (Lab coordinator, Workshop organiser, Bakery manager, etc.)
+    // 6. Должность или организация без @ (строгие границы слов \b, без дублей Team/Manager!)
     else if (to) {
       register = "Формальный (должность / организация)";
-      const titled = to.replace(/\b\w/g, (c) => c.toUpperCase());
-      if (/bakery|baker|cafe|restaurant|hotel|shop|store|company|museum|library|club/i.test(lowTo)) {
-        if (/administration|management|manager|team/i.test(lowTo)) {
-          greetings = [`Dear ${titled},`, `Dear Sir or Madam,`];
-        } else {
-          greetings = [`Dear ${titled} Team,`, `Dear ${titled} Manager,`, `Dear Sir or Madam,`];
-        }
+      const titled = smartTitle(to);
+      const isAlreadyRoleOrDept = /\b(manager|coordinator|technician|organizer|organiser|host|reception|concierge|admin|desk|office|department|center|centre|committee|jury|support|service|lab|fablab|room|storeroom|lead|chair|supervisor|director|advisor|adviser|driver|staff|team|administration|management|nutritionist|librarian|counselor|coach|owner|landlord|maintainer|recruiter|founder|editor|keeper|secretary|registrar|dean|admissions|helpdesk|found)\b/i.test(lowTo);
+      const isVenue = /\b(bakery|cafe|coffee shop|restaurant|bistro|hotel|hostel|shop|store|museum|library|club|gym|clinic|studio|laundry|cleaners|florist|bank|pharmacy|airline|airlines|cinema|theater|theatre|salon|kitchen|delivery|repair)\b/i.test(lowTo);
+
+      if (isVenue && !isAlreadyRoleOrDept) {
+        addG(`Dear ${titled} Team,`, `«Уважаемая команда ${titled},» — самый естественный и современный вариант`);
+        addG(`Dear ${titled} Manager,`, `«Уважаемый менеджер ${titled},» — идеально, если просишь возврат/решение проблемы`);
       } else {
-        greetings = [`Dear ${titled},`, `Dear Sir or Madam,`];
+        addG(`Dear ${titled},`, `«Уважаемый(ая) ${titled},» — прямое вежливое обращение к указанному адресату`);
+        addG("Dear Sir or Madam,", "«Уважаемые дамы и господа,» — официальный вариант, если имя неизвестно");
       }
       closing = "Thank you for your time.\nBest regards,\nYahor";
     } else {
-      greetings = ["Dear Manager,", "To Whom It May Concern,"];
+      addG("Dear Manager,", "«Уважаемый менеджер,» — нейтральное обращение");
+      addG("Dear Sir or Madam,", "«Уважаемые дамы и господа,» — официальный запасной вариант");
     }
 
     // Определяем коммуникативную цель по ситуации, чтобы подсказать живое начало (а не один шаблон)
@@ -139,6 +200,7 @@ window.ETS_ADAPTIVE = (function () {
     return {
       register,
       greetings,
+      greetNotes,
       openingHint,
       requirements,
       askHint,
@@ -335,7 +397,7 @@ window.ETS_ADAPTIVE = (function () {
       const isFriendly = /дружелюбно|группе/i.test(ctx.register);
 
       const greetOpts = ctx.greetings.slice(0, 3).map((g, i) =>
-        opt(g, i === 0 ? "Лучший вариант именно для этого адресата" : "Альтернативное вежливое обращение", "greet")
+        opt(g, (ctx.greetNotes && ctx.greetNotes[i]) || (i === 0 ? "Лучший вариант именно для этого адресата" : "Альтернативное вежливое обращение"), "greet")
       );
       if (greetOpts.length < 2) {
         greetOpts.push(opt(isFriendly ? "Hello there," : "Dear Manager,", "Запасной нейтральный вариант", "greet"));
@@ -352,7 +414,8 @@ window.ETS_ADAPTIVE = (function () {
         opt(`I am sending you this email regarding ${subjLow} to share a quick update.`, "Универсально и делово", "append"),
       ];
 
-      const hasGreet = /^(dear|hi|hello|good morning|good afternoon|to whom)/i.test(t);
+      // Приветствие засчитывается только когда дописано целиком (есть запятая или перенос строки после 2+ слов!)
+      const hasGreet = /^(dear|hi|hello|good morning|good afternoon|to whom)\s+[^,\n]{2,}(?:,|\n)/i.test(t);
       const hasOpen = sents.length >= 2 && wc >= 14;
       const hasB1 = wc >= 34;
       const hasB2 = wc >= 58;
