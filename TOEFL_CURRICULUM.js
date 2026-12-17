@@ -2151,7 +2151,7 @@ window.ETS_CURRICULUM = {
    },
    {
     "kind": "type",
-    "q": "Введи форму (be): This is the best presentation I ___ ever seen. (введи have/has)",
+    "q": "Введи вспомогательный глагол (Present Perfect): This is the best presentation I ___ ever seen.",
     "accept": [
      "have"
     ],
@@ -2210,9 +2210,10 @@ window.ETS_CURRICULUM = {
    },
    {
     "kind": "type",
-    "q": "Введи форму (begin): The autumn semester ___ already ___. (введи 2 слова без already: has begun)",
+    "q": "Введи форму (begin, 2 слова без already): The autumn semester ___ already ___.",
     "accept": [
-     "has begun"
+     "has begun",
+     "'s begun"
     ],
     "why": "V3 от begin — begun → has begun.",
     "id": "t-pp_56"
@@ -4229,7 +4230,7 @@ window.ETS_CURRICULUM = {
    },
    {
     "kind": "type",
-    "q": "Введи форму (read): At midnight, my roommate ___ still ___. (введи was reading)",
+    "q": "Введи форму (read, 2 слова без still): At midnight, my roommate ___ still ___.",
     "accept": [
      "was reading"
     ],
@@ -4818,9 +4819,10 @@ window.ETS_CURRICULUM = {
    },
    {
     "kind": "type",
-    "q": "Введи форму (leave): By the time we arrived, the bus ___ already ___. (2 слова без already: had left)",
+    "q": "Введи форму (leave, 2 слова без already): By the time we arrived, the bus ___ already ___.",
     "accept": [
-     "had left"
+     "had left",
+     "'d left"
     ],
     "why": "By the time + Past → had left.",
     "id": "t-pap_46"
@@ -4887,9 +4889,10 @@ window.ETS_CURRICULUM = {
    },
    {
     "kind": "type",
-    "q": "Введи форму (take): Before 2026, she ___ never ___ TOEFL. (введи had taken)",
+    "q": "Введи форму (take, 2 слова без never): Before 2026, she ___ never ___ TOEFL.",
     "accept": [
-     "had taken"
+     "had taken",
+     "'d taken"
     ],
     "why": "had + V3 taken.",
     "id": "t-pap_53"
@@ -4906,9 +4909,10 @@ window.ETS_CURRICULUM = {
    },
    {
     "kind": "type",
-    "q": "Введи форму (close): When I reached the store, it ___ already ___. (введи had closed)",
+    "q": "Введи форму (close, 2 слова без already): When I reached the store, it ___ already ___.",
     "accept": [
-     "had closed"
+     "had closed",
+     "'d closed"
     ],
     "why": "had closed.",
     "id": "t-pap_55"
@@ -6272,9 +6276,10 @@ window.ETS_CURRICULUM = {
    },
    {
     "kind": "type",
-    "q": "Введи форму (be able): Next year, I ___ to drive legally. (введи will be able)",
+    "q": "Введи форму будущего времени (can / be able, 3 слова): Next year, I ___ to drive legally.",
     "accept": [
-     "will be able"
+     "will be able",
+     "'ll be able"
     ],
     "why": "Будущая форма can → will be able.",
     "id": "t-fs_55"
@@ -11098,7 +11103,7 @@ window.ETS_CURRICULUM = {
    },
    {
     "kind": "type",
-    "q": "Пассив (submit, must): All essays ___ on time. (введи must be submitted)",
+    "q": "Пассив с модальным (submit + must, 3 слова): All essays ___ on time.",
     "accept": [
      "must be submitted"
     ],
@@ -13873,9 +13878,10 @@ window.ETS_CURRICULUM = {
    },
    {
     "kind": "type",
-    "q": "Будущая форма can: Soon I ___ speak fluently. (введи will be able to)",
+    "q": "Будущая форма от can (4 слова): Soon I ___ speak fluently.",
     "accept": [
-     "will be able to"
+     "will be able to",
+     "'ll be able to"
     ],
     "why": "will be able to + V1.",
     "id": "c-mod_56"
@@ -14466,7 +14472,7 @@ window.ETS_CURRICULUM = {
    },
    {
     "kind": "type",
-    "q": "Инверсия (3 слова): Not only ___ fast, it is also accurate. (does it run)",
+    "q": "Инверсия (it / run, Present Simple): Not only ___ fast, it is also accurate.",
     "accept": [
      "does it run"
     ],
@@ -14493,7 +14499,7 @@ window.ETS_CURRICULUM = {
    },
    {
     "kind": "type",
-    "q": "Инверсия (2 слова): Little ___ know about the surprise. (did they)",
+    "q": "Инверсия (they, Past Simple, 2 слова): Little ___ know about the surprise.",
     "accept": [
      "did they"
     ],
@@ -14502,7 +14508,7 @@ window.ETS_CURRICULUM = {
    },
    {
     "kind": "type",
-    "q": "Инверсия (2 слова): Rarely ___ agree so quickly. (do they)",
+    "q": "Инверсия (they, Present Simple, 2 слова): Rarely ___ agree so quickly.",
     "accept": [
      "do they"
     ],
@@ -14531,7 +14537,7 @@ window.ETS_CURRICULUM = {
    },
    {
     "kind": "type",
-    "q": "Инверсия (2 слова): Under no circumstances ___ give up. (should you)",
+    "q": "Инверсия (you + should, 2 слова): Under no circumstances ___ give up.",
     "accept": [
      "should you"
     ],
@@ -14540,7 +14546,7 @@ window.ETS_CURRICULUM = {
    },
    {
     "kind": "type",
-    "q": "Инверсия (2 слова): Only later ___ realize the truth. (did she)",
+    "q": "Инверсия (she, Past Simple, 2 слова): Only later ___ realize the truth.",
     "accept": [
      "did she"
     ],
@@ -14558,7 +14564,7 @@ window.ETS_CURRICULUM = {
    },
    {
     "kind": "type",
-    "q": "Инверсия (2 слова): Not until noon ___ open the doors. (did they)",
+    "q": "Инверсия (they, Past Simple, 2 слова): Not until noon ___ open the doors.",
     "accept": [
      "did they"
     ],
@@ -14567,7 +14573,7 @@ window.ETS_CURRICULUM = {
    },
    {
     "kind": "type",
-    "q": "Инверсия (2 слова): Seldom ___ such dedication. (have I)",
+    "q": "Инверсия (I, Present Perfect, 2 слова): Seldom ___ seen such dedication.",
     "accept": [
      "have I"
     ],
@@ -16486,7 +16492,7 @@ window.ETS_CURRICULUM = {
    },
    {
     "kind": "type",
-    "q": "Вставь 3 слова: ___ of the rain, we went out. (введи In spite)",
+    "q": "Вставь 2 слова (уступка с of): ___ of the rain, we went out.",
     "accept": [
      "In spite",
      "in spite"

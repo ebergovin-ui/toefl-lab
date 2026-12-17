@@ -6,8 +6,8 @@
 <title>BERNETICS · TOEFL Lab · 4.5+</title>
 <meta name="theme-color" content="#141517">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" id="appFavicon" type="image/png" href="icon-192.png?v=4">
-<link rel="apple-touch-icon" href="icon-192.png?v=4">
+<link rel="icon" id="appFavicon" type="image/png" href="icon-192.png?v=5">
+<link rel="apple-touch-icon" href="icon-192.png?v=5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -412,17 +412,17 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js"></script>
-<script src="TOEFL_CHECK.js"></script>
-<script src="TOEFL_ADAPTIVE.js"></script>
-<script src="TOEFL_AI_CLIENT.js"></script>
-<script src="TOEFL_MEGA_BANK.js"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js"></script>
-<script src="TOEFL_STUDIOS.js"></script>
-<script src="TOEFL_CURRICULUM.js"></script>
-<script src="TOEFL_COURSE_UI.js"></script>
-<script src="TOEFL_MASCOTS.js"></script>
-<script src="TOEFL_SYNC.js"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261217b"></script>
+<script src="TOEFL_CHECK.js?v=20261217b"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261217b"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261217b"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261217b"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261217b"></script>
+<script src="TOEFL_STUDIOS.js?v=20261217b"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261217b"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261217b"></script>
+<script src="TOEFL_MASCOTS.js?v=20261217b"></script>
+<script src="TOEFL_SYNC.js?v=20261217b"></script>
 <script>
 (function(){
 "use strict";
@@ -487,15 +487,15 @@ function tagStats(){
 }
 function adaptiveSet(n){
   const st = tagStats();
-  // жёсткий анти-повтор: пункты, решённые в последние 20 попыток, выпадают из подборки
+  // жёсткий анти-повтор: пункты, решённые в последние 65 попыток, выпадают из подборки
   const recentIds = {}, seenIds = {};
-  S.bas.slice(-20).forEach(r=>{ recentIds[r.id]=(recentIds[r.id]||0)+1; });
+  S.bas.slice(-65).forEach(r=>{ recentIds[r.id]=(recentIds[r.id]||0)+1; });
   S.bas.forEach(r=>{ seenIds[r.id]=(seenIds[r.id]||0)+1; });
   const scored = ALL_BAS.map(b=>{
     let s = 0;
     (b.tags||[]).forEach(t=>{ const x = st[t]; if(x) s += (x.err/x.n); });
     const rec = recentIds[b.id]||0, seen = seenIds[b.id]||0;
-    let score = s*1.2 - rec*1.6 - seen*0.10 + (b.official===false?0.05:0);
+    let score = s*1.2 - rec*2.2 - seen*0.12 + (b.official===false?0.05:0) + Math.random()*0.32;
     if(!seen) score += 0.8;                       // никогда не решённые — вперёд
     return {b:b, score:score, seen:seen, fresh:rec===0};
   });
@@ -981,7 +981,43 @@ html:`<div class="grid g2">
 
 
 /* ---------- вкладка Build a Sentence ---------- */
-let BAS = {set:[], idx:0, slots:[], used:[], t0:0, timer:null, results:[], mode:"adaptive", onDone:null};
+let BAS = {set:[], idx:0, slots:[], used:[], chunkOrder:[], orderFor:null, t0:0, timer:null, results:[], mode:"adaptive", onDone:null};
+/* Максимальное перемешивание (derangement) для Build a Sentence:
+   0 блоков на своих местах, 0 соседних пар подряд, дистрактор не на краях, не просто задом наперёд! */
+function maxScrambleBas(it){
+  const chunks = it.chunks || [];
+  const n = chunks.length;
+  if(n <= 1) return [0];
+  if(n === 2) return [1, 0];
+  const flat = [].concat(...(it.expected || []));
+  const usedExp = new Set();
+  const ranks = chunks.map(c=>{
+    for(let ei=0; ei<flat.length; ei++){
+      if(!usedExp.has(ei) && flat[ei]===c){ usedExp.add(ei); return ei; }
+    }
+    return 99;
+  });
+  let best = chunks.map((_,i)=>i), bestPen = 1e9;
+  for(let t=0; t<80; t++){
+    const p = chunks.map((_,i)=>i);
+    for(let i=n-1; i>0; i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=p[i]; p[i]=p[j]; p[j]=tmp; }
+    let pen = 0;
+    for(let pos=0; pos<n; pos++){
+      const r = ranks[p[pos]];
+      if(r === pos) pen += 120;
+      if(r === 99 && (pos===0 || pos===n-1)) pen += 30;
+      if(pos+1 < n){
+        const r2 = ranks[p[pos+1]];
+        if(r < 90 && r2 < 90){
+          if(r2 === r + 1) pen += 75;
+          else if(r2 === r - 1) pen += 20;
+        }
+      }
+    }
+    if(pen < bestPen){ bestPen = pen; best = p; if(pen === 0) break; }
+  }
+  return best;
+}
 function viewBas(){
   const opts = ["adaptive"].concat(D.tests.filter(t=>t.bas&&t.bas.length).map(t=>t.id));
   const label = BAS.mode==="adaptive" ? "Адаптивно (10 лучших по твоим ошибкам)" :
@@ -1000,7 +1036,7 @@ function viewBas(){
 function basStart(){
   const set = BAS.mode==="adaptive" ? adaptiveSet(10) :
     ALL_BAS.filter(b=> b.id.indexOf(BAS.mode+"-")===0);
-  BAS.set = set; BAS.idx=0; BAS.results=[]; render();
+  BAS.set = set; BAS.idx=0; BAS.results=[]; BAS.slots=[]; BAS.used=[]; BAS.chunkOrder=[]; BAS.orderFor=null; BAS.lastIdx=-1; render();
 }
 function basRender(){
   const box=$("basBody"); if(!box) return;
@@ -1020,6 +1056,11 @@ function basRender(){
     return;
   }
   const it=BAS.set[BAS.idx];
+  const orderKey = `${BAS.idx}|${it.id}`;
+  if(BAS.orderFor !== orderKey || BAS.chunkOrder.length !== (it.chunks||[]).length){
+    BAS.chunkOrder = maxScrambleBas(it);
+    BAS.orderFor = orderKey;
+  }
   if(BAS.slots.length!==it.sizes.length){ BAS.slots=it.sizes.map(()=>[]); BAS.used=[]; }
   const tpl = it.tpl.replace(/\{(\d+)\}/g, (m,n)=>"@@"+n+"@@");
   const parts = tpl.split(/(@@\d+@@)/);
@@ -1032,13 +1073,13 @@ function basRender(){
     }
     return esc(p);
   }).join("");
-  const bank = it.chunks.map((c,i)=>`<span class="chunk ${BAS.used.indexOf(i)>=0?"used":""}" data-ch="${i}">${esc(c)}</span>`).join("");
+  const bank = BAS.chunkOrder.map(i=>`<span class="chunk ${BAS.used.indexOf(i)>=0?"used":""}" data-ch="${i}">${esc(it.chunks[i])}</span>`).join("");
   const el=Math.max(0,(Date.now()-BAS.t0)/1000);
   box.innerHTML=`
     ${it.ctx?`<div class="note" style="margin-bottom:6px">${esc(it.ctx)}</div>`:""}
     <div class="qbox"><div style="font-size:19px;line-height:2.1;margin:6px 0">${frame}</div>
       <div class="row" style="justify-content:space-between">
-        <span class="sub">${esc(it.test)} · пункт ${it.n} · ${(it.tags||[]).join(" · ")}</span>
+        <span class="sub">Пункт ${BAS.idx+1} из ${BAS.set.length} · <span id="basTagReveal">тема откроется после ответа</span></span>
         <span class="timer" id="bastimer">45 с</span>
       </div></div>
     <div class="bank">${bank}</div>
@@ -1105,6 +1146,8 @@ function basCheck(skip){
   const box=$("basBody");
   const hint=D.meta.tagHint[(it.tags||[])[0]]||"";
   const res=document.getElementById("basRes");
+  const tr=document.getElementById("basTagReveal");
+  if(tr) tr.textContent = (it.tags||[]).join(" · ") || "TOEFL";
   if(res){
     res.className="res "+(ok?"ok":"bad");
     res.innerHTML=`<b>${ok?"Верно":(skip?"Пропущено":"Неверно")}</b> · ${secs} с${BAS.hintUsed?" · с подсказкой":""}
@@ -2195,13 +2238,15 @@ function topicMasteryStats(){
 }
 
 let metroQueue=[], metroIndex=0, metroAnswer=null, metroTopicFilter="ALL";
+let metroOptMap = {};
 const optionOrder=card=>{
-  const s = String(card[0]||"0");
-  let h = 0; for(let i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i))|0;
-  return Math.abs(h)%2===0?[1,0]:[0,1];
+  const k = `${metroIndex}|${card[0]}`;
+  if(!metroOptMap[k]) metroOptMap[k] = Math.random() < 0.5 ? [0, 1] : [1, 0];
+  return metroOptMap[k];
 };
 
 function buildAdaptiveMetroQueue(topicFilter){
+  metroOptMap = {};
   const masteryMap = {};
   topicMasteryStats().forEach(s=>{ masteryMap[s.topic] = s; });
   const recentIds = new Set(S.metro.slice(-45).map(r=>r.id));

@@ -26,10 +26,16 @@ window.ETS_COURSE = (function () {
     const def = { units: {}, diag: { done: false, answers: {} }, stepsDone: {}, mascot: "", mascotUpdatedAt: 0 };
     try {
       const p = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+      const diag = Object.assign({ done: false, answers: {} }, p.diag || {});
+      const stepsDone = Object.assign({}, p.stepsDone || {});
+      if (Object.keys(diag.answers || {}).length >= 24) {
+        diag.done = true;
+        stepsDone["d0_diag"] = true;
+      }
       return {
         units: Object.assign({}, p.units || {}),
-        diag: Object.assign({ done: false, answers: {} }, p.diag || {}),
-        stepsDone: Object.assign({}, p.stepsDone || {}),
+        diag,
+        stepsDone,
         mascot: p.mascot || "",
         mascotUpdatedAt: Number(p.mascotUpdatedAt || 0),
       };
@@ -80,22 +86,55 @@ window.ETS_COURSE = (function () {
     return Object.values(C.unit_drills).reduce((s, arr) => s + arr.length, 0);
   }
 
-  /* Умный отбор 10 вопросов БЕЗ ПОВТОРОВ: сначала невиденные из всего пула (60–78), затем ошибочные, затем новый цикл. */
+  function questionStem(q) {
+    let s = String(q || "").toLowerCase();
+    // Убираем стандартные префиксы, чтобы сравнивать реальное английское предложение
+    const colon = s.lastIndexOf(":");
+    if (colon >= 0 && colon < 48) s = s.slice(colon + 1);
+    return s.replace(/[«»"'.,?!()—]/g, " ").replace(/\s+/g, " ").trim().slice(0, 34);
+  }
+
+  /* Умный отбор 10 вопросов БЕЗ ПОВТОРОВ:
+     1) жёстко исключает последние 30 показанных ID (recent), чтобы при пересдаче после 8/10 сразу были НОВЫЕ вопросы;
+     2) если юнит уже был сдан в старой версии (bestOk >= 9, но seen пуст) — пропускает старые _01.._10 вперед;
+     3) не ставит два похожих предложения (mcq + type с одной основой) в одну десятку;
+     4) случайно перемешивает варианты ответа A/B/C для каждого вопроса. */
   function pickSessionDrills(uid) {
     const C = window.ETS_CURRICULUM;
     const rawPool = (C && C.unit_drills[uid]) || [];
-    const pool = rawPool.map((it, i) => Object.assign({ _id: itemId(uid, it, i) }, it));
+    const pool = rawPool.map((it, i) => Object.assign({ _id: itemId(uid, it, i), _perm: shuffle([0, 1, 2]) }, it));
     const u = ST.units[uid] || {};
-    let seenSet = new Set(Array.isArray(u.seen) ? u.seen : []);
+    const seenSet = new Set(Array.isArray(u.seen) ? u.seen : []);
+    // Если юнит был сдан до расширения банка (seen пустой, но bestOk >= 1), помечаем первые 10 как уже виденные
+    if (seenSet.size === 0 && (u.bestOk || 0) >= 1 && pool.length > 20) {
+      for (let i = 0; i < Math.min(10, pool.length); i++) seenSet.add(pool[i]._id);
+    }
+    const recentSet = new Set(Array.isArray(u.recent) ? u.recent.slice(-30) : []);
     const missedSet = new Set(Array.isArray(u.missed) ? u.missed : []);
+    const usedStems = new Set();
 
-    // Если уже посмотрел весь банк (осталось меньше 10 новых), приоритет отдаём оставшимся, а затем крутим новый цикл
     const takeKind = (kind, need) => {
       const ofKind = pool.filter((x) => x.kind === kind);
-      const unseen = shuffle(ofKind.filter((x) => !seenSet.has(x._id)));
-      const missed = shuffle(ofKind.filter((x) => seenSet.has(x._id) && missedSet.has(x._id)));
-      const rest = shuffle(ofKind.filter((x) => seenSet.has(x._id) && !missedSet.has(x._id)));
-      return [...unseen, ...missed, ...rest].slice(0, need);
+      const b1 = shuffle(ofKind.filter((x) => !seenSet.has(x._id) && !recentSet.has(x._id)));
+      const b2 = shuffle(ofKind.filter((x) => missedSet.has(x._id) && !recentSet.has(x._id)));
+      const b3 = shuffle(ofKind.filter((x) => seenSet.has(x._id) && !missedSet.has(x._id) && !recentSet.has(x._id)));
+      const b4 = shuffle(ofKind.filter((x) => recentSet.has(x._id)));
+      const ordered = [...b1, ...b2, ...b3, ...b4];
+      const picked = [];
+      for (const item of ordered) {
+        if (picked.length >= need) break;
+        const stem = questionStem(item.q);
+        if (stem && usedStems.has(stem)) continue;
+        usedStems.add(stem);
+        picked.push(item);
+      }
+      if (picked.length < need) {
+        for (const item of ordered) {
+          if (picked.length >= need) break;
+          if (!picked.includes(item)) picked.push(item);
+        }
+      }
+      return picked;
     };
 
     const chosen = [...takeKind("mcq", 4), ...takeKind("fix", 3), ...takeKind("type", 3)];
@@ -326,7 +365,7 @@ window.ETS_COURSE = (function () {
             ${answered ? "" : `<button id="cuTypeSubmit">Проверить ↵</button>`}
           </div>`;
       } else {
-        const perm = optPerm(UI.drillIdx * 7 + (item._id ? item._id.charCodeAt(item._id.length - 1) : 0) + (st.u.attempts || 0));
+        const perm = Array.isArray(item._perm) ? item._perm : optPerm(UI.drillIdx * 7 + uid.length);
         inputUi = `<div class="metro-options">
           ${perm
             .map((origIdx, dispIdx) => {
@@ -512,7 +551,11 @@ window.ETS_COURSE = (function () {
     }
 
     const q = qs[UI.diagIdx];
-    const perm = optPerm(UI.diagIdx * 5 + 3);
+    if (!UI.diagPerm || UI.diagPermIdx !== UI.diagIdx) {
+      UI.diagPerm = shuffle([0, 1, 2]);
+      UI.diagPermIdx = UI.diagIdx;
+    }
+    const perm = UI.diagPerm;
     return `<div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:8px">
         <div><h2 style="margin:0">Входная диагностика грамматики (24 темы)</h2>
@@ -736,15 +779,18 @@ window.ETS_COURSE = (function () {
     });
 
     const recordItemSeen = (uid, item, isOk) => {
-      const prev = ST.units[uid] || { ruleRead: true, bestOk: 0, bestTypeOk: 0, lastOk: null, passedAt: 0, retained: false, seen: [], missed: [], attempts: 0 };
+      const prev = ST.units[uid] || { ruleRead: true, bestOk: 0, bestTypeOk: 0, lastOk: null, passedAt: 0, retained: false, seen: [], recent: [], missed: [], attempts: 0 };
       const id = item._id || item.id || item.q.slice(0, 24);
       const seen = new Set(Array.isArray(prev.seen) ? prev.seen : []);
       const missed = new Set(Array.isArray(prev.missed) ? prev.missed : []);
+      const recent = (Array.isArray(prev.recent) ? prev.recent : []).filter((x) => x !== id);
+      recent.push(id);
       seen.add(id);
       if (isOk) missed.delete(id); else missed.add(id);
       const poolLen = (C.unit_drills[uid] && C.unit_drills[uid].length) || 60;
       ST.units[uid] = Object.assign({}, prev, {
-        seen: seen.size >= poolLen ? [id] : Array.from(seen),
+        seen: seen.size >= poolLen ? recent.slice(-20) : Array.from(seen),
+        recent: recent.slice(-30),
         missed: Array.from(missed),
       });
       saveState(ST);

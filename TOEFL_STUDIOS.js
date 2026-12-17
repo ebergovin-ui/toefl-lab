@@ -487,7 +487,9 @@ window.ETS_STUDIOS = (function () {
                     .map(([q, okAns, badAns, why], qi) => {
                       const qk = t.id + "-q" + qi;
                       const pk = GS.quizAns[qk];
-                      const opts = qi % 2 === 0 ? [okAns, badAns] : [badAns, okAns];
+                      if (!GS.quizPerm) GS.quizPerm = {};
+                      if (!GS.quizPerm[qk]) GS.quizPerm[qk] = Math.random() < 0.5 ? [0, 1] : [1, 0];
+                      const opts = GS.quizPerm[qk][0] === 0 ? [okAns, badAns] : [badAns, okAns];
                       return `<div style="margin-bottom:8px">
                         <div style="font-size:13.5px;margin-bottom:4px">${esc(q)}</div>
                         <div class="row">${opts

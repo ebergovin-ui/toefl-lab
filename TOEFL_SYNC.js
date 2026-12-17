@@ -151,13 +151,17 @@ window.ETS_SYNC = (function () {
     const R = remoteObj || {};
     const lMt = Number(L.mascotUpdatedAt || 0);
     const rMt = Number(R.mascotUpdatedAt || 0);
+    const mergedDiagAns = Object.assign({}, (R.diag && R.diag.answers) || {}, (L.diag && L.diag.answers) || {});
+    const mergedSteps = Object.assign({}, R.stepsDone || {}, L.stepsDone || {});
+    const diagIsDone = !!(L.diag && L.diag.done) || !!(R.diag && R.diag.done) || Object.keys(mergedDiagAns).length >= 24;
+    if (diagIsDone) mergedSteps["d0_diag"] = true;
     const out = {
       units: {},
       diag: {
-        done: !!(L.diag && L.diag.done) || !!(R.diag && R.diag.done),
-        answers: Object.assign({}, (R.diag && R.diag.answers) || {}, (L.diag && L.diag.answers) || {}),
+        done: diagIsDone,
+        answers: mergedDiagAns,
       },
-      stepsDone: Object.assign({}, R.stepsDone || {}, L.stepsDone || {}),
+      stepsDone: mergedSteps,
       mascot: lMt >= rMt ? (L.mascot || R.mascot || "") : (R.mascot || L.mascot || ""),
       mascotUpdatedAt: Math.max(lMt, rMt),
     };
@@ -166,6 +170,7 @@ window.ETS_SYNC = (function () {
       const lu = (L.units || {})[uid] || {};
       const ru = (R.units || {})[uid] || {};
       const seen = Array.from(new Set([...(Array.isArray(ru.seen) ? ru.seen : []), ...(Array.isArray(lu.seen) ? lu.seen : [])]));
+      const recent = Array.from(new Set([...(Array.isArray(ru.recent) ? ru.recent : []), ...(Array.isArray(lu.recent) ? lu.recent : [])])).slice(-30);
       const missed = Array.from(new Set((lu.passedAt || 0) >= (ru.passedAt || 0) ? (lu.missed || ru.missed || []) : (ru.missed || lu.missed || [])));
       out.units[uid] = {
         ruleRead: !!lu.ruleRead || !!ru.ruleRead,
@@ -175,6 +180,7 @@ window.ETS_SYNC = (function () {
         passedAt: Math.max(lu.passedAt || 0, ru.passedAt || 0),
         retained: !!lu.retained || !!ru.retained,
         seen,
+        recent,
         missed,
         attempts: Math.max(lu.attempts || 0, ru.attempts || 0),
       };
