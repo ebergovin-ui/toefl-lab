@@ -10,7 +10,7 @@ window.ETS_AI = (function () {
   const DEFAULT_CFG = {
     geminiKey: "",
     geminiModel: "gemini-2.5-flash",
-    serverUrl: location.protocol.startsWith("http") ? location.origin : "http://127.0.0.1:7878",
+    serverUrl: (location.protocol.startsWith("http") && !location.hostname.endsWith("github.io")) ? location.origin : "http://127.0.0.1:7878",
   };
 
   let STATUS = {
@@ -25,7 +25,9 @@ window.ETS_AI = (function () {
   function loadCfg() {
     try {
       const raw = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
-      return Object.assign({}, DEFAULT_CFG, raw);
+      const merged = Object.assign({}, DEFAULT_CFG, raw);
+      if (merged.serverUrl && merged.serverUrl.includes("github.io")) merged.serverUrl = "http://127.0.0.1:7878";
+      return merged;
     } catch (e) {
       return Object.assign({}, DEFAULT_CFG);
     }
@@ -282,6 +284,34 @@ Return ONLY valid JSON:
     );
   }
 
+  async function getWriteHint(kind, promptObj, text, stepTitle, stepGoal) {
+    const cfg = loadCfg();
+    const base = cfg.serverUrl.replace(/\/$/, "");
+    try {
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 18000);
+      const r = await fetch(base + "/api/write-hint", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          kind,
+          prompt: promptObj,
+          text,
+          step_title: stepTitle,
+          step_goal: stepGoal,
+          gemini_api_key: cfg.geminiKey || "",
+        }),
+      });
+      clearTimeout(tm);
+      if (r.ok) {
+        const d = await r.json();
+        if (d.ok && Array.isArray(d.options) && d.options.length) return d;
+      }
+    } catch (e) {}
+    return { ok: false, options: [] };
+  }
+
   return {
     loadCfg,
     saveCfg,
@@ -290,6 +320,7 @@ Return ONLY valid JSON:
     statusSummary,
     gradeWriting,
     gradeSpeaking,
+    getWriteHint,
     blobToBase64,
     buildAntigravityPrompt,
   };

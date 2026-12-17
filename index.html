@@ -68,6 +68,31 @@ html,body{margin:0;padding:0;background:var(--bg-main);color:var(--ink);font:14.
 .mascot-tile.sel{border-width:2px;background:rgba(186,142,255,.12);box-shadow:0 0 18px rgba(186,142,255,.22)}
 .mascot-tile .m-ava{width:62px;height:62px;border-radius:14px;overflow:hidden;background:#121419;border:1px solid rgba(255,255,255,.08)}
 .mascot-tile .m-name{font-size:11.5px;font-weight:600;color:#E5E7EB;text-align:center;line-height:1.15}
+/* Минималистичный Writing Studio */
+.w-studio{max-width:860px;margin:0 auto}
+.w-seg{display:inline-flex;background:#141519;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.w-seg button{border:0;background:transparent;color:var(--mut);font-size:12px;font-weight:600;padding:5px 10px;border-radius:7px;cursor:pointer;min-height:auto}
+.w-seg button.on{background:var(--gold-soft);color:var(--gold)}
+.w-prompt{background:#181A20;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.w-meta{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--mut);margin-bottom:8px}
+.w-meta b{color:var(--ink);font-weight:600}
+.w-bullets{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:5px}
+.w-bullets li{font-size:13.5px;color:#CBD5E1;display:flex;gap:8px;align-items:flex-start}
+.w-bullets li .b-dot{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;margin-top:2px;color:var(--mut)}
+.w-bullets li.done .b-dot{border-color:#22C55E;background:rgba(34,197,94,.2);color:#4ADE80}
+.w-editor{width:100%;min-height:230px;background:#141519;border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;font:400 15.5px/1.68 'Inter',sans-serif;color:#F3F4F6;resize:vertical;outline:none;transition:border-color .18s}
+.w-editor:focus{border-color:var(--gold-border)}
+.w-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.w-dots{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.w-dot{font-size:11px;padding:3px 8px;border-radius:999px;background:#181A20;border:1px solid var(--line);color:var(--mut);cursor:pointer}
+.w-dot.done{border-color:rgba(34,197,94,.6);background:rgba(16,185,129,.16);color:#86EFAC}
+.w-dot.cur{border-color:var(--gold-border);color:var(--gold)}
+.w-hint-box{background:#171920;border:1.5px solid var(--gold-border);border-radius:14px;padding:14px 16px;margin-top:12px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.w-opt{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;width:100%;text-align:left;background:#1F222A;border:1px solid var(--line);border-radius:11px;padding:10px 13px;cursor:pointer;transition:border-color .15s,background .15s,transform .12s;margin-top:7px}
+.w-opt:hover{border-color:var(--gold);background:#252933;transform:translateY(-1px)}
+.w-opt-en{font-size:14px;font-weight:600;color:#fff;line-height:1.45;white-space:pre-line}
+.w-opt-ru{font-size:12px;color:var(--mut);margin-top:2px}
+.w-opt-w{font-size:11px;font-weight:700;color:#4ADE80;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.35);padding:2px 7px;border-radius:999px;white-space:nowrap;flex-shrink:0}
 .brand-title{font-family:'Unbounded',sans-serif;font-size:13.5px;font-weight:800;letter-spacing:0.04em;color:#fff;line-height:1.1}
 .brand-sub{font-size:9.5px;font-weight:700;letter-spacing:0.18em;color:var(--gold);margin-top:3px;text-transform:uppercase}
 
@@ -412,17 +437,18 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261217b"></script>
-<script src="TOEFL_CHECK.js?v=20261217b"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261217b"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261217b"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261217b"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261217b"></script>
-<script src="TOEFL_STUDIOS.js?v=20261217b"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261217c"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261217c"></script>
-<script src="TOEFL_MASCOTS.js?v=20261217b"></script>
-<script src="TOEFL_SYNC.js?v=20261217b"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261217d"></script>
+<script src="TOEFL_CHECK.js?v=20261217d"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261217d"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261217d"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261217d"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261217d"></script>
+<script src="TOEFL_ANCHORS.js?v=20261217d"></script>
+<script src="TOEFL_STUDIOS.js?v=20261217d"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261217d"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261217d"></script>
+<script src="TOEFL_MASCOTS.js?v=20261217d"></script>
+<script src="TOEFL_SYNC.js?v=20261217d"></script>
 <script>
 (function(){
 "use strict";
@@ -432,9 +458,17 @@ const TARGET = {W:4, S:4, R:4, L:4};
 const TEST_DATE = new Date(2027,0,13);
 
 /* ---------------- состояние ---------------- */
-let S = {bas:[], email:[], disc:[], lnr:[], ti:[], calib:[], days:{}, metro:[]};
+let S = {bas:[], email:[], disc:[], lnr:[], ti:[], calib:[], days:{}, metro:[], phraseMastery:{}};
 try{ const p = JSON.parse(localStorage.getItem(KEY)); if(p) S = Object.assign(S,p); }catch(e){}
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function save(){
+  try{
+    const cur = JSON.parse(localStorage.getItem(KEY) || "{}");
+    const pm = Object.assign({}, cur.phraseMastery || {}, S.phraseMastery || {});
+    if(cur.phraseMastery){ Object.keys(cur.phraseMastery).forEach(k=>{ pm[k]=cur.phraseMastery[k]; }); }
+    S.phraseMastery = pm;
+    localStorage.setItem(KEY, JSON.stringify(S));
+  }catch(e){}
+}
 function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function dayRec(){ const t=today(); if(!S.days[t]) S.days[t]={}; return S.days[t]; }
 function fmtDate(iso){ const p=iso.split("-"); return p[2]+"."+p[1]+"."+p[0]; }
@@ -524,7 +558,7 @@ let TAB = "today";
 const TABS = [
   ["today","Сегодня"],["course","📚 Курс 30 дней"],["walk","🎧 В наушники"],["listening","Listening Studio"],["reading","Reading Studio"],["bas","Build a Sentence"],
   ["email","Email (194)"],["disc","Discussion (115)"],["speaking","Speaking Studio"],
-  ["grammar","Грамматика · 12 времён"],["phrases","Фразы и заготовки"],["tests","Тесты ETS"],
+  ["grammar","Грамматика · 12 времён"],["phrases","⚡ Фразы (+10 слов)"],["tests","Тесты ETS"],
   ["metro","Метро"],["calib","Замеры"],["analytics","Аналитика"],["theory","Теория и форумы"]
 ];
 
@@ -1265,82 +1299,140 @@ function skelHide(hidden){
 }
 
 /* ---------- Email / Discussion ---------- */
-let WD = {tab:"email", idx:0, idx2:0, text:"", t0:0, timer:null};
+let WD = {tab:"email", idx:0, idx2:0, text:"", t0:0, timer:null, mode:"learn", hintOpen:false, hintStep:null, aiOpts:null, aiLoading:false, showTopics:false, showMethod:false};
 function viewWrite(tab){
   const list = tab==="email"?EMAILS:DISCS;
   const it = WD.item || list[WD.idx] || list[0];
-  const rec=dayRec();
   const minutes = tab==="email"?7:10;
-  const bullets = (it.bullets && it.bullets.length) ? it.bullets : (tab==="email"
-    ? ["Адресат и цель письма понятны с первой строки","Все 3 пункта из задания раскрыты с конкретикой","Есть просьба/дедлайн и вежливое закрытие","110–140 слов, оформление как в письме"]
-    : ["Тезис в первом предложении","Пример или деталь, а не общее место","Связь с мнением другого студента","Вывод; 100–150 слов"]);
-  return `<div class="card">
-    <details class="qbox" style="margin-bottom:12px">
-      <summary style="cursor:pointer;font-weight:700">${WRITE_METHOD[tab==="email"?"email":"disc"].title} — открой, если не знаешь, как писать</summary>
-      <div style="margin-top:12px">${WRITE_METHOD[tab==="email"?"email":"disc"].html}</div>
-    </details>
-    <div class="row" style="justify-content:space-between;margin-bottom:10px">
-      <div><h2 style="margin:0">${tab==="email"?"Write an Email":"Write for an Academic Discussion"}</h2>
-      <div class="sub">${esc(it.src)}${it.official?" · официальный пункт ETS":" · авторский тренировочный"}</div></div>
-      <div class="row">
-        ${WD.locked?"":(()=>{
-          const cats=["ALL"].concat(Array.from(new Set(list.map(x=>x.cat||(x.official?"Официальные ETS":"Базовые")))));
-          const curCat=WD.cat||"ALL";
-          const filtered=list.map((x,i)=>({x,i})).filter(o=>curCat==="ALL"||(o.x.cat||(o.x.official?"Официальные ETS":"Базовые"))===curCat);
-          return `<select id="wcat" style="width:auto;max-width:210px">${cats.map(c=>`<option value="${esc(c)}" ${c===curCat?"selected":""}>${c==="ALL"?"Все темы ("+list.length+")":esc(c)}</option>`).join("")}</select>
-            <select id="wpick" style="width:auto;max-width:260px">${filtered.map(o=>`<option value="${o.i}" ${o.i===WD.idx?"selected":""}>№${o.i+1} · ${esc((o.x.subject||o.x.question||o.x.src).slice(0,42))}</option>`).join("")}</select>
-            <button class="sm ghost" id="wrand" title="Случайная тема из выбранной категории">🎲 Случайная</button>`;
-        })()}
-        ${WD.locked?"":`<button class="sm ghost" id="wstart">Начать попытку</button>`}
-        <span class="timer" id="wtimer">${minutes}:00</span>
+  const mode = WD.locked ? "exam" : (WD.mode || "learn"); // learn (∞) | helper (таймер) | exam (таймер, без подсказок)
+  const sh = window.ETS_ADAPTIVE ? ETS_ADAPTIVE.getStepHints(tab, it, WD.text) : {steps:[], activeIdx:0, ctx:{requirements:[]}, wc:0, targetMin:105, targetMax:150};
+  const stepIdx = (WD.hintStep !== null && sh.steps[WD.hintStep]) ? WD.hintStep : sh.activeIdx;
+  const curStep = sh.steps[stepIdx] || sh.steps[0];
+  const cats = ["ALL"].concat(Array.from(new Set(list.map(x=>x.cat||(x.official?"Официальные ETS":"Базовые")))));
+  const curCat = WD.cat || "ALL";
+  const filtered = list.map((x,i)=>({x,i})).filter(o=>curCat==="ALL"||(o.x.cat||(o.x.official?"Официальные ETS":"Базовые"))===curCat);
+
+  const reqs = (it.bullets && it.bullets.length) ? it.bullets : (sh.ctx && sh.ctx.requirements ? sh.ctx.requirements : []);
+
+  return `<div class="card w-studio">
+    <div class="row" style="justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+      <div class="row" style="gap:10px;align-items:center">
+        <h2 style="margin:0;font-size:19px">${tab==="email"?"✉️ Email":"💬 Discussion"}</h2>
+        ${WD.locked?"":`<div class="w-seg" role="tablist">
+          <button type="button" class="${mode==="learn"?"on":""}" data-wmode="learn" title="Без таймера, спокойное обучение">Учусь · ∞</button>
+          <button type="button" class="${mode==="helper"?"on":""}" data-wmode="helper" title="Таймер + подсказки по кнопке">С таймером</button>
+          <button type="button" class="${mode==="exam"?"on":""}" data-wmode="exam" title="Как на реальном TOEFL — без подсказок">Экзамен</button>
+        </div>`}
+      </div>
+      <div class="row" style="gap:6px;align-items:center">
+        ${WD.locked?"":`<button class="sm ghost" id="wrand" title="Другая случайная тема">🎲</button>
+        <button class="sm ghost" id="wToggleTopics">${WD.showTopics?"Скрыть темы":"Выбрать тему ▾"}</button>
+        <button class="sm ghost" id="wToggleMethod">?</button>`}
+        <span class="timer" id="wtimer">${mode==="learn"?"∞":minutes+":00"}</span>
       </div>
     </div>
-    ${tab==="email" ? `
-      <div class="qbox"><div style="font-size:15px">${esc(it.situation)}</div>
-        <div class="note" style="margin-top:10px">To: ${esc(it.to||"—")}<br>Subject: ${esc(it.subject||"—")}</div></div>`
-    : `<div class="qbox"><div style="font-size:15px">${esc(it.question)}</div>
-        ${(it.comments||[]).length?`<hr class="sep"><div class="sub">Два ответа других студентов — это примеры уровня, не образцы для копирования:</div>
-        ${it.comments.map(c=>`<div class="note" style="margin-top:8px">— ${esc(c)}</div>`).join("")}`:""}</div>`}
-    ${WD.locked?"":(WD.noHints
-      ? `<div class="row" style="margin-bottom:12px"><button class="sm ghost" id="wShowHint">Показать подсказки</button><span class="sub">режим «без подсказок» — как в настоящем тесте</span></div>`
-      : `<div class="qbox" style="margin-bottom:12px">
-        <div class="row" style="justify-content:space-between;align-items:flex-start">
-          <div style="flex:1"><b>Каркас — держи перед глазами</b>
-            <div class="sub" id="wHintNext"></div></div>
-          <div class="row">
-            <button class="sm ghost" id="wSkeleton">Вставить каркас</button>
-            <button class="sm ghost" id="wHideHint">Без подсказок</button>
-          </div>
+
+    ${!WD.locked && WD.showTopics ? `<div class="row" style="gap:8px;margin-bottom:12px;padding:10px 12px;background:#141519;border-radius:11px;border:1px solid var(--line)">
+      <select id="wcat" style="width:auto;max-width:220px">${cats.map(c=>`<option value="${esc(c)}" ${c===curCat?"selected":""}>${c==="ALL"?"Все категории ("+list.length+")":esc(c)}</option>`).join("")}</select>
+      <select id="wpick" style="flex:1;min-width:200px">${filtered.map(o=>`<option value="${o.i}" ${o.i===WD.idx?"selected":""}>№${o.i+1} · ${esc((o.x.subject||o.x.question||o.x.src).slice(0,56))}</option>`).join("")}</select>
+    </div>` : ""}
+
+    ${!WD.locked && WD.showMethod ? `<div class="qbox" style="margin-bottom:12px">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <b style="color:var(--gold)">${WRITE_METHOD[tab==="email"?"email":"disc"].title}</b>
+        <button class="sm ghost" id="wCloseMethod">✕</button>
+      </div>
+      ${WRITE_METHOD[tab==="email"?"email":"disc"].html}
+    </div>` : ""}
+
+    <div class="w-prompt">
+      ${tab==="email" ? `
+        <div class="w-meta">
+          <span>Кому: <b>${esc(it.to||"—")}</b></span>
+          <span>Тема: <b>${esc(it.subject||"—")}</b></span>
+          ${it.official?`<span style="color:var(--gold)">ETS</span>`:""}
         </div>
-        <div id="wSkelList" style="margin-top:8px"></div>
-      </div>`)}
-    <div class="row" style="gap:18px;margin-bottom:8px">
-      ${bullets.map((b,i)=>`<label style="display:flex;gap:6px;align-items:flex-start;margin:0"><input type="checkbox" data-bul="${i}" style="width:auto;margin-top:2px"><span>${esc(b)}</span></label>`).join("")}
+        <div style="font-size:15px;color:#F3F4F6;line-height:1.58">${esc(it.situation)}</div>
+        ${reqs.length ? `<ul class="w-bullets" id="wBulletList">${reqs.slice(0,3).map((b,bi)=>{
+          const d = sh.steps[2+bi] && sh.steps[2+bi].done;
+          return `<li class="${d?"done":""}"><span class="b-dot">${d?"✓":bi+1}</span><span>${esc(b)}</span></li>`;
+        }).join("")}</ul>` : ""}`
+      : `<div style="font-size:15px;color:#F3F4F6;line-height:1.6">${esc(it.question)}</div>
+         ${(it.comments||[]).length?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:7px">
+           ${it.comments.map(c=>`<div style="font-size:13.5px;color:#CBD5E1;line-height:1.5">— ${esc(c)}</div>`).join("")}
+         </div>`:""}`}
     </div>
-    <textarea id="wtext" placeholder="Пиши и проверяй текст до окончания времени.">${esc(WD.text)}</textarea>
-    <div class="sub" style="margin-top:6px">${WD.locked?"Таймер идёт от начала секции — как в настоящем тесте.":"Нажми «Начать попытку», когда прочитаешь метод и готов к таймеру. После 00:00 текст доступен для разбора."}</div>
-    <div class="row" style="justify-content:space-between;margin-top:8px">
-      <span class="sub" id="wcount">0 слов</span>
-      <div class="row">
-        <button class="sm ghost" id="wimprove">Проверить грамматику (Write &amp; Improve)</button>
-        <button class="sm" id="wsave">🤖 Оценить нейросетью (ETS 1–6)</button>
+
+    <textarea id="wtext" class="w-editor" placeholder="${tab==="email"?"Начинай печатать сразу — или нажми «💡 Подсказка» ниже, чтобы выбрать приветствие и фразу…":"Напиши свою позицию в 1-й фразе — или нажми «💡 Подсказка» ниже…"}">${esc(WD.text)}</textarea>
+
+    <div class="w-bar">
+      <div class="w-dots" id="wStepDots">
+        ${sh.steps.map((s,si)=>`<button type="button" class="w-dot ${s.done?"done":(si===stepIdx?"cur":"")}" data-wdot="${si}" title="Подсказка: ${esc(s.title)}">${s.done?"✓":""} ${esc(s.title)}</button>`).join("")}
+      </div>
+      <span id="wcount" style="font-size:12.5px;font-weight:700;color:${sh.wc>=sh.targetMin&&sh.wc<=sh.targetMax?"#4ADE80":"var(--mut)"}">${sh.wc} / 120 слов</span>
+    </div>
+
+    <div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-top:12px">
+      <div class="row" style="gap:8px">
+        ${mode!=="exam" ? `<button type="button" class="sm ${WD.hintOpen?"":"ghost"}" id="wHintToggle" style="border-color:var(--gold-border);color:${WD.hintOpen?"#141517":"var(--gold)"}">💡 ${curStep?`Подсказка · ${stepIdx+1}/${sh.steps.length}: ${esc(curStep.title)}`:"Подсказка"}</button>` : `<span class="sub">Режим экзамена · подсказки скрыты</span>`}
+        ${!WD.locked && mode!=="exam" ? `<button type="button" class="sm ghost" id="wGoAnchors" title="Выучить 12 фраз, которые дают +60 слов">⚡ Фразы (+10 слов)</button>` : ""}
+      </div>
+      <div class="row" style="gap:8px">
+        ${!WD.locked && WD.text.trim() ? `<button type="button" class="sm ghost" id="wClearBtn" title="Очистить и начать заново">↺</button>` : ""}
+        <button id="wsave">🤖 Оценить (1–6)</button>
       </div>
     </div>
-    <div id="wres"></div>
+
+    ${mode!=="exam" && WD.hintOpen && curStep ? `<div class="w-hint-box" id="wHintBox">
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px">
+        <div>
+          <b style="color:var(--gold);font-size:14px">Шаг ${stepIdx+1} из ${sh.steps.length} · ${esc(curStep.title)}</b>
+          <div class="sub" style="margin-top:2px">${esc(curStep.goalRu)}</div>
+        </div>
+        <div class="row" style="gap:4px">
+          <button type="button" class="sm ghost" id="wHintPrev" ${stepIdx<=0?"disabled":""} style="padding:3px 9px">‹</button>
+          <button type="button" class="sm ghost" id="wHintNextBtn" ${stepIdx>=sh.steps.length-1?"disabled":""} style="padding:3px 9px">›</button>
+          <button type="button" class="sm ghost" id="wHintClose" style="padding:3px 9px">✕</button>
+        </div>
+      </div>
+      <div style="margin-top:6px">
+        ${(WD.aiOpts && WD.aiOpts.step===stepIdx ? WD.aiOpts.list : curStep.options).map((o,oi)=>`
+          <button type="button" class="w-opt" data-winsert="${oi}">
+            <div style="flex:1">
+              <div class="w-opt-en">${esc(o.en)}</div>
+              <div class="w-opt-ru">${esc(o.ru||"")}</div>
+            </div>
+            <span class="w-opt-w">+${o.words||0} сл.</span>
+          </button>`).join("")}
+      </div>
+      <div class="row" style="justify-content:space-between;align-items:center;margin-top:10px">
+        <button type="button" class="sm ghost" id="wAiHintBtn" ${WD.aiLoading?"disabled":""}>${WD.aiLoading?"✨ Думаю…":"✨ 3 простые идеи от AI под мой текст"}</button>
+        ${WD.aiOpts && WD.aiOpts.step===stepIdx ? `<span class="sub" style="color:var(--gold)">Идеи от ${esc(WD.aiOpts.provider||"AI")}</span>` : `<span class="sub">Кликни по фразе — вставится в письмо</span>`}
+      </div>
+    </div>` : ""}
+
+    <div id="wres" style="margin-top:12px"></div>
   </div>`;
 }
 function wCount(){ const t=($("wtext")||{}).value||""; return (t.trim().match(/[A-Za-zА-Яа-я']+/g)||[]).length; }
 function wTick(){
   const timer=$("wtimer"), area=$("wtext");
   if(!timer || !area) return;
+  const mode = WD.locked ? "exam" : (WD.mode || "learn");
+  clearTimeout(WD.timer);
+  if(mode === "learn"){
+    timer.textContent = "∞";
+    timer.className = "timer ok";
+    area.readOnly = false;
+    const submit=$("wsave"); if(submit) submit.disabled = false;
+    return;
+  }
   const total=(WD.tab==="email"?7:10)*60;
   const left=WD.t0 ? Math.max(0, Math.ceil((total*1000-(Date.now()-WD.t0))/1000)) : total;
   timer.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
   timer.className="timer "+(WD.t0 && left<=60?"low":"ok");
-  area.readOnly=!WD.t0 || left===0;
-  const start=$("wstart"); if(start) start.disabled=!!WD.t0;
-  const submit=$("wsave"); if(submit) submit.disabled=!WD.t0;
-  clearTimeout(WD.timer);
+  area.readOnly = (mode==="exam" && !!WD.t0 && left===0);
+  const submit=$("wsave"); if(submit) submit.disabled = false;
   if(WD.t0 && left>0) WD.timer=setTimeout(wTick,250);
 }
 
@@ -2036,16 +2128,107 @@ function writingDraft(tab){
 function selectWritingTask(tab,index){
   writingDraft(tab);
   WD.drafts[tab].idx=index;
+  WD.hintOpen=false; WD.hintStep=null; WD.aiOpts=null; WD.aiLoading=false;
   TAB=tab;
   render();
 }
+function insertWriteOption(opt){
+  const ta=$("wtext"); if(!ta || !opt) return;
+  const cur = ta.value || "";
+  const txt = String(opt.en || "");
+  if(opt.mode === "greet"){
+    if(!cur.trim()) ta.value = txt + "\n\n";
+    else {
+      const rep = cur.replace(/^(dear|hi|hello|good morning|good afternoon|to whom)[^\n]*\n*/i, txt + "\n\n");
+      ta.value = rep === cur ? txt + "\n\n" + cur : rep;
+    }
+  } else {
+    const sep = !cur.trim() ? "" : (cur.endsWith("\n") || cur.endsWith(" ") ? "" : (txt.includes("\n\n") ? "\n\n" : " "));
+    ta.value = cur + sep + txt;
+  }
+  WD.text = ta.value;
+  if(!WD.locked && WD.drafts){ const dr=writingDraft(WD.tab).draft; dr.text=ta.value; }
+  // Автоматически переходим к следующему шагу, но выделяем [подсказку], если она есть!
+  const it = currentWriteItem();
+  const sh = ETS_ADAPTIVE.getStepHints(WD.tab, it, ta.value);
+  WD.hintStep = sh.activeIdx;
+  WD.aiOpts = null;
+  WD.hintOpen = false;
+  render();
+  const ta2 = $("wtext");
+  if(ta2){
+    ta2.focus();
+    const m = ta2.value.match(/\[[^\]]+\]/);
+    if(m && typeof m.index === "number"){
+      ta2.setSelectionRange(m.index, m.index + m[0].length);
+    } else {
+      ta2.setSelectionRange(ta2.value.length, ta2.value.length);
+    }
+  }
+}
+function updateWriteMiniDots(){
+  const it = currentWriteItem();
+  if(!window.ETS_ADAPTIVE) return;
+  const sh = ETS_ADAPTIVE.getStepHints(WD.tab, it, WD.text);
+  const c = $("wcount");
+  if(c){
+    c.textContent = sh.wc + " / 120 слов";
+    c.style.color = (sh.wc>=sh.targetMin && sh.wc<=sh.targetMax) ? "#4ADE80" : "var(--mut)";
+  }
+  const stepIdx = (WD.hintStep !== null && sh.steps[WD.hintStep]) ? WD.hintStep : sh.activeIdx;
+  document.querySelectorAll("[data-wdot]").forEach(el=>{
+    const si = Number(el.dataset.wdot);
+    const s = sh.steps[si]; if(!s) return;
+    el.className = "w-dot " + (s.done?"done":(si===stepIdx?"cur":""));
+    el.textContent = (s.done?"✓ ":"") + s.title;
+  });
+  const bl = $("wBulletList");
+  if(bl){
+    bl.querySelectorAll("li").forEach((li, bi)=>{
+      const d = sh.steps[2+bi] && sh.steps[2+bi].done;
+      li.className = d ? "done" : "";
+      const dot = li.querySelector(".b-dot"); if(dot) dot.textContent = d ? "✓" : String(bi+1);
+    });
+  }
+  const ht = $("wHintToggle");
+  const cs = sh.steps[stepIdx];
+  if(ht && cs) ht.textContent = `💡 Подсказка · ${stepIdx+1}/${sh.steps.length}: ${cs.title}`;
+}
 function wireWrite(){
   const ta=$("wtext"); if(!ta) return;
-  const upd=()=>{ const c=$("wcount"); if(c) c.textContent=wCount()+" слов"; };
-  const start=$("wstart"); if(start) start.onclick=()=>{ WD.t0=Date.now(); writingDraft(WD.tab).draft.t0=WD.t0; wTick(); ta.focus(); };
-  ta.oninput=()=>{ WD.text=ta.value; if(!WD.locked && WD.drafts){ const dr=writingDraft(WD.tab).draft; dr.text=ta.value; dr.t0=WD.t0; } skelUpdate(); upd(); };
-  upd();
+  const mode = WD.locked ? "exam" : (WD.mode || "learn");
+  ta.oninput=()=>{
+    WD.text=ta.value;
+    // В режиме «С таймером» / «Экзамен» таймер сам стартует от первой нажатой буквы!
+    if(mode!=="learn" && !WD.t0 && ta.value.trim()){
+      WD.t0=Date.now();
+      if(WD.drafts) writingDraft(WD.tab).draft.t0=WD.t0;
+      wTick();
+    }
+    if(!WD.locked && WD.drafts){ const dr=writingDraft(WD.tab).draft; dr.text=ta.value; dr.t0=WD.t0; }
+    WD.hintStep = null;
+    updateWriteMiniDots();
+  };
   wTick();
+  document.querySelectorAll("[data-wmode]").forEach(b=>b.onclick=()=>{
+    WD.mode=b.dataset.wmode;
+    if(WD.mode==="learn") WD.t0=0;
+    if(WD.mode==="exam") WD.hintOpen=false;
+    render();
+  });
+  const tt=$("wToggleTopics"); if(tt) tt.onclick=()=>{ WD.showTopics=!WD.showTopics; render(); };
+  const tm=$("wToggleMethod"); if(tm) tm.onclick=()=>{ WD.showMethod=!WD.showMethod; render(); };
+  const cm=$("wCloseMethod"); if(cm) cm.onclick=()=>{ WD.showMethod=false; render(); };
+  const clr=$("wClearBtn"); if(clr) clr.onclick=()=>{
+    WD.text=""; WD.t0=0; WD.hintStep=0; WD.aiOpts=null;
+    if(!WD.locked && WD.drafts){ const dr=writingDraft(WD.tab).draft; dr.text=""; dr.t0=0; }
+    render();
+    const ta2=$("wtext"); if(ta2) ta2.focus();
+  };
+  const ga=$("wGoAnchors"); if(ga) ga.onclick=()=>{
+    if(window.ETS_STUDIOS && ETS_STUDIOS.openAnchors) ETS_STUDIOS.openAnchors(WD.tab==="email"?"email":"disc");
+    TAB="phrases"; render(); window.scrollTo(0,0);
+  };
   const wp=$("wpick"); if(wp) wp.onchange=e=>selectWritingTask(WD.tab,Number(e.target.value));
   const wc=$("wcat"); if(wc) wc.onchange=e=>{
     WD.cat=e.target.value;
@@ -2059,11 +2242,50 @@ function wireWrite(){
     const pool=list.map((x,i)=>({x,i})).filter(o=>curCat==="ALL"||(o.x.cat||(o.x.official?"Официальные ETS":"Базовые"))===curCat);
     if(pool.length){ const pick=pool[Math.floor(Math.random()*pool.length)]; selectWritingTask(WD.tab, pick.i); }
   };
-  const wsk=$("wSkeleton"); if(wsk) wsk.onclick=skelInsert;
-  const whh=$("wHideHint"); if(whh) whh.onclick=()=>skelHide(true);
-  const wsh=$("wShowHint"); if(wsh) wsh.onclick=()=>skelHide(false);
-  skelRender();
-  const wi=$("wimprove"); if(wi) wi.onclick=()=>{ window.open("https://writeandimprove.com","_blank"); };
+  const ht=$("wHintToggle"); if(ht) ht.onclick=()=>{
+    WD.hintOpen=!WD.hintOpen;
+    if(WD.hintOpen && WD.hintStep===null){
+      WD.hintStep = ETS_ADAPTIVE.getStepHints(WD.tab, currentWriteItem(), WD.text).activeIdx;
+    }
+    render();
+  };
+  const hc=$("wHintClose"); if(hc) hc.onclick=()=>{ WD.hintOpen=false; render(); };
+  const hp=$("wHintPrev"); if(hp) hp.onclick=()=>{
+    const sh=ETS_ADAPTIVE.getStepHints(WD.tab, currentWriteItem(), WD.text);
+    const cur=WD.hintStep!==null?WD.hintStep:sh.activeIdx;
+    WD.hintStep=Math.max(0, cur-1); WD.aiOpts=null; render();
+  };
+  const hn=$("wHintNextBtn"); if(hn) hn.onclick=()=>{
+    const sh=ETS_ADAPTIVE.getStepHints(WD.tab, currentWriteItem(), WD.text);
+    const cur=WD.hintStep!==null?WD.hintStep:sh.activeIdx;
+    WD.hintStep=Math.min(sh.steps.length-1, cur+1); WD.aiOpts=null; render();
+  };
+  document.querySelectorAll("[data-wdot]").forEach(el=>el.onclick=()=>{
+    if(mode==="exam") return;
+    WD.hintStep=Number(el.dataset.wdot); WD.hintOpen=true; WD.aiOpts=null; render();
+  });
+  document.querySelectorAll("[data-winsert]").forEach(el=>el.onclick=()=>{
+    const oi=Number(el.dataset.winsert);
+    const sh=ETS_ADAPTIVE.getStepHints(WD.tab, currentWriteItem(), WD.text);
+    const sIdx=WD.hintStep!==null?WD.hintStep:sh.activeIdx;
+    const list=(WD.aiOpts && WD.aiOpts.step===sIdx) ? WD.aiOpts.list : (sh.steps[sIdx]&&sh.steps[sIdx].options)||[];
+    insertWriteOption(list[oi]);
+  });
+  const aib=$("wAiHintBtn"); if(aib) aib.onclick=async()=>{
+    const it=currentWriteItem();
+    const sh=ETS_ADAPTIVE.getStepHints(WD.tab, it, WD.text);
+    const sIdx=WD.hintStep!==null?WD.hintStep:sh.activeIdx;
+    const cs=sh.steps[sIdx]; if(!cs) return;
+    WD.aiLoading=true; render();
+    const resp = await ETS_AI.getWriteHint(WD.tab, it, WD.text, cs.title, cs.goalRu);
+    WD.aiLoading=false;
+    if(resp && resp.ok && resp.options.length){
+      WD.aiOpts={step:sIdx, list:resp.options, provider:resp.provider};
+    } else {
+      WD.aiOpts={step:sIdx, list:cs.options, provider:"офлайн (включи bernetics-125b для AI)"};
+    }
+    render();
+  };
   const ws=$("wsave"); if(ws) ws.onclick=async()=>{
     const it = WD.item || (WD.tab==="email"?EMAILS:DISCS)[WD.idx];
     const res=$("wres");
@@ -2472,7 +2694,7 @@ function updateSyncBadge(st){
   const cls = st.state==="ok" ? "ai-ok" : (st.state==="warn"||st.state==="busy" ? "ai-warn" : "ai-off");
   btn.className = "ai-btn " + cls;
   txt.textContent = st.text || "Облако";
-  const ms=$("syncModalState"); if(ms) ms.textContent = st.text || "—";
+  const ms=$("syncModalState"); if(ms) ms.textContent = (st.text || "—") + (st.lastDevice ? ` · последнее: ${st.lastDevice}` : "");
 }
 function openSyncModal(){
   const m=$("syncModal"); if(!m || !window.ETS_SYNC) return;
@@ -2582,10 +2804,14 @@ if(window.ETS_SYNC){
   ETS_SYNC.init({
     onStatus: updateSyncBadge,
     onMerged: (mergedLab)=>{
-      S = Object.assign({bas:[],email:[],disc:[],lnr:[],ti:[],calib:[],days:{},metro:[]}, mergedLab);
+      S = Object.assign({bas:[],email:[],disc:[],lnr:[],ti:[],calib:[],days:{},metro:[],phraseMastery:{}}, mergedLab);
       if(window.ETS_COURSE && ETS_COURSE.reloadState) ETS_COURSE.reloadState();
       applyMascotVisual(currentMascotId());
-      render();
+      // Не сбиваем фокус/курсор, если пользователь прямо сейчас печатает письмо или ответ!
+      const ae = document.activeElement && document.activeElement.id;
+      if(ae !== "wtext" && ae !== "cuTypeInput" && ae !== "anInput" && ae !== "cuRetInput"){
+        render();
+      }
     }
   });
 }

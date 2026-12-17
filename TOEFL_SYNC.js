@@ -11,11 +11,21 @@ window.ETS_SYNC = (function () {
   const LAB_KEY = "toefl_lab_v1";
   const COURSE_KEY = "toefl_course_v1";
 
-  let STATUS = { state: "idle", text: "Облако: проверка…", lastSync: 0, configured: false };
+  let STATUS = { state: "idle", text: "Облако: проверка…", lastSync: 0, configured: false, lastDevice: "" };
   let pushTimer = null;
+  let pollTimer = null;
+  let lastEtag = "";
+  let dirtyLocal = false;
   let syncing = false;
   let onStatusCb = null;
   let onDataMergedCb = null;
+
+  function deviceLabel() {
+    if (window.AndroidLab) return "Pixel (приложение)";
+    if (/android|iphone|ipad/i.test(navigator.userAgent || "")) return "Телефон (браузер)";
+    if (location.hostname === "127.0.0.1" || location.hostname === "localhost") return "Ноутбук (локально)";
+    return "ПК / браузер";
+  }
 
   function loadCfg() {
     try {
@@ -85,7 +95,7 @@ window.ETS_SYNC = (function () {
       if (location.protocol.startsWith("http") && (location.hostname === "127.0.0.1" || location.hostname === "localhost" || /^192\.168\.|^10\.|^172\./.test(location.hostname))) {
         candidates.push(location.origin);
       }
-      candidates.push("http://127.0.0.1:7878");
+      candidates.push("http://127.0.0.1:7878", "http://localhost:7878");
       for (const base of candidates) {
         try {
           const ctrl = new AbortController();
@@ -143,6 +153,13 @@ window.ETS_SYNC = (function () {
     allDays.forEach((d) => {
       merged.days[d] = Object.assign({}, (R.days || {})[d] || {}, (L.days || {})[d] || {});
     });
+    // Синхронизируем прогресс заучивания 36 фраз-спасателей (берём лучший streak)
+    const pm = {};
+    const allPm = new Set([...Object.keys(L.phraseMastery || {}), ...Object.keys(R.phraseMastery || {})]);
+    allPm.forEach((pid) => {
+      pm[pid] = Math.max(Number((L.phraseMastery || {})[pid] || 0), Number((R.phraseMastery || {})[pid] || 0));
+    });
+    merged.phraseMastery = pm;
     return merged;
   }
 
@@ -205,7 +222,7 @@ window.ETS_SYNC = (function () {
     _suppressHook = false;
   }
 
-  async function syncNow(pushOnly) {
+  async function syncNow(pushOnly, silent) {
     let cfg = loadCfg();
     if (!cfg.gistId || !cfg.token) {
       cfg = await bootstrapConfig();
@@ -220,7 +237,7 @@ window.ETS_SYNC = (function () {
     }
     if (syncing) return false;
     syncing = true;
-    setStatus("busy", "☁ Синхронизация…");
+    if (!silent) setStatus("busy", "☁ Синхронизация…");
 
     const headers = {
       Authorization: "Bearer " + cfg.token,
@@ -229,26 +246,48 @@ window.ETS_SYNC = (function () {
     };
 
     try {
-      let remoteLab = {}, remoteCourse = {};
+      let remoteLab = null, remoteCourse = null, remoteRaw = "";
+      let notModified = false;
       if (!pushOnly) {
+        const getHeaders = Object.assign({}, headers);
+        // Если локальных изменений нет и уже есть ETag — спрашиваем 304 Not Modified (0 расхода лимита GitHub API!)
+        if (silent && !dirtyLocal && lastEtag) {
+          getHeaders["If-None-Match"] = lastEtag;
+        }
         const gr = await fetch("https://api.github.com/gists/" + encodeURIComponent(cfg.gistId), {
-          headers,
+          headers: getHeaders,
           cache: "no-store",
         });
-        if (!gr.ok) throw new Error("Gist GET HTTP " + gr.status);
-        const gd = await gr.json();
-        const fileObj = gd.files && gd.files["toefl_lab_sync.json"];
-        if (fileObj && fileObj.content) {
-          const parsed = JSON.parse(fileObj.content);
-          remoteLab = parsed.toefl_lab_v1 || {};
-          remoteCourse = parsed.toefl_course_v1 || {};
+        if (gr.status === 304) {
+          notModified = true;
+        } else {
+          if (!gr.ok) throw new Error("Gist GET HTTP " + gr.status);
+          lastEtag = gr.headers.get("ETag") || lastEtag;
+          const gd = await gr.json();
+          const fileObj = gd.files && gd.files["toefl_lab_sync.json"];
+          if (fileObj && fileObj.content) {
+            remoteRaw = fileObj.content;
+            const parsed = JSON.parse(fileObj.content);
+            remoteLab = parsed.toefl_lab_v1 || {};
+            remoteCourse = parsed.toefl_course_v1 || {};
+            if (parsed.device) STATUS.lastDevice = parsed.device;
+          } else {
+            remoteLab = {};
+            remoteCourse = {};
+          }
         }
+      }
+
+      if (notModified && !dirtyLocal) {
+        setStatus("ok", "☁ Синхр. · " + fmtTime(Date.now()));
+        syncing = false;
+        return true;
       }
 
       const localLab = readLocalJson(LAB_KEY);
       const localCourse = readLocalJson(COURSE_KEY);
-      const mergedLab = pushOnly ? localLab : mergeLab(localLab, remoteLab);
-      const mergedCourse = pushOnly ? localCourse : mergeCourse(localCourse, remoteCourse);
+      const mergedLab = pushOnly || remoteLab === null ? localLab : mergeLab(localLab, remoteLab);
+      const mergedCourse = pushOnly || remoteCourse === null ? localCourse : mergeCourse(localCourse, remoteCourse);
 
       const changedLocally =
         JSON.stringify(mergedLab) !== JSON.stringify(localLab) ||
@@ -259,20 +298,34 @@ window.ETS_SYNC = (function () {
         writeLocalQuiet(COURSE_KEY, mergedCourse);
       }
 
-      const payload = {
-        version: 1,
-        updated_at: Date.now(),
-        toefl_lab_v1: mergedLab,
-        toefl_course_v1: mergedCourse,
-      };
-      const pr = await fetch("https://api.github.com/gists/" + encodeURIComponent(cfg.gistId), {
-        method: "PATCH",
-        headers,
-        body: JSON.stringify({
-          files: { "toefl_lab_sync.json": { content: JSON.stringify(payload) } },
-        }),
-      });
-      if (!pr.ok) throw new Error("Gist PATCH HTTP " + pr.status);
+      // Отправляем PATCH ТОЛЬКО если облако реально отстало от объединённого состояния (экономим трафик и избегаем лишних записей!)
+      const needPush =
+        dirtyLocal ||
+        pushOnly ||
+        !remoteRaw ||
+        JSON.stringify(mergedLab) !== JSON.stringify(remoteLab) ||
+        JSON.stringify(mergedCourse) !== JSON.stringify(remoteCourse);
+
+      if (needPush) {
+        const payload = {
+          version: 1,
+          updated_at: Date.now(),
+          device: deviceLabel(),
+          toefl_lab_v1: mergedLab,
+          toefl_course_v1: mergedCourse,
+        };
+        const pr = await fetch("https://api.github.com/gists/" + encodeURIComponent(cfg.gistId), {
+          method: "PATCH",
+          headers,
+          body: JSON.stringify({
+            files: { "toefl_lab_sync.json": { content: JSON.stringify(payload) } },
+          }),
+        });
+        if (!pr.ok) throw new Error("Gist PATCH HTTP " + pr.status);
+        lastEtag = pr.headers.get("ETag") || "";
+        STATUS.lastDevice = payload.device;
+        dirtyLocal = false;
+      }
 
       setStatus("ok", "☁ Синхр. · " + fmtTime(Date.now()));
       if (changedLocally && typeof onDataMergedCb === "function") {
@@ -281,7 +334,7 @@ window.ETS_SYNC = (function () {
       syncing = false;
       return true;
     } catch (e) {
-      setStatus("warn", "☁ Ошибка · повтор при сети");
+      if (!silent) setStatus("warn", "☁ Ошибка · повтор при сети");
       syncing = false;
       return false;
     }
@@ -289,10 +342,11 @@ window.ETS_SYNC = (function () {
 
   function schedulePush() {
     if (_suppressHook) return;
+    dirtyLocal = true;
     const cfg = loadCfg();
     if (!cfg.gistId || !cfg.token) return;
     clearTimeout(pushTimer);
-    pushTimer = setTimeout(() => syncNow(false), 1800);
+    pushTimer = setTimeout(() => syncNow(false, false), 1400);
   }
 
   /* Перехватываем localStorage.setItem, чтобы ЛЮБОЕ сохранение прогресса автоматически уходило в облако! */
@@ -319,10 +373,17 @@ window.ETS_SYNC = (function () {
     if (STATUS.configured) {
       await syncNow(false);
     }
-    window.addEventListener("online", () => syncNow(false));
+    window.addEventListener("online", () => syncNow(false, false));
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") syncNow(false);
+      if (document.visibilityState === "visible") syncNow(false, true);
     });
+    // Тихий фоновый авто-пулл каждые 25 сек (ETag 304 = почти 0 трафика) для синхронизации между открытыми ПК и Pixel!
+    clearInterval(pollTimer);
+    pollTimer = setInterval(() => {
+      if (document.visibilityState === "visible" && navigator.onLine && STATUS.configured && !syncing) {
+        syncNow(false, true);
+      }
+    }, 25000);
   }
 
   return {

@@ -577,13 +577,167 @@ window.ETS_STUDIOS = (function () {
   }
 
   /* =========================================================================
-     4. PHRASEBANK (Фразы и заготовки по всем темам)
+     4. PHRASEBANK + ТРЕНАЖЁР «36 ФРАЗ-СПАСАТЕЛЕЙ (+10 СЛОВ)»
      ========================================================================= */
-  const PS = { cat: "ALL", q: "" };
+  const PS = { tab: "anchors", anchorCat: "email", anchorMode: "cards", drillLvl: 1, drillIdx: 0, drillAns: null, drillQueue: [], cat: "ALL", q: "" };
+
+  function loadPhraseMastery() {
+    try {
+      const lab = JSON.parse(localStorage.getItem("toefl_lab_v1") || "{}");
+      return Object.assign({}, lab.phraseMastery || {});
+    } catch (e) { return {}; }
+  }
+  function savePhraseMastery(id, ok) {
+    try {
+      const lab = JSON.parse(localStorage.getItem("toefl_lab_v1") || "{}");
+      lab.phraseMastery = Object.assign({}, lab.phraseMastery || {});
+      const prev = Number(lab.phraseMastery[id] || 0);
+      lab.phraseMastery[id] = ok ? Math.min(3, prev + 1) : 0;
+      localStorage.setItem("toefl_lab_v1", JSON.stringify(lab));
+    } catch (e) {}
+  }
+  function normPhrase(s) {
+    return String(s || "")
+      .replace(/\[name\]/gi, "name")
+      .toLowerCase()
+      .replace(/[’`]/g, "'")
+      .replace(/[^a-z0-9'\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  function startAnchorDrill(cat, lvl) {
+    const A = window.ETS_ANCHORS;
+    if (!A) return;
+    PS.anchorMode = "drill";
+    PS.drillLvl = lvl || PS.drillLvl || 1;
+    PS.drillIdx = 0;
+    PS.drillAns = null;
+    const pm = loadPhraseMastery();
+    const pool = A.list.filter((x) => cat === "all" || x.cat === cat).slice();
+    // Сначала невыученные (streak < 2), потом случайный порядок
+    pool.sort((a, b) => (Number(pm[a.id] || 0) >= 2 ? 1 : 0) - (Number(pm[b.id] || 0) >= 2 ? 1 : 0) || (Math.random() - 0.5));
+    PS.drillQueue = pool;
+  }
+
+  function viewAnchors() {
+    const A = window.ETS_ANCHORS;
+    if (!A) return `<p class="note">Фразы-спасатели загружаются…</p>`;
+    const pm = loadPhraseMastery();
+    const totalDone = A.list.filter((x) => Number(pm[x.id] || 0) >= 2).length;
+    const catList = A.list.filter((x) => PS.anchorCat === "all" || x.cat === PS.anchorCat);
+    const catDone = catList.filter((x) => Number(pm[x.id] || 0) >= 2).length;
+    const recipe = A.RECIPES[PS.anchorCat];
+
+    const header = `
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <div class="row">
+          <button class="sm ${PS.anchorCat === "email" ? "" : "ghost"}" data-acat="email">✉️ Email (12)</button>
+          <button class="sm ${PS.anchorCat === "disc" ? "" : "ghost"}" data-acat="disc">💬 Discussion (12)</button>
+          <button class="sm ${PS.anchorCat === "speaking" ? "" : "ghost"}" data-acat="speaking">🎤 Speaking (12)</button>
+          <button class="sm ${PS.anchorCat === "all" ? "" : "ghost"}" data-acat="all">Все (36)</button>
+        </div>
+        <span class="pill ${catDone === catList.length ? "p-ok" : "p-acc"}">Выучено: ${catDone} / ${catList.length} (всего ${totalDone}/36)</span>
+      </div>
+      ${recipe ? `<div class="qbox-gold" style="margin-bottom:12px">
+        <div class="row" style="justify-content:space-between;margin-bottom:4px">
+          <b style="color:var(--gold)">${esc(recipe.title)}</b>
+          <span class="pill p-ok">Экономит ${esc(recipe.saved)}</span>
+        </div>
+        <ol style="margin:6px 0 0 18px;padding:0;color:var(--ink);font-size:13px;line-height:1.55">${recipe.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
+      </div>` : ""}
+      <div class="row" style="margin-bottom:12px">
+        <button class="sm ${PS.anchorMode === "cards" ? "" : "ghost"}" data-amode="cards">👀 Карточки и озвучка</button>
+        <button class="sm ${PS.anchorMode === "drill" && PS.drillLvl === 1 ? "" : "ghost"}" data-adrill="1">✍️ Тренажёр · Уровень 1 (пропуски)</button>
+        <button class="sm ${PS.anchorMode === "drill" && PS.drillLvl === 2 ? "" : "ghost"}" data-adrill="2">🔥 Тренажёр · Уровень 2 (с нуля по памяти)</button>
+      </div>`;
+
+    if (PS.anchorMode === "drill") {
+      if (!PS.drillQueue.length) startAnchorDrill(PS.anchorCat, PS.drillLvl);
+      const item = PS.drillQueue[PS.drillIdx];
+      if (!item) {
+        return header + `<div class="res ok" style="border:1.5px solid #22C55E">
+          <b style="color:#4ADE80;font-size:16px">Круг пройден! ✓</b>
+          <div class="sub" style="margin-top:4px">Выучено в этом блоке: ${catDone} / ${catList.length}. Две верные попытки подряд переводят фразу в зелёную «Выучена ✓».</div>
+          <div class="row" style="margin-top:10px">
+            <button class="sm" data-adrill="${PS.drillLvl}">Пройти ещё раз</button>
+            <button class="sm ghost" data-adrill="${PS.drillLvl === 1 ? 2 : 1}">Переключить на Уровень ${PS.drillLvl === 1 ? "2 (с нуля)" : "1 (пропуски)"}</button>
+            <button class="sm ghost" data-amode="cards">К списку карточек</button>
+          </div>
+        </div>`;
+      }
+      const streak = Number(pm[item.id] || 0);
+      const answered = PS.drillAns !== null;
+      return header + `<div class="qbox" style="${streak >= 2 ? "border-color:#22C55E" : ""}">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <span class="sub">${esc(item.role)} · Фраза ${PS.drillIdx + 1} / ${PS.drillQueue.length}</span>
+          <div class="row" style="gap:6px">
+            <span class="pill p-acc">+${item.words} слов</span>
+            <span class="pill ${streak >= 2 ? "p-ok" : ""}">${streak >= 2 ? "Выучена ✓" : `Серия: ${streak}/2`}</span>
+          </div>
+        </div>
+        <div style="font-size:17px;font-weight:700;color:#fff;margin-bottom:6px">${esc(item.ru)}</div>
+        <div class="sub" style="margin-bottom:10px">${esc(item.tip)}</div>
+        ${PS.drillLvl === 1 ? `<div class="note" style="font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--gold);background:#141519;padding:10px 12px;border-radius:10px;margin-bottom:10px">${esc(item.gap)}</div>` : `<div class="sub" style="color:#FBBF24;margin-bottom:8px">Напечатай всю фразу целиком по памяти (запятые и регистр не важны${/\[Name\]/.test(item.en) ? "; вместо [Name] можно написать name" : ""}):</div>`}
+        <div class="row" style="align-items:stretch">
+          <input type="text" id="anInput" autocomplete="off" spellcheck="false"
+            placeholder="${PS.drillLvl === 1 ? "Напечатай всю фразу, заполнив пропуски…" : "Печатай фразу по-английски…"}"
+            value="${answered ? esc(PS.drillAns.text) : ""}" ${answered ? "disabled" : ""}
+            style="flex:1;font-family:'JetBrains Mono',monospace;font-size:15px">
+          ${answered ? "" : `<button id="anSubmit">Проверить ↵</button>`}
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="sm ghost" data-sayphrase="${esc(item.en.replace(/\[Name\]/g, "Maya"))}">▶︎ Послушать носителя</button>
+          ${answered ? "" : `<button class="sm ghost" id="anPeek">Показать ответ</button>`}
+        </div>
+        ${answered ? `<div class="res ${PS.drillAns.ok ? "ok" : "bad"}" style="margin-top:12px">
+          <b>${PS.drillAns.ok ? "Отлично! Впечатывается в пальцы ✓" : "Почти! Вот точная фраза:"}</b>
+          <div style="margin-top:6px;font-family:'JetBrains Mono',monospace;color:#fff;font-size:14.5px">${esc(item.en)}</div>
+        </div>
+        <button id="anNext" style="margin-top:10px">${PS.drillIdx + 1 >= PS.drillQueue.length ? "Итоги круга →" : "Следующая фраза →"}</button>` : ""}
+      </div>`;
+    }
+
+    return header + `<div class="grid g2">${catList.map((it) => {
+      const streak = Number(pm[it.id] || 0);
+      const done = streak >= 2;
+      return `<div class="qbox" style="margin:0;display:flex;flex-direction:column;gap:6px;${done ? "border:1.5px solid #22C55E;background:rgba(16,185,129,.14)" : ""}">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <span class="sub" style="color:${done ? "#86EFAC" : "var(--gold)"};font-weight:700">${done ? "✓ " : ""}${esc(it.role)}</span>
+          <div class="row" style="gap:5px">
+            <span class="pill p-acc">+${it.words} слов</span>
+            ${done ? `<span class="pill p-ok">Выучена</span>` : ""}
+          </div>
+        </div>
+        <div style="font-size:14.5px;font-weight:700;color:#fff;line-height:1.45">${esc(it.en)}</div>
+        <div class="sub">${esc(it.ru)}</div>
+        <div class="sub" style="font-size:11.5px;opacity:.85">${esc(it.tip)}</div>
+        <div class="row" style="margin-top:4px;gap:6px">
+          <button class="sm ghost" style="padding:3px 9px" data-sayphrase="${esc(it.en.replace(/\[Name\]/g, "Maya"))}">▶︎ Слушать</button>
+          <button class="sm ghost" style="padding:3px 9px" data-copyphrase="${esc(it.en)}">📋 Копировать</button>
+          ${done ? "" : `<button class="sm ghost" style="padding:3px 9px" data-amark="${esc(it.id)}">✓ Знаю</button>`}
+        </div>
+      </div>`;
+    }).join("")}</div>`;
+  }
 
   function viewPhrases() {
     const L = window.ETS_LIBRARY;
     if (!L) return `<div class="card">Банк фраз не загружен.</div>`;
+    const topTabs = `<div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div>
+        <h2 style="margin:0">⚡ Фразы-спасатели (+10 слов) и справочник</h2>
+        <div class="sub">Простые, живые фразы без кринжа ETS — экономят 50–65 слов в каждом письме и +18 сек в Speaking.</div>
+      </div>
+      <div class="row">
+        <button class="sm ${PS.tab === "anchors" ? "" : "ghost"}" data-ptab="anchors">⚡ 36 фраз-спасателей</button>
+        <button class="sm ${PS.tab === "all" ? "" : "ghost"}" data-ptab="all">📖 Полный справочник</button>
+      </div>
+    </div>`;
+
+    if (PS.tab === "anchors") {
+      return `<div class="card">${topTabs}${viewAnchors()}</div>`;
+    }
+
     const cats = ["ALL"].concat(L.phrases.map((x) => x.cat));
     const q = PS.q.trim().toLowerCase();
     const groups = L.phrases
@@ -595,10 +749,7 @@ window.ETS_STUDIOS = (function () {
       .filter((g) => g.items.length > 0);
 
     return `<div class="card">
-      <div style="margin-bottom:12px">
-        <h2 style="margin:0">Банк фраз и заготовок · Email / Discussion / Speaking</h2>
-        <div class="sub">Кликай ▶︎ чтобы услышать произношение носителя, или 📋 чтобы скопировать фразу.</div>
-      </div>
+      ${topTabs}
       <div class="grid g2" style="margin-bottom:14px">
         <select id="psCat">${cats.map((c) => `<option value="${esc(c)}" ${PS.cat === c ? "selected" : ""}>${c === "ALL" ? "Все категории (" + L.phrases.length + ")" : esc(c)}</option>`).join("")}</select>
         <input id="psSearch" placeholder="Поиск фразы (например: bakery, extension, although, speaking)…" value="${esc(PS.q)}">
@@ -630,6 +781,49 @@ window.ETS_STUDIOS = (function () {
   }
 
   function wirePhrases(rerender) {
+    document.querySelectorAll("[data-ptab]").forEach((b) => {
+      b.onclick = () => { PS.tab = b.dataset.ptab; rerender(); };
+    });
+    document.querySelectorAll("[data-acat]").forEach((b) => {
+      b.onclick = () => { PS.anchorCat = b.dataset.acat; if (PS.anchorMode === "drill") startAnchorDrill(PS.anchorCat, PS.drillLvl); rerender(); };
+    });
+    document.querySelectorAll("[data-amode]").forEach((b) => {
+      b.onclick = () => { PS.anchorMode = b.dataset.amode; rerender(); };
+    });
+    document.querySelectorAll("[data-adrill]").forEach((b) => {
+      b.onclick = () => { startAnchorDrill(PS.anchorCat, Number(b.dataset.adrill)); rerender(); };
+    });
+    document.querySelectorAll("[data-amark]").forEach((b) => {
+      b.onclick = () => { savePhraseMastery(b.dataset.amark, true); savePhraseMastery(b.dataset.amark, true); rerender(); };
+    });
+    const submitAnchor = () => {
+      const inp = document.getElementById("anInput");
+      const item = PS.drillQueue[PS.drillIdx];
+      if (!inp || !item || PS.drillAns !== null) return;
+      const val = inp.value.trim();
+      if (!val) return;
+      const ok = normPhrase(val) === normPhrase(item.en);
+      PS.drillAns = { text: val, ok };
+      savePhraseMastery(item.id, ok);
+      rerender();
+    };
+    const asub = document.getElementById("anSubmit");
+    if (asub) asub.onclick = submitAnchor;
+    const ainp = document.getElementById("anInput");
+    if (ainp) {
+      if (PS.drillAns === null) setTimeout(() => ainp.focus(), 40);
+      ainp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); submitAnchor(); } };
+    }
+    const apeek = document.getElementById("anPeek");
+    if (apeek) apeek.onclick = () => {
+      const item = PS.drillQueue[PS.drillIdx];
+      if (!item) return;
+      PS.drillAns = { text: "", ok: false };
+      rerender();
+    };
+    const anext = document.getElementById("anNext");
+    if (anext) anext.onclick = () => { PS.drillAns = null; PS.drillIdx++; rerender(); };
+
     const cat = document.getElementById("psCat");
     if (cat) cat.onchange = () => { PS.cat = cat.value; rerender(); };
     const sr = document.getElementById("psSearch");
@@ -646,9 +840,10 @@ window.ETS_STUDIOS = (function () {
     });
     document.querySelectorAll("[data-copyphrase]").forEach((b) => {
       b.onclick = () => {
+        const old = b.textContent;
         navigator.clipboard.writeText(b.dataset.copyphrase).then(() => {
           b.textContent = "✓";
-          setTimeout(() => (b.textContent = "📋"), 900);
+          setTimeout(() => (b.textContent = old), 900);
         });
       };
     });
@@ -954,6 +1149,7 @@ window.ETS_STUDIOS = (function () {
     openGrammarRule,
     viewPhrases,
     wirePhrases,
+    openAnchors: (cat) => { PS.tab = "anchors"; PS.anchorCat = cat || "email"; PS.anchorMode = "cards"; },
     viewWalk,
     wireWalk,
     speakNeural,
