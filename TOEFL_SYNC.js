@@ -149,6 +149,8 @@ window.ETS_SYNC = (function () {
   function mergeCourse(localObj, remoteObj) {
     const L = localObj || {};
     const R = remoteObj || {};
+    const lMt = Number(L.mascotUpdatedAt || 0);
+    const rMt = Number(R.mascotUpdatedAt || 0);
     const out = {
       units: {},
       diag: {
@@ -156,11 +158,15 @@ window.ETS_SYNC = (function () {
         answers: Object.assign({}, (R.diag && R.diag.answers) || {}, (L.diag && L.diag.answers) || {}),
       },
       stepsDone: Object.assign({}, R.stepsDone || {}, L.stepsDone || {}),
+      mascot: lMt >= rMt ? (L.mascot || R.mascot || "") : (R.mascot || L.mascot || ""),
+      mascotUpdatedAt: Math.max(lMt, rMt),
     };
     const allU = new Set([...Object.keys(L.units || {}), ...Object.keys(R.units || {})]);
     allU.forEach((uid) => {
       const lu = (L.units || {})[uid] || {};
       const ru = (R.units || {})[uid] || {};
+      const seen = Array.from(new Set([...(Array.isArray(ru.seen) ? ru.seen : []), ...(Array.isArray(lu.seen) ? lu.seen : [])]));
+      const missed = Array.from(new Set((lu.passedAt || 0) >= (ru.passedAt || 0) ? (lu.missed || ru.missed || []) : (ru.missed || lu.missed || [])));
       out.units[uid] = {
         ruleRead: !!lu.ruleRead || !!ru.ruleRead,
         bestOk: Math.max(lu.bestOk || 0, ru.bestOk || 0),
@@ -168,6 +174,9 @@ window.ETS_SYNC = (function () {
         lastOk: (lu.passedAt || 0) >= (ru.passedAt || 0) ? (lu.lastOk ?? ru.lastOk ?? null) : (ru.lastOk ?? lu.lastOk ?? null),
         passedAt: Math.max(lu.passedAt || 0, ru.passedAt || 0),
         retained: !!lu.retained || !!ru.retained,
+        seen,
+        missed,
+        attempts: Math.max(lu.attempts || 0, ru.attempts || 0),
       };
     });
     return out;
@@ -191,7 +200,10 @@ window.ETS_SYNC = (function () {
   }
 
   async function syncNow(pushOnly) {
-    const cfg = loadCfg();
+    let cfg = loadCfg();
+    if (!cfg.gistId || !cfg.token) {
+      cfg = await bootstrapConfig();
+    }
     if (!cfg.gistId || !cfg.token) {
       setStatus("off", "Облако: настроить");
       return false;

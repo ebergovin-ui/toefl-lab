@@ -6,8 +6,8 @@
 <title>BERNETICS · TOEFL Lab · 4.5+</title>
 <meta name="theme-color" content="#141517">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icon-192.png?v=3">
-<link rel="apple-touch-icon" href="icon-192.png?v=3">
+<link rel="icon" id="appFavicon" type="image/png" href="icon-192.png?v=4">
+<link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -54,14 +54,20 @@ html,body{margin:0;padding:0;background:var(--bg-main);color:var(--ink);font:14.
   width:262px;flex-shrink:0;background:var(--bg-sidebar);border-right:1px solid var(--line);
   display:flex;flex-direction:column;padding:16px 12px 14px;position:sticky;top:0;height:100vh;overflow-y:auto;z-index:40;
 }
-.brand-lockup{display:flex;align-items:center;gap:11px;padding:2px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.brand-lockup{display:flex;align-items:center;gap:11px;padding:2px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:12px;cursor:pointer;user-select:none}
 .brand-badge{
-  width:42px;height:40px;border-radius:10px;background:#1A1C22;border:1.5px solid var(--gold-border);
-  display:flex;align-items:center;justify-content:center;
+  width:42px;height:42px;border-radius:11px;background:#121419;border:1.5px solid var(--gold-border);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
   box-shadow:0 0 18px var(--gold-glow);flex-shrink:0;
   transition:transform .35s var(--spring),border-color .25s;
 }
 .brand-lockup:hover .brand-badge{transform:scale(1.08) rotate(-3deg);border-color:var(--gold)}
+.mascot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;max-height:56vh;overflow-y:auto;padding:4px 2px}
+.mascot-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:12px;background:#181A20;border:1.5px solid var(--line);cursor:pointer;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+.mascot-tile:hover{transform:translateY(-2px);background:#20232B}
+.mascot-tile.sel{border-width:2px;background:rgba(186,142,255,.12);box-shadow:0 0 18px rgba(186,142,255,.22)}
+.mascot-tile .m-ava{width:62px;height:62px;border-radius:14px;overflow:hidden;background:#121419;border:1px solid rgba(255,255,255,.08)}
+.mascot-tile .m-name{font-size:11.5px;font-weight:600;color:#E5E7EB;text-align:center;line-height:1.15}
 .brand-title{font-family:'Unbounded',sans-serif;font-size:13.5px;font-weight:800;letter-spacing:0.04em;color:#fff;line-height:1.1}
 .brand-sub{font-size:9.5px;font-weight:700;letter-spacing:0.18em;color:var(--gold);margin-top:3px;text-transform:uppercase}
 
@@ -280,31 +286,8 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
 <body>
 <div class="app-shell">
   <aside class="sidebar">
-    <div class="brand-lockup">
-      <div class="brand-badge" title="BERNETICS">
-        <svg viewBox="0 0 64 52" width="32" height="28" fill="none" aria-label="BERNETICS Mascot">
-          <path d="M49,41 L59,34 L61,23 L55,19 L49,29 Z" fill="#1C1E24" stroke="#ECECEC" stroke-width="1.6"/>
-          <line x1="52" y1="24" x2="59" y2="27" stroke="#FFD000" stroke-width="1.6"/>
-          <line x1="51" y1="30" x2="58" y2="33" stroke="#FF9E3B" stroke-width="1.6"/>
-          <polygon points="13,21 8,5 25,15" fill="#1E2026" stroke="#FFD000" stroke-width="1.8"/>
-          <polygon points="51,21 56,5 39,15" fill="#1E2026" stroke="#FFD000" stroke-width="1.8"/>
-          <rect x="11" y="15" width="42" height="29" rx="12" fill="#1A1C22" stroke="#ECECEC" stroke-width="1.8"/>
-          <line x1="27" y1="15.5" x2="28.5" y2="21" stroke="#FFD000" stroke-width="1.5"/>
-          <line x1="32" y1="15" x2="32" y2="21.5" stroke="#9B9B9B" stroke-width="1.7"/>
-          <line x1="37" y1="15.5" x2="35.5" y2="21" stroke="#FFD000" stroke-width="1.5"/>
-          <rect x="14" y="22" width="36" height="11.5" rx="5.5" fill="#101114" stroke="#FF9E3B" stroke-width="1.6"/>
-          <circle cx="24" cy="27.8" r="3.3" fill="#FFD000"/>
-          <circle cx="40" cy="27.8" r="3.3" fill="#FFD000"/>
-          <polygon points="26,34 38,34 35,42.5 29,42.5" fill="#242730" stroke="#ECECEC" stroke-width="1.3"/>
-          <polygon points="29.5,35.5 34.5,35.5 32,39" fill="#FF9E3B"/>
-          <line x1="4" y1="28" x2="13" y2="30" stroke="#FFD000" stroke-width="1.5"/>
-          <line x1="5" y1="33" x2="13" y2="34" stroke="#ECECEC" stroke-width="1.5"/>
-          <line x1="60" y1="28" x2="51" y2="30" stroke="#FFD000" stroke-width="1.5"/>
-          <line x1="59" y1="33" x2="51" y2="34" stroke="#ECECEC" stroke-width="1.5"/>
-          <ellipse cx="22" cy="45.8" rx="5" ry="3.2" fill="#22252C" stroke="#ECECEC" stroke-width="1.5"/>
-          <ellipse cx="42" cy="45.8" rx="5" ry="3.2" fill="#22252C" stroke="#ECECEC" stroke-width="1.5"/>
-        </svg>
-      </div>
+    <div class="brand-lockup" id="brandLockupBtn" title="Нажми, чтобы выбрать енота BERNETICS (19 вариантов)">
+      <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">BERNETICS</div>
         <div class="brand-sub">TOEFL LAB · 4.5+</div>
@@ -318,6 +301,10 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
       <button class="ai-btn ai-off" id="aiSettingsBtn" type="button">
         <span style="display:flex;align-items:center;gap:8px"><span class="ai-dot"></span><span id="aiStatusTxt">Проверка AI…</span></span>
         <span style="font-size:11px;opacity:.7">⚙</span>
+      </button>
+      <button class="ai-btn" id="mascotBtn" type="button">
+        <span style="display:flex;align-items:center;gap:8px"><span id="mascotDot" style="width:9px;height:9px;border-radius:50%;background:#BA8EFF;display:inline-block"></span><span id="mascotBtnTxt">Енот: Пиксельный</span></span>
+        <span style="font-size:12px;opacity:.85">🦝</span>
       </button>
       <button class="ai-btn ai-off" id="syncBtn" type="button">
         <span style="display:flex;align-items:center;gap:8px"><span class="ai-dot"></span><span id="syncStatusTxt">Облако: проверка…</span></span>
@@ -407,6 +394,24 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
+<!-- Модалка выбора всех 19 енотов BERNETICS (аватарка + ярлык Android на Pixel) -->
+<div class="modal-bg hidden" id="mascotModal" role="dialog" aria-modal="true">
+  <div class="modal" style="max-width:600px">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <div>
+        <h2 style="margin:0">🦝 Выбери енота BERNETICS (19)</h2>
+        <div class="sub">Меняет аватарку в приложении, иконку вкладки, синхронизируется с ПК и (на Pixel) меняет ярлык самого приложения!</div>
+      </div>
+      <button class="sm ghost" id="mascotModalClose">✕</button>
+    </div>
+    <div class="mascot-grid" id="mascotGrid"></div>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-top:14px">
+      <div class="sub" id="mascotSelectedInfo" style="color:var(--gold)"></div>
+      <button id="mascotApplyBtn">✓ Сохранить и применить</button>
+    </div>
+  </div>
+</div>
+
 <script src="TOEFL_LAB_DATA.js"></script>
 <script src="TOEFL_CHECK.js"></script>
 <script src="TOEFL_ADAPTIVE.js"></script>
@@ -416,6 +421,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
 <script src="TOEFL_STUDIOS.js"></script>
 <script src="TOEFL_CURRICULUM.js"></script>
 <script src="TOEFL_COURSE_UI.js"></script>
+<script src="TOEFL_MASCOTS.js"></script>
 <script src="TOEFL_SYNC.js"></script>
 <script>
 (function(){
@@ -785,20 +791,30 @@ function viewToday(){
   if(!cur) return `<div class="card">Курс загружается…</div>`;
   const {plan, st} = cur;
   const steps = plan.steps;
-  const doneCount = steps.filter(s=>st.stepsDone[s.k]).length;
+  const isStepDone = (s) => {
+    if (st.stepsDone[s.k]) return true;
+    if (s.type === "unit" && s.unit) {
+      const code = ETS_COURSE.unitStatus(s.unit).code;
+      return code === "perfect" || code === "passed" || code === "retained";
+    }
+    return false;
+  };
+  const doneCount = steps.filter(isStepDone).length;
   const pct = Math.round((doneCount / Math.max(1, steps.length)) * 100);
-  const idx = steps.findIndex(s=>!st.stepsDone[s.k]);
+  const idx = steps.findIndex(s=>!isStepDone(s));
   const gStat = ETS_COURSE.summaryStats();
 
   const roadmapHtml = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0">
     ${steps.map((s,i)=>{
-      const isDone=!!st.stepsDone[s.k], isCur=i===idx;
-      return `<span class="hpill ${isDone?"ok":(isCur?"part":"")}" style="${isCur?"border-color:var(--gold);color:var(--gold)":""}">${isDone?"✓":(isCur?"▶":"○")} ${i+1}. ${esc((s.t.split("·")[1]||s.t).slice(0,44))}</span>`;
+      const isDone=isStepDone(s), isCur=i===idx;
+      const uSt = (s.type==="unit" && s.unit) ? ETS_COURSE.unitStatus(s.unit) : null;
+      const doneStyle = isDone ? "border-color:#22C55E;background:rgba(16,185,129,.22);color:#86EFAC;font-weight:700" : (isCur ? "border-color:var(--gold);color:var(--gold)" : "");
+      return `<span class="hpill ${isDone?"ok":(isCur?"part":"")}" style="${doneStyle}">${isDone?"✓":(isCur?"▶":"○")} ${i+1}. ${esc((s.t.split("·")[1]||s.t).slice(0,44))}${uSt && uSt.perfect ? " · 10/10" : ""}</span>`;
     }).join("")}
   </div>`;
 
   const weakChips = gStat.weak.length
-    ? `<div style="margin-top:10px"><div class="sub" style="margin-bottom:6px;color:#F87171">Твои слабые юниты грамматики (нажми — откроется Правило → 6 прицельных заданий):</div>
+    ? `<div style="margin-top:10px"><div class="sub" style="margin-bottom:6px;color:#F87171">Твои слабые юниты грамматики (нажми — откроется Правило → 10 новых заданий из 60+):</div>
        <div class="row">${gStat.weak.slice(0,6).map(w=>`<button class="sm ghost" style="border-color:rgba(239,68,68,.45);color:#F87171" data-today-unit="${esc(w.id)}">⚠ ${esc(w.name)} →</button>`).join("")}</div></div>`
     : (!st.diag.done ? `<div class="note" style="margin-top:8px">Пройди входную диагностику (24 вопроса) — здесь сразу появится карта твоих слабых и сильных тем грамматики.</div>` : "");
 
@@ -2107,15 +2123,30 @@ const METRO = [
   ["m18","Словообразование","The changes led to a ___ reduction in energy use.","significant","significantly","Перед существительным reduction нужно прилагательное significant."]
 ];
 if(window.ETS_MEGA && ETS_MEGA.metro) ETS_MEGA.metro.forEach(m=>METRO.push(m));
+if(window.ETS_CURRICULUM && ETS_CURRICULUM.extra_metro){
+  const seenM = new Set(METRO.map(c=>c[0]));
+  ETS_CURRICULUM.extra_metro.forEach(m=>{ if(!seenM.has(m[0])) METRO.push(m); });
+}
 
 const TOPIC_TO_GRAMMAR = {
+  "Present Simple": "t-ps",
+  "Present Continuous": "t-pc",
+  "Present Perfect": "t-pp",
+  "Past Simple": "t-pas",
+  "Past Perfect": "t-pap",
+  "Будущее время": "t-fs",
   "Косвенный вопрос": "c-ind-wh",
+  "Косвенный вопрос (if/whether)": "c-ind-if",
   "Порядок слов": "c-ind-wh",
   "Времена": "t-pp",
   "Условные": "c-cond",
   "Герундий / Инфинитив": "c-ger",
   "Предлоги": "c-ger",
   "Пассив": "c-pass",
+  "Относительные": "c-rel",
+  "Косвенная речь": "c-rep",
+  "Модальные": "c-mod",
+  "Инверсия (C1)": "c-inv",
   "Неисчисляемые": "c-art",
   "Артикли": "c-art",
   "Согласование": "c-sva",
@@ -2164,12 +2195,16 @@ function topicMasteryStats(){
 }
 
 let metroQueue=[], metroIndex=0, metroAnswer=null, metroTopicFilter="ALL";
-const optionOrder=card=>Number(card[0].slice(1))%2===0?[1,0]:[0,1];
+const optionOrder=card=>{
+  const s = String(card[0]||"0");
+  let h = 0; for(let i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i))|0;
+  return Math.abs(h)%2===0?[1,0]:[0,1];
+};
 
 function buildAdaptiveMetroQueue(topicFilter){
   const masteryMap = {};
   topicMasteryStats().forEach(s=>{ masteryMap[s.topic] = s; });
-  const recentIds = new Set(S.metro.slice(-10).map(r=>r.id));
+  const recentIds = new Set(S.metro.slice(-45).map(r=>r.id));
   const pool = METRO.filter(c=>!topicFilter || topicFilter==="ALL" || c[1]===topicFilter);
   return pool.map(card=>{
     const m = masteryMap[card[1]] || {weight:1.5};
@@ -2195,15 +2230,19 @@ function renderMasteryBoard(limit){
   const list = topicMasteryStats();
   const shown = limit ? list.slice(0, limit) : list;
   return `<div style="margin-top:8px">
-    ${shown.map(st=>`<div class="mastery-row">
-      <div><b style="color:#fff">${esc(st.topic)}</b><div class="sub">${st.ok} верно · ${st.err} ошиб.</div></div>
+    ${shown.map(st=>{
+      const isGreen = st.status==="mastered" || (st.ok>=10 && st.rawPct>=85);
+      const rowStyle = isGreen ? "border:1.5px solid rgba(34,197,94,.65);background:linear-gradient(135deg,rgba(16,185,129,.18),rgba(34,197,94,.06));border-radius:10px;padding:8px 10px" : "";
+      return `<div class="mastery-row" style="${rowStyle}">
+      <div><b style="color:${isGreen?"#86EFAC":"#fff"}">${isGreen?"✓ ":""}${esc(st.topic)}</b><div class="sub">${st.ok} верно · ${st.err} ошиб.</div></div>
       <span class="pill ${st.status==="mastered"?"p-ok":(st.status==="weak"?"p-bad":(st.status==="learning"?"p-warn":""))}">${st.label}</span>
       <div class="bar"><i style="width:${st.total?Math.max(8,st.rawPct):0}%;background:${st.color}"></i></div>
       <div class="row" style="gap:5px;flex-wrap:nowrap">
         <button class="sm ghost" data-train-topic="${esc(st.topic)}" title="Тренировать эту тему">▶︎</button>
         <button class="sm ghost" data-go-topic="${esc(st.topic)}" title="Пояснение в Грамматике">→</button>
       </div>
-    </div>`).join("")}
+    </div>`;
+    }).join("")}
   </div>`;
 }
 
@@ -2393,12 +2432,92 @@ if($("syncSaveManual")) $("syncSaveManual").onclick = async()=>{
   await ETS_SYNC.syncNow(false);
   $("syncModal").classList.add("hidden");
 };
+/* ---------------- 19 енотов BERNETICS (аватарка + ярлык Android + облако) ---------------- */
+let pendingMascotId = null;
+function findMascot(id){
+  const M = window.ETS_MASCOTS;
+  if(!M || !M.list || !M.list.length) return null;
+  return M.list.find(x=>x.id===id) || M.list.find(x=>x.id===M.defaultId) || M.list[0];
+}
+function currentMascotId(){
+  const fromCourse = window.ETS_COURSE && ETS_COURSE.getMascot ? ETS_COURSE.getMascot() : "";
+  const fromLs = localStorage.getItem("toefl_mascot_v1") || "";
+  const def = (window.ETS_MASCOTS && ETS_MASCOTS.defaultId) || "11-arcade";
+  return fromCourse || fromLs || def;
+}
+function applyMascotVisual(id){
+  const m = findMascot(id);
+  if(!m) return;
+  const box = $("brandMascotBox");
+  if(box){
+    box.innerHTML = m.svg;
+    box.style.borderColor = m.accent;
+    box.style.boxShadow = `0 0 18px ${m.accent}44`;
+  }
+  const txt = $("mascotBtnTxt"); if(txt) txt.textContent = "Енот: " + m.name;
+  const dot = $("mascotDot"); if(dot) dot.style.background = m.accent;
+  const fav = $("appFavicon");
+  if(fav){
+    try{ fav.href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(m.svg); }catch(e){}
+  }
+}
+function renderMascotGrid(){
+  const M = window.ETS_MASCOTS;
+  const grid = $("mascotGrid");
+  if(!M || !grid) return;
+  const cur = pendingMascotId || currentMascotId();
+  grid.innerHTML = M.list.map(m=>{
+    const sel = m.id===cur;
+    return `<button type="button" class="mascot-tile ${sel?"sel":""}" data-pickmascot="${esc(m.id)}" style="${sel?`border-color:${m.accent};background:${m.accent}22;box-shadow:0 0 18px ${m.accent}3a`:""}">
+      <div class="m-ava" style="${sel?`border-color:${m.accent}`:""}">${m.svg}</div>
+      <div class="m-name">${m.num}. ${esc(m.name)}</div>
+    </button>`;
+  }).join("");
+  const active = findMascot(cur);
+  const info = $("mascotSelectedInfo");
+  if(info && active) info.textContent = `Выбран: ${active.num}. ${active.name}`;
+  const isAndroid = !!(window.AndroidLab && typeof window.AndroidLab.setAppIcon === "function");
+  const btn = $("mascotApplyBtn");
+  if(btn) btn.textContent = isAndroid ? "✓ Поставить на аватарку и ярлык Pixel" : "✓ Сохранить и синхронизировать";
+  grid.querySelectorAll("[data-pickmascot]").forEach(b=>{
+    b.onclick = ()=>{
+      pendingMascotId = b.dataset.pickmascot;
+      applyMascotVisual(pendingMascotId);
+      renderMascotGrid();
+    };
+  });
+}
+function openMascotModal(){
+  pendingMascotId = currentMascotId();
+  renderMascotGrid();
+  const m = $("mascotModal"); if(m) m.classList.remove("hidden");
+}
+if($("brandLockupBtn")) $("brandLockupBtn").onclick = openMascotModal;
+if($("mascotBtn")) $("mascotBtn").onclick = openMascotModal;
+if($("mascotModalClose")) $("mascotModalClose").onclick = ()=>{
+  applyMascotVisual(currentMascotId());
+  $("mascotModal").classList.add("hidden");
+};
+if($("mascotApplyBtn")) $("mascotApplyBtn").onclick = ()=>{
+  const chosen = findMascot(pendingMascotId || currentMascotId());
+  if(!chosen) return;
+  try{ localStorage.setItem("toefl_mascot_v1", chosen.id); }catch(e){}
+  if(window.ETS_COURSE && ETS_COURSE.setMascot) ETS_COURSE.setMascot(chosen.id);
+  applyMascotVisual(chosen.id);
+  if(window.AndroidLab && typeof window.AndroidLab.setAppIcon === "function"){
+    try{ window.AndroidLab.setAppIcon(chosen.alias); }catch(e){}
+  }
+  $("mascotModal").classList.add("hidden");
+};
+applyMascotVisual(currentMascotId());
+
 if(window.ETS_SYNC){
   ETS_SYNC.init({
     onStatus: updateSyncBadge,
     onMerged: (mergedLab)=>{
       S = Object.assign({bas:[],email:[],disc:[],lnr:[],ti:[],calib:[],days:{},metro:[]}, mergedLab);
       if(window.ETS_COURSE && ETS_COURSE.reloadState) ETS_COURSE.reloadState();
+      applyMascotVisual(currentMascotId());
       render();
     }
   });

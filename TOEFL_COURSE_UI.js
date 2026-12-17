@@ -23,13 +23,15 @@ window.ETS_COURSE = (function () {
       .trim();
 
   function loadState() {
-    const def = { units: {}, diag: { done: false, answers: {} }, stepsDone: {} };
+    const def = { units: {}, diag: { done: false, answers: {} }, stepsDone: {}, mascot: "", mascotUpdatedAt: 0 };
     try {
       const p = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
       return {
         units: Object.assign({}, p.units || {}),
         diag: Object.assign({ done: false, answers: {} }, p.diag || {}),
         stepsDone: Object.assign({}, p.stepsDone || {}),
+        mascot: p.mascot || "",
+        mascotUpdatedAt: Number(p.mascotUpdatedAt || 0),
       };
     } catch (e) {
       return def;
@@ -46,6 +48,7 @@ window.ETS_COURSE = (function () {
     sub: "matrix", // 'diag' | 'matrix' | 'retention' | 'roadmap' | 'unit'
     activeUnit: null,
     unitStage: "rule", // 'rule' | 'drill' | 'summary'
+    sessionDrills: [], // текущие 10 уникальных заданий (4 mcq + 3 fix + 3 type)
     drillIdx: 0,
     drillAns: null, // number (mcq/fix) or {text, ok} (type)
     drillSessionOk: 0,
@@ -57,6 +60,47 @@ window.ETS_COURSE = (function () {
     retAns: null,
     retOkCount: 0,
   };
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function itemId(uid, item, fallbackIdx) {
+    return item.id || `${uid}_${String(fallbackIdx + 1).padStart(2, "0")}`;
+  }
+
+  function totalBankCount() {
+    const C = window.ETS_CURRICULUM;
+    if (!C || !C.unit_drills) return 0;
+    return Object.values(C.unit_drills).reduce((s, arr) => s + arr.length, 0);
+  }
+
+  /* Умный отбор 10 вопросов БЕЗ ПОВТОРОВ: сначала невиденные из всего пула (60–78), затем ошибочные, затем новый цикл. */
+  function pickSessionDrills(uid) {
+    const C = window.ETS_CURRICULUM;
+    const rawPool = (C && C.unit_drills[uid]) || [];
+    const pool = rawPool.map((it, i) => Object.assign({ _id: itemId(uid, it, i) }, it));
+    const u = ST.units[uid] || {};
+    let seenSet = new Set(Array.isArray(u.seen) ? u.seen : []);
+    const missedSet = new Set(Array.isArray(u.missed) ? u.missed : []);
+
+    // Если уже посмотрел весь банк (осталось меньше 10 новых), приоритет отдаём оставшимся, а затем крутим новый цикл
+    const takeKind = (kind, need) => {
+      const ofKind = pool.filter((x) => x.kind === kind);
+      const unseen = shuffle(ofKind.filter((x) => !seenSet.has(x._id)));
+      const missed = shuffle(ofKind.filter((x) => seenSet.has(x._id) && missedSet.has(x._id)));
+      const rest = shuffle(ofKind.filter((x) => seenSet.has(x._id) && !missedSet.has(x._id)));
+      return [...unseen, ...missed, ...rest].slice(0, need);
+    };
+
+    const chosen = [...takeKind("mcq", 4), ...takeKind("fix", 3), ...takeKind("type", 3)];
+    return chosen.length ? chosen : shuffle(pool).slice(0, 10);
+  }
 
   function optPerm(seed) {
     const perms = [[0, 1, 2], [1, 0, 2], [2, 1, 0], [1, 2, 0], [2, 0, 1], [0, 2, 1]];
@@ -78,59 +122,76 @@ window.ETS_COURSE = (function () {
      - passed: прочитал правило + набрал ≥ 9/10 (и ≥ 2/3 в ручном вводе).
      - locked: прошёл отложенную проверку (Retention) ручным вводом без подсказок! */
   function unitStatus(uid) {
-    const u = ST.units[uid] || { ruleRead: false, bestOk: 0, bestTypeOk: 0, lastOk: null, lastPct: null, passedAt: 0, retained: false };
+    const C = window.ETS_CURRICULUM;
+    const poolLen = (C && C.unit_drills[uid] && C.unit_drills[uid].length) || 10;
+    const u = ST.units[uid] || { ruleRead: false, bestOk: 0, bestTypeOk: 0, lastOk: null, lastPct: null, passedAt: 0, retained: false, seen: [], missed: [] };
+    const seenCount = Array.isArray(u.seen) ? Math.min(poolLen, u.seen.length) : 0;
     const diagOk = ST.diag.answers[uid];
+    const isPerfect = (u.bestOk || 0) >= 10;
     const isPassed = !!u.ruleRead && (u.bestOk || 0) >= 9 && (u.bestTypeOk || 0) >= 2;
     if (isPassed && u.retained) {
-      return { code: "retained", label: "Закреплён ✓✓", cls: "p-ok", color: "var(--ok)", pct: 100, u };
+      return { code: "retained", perfect: isPerfect, label: isPerfect ? "10/10 ✓✓ Закреплён" : "Закреплён ✓✓", cls: "p-ok", color: "#22C55E", pct: 100, seenCount, poolLen, u };
     }
-    if (isPassed) {
+    if (isPerfect || isPassed) {
       const hoursSince = u.passedAt ? (Date.now() - u.passedAt) / 3600000 : 0;
+      const lbl = isPerfect
+        ? (hoursSince >= 36 ? "10/10 ✓ · ждёт 48ч" : "10/10 ✓ ИДЕАЛ")
+        : (hoursSince >= 36 ? "9/10 ✓ · ждёт 48ч" : `Пройден (${u.bestOk}/10) ✓`);
       return {
-        code: "passed",
-        label: hoursSince >= 36 ? "Ждёт проверку 48ч" : `Пройден (${u.bestOk}/10) ✓`,
-        cls: hoursSince >= 36 ? "p-warn" : "p-acc",
-        color: hoursSince >= 36 ? "var(--warn)" : "var(--gold)",
-        pct: Math.round((u.bestOk / 10) * 100),
+        code: isPerfect ? "perfect" : "passed",
+        perfect: isPerfect,
+        label: lbl,
+        cls: "p-ok",
+        color: isPerfect ? "#22C55E" : "var(--ok)",
+        pct: Math.round(((u.bestOk || 0) / 10) * 100),
+        seenCount,
+        poolLen,
         u,
       };
     }
     if ((u.lastOk != null && u.lastOk < 9) || diagOk === false) {
-      return { code: "weak", label: diagOk === false && u.lastOk == null ? "Приоритет ⚠" : `Повторить (${u.lastOk || 0}/10)`, cls: "p-bad", color: "var(--bad)", pct: u.lastOk != null ? u.lastOk * 10 : 10, u };
+      return { code: "weak", perfect: false, label: diagOk === false && u.lastOk == null ? "Приоритет ⚠" : `Повторить (${u.lastOk || 0}/10)`, cls: "p-bad", color: "var(--bad)", pct: u.lastOk != null ? u.lastOk * 10 : 10, seenCount, poolLen, u };
     }
     if (diagOk === true) {
-      return { code: "diag_ok", label: "Диагн. + · сдай 10/10", cls: "p-warn", color: "var(--warn)", pct: 25, u };
+      return { code: "diag_ok", perfect: false, label: "Диагн. + · сдай 10/10", cls: "p-warn", color: "var(--warn)", pct: 25, seenCount, poolLen, u };
     }
-    return { code: "new", label: "Не пройден (0/10)", cls: "", color: "var(--mut)", pct: 0, u };
+    return { code: "new", perfect: false, label: "Не пройден (0/10)", cls: "", color: "var(--mut)", pct: 0, seenCount, poolLen, u };
   }
 
   function summaryStats() {
     const C = window.ETS_CURRICULUM;
-    if (!C) return { total: 24, mastered: 0, retained: 0, weak: [], dueRetention: [] };
+    if (!C) return { total: 24, mastered: 0, retained: 0, perfect: 0, weak: [], dueRetention: [] };
     const ids = Object.keys(C.unit_drills);
-    let mastered = 0, retained = 0;
+    let mastered = 0, retained = 0, perfect = 0;
     const weak = [], dueRetention = [];
     ids.forEach((id) => {
       const s = unitStatus(id);
+      if (s.perfect) perfect++;
       if (s.code === "retained") { mastered++; retained++; }
-      else if (s.code === "passed") {
+      else if (s.code === "passed" || s.code === "perfect") {
         mastered++;
         dueRetention.push({ id, name: C.unit_names[id], passedAt: s.u.passedAt || 0 });
       } else if (s.code === "weak") {
         weak.push({ id, name: C.unit_names[id], pct: s.pct });
       }
     });
-    return { total: ids.length, mastered, retained, weak, dueRetention };
+    return { total: ids.length, mastered, retained, perfect, weak, dueRetention };
   }
 
-  function openUnitLesson(uid) {
+  function openUnitLesson(uid, directStart) {
     UI.sub = "unit";
     UI.activeUnit = uid;
-    UI.unitStage = "rule";
+    UI.sessionDrills = pickSessionDrills(uid);
+    UI.unitStage = directStart ? "drill" : "rule";
     UI.drillIdx = 0;
     UI.drillAns = null;
     UI.drillSessionOk = 0;
     UI.drillTypeOk = 0;
+    if (directStart) {
+      const prev = ST.units[uid] || { ruleRead: true, bestOk: 0, bestTypeOk: 0, lastOk: null, passedAt: 0, retained: false, seen: [], missed: [] };
+      ST.units[uid] = Object.assign({}, prev, { ruleRead: true });
+      saveState(ST);
+    }
   }
 
   function openDiagnostic() {
@@ -149,7 +210,7 @@ window.ETS_COURSE = (function () {
     // Берём сначала юниты в статусе passed (ожидают подтверждения), если их мало — добавляем слабые/пройденные
     const candidates = ids.filter((id) => {
       const c = unitStatus(id).code;
-      return c === "passed" || c === "weak";
+      return c === "passed" || c === "perfect" || c === "weak";
     });
     const pool = candidates.length ? candidates : ids.slice(0, 6);
     const out = [];
@@ -191,9 +252,12 @@ window.ETS_COURSE = (function () {
     const C = window.ETS_CURRICULUM;
     const uid = UI.activeUnit;
     const rule = findRuleObject(uid);
-    const drills = (C && C.unit_drills[uid]) || [];
+    if (!UI.sessionDrills || !UI.sessionDrills.length) UI.sessionDrills = pickSessionDrills(uid);
+    const drills = UI.sessionDrills;
+    const poolLen = (C && C.unit_drills[uid] && C.unit_drills[uid].length) || drills.length;
     const name = (C && C.unit_names[uid]) || uid;
     const st = unitStatus(uid);
+    const unseenLeft = Math.max(0, poolLen - st.seenCount);
 
     const stepBar = `<div class="row" style="justify-content:space-between;margin-bottom:12px">
       <div class="row">
@@ -233,10 +297,10 @@ window.ETS_COURSE = (function () {
           ${exHtml}
         </div>
         <div class="note" style="margin-top:10px">
-          <b>Как устроен экзамен юнита (без угадывания):</b> вопросы 1–4 — выбор с ловушками · вопросы 5–7 — найди и исправь ошибку · вопросы 8–10 — <b>ручной ввод ответа с клавиатуры без вариантов</b>. Для закрытия нужно <b>≥ 9 из 10</b> (и ≥ 2/3 ручных вводов).
+          <b>Как устроен экзамен юнита (без угадывания):</b> в банке темы <b>${poolLen} уникальных вопросов</b> (новых осталось: <b>${unseenLeft}</b>). На каждый заход система выбирает <b>10 свежих без повторов</b>: 1–4 выбор · 5–7 найди ошибку · 8–10 <b>ручной ввод</b>. При <b>10/10</b> блок подсвечивается <b>ярко-зелёным</b>!
         </div>
         <div class="row" style="margin-top:14px">
-          <button id="cuStartDrill">✓ Правило выучил → Начать 10 анти-угадай заданий</button>
+          <button id="cuStartDrill">✓ Правило выучил → Начать 10 новых заданий</button>
         </div>
       </div>`;
     }
@@ -262,7 +326,7 @@ window.ETS_COURSE = (function () {
             ${answered ? "" : `<button id="cuTypeSubmit">Проверить ↵</button>`}
           </div>`;
       } else {
-        const perm = optPerm(UI.drillIdx * 7 + uid.length);
+        const perm = optPerm(UI.drillIdx * 7 + (item._id ? item._id.charCodeAt(item._id.length - 1) : 0) + (st.u.attempts || 0));
         inputUi = `<div class="metro-options">
           ${perm
             .map((origIdx, dispIdx) => {
@@ -312,27 +376,31 @@ window.ETS_COURSE = (function () {
     }
 
     // Summary stage
+    const isPerfectNow = UI.drillSessionOk === drills.length;
     const passed = UI.drillSessionOk >= 9 && UI.drillTypeOk >= 2;
-    const stats = summaryStats();
     const nextTodo = Object.keys(C.unit_drills).find((id) => {
       if (id === uid) return false;
       const c = unitStatus(id).code;
       return c === "weak" || c === "new" || c === "diag_ok";
     });
+    const resStyle = isPerfectNow
+      ? "border:2px solid #22C55E;background:linear-gradient(135deg,rgba(16,185,129,.24),rgba(34,197,94,.08));box-shadow:0 0 28px rgba(34,197,94,.28)"
+      : "";
     return `<div class="card">
       ${stepBar}
-      <div class="res ${passed ? "ok" : "bad"}">
-        <div class="big" style="color:${passed ? "var(--ok)" : "var(--gold)"}">${UI.drillSessionOk} / ${drills.length} · Ручной ввод: ${UI.drillTypeOk} / 3</div>
-        <h3 style="margin:6px 0">${passed ? "Юнит «" + esc(name) + "» ПРОЙДЕН ЧЕСТНО ✓" : "Порог анти-угадай (≥ 9/10 и ≥ 2/3 ручного ввода) пока не взят"}</h3>
+      <div class="res ${passed ? "ok" : "bad"}" style="${resStyle}">
+        <div class="big" style="color:${passed ? "#22C55E" : "var(--gold)"}">${UI.drillSessionOk} / ${drills.length}${isPerfectNow ? " ★ ИДЕАЛ!" : ""} · Ручной ввод: ${UI.drillTypeOk} / 3</div>
+        <h3 style="margin:6px 0">${isPerfectNow ? "Юнит «" + esc(name) + "» сдан на 10/10 — блок подсвечен зелёным ✓" : passed ? "Юнит «" + esc(name) + "» ПРОЙДЕН ЧЕСТНО ✓" : "Порог анти-угадай (≥ 9/10 и ≥ 2/3 ручного ввода) пока не взят"}</h3>
         <div class="note" style="color:var(--ink)">${
           passed
-            ? "Отличный результат! Через 48 часов тема появится в «🔁 Отложенная проверка» (ручной ввод без вариантов), после чего получит статус «Закреплён навсегда ✓✓»."
-            : "Не страшно — именно так мы убираем «угадал на интуиции». Перечитай ловушку в правиле и пересдай эти 10 вопросов до чистого результата 9–10/10."
+            ? `Отличный результат! Пройдено уникальных вопросов в этой теме: <b>${st.seenCount} / ${poolLen}</b>. Через 48 часов тема появится в «🔁 Отложенная проверка» (ручной ввод без вариантов).`
+            : `Не страшно — именно так мы убираем угадывание. Пройдено уникальных: <b>${st.seenCount} / ${poolLen}</b>. На следующую попытку система подберёт <b>10 других вопросов</b>!`
         }</div>
       </div>
       <div class="row" style="margin-top:14px">
-        ${!passed ? `<button id="cuRetryUnit">Перечитать правило и сдать на 9–10/10</button>` : ""}
-        ${nextTodo ? `<button id="cuGoNextUnit" data-uid="${esc(nextTodo)}">▶︎ Следующий юнит: ${esc(C.unit_names[nextTodo])}</button>` : ""}
+        <button id="cuMoreNew" ${passed ? 'class="sm"' : ""}>🎲 Ещё 10 новых вопросов${unseenLeft > 0 ? ` (осталось ${unseenLeft})` : " (новый круг)"}</button>
+        ${!passed ? `<button class="sm ghost" id="cuRetryUnit">Перечитать правило</button>` : ""}
+        ${nextTodo ? `<button ${passed ? "" : 'class="sm ghost"'} id="cuGoNextUnit" data-uid="${esc(nextTodo)}">▶︎ Следующий юнит: ${esc(C.unit_names[nextTodo])}</button>` : ""}
         <button class="sm ghost" id="cuBackMatrix2">Матрица всех 24 юнитов</button>
         <button class="sm ghost" data-go="today">← В «Сегодня»</button>
       </div>
@@ -498,26 +566,43 @@ window.ETS_COURSE = (function () {
     const cardFor = (uid) => {
       const s = unitStatus(uid);
       const name = C.unit_names[uid];
-      return `<div class="qbox" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px;border-color:${s.code === "weak" ? "rgba(239,68,68,.45)" : s.code === "retained" ? "rgba(16,185,129,.5)" : s.code === "passed" ? "var(--gold-border)" : "var(--line)"}">
-        <div class="row" style="justify-content:space-between;align-items:flex-start">
-          <b style="color:#fff;font-size:14px">${esc(name)}</b>
+      let boxStyle = "margin:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:all .22s ease;";
+      if (s.perfect || s.code === "retained") {
+        boxStyle += "border:1.5px solid #22C55E;background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(34,197,94,.07));box-shadow:0 0 22px rgba(34,197,94,.22);";
+      } else if (s.code === "passed") {
+        boxStyle += "border:1.5px solid rgba(34,197,94,.62);background:rgba(16,185,129,.10);box-shadow:0 0 12px rgba(34,197,94,.12);";
+      } else if (s.code === "weak") {
+        boxStyle += "border-color:rgba(239,68,68,.5);";
+      } else {
+        boxStyle += "border-color:var(--line);";
+      }
+      const isGreen = s.perfect || s.code === "passed" || s.code === "retained";
+      const leftNew = Math.max(0, s.poolLen - s.seenCount);
+      return `<div class="qbox" style="${boxStyle}">
+        <div class="row" style="justify-content:space-between;align-items:flex-start;gap:6px">
+          <b style="color:${isGreen ? "#86EFAC" : "#fff"};font-size:14px">${isGreen ? "✓ " : ""}${esc(name)}</b>
           <span class="pill ${s.cls}">${esc(s.label)}</span>
         </div>
-        <div class="sub">Правило: ${s.u.ruleRead ? "✓" : "○"} · Лучший счёт: <b>${s.u.bestOk || 0}/10</b> · Ввод: <b>${s.u.bestTypeOk || 0}/3</b></div>
+        <div class="sub">Правило: ${s.u.ruleRead ? "✓" : "○"} · Лучший: <b style="color:${isGreen ? "#4ADE80" : "#fff"}">${s.u.bestOk || 0}/10</b> · Ввод: <b>${s.u.bestTypeOk || 0}/3</b> · Банк: <b>${s.seenCount}/${s.poolLen}</b></div>
         <div class="bar"><i style="width:${s.pct}%;background:${s.color}"></i></div>
-        <button class="sm ${s.code === "weak" || s.code === "new" ? "" : "ghost"}" data-openunit="${esc(uid)}">${s.code === "retained" ? "Повторить" : "▶︎ Правило + 10 заданий"}</button>
+        <div class="row" style="gap:6px">
+          <button class="sm ${s.code === "weak" || s.code === "new" ? "" : "ghost"}" style="flex:1" data-openunit="${esc(uid)}">${isGreen ? "📘 Правило" : "▶︎ Правило + 10"}</button>
+          <button class="sm ghost" data-directunit="${esc(uid)}" title="Сразу 10 новых вопросов без повторов">🎲 +10${leftNew < s.poolLen && leftNew > 0 ? ` (${leftNew})` : ""}</button>
+        </div>
       </div>`;
     };
 
+    const totalQ = totalBankCount();
     return `<div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
         <div>
-          <h2 style="margin:0">Матрица мастерства · 24 юнита × 10 анти-угадай заданий (240 задач)</h2>
-          <div class="sub">Проходим КАЖДУЮ тему без пропусков. Порог: <b>Правило + ≥ 9/10 + ≥ 2/3 ручного ввода</b> → затем проверка через 48 ч = «Закреплён ✓✓».</div>
+          <h2 style="margin:0">Матрица мастерства · 24 юнита · ${totalQ.toLocaleString("ru-RU")} уникальных заданий</h2>
+          <div class="sub">На каждый заход даются <b>10 свежих вопросов без повторов</b>. При сдаче <b>9–10/10</b> блок сразу подсвечивается <b>зелёным</b>!</div>
         </div>
         <div class="row">
-          <span class="pill p-acc">Пройдено: ${stAll.mastered}/24</span>
-          <span class="pill p-ok">Закреплено ✓✓: ${stAll.retained}/24</span>
+          <span class="pill p-ok">Идеал 10/10: ${stAll.perfect}/24</span>
+          <span class="pill p-acc">Пройдено ≥9/10: ${stAll.mastered}/24</span>
+          <span class="pill p-ok">48ч ✓✓: ${stAll.retained}/24</span>
         </div>
       </div>
       <h3>12 времён английского (Present · Past · Future)</h3>
@@ -561,11 +646,14 @@ window.ETS_COURSE = (function () {
           <div style="margin-top:10px">
             ${d.steps
               .map(
-                (s) => `<div class="task">
-              <input type="checkbox" data-cstepchk="${esc(s.k)}" ${ST.stepsDone[s.k] ? "checked" : ""}>
-              <div style="flex:1"><div class="t">${esc(s.t)}</div><div class="d">${esc(s.d)}</div></div>
-              <button class="sm ghost" data-launchstep="${esc(s.k)}" data-steptype="${esc(s.type)}" data-stepunit="${esc(s.unit || "")}" data-steptab="${esc(s.tab || "today")}">Открыть →</button>
-            </div>`
+                (s) => {
+                  const done = !!ST.stepsDone[s.k] || (s.type === "unit" && s.unit && ["perfect", "passed", "retained"].includes(unitStatus(s.unit).code));
+                  return `<div class="task" style="${done ? "border-color:rgba(34,197,94,.6);background:rgba(16,185,129,.12);border-radius:10px;padding:8px 10px" : ""}">
+              <input type="checkbox" data-cstepchk="${esc(s.k)}" ${done ? "checked" : ""}>
+              <div style="flex:1"><div class="t" style="${done ? "color:#86EFAC" : ""}">${done ? "✓ " : ""}${esc(s.t)}</div><div class="d">${esc(s.d)}</div></div>
+              <button class="sm ghost" data-launchstep="${esc(s.k)}" data-steptype="${esc(s.type)}" data-stepunit="${esc(s.unit || "")}" data-steptab="${esc(s.tab || "today")}">${done ? "Повторить" : "Открыть →"}</button>
+            </div>`;
+                }
               )
               .join("")}
           </div>
@@ -581,11 +669,11 @@ window.ETS_COURSE = (function () {
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
         <div>
           <h2 style="margin:0">Системный курс · Анти-угадай (Правило → 10 заданий → Проверка 48 ч)</h2>
-          <div class="sub">Пройдено ≥9/10: <b style="color:var(--gold)">${st.mastered}/24</b> · Закреплено через 48ч: <b style="color:var(--ok)">${st.retained}/24</b></div>
+          <div class="sub">Идеал 10/10: <b style="color:#4ADE80">${st.perfect}/24</b> · Пройдено ≥9/10: <b style="color:var(--ok)">${st.mastered}/24</b> · 48ч ✓✓: <b style="color:var(--ok)">${st.retained}/24</b></div>
         </div>
       </div>
       <div class="row">
-        <button class="sm ${UI.sub === "matrix" ? "" : "ghost"}" data-cusub="matrix">🧩 Матрица 24 юнитов (240 заданий)</button>
+        <button class="sm ${UI.sub === "matrix" ? "" : "ghost"}" data-cusub="matrix">🧩 Матрица 24 юнитов (${totalBankCount().toLocaleString("ru-RU")} заданий)</button>
         <button class="sm ${UI.sub === "retention" ? "" : "ghost"}" data-cusub="retention">🔁 Проверка 48 ч (ручной ввод)${st.dueRetention.length ? ` (${st.dueRetention.length})` : ""}</button>
         <button class="sm ${UI.sub === "roadmap" ? "" : "ghost"}" data-cusub="roadmap">📅 План 30 дней и SFU</button>
         <button class="sm ${UI.sub === "diag" ? "" : "ghost"}" data-cusub="diag">🩺 Диагностика ${ST.diag.done ? "✓" : ""}</button>
@@ -608,7 +696,10 @@ window.ETS_COURSE = (function () {
       };
     });
     document.querySelectorAll("[data-openunit]").forEach((b) => {
-      b.onclick = () => { openUnitLesson(b.dataset.openunit); rerender(); window.scrollTo(0, 0); };
+      b.onclick = () => { openUnitLesson(b.dataset.openunit, false); rerender(); window.scrollTo(0, 0); };
+    });
+    document.querySelectorAll("[data-directunit]").forEach((b) => {
+      b.onclick = () => { openUnitLesson(b.dataset.directunit, true); rerender(); window.scrollTo(0, 0); };
     });
     document.querySelectorAll("[data-cusay]").forEach((b) => {
       b.onclick = () => window.ETS_STUDIOS && ETS_STUDIOS.speakNeural(b.dataset.cusay, "en-US-AriaNeural", "-4%", null);
@@ -644,11 +735,28 @@ window.ETS_COURSE = (function () {
       if (el) el.onclick = () => { UI.sub = "matrix"; UI.activeUnit = null; rerender(); };
     });
 
+    const recordItemSeen = (uid, item, isOk) => {
+      const prev = ST.units[uid] || { ruleRead: true, bestOk: 0, bestTypeOk: 0, lastOk: null, passedAt: 0, retained: false, seen: [], missed: [], attempts: 0 };
+      const id = item._id || item.id || item.q.slice(0, 24);
+      const seen = new Set(Array.isArray(prev.seen) ? prev.seen : []);
+      const missed = new Set(Array.isArray(prev.missed) ? prev.missed : []);
+      seen.add(id);
+      if (isOk) missed.delete(id); else missed.add(id);
+      const poolLen = (C.unit_drills[uid] && C.unit_drills[uid].length) || 60;
+      ST.units[uid] = Object.assign({}, prev, {
+        seen: seen.size >= poolLen ? [id] : Array.from(seen),
+        missed: Array.from(missed),
+      });
+      saveState(ST);
+    };
+
     const sd = document.getElementById("cuStartDrill");
     if (sd) sd.onclick = () => {
       const uid = UI.activeUnit;
-      ST.units[uid] = Object.assign({ ruleRead: true, bestOk: 0, bestTypeOk: 0, lastOk: null, passedAt: 0, retained: false }, ST.units[uid] || {}, { ruleRead: true });
+      const prev = ST.units[uid] || { ruleRead: true, bestOk: 0, bestTypeOk: 0, lastOk: null, passedAt: 0, retained: false, seen: [], missed: [], attempts: 0 };
+      ST.units[uid] = Object.assign({}, prev, { ruleRead: true });
       saveState(ST);
+      UI.sessionDrills = pickSessionDrills(uid);
       UI.unitStage = "drill"; UI.drillIdx = 0; UI.drillAns = null; UI.drillSessionOk = 0; UI.drillTypeOk = 0;
       rerender(); window.scrollTo(0, 0);
     };
@@ -658,9 +766,11 @@ window.ETS_COURSE = (function () {
     document.querySelectorAll("[data-cuopt]").forEach((b) => {
       b.onclick = () => {
         if (UI.drillAns !== null) return;
-        const item = C.unit_drills[UI.activeUnit][UI.drillIdx];
+        const item = UI.sessionDrills[UI.drillIdx];
         UI.drillAns = Number(b.dataset.cuopt);
-        if (UI.drillAns === item.ans) UI.drillSessionOk++;
+        const ok = UI.drillAns === item.ans;
+        if (ok) UI.drillSessionOk++;
+        recordItemSeen(UI.activeUnit, item, ok);
         rerender();
       };
     });
@@ -668,12 +778,13 @@ window.ETS_COURSE = (function () {
     const submitType = () => {
       const inp = document.getElementById("cuTypeInput");
       if (!inp || UI.drillAns !== null) return;
-      const item = C.unit_drills[UI.activeUnit][UI.drillIdx];
+      const item = UI.sessionDrills[UI.drillIdx];
       const val = inp.value.trim();
       if (!val) return;
       const ok = item.accept.some((a) => normAns(a) === normAns(val));
       UI.drillAns = { text: val, ok };
       if (ok) { UI.drillSessionOk++; UI.drillTypeOk++; }
+      recordItemSeen(UI.activeUnit, item, ok);
       rerender();
     };
     const ts = document.getElementById("cuTypeSubmit");
@@ -687,26 +798,37 @@ window.ETS_COURSE = (function () {
     const nd = document.getElementById("cuNextDrill");
     if (nd) nd.onclick = () => {
       const uid = UI.activeUnit;
-      const drills = C.unit_drills[uid];
+      const drills = UI.sessionDrills;
       UI.drillAns = null;
       if (UI.drillIdx + 1 >= drills.length) {
-        const prev = ST.units[uid] || { ruleRead: true, bestOk: 0, bestTypeOk: 0, retained: false };
-        const passedNow = UI.drillSessionOk >= 9 && UI.drillTypeOk >= 2;
-        ST.units[uid] = {
+        const prev = ST.units[uid] || { ruleRead: true, bestOk: 0, bestTypeOk: 0, retained: false, seen: [], missed: [], attempts: 0 };
+        const passedNow = (UI.drillSessionOk >= 9 && UI.drillTypeOk >= 2) || UI.drillSessionOk === drills.length;
+        ST.units[uid] = Object.assign({}, prev, {
           ruleRead: true,
           bestOk: Math.max(prev.bestOk || 0, UI.drillSessionOk),
           bestTypeOk: Math.max(prev.bestTypeOk || 0, UI.drillTypeOk),
           lastOk: UI.drillSessionOk,
           passedAt: passedNow ? (prev.passedAt || Date.now()) : prev.passedAt || 0,
           retained: passedNow ? !!prev.retained : false,
-        };
+          attempts: (prev.attempts || 0) + 1,
+        });
+        // Автоматически помечаем шаг этого юнита в плане «Сегодня» и 30-дневном плане как выполненный!
+        if (passedNow && C.course_30) {
+          C.course_30.forEach((d) => {
+            (d.steps || []).forEach((s) => {
+              if (s.type === "unit" && s.unit === uid) ST.stepsDone[s.k] = true;
+            });
+          });
+        }
         saveState(ST);
         UI.unitStage = "summary";
       } else UI.drillIdx++;
       rerender();
     };
+    const mn = document.getElementById("cuMoreNew");
+    if (mn) mn.onclick = () => { openUnitLesson(UI.activeUnit, true); rerender(); window.scrollTo(0, 0); };
     const ru = document.getElementById("cuRetryUnit");
-    if (ru) ru.onclick = () => { openUnitLesson(UI.activeUnit); rerender(); };
+    if (ru) ru.onclick = () => { openUnitLesson(UI.activeUnit, false); rerender(); window.scrollTo(0, 0); };
     const gnu = document.getElementById("cuGoNextUnit");
     if (gnu) gnu.onclick = () => { openUnitLesson(gnu.dataset.uid); rerender(); window.scrollTo(0, 0); };
 
@@ -773,5 +895,7 @@ window.ETS_COURSE = (function () {
     loadState: () => ST,
     reloadState: () => { ST = loadState(); },
     markStepDone: (k) => { ST.stepsDone[k] = true; saveState(ST); },
+    getMascot: () => ST.mascot || "",
+    setMascot: (id) => { ST.mascot = String(id || ""); ST.mascotUpdatedAt = Date.now(); saveState(ST); },
   };
 })();
