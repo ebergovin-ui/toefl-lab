@@ -289,7 +289,7 @@ Return ONLY valid JSON:
     const base = cfg.serverUrl.replace(/\/$/, "");
     try {
       const ctrl = new AbortController();
-      const tm = setTimeout(() => ctrl.abort(), 18000);
+      const tm = setTimeout(() => ctrl.abort(), 50000);
       const r = await fetch(base + "/api/write-hint", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
