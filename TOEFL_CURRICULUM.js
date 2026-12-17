@@ -17051,6 +17051,13 @@ window.ETS_CURRICULUM = {
    "units": [],
    "steps": [
     {
+     "k": "d3_ret",
+     "type": "retention",
+     "t": "15 мин · Отложенная проверка (48 ч): ручной ввод по юнитам 17.12",
+     "d": "Подтверди Present Simple / Continuous / Perfect / Perfect Continuous / Wh- по памяти без вариантов → статус «Закреплён ✓✓».",
+     "tab": "course"
+    },
+    {
      "k": "d3_mock",
      "type": "app",
      "t": "100 мин · Полный честный пробник (Magoosh / ETS Test) без подсказок",

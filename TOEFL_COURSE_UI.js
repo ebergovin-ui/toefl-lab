@@ -271,17 +271,118 @@ window.ETS_COURSE = (function () {
     UI.retOkCount = 0;
   }
 
+  function isoOfTs(ts) {
+    if (!ts) return "";
+    const d = new Date(ts);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function isStepDone(s) {
+    if (!s) return false;
+    if (ST.stepsDone && ST.stepsDone[s.k]) return true;
+    if (s.type === "unit" && s.unit) {
+      const code = unitStatus(s.unit).code;
+      return code === "perfect" || code === "passed" || code === "retained";
+    }
+    return false;
+  }
+
+  function getExtraMasteredForDate(isoDate, plannedUnits) {
+    const C = window.ETS_CURRICULUM;
+    if (!C) return [];
+    const planned = new Set(plannedUnits || []);
+    return Object.keys(C.unit_drills).filter((uid) => {
+      if (planned.has(uid)) return false;
+      const st = unitStatus(uid);
+      if (st.code !== "perfect" && st.code !== "passed" && st.code !== "retained") return false;
+      // Считаем «сверх плана» если сдан в этот день или вообще заранее до конца курса
+      return isoOfTs(st.u.passedAt) === isoDate || (st.u.passedAt && isoOfTs(st.u.passedAt) <= isoDate);
+    });
+  }
+
   function getDayPlan(isoDate) {
     const C = window.ETS_CURRICULUM;
     if (!C || !C.course_30) return null;
     const exact = C.course_30.find((d) => d.date === isoDate);
-    if (exact) return exact;
     const sorted = C.course_30.slice().sort((a, b) => a.date.localeCompare(b.date));
-    let pick = sorted[0];
-    for (const d of sorted) {
-      if (d.date <= isoDate) pick = d;
+    let base = exact || sorted[0];
+    if (!exact) {
+      for (const d of sorted) {
+        if (d.date <= isoDate) base = d;
+      }
     }
-    return pick;
+
+    // Умная адаптация под опережение графика:
+    // - Юнит, сданный СЕГОДНЯ (isoDate), остаётся зелёным ✓ (не перегружаем память лишними темами в тот же день!).
+    // - Юнит, сданный РАНЕЕ (до isoDate), на будущий день превращается в быстрый 5-мин повтор (10 новых без правила),
+    //   а на его место автоматически подставляется следующий ещё несданный юнит (с приоритетом на ошибки диагностики!).
+    const baseUnits = Array.isArray(base.units) ? base.units : [];
+    if (!baseUnits.length) return base;
+
+    const todoUnits = Object.keys(C.unit_drills).filter((uid) => {
+      const c = unitStatus(uid).code;
+      return c !== "perfect" && c !== "passed" && c !== "retained";
+    });
+    // Приоритет: сначала ошибки диагностики, потом условные/косвенные, потом по порядку
+    todoUnits.sort((a, b) => {
+      const aw = ST.diag.answers[a] === false ? 0 : (a === "c-cond" || a === "c-ind-if" ? 1 : 2);
+      const bw = ST.diag.answers[b] === false ? 0 : (b === "c-cond" || b === "c-ind-if" ? 1 : 2);
+      return aw - bw;
+    });
+
+    const usedReplacements = new Set(baseUnits);
+    const nextSteps = [];
+    const reviewUnits = [];
+    let replacedAny = false;
+
+    for (const s of base.steps) {
+      if (s.type === "unit" && s.unit) {
+        const ust = unitStatus(s.unit);
+        const done = ust.code === "perfect" || ust.code === "passed" || ust.code === "retained";
+        const passedDay = isoOfTs(ust.u.passedAt);
+        // Если тема была сдана В ДРУГОЙ (более ранний) день — заменяем на новую + добавляем в короткий повтор!
+        if (done && passedDay && passedDay < isoDate) {
+          reviewUnits.push(s.unit);
+          const repl = todoUnits.find((u) => !usedReplacements.has(u));
+          if (repl) {
+            usedReplacements.add(repl);
+            replacedAny = true;
+            const rName = C.unit_names[repl] || repl;
+            const isDiagWeak = ST.diag.answers[repl] === false;
+            nextSteps.push({
+              k: `${s.k}_auto_${repl}`,
+              type: "unit",
+              unit: repl,
+              tab: "course",
+              t: `20 мин · Новая тема (вместо сданной заранее): ${rName}${isDiagWeak ? " ⚠" : ""}`,
+              d: `«${C.unit_names[s.unit]}» ты уже сдал заранее! Переходим к ${isDiagWeak ? "слабой теме диагностики" : "следующему юниту"}: правило → 10 свежих заданий.`,
+            });
+            continue;
+          }
+        }
+      }
+      nextSteps.push(s);
+    }
+
+    if (reviewUnits.length) {
+      const rNames = reviewUnits.map((u) => C.unit_names[u] || u).join(", ");
+      const firstRev = reviewUnits[0];
+      nextSteps.unshift({
+        k: `d${base.day}_rev_${reviewUnits.join("_")}`,
+        type: "review",
+        unit: firstRev,
+        reviewUnits,
+        tab: "course",
+        t: `10 мин · ⚡ Быстрое закрепление: ${rNames} (10 новых без правила)`,
+        d: `Интервальный повтор тем, которые ты сдал заранее — по 10 НОВЫХ вопросов из банка 60+, чтобы перевести в долговременную память.`,
+      });
+    }
+
+    if (!replacedAny && !reviewUnits.length) return base;
+    return Object.assign({}, base, {
+      steps: nextSteps,
+      title: replacedAny ? base.title + " · адаптивно под опережение" : base.title,
+    });
   }
 
   /* =========================================================================
@@ -858,13 +959,17 @@ window.ETS_COURSE = (function () {
           retained: passedNow ? !!prev.retained : false,
           attempts: (prev.attempts || 0) + 1,
         });
-        // Автоматически помечаем шаг этого юнита в плане «Сегодня» и 30-дневном плане как выполненный!
+        // Автоматически помечаем шаг этого юнита (и если это был быстрый повтор) как выполненный!
         if (passedNow && C.course_30) {
           C.course_30.forEach((d) => {
             (d.steps || []).forEach((s) => {
               if (s.type === "unit" && s.unit === uid) ST.stepsDone[s.k] = true;
             });
           });
+        }
+        if (UI.activeReviewStepKey) {
+          ST.stepsDone[UI.activeReviewStepKey] = true;
+          UI.activeReviewStepKey = null;
         }
         saveState(ST);
         UI.unitStage = "summary";
@@ -933,9 +1038,12 @@ window.ETS_COURSE = (function () {
     viewCourse,
     wireCourse,
     openUnitLesson,
+    openQuickReview: (uid, stepKey) => { UI.activeReviewStepKey = stepKey || null; openUnitLesson(uid, true); },
     openDiagnostic,
     openRetention,
     getDayPlan,
+    getExtraMasteredForDate,
+    isStepDone,
     summaryStats,
     unitStatus,
     loadState: () => ST,
