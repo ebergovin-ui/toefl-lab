@@ -45,7 +45,8 @@ window.ETS_CHECK = (function(){
     ["environment","environment","climate","carbon","sustainability","green","energy","recycling","waste","pollution"],
     ["health","health","exercise","fitness","diet","sleep","stress","mental","medical","hospital","doctor","nutrition","workout","gym"],
     ["city","city","town","village","urban","population","capital","metro","infrastructure"],
-    ["culture","culture","custom","tradition","society","language","history","art","music","literature"],
+    ["culture","culture","custom","tradition","society","language","history","art","music","musical","guitar","piano","instrument","orchestra","band","sing","literature"],
+    ["background","background","experience","experienced","history","years","participate","participating","played"],
     ["education","education","school","university","student","study","course","learning","teacher","exam","grade","degree"],
     ["work","work","job","career","office","employer","company","business","profession","internship","salary"],
     ["travel","travel","trip","journey","tour","flight","hotel","vacation","visit","abroad"],
@@ -127,11 +128,25 @@ window.ETS_CHECK = (function(){
     {re:/\ba\s+(hour|honest|honor)\b/i, msg:"a + звук гласной", fix:"an hour / an honest"},
     {re:/\ban\s+(?!hour|honest|honor|heir|hourly|honestly|honesty)[bcdfghjklmnpqrstvwxyz]\w+/i, msg:"an + согласный звук", fix:"a university / a book"},
     {re:/\ba\s+(apple|email|error|exam|exercise|event|idea|item|island|english|example|email)\b/i, msg:"a + звук гласной", fix:"an error / an idea"},
-    {re:/\b(he|she|it|this|that)\s+(\w+)\s+the\b/i, msg:"лишний the", fix:"убери the"},
-    {re:/\bvery\s+(unique|important|easy|difficult|good|bad|big|small)\b/i, msg:"very + абсолютная степень", fix:"absolutely / extremely"},
-    {re:/\bthe\s+most\s+unique\b/i, msg:"most + абсолютная степень", fix:"the most unique — unique или the most distinctive"},
+    {re:/\bthe\s+most\s+unique\b/i, msg:"most + абсолютная степень", fix:"unique"},
+    {re:/\bto\s+say\s+shorter\b/i, msg:"калька с русского", fix:"in short"},
     {re:/\bmore\s+better\b/i, msg:"двойное сравнение", fix:"better"}
   ];
+
+  /* Частые опечатки для офлайн-резерва (точные замены для подсветки в тексте) */
+  const TYPOS = {
+    "especcially":"especially","especialy":"especially","inernational":"international","internationall":"international",
+    "campuse":"campus","belive":"believe","beleive":"believe","forvard":"forward","foward":"forward",
+    "additon":"addition","adition":"addition","recieve":"receive","receve":"receive","definately":"definitely",
+    "seperate":"separate","occured":"occurred","untill":"until","tommorow":"tomorrow","tomorow":"tomorrow",
+    "enviroment":"environment","goverment":"government","diferent":"different","intresting":"interesting",
+    "wich":"which","becuase":"because","becouse":"because","thier":"their","freind":"friend","langauge":"language",
+    "begining":"beginning","commitee":"committee","recomend":"recommend","requirment":"requirement",
+    "requirments":"requirements","auditon":"audition","rehersal":"rehearsal","shedule":"schedule",
+    "calender":"calendar","neccessary":"necessary","necesary":"necessary","accomodation":"accommodation",
+    "adress":"address","bussiness":"business","studing":"studying","writting":"writing","tought":"thought",
+    "allways":"always","finaly":"finally","usualy":"usually","probly":"probably","maby":"maybe","particpate":"participate"
+  };
 
   const DOUBLE_OK = new Set(["had","that","very","no","so","in","mm","ha"]);
 
@@ -142,34 +157,56 @@ window.ETS_CHECK = (function(){
     const w = words(raw);
     const sents = sentences(raw);
     const errs = [];
-    const ERRS_W={ "Грамматика":1, "Регистр":0.8, "Повтор":0.5, "Пробел":0.3, "Пунктуация":0.6 };
+    const ERRS_W={ "Грамматика":1, "Орфография":0.9, "Регистр":0.8, "Повтор":0.5, "Пробел":0.4, "Пунктуация":0.6 };
     const push=(type,msg,fix,quote)=>errs.push({type,msg,fix:fix||"",quote:quote||"",w:ERRS_W[type]||0.7});
 
+    // частые опечатки (точное совпадение для подсветки прямо в тексте)
+    const seenTypo = new Set();
+    const toksAll = raw.match(/\b[A-Za-z]+\b/g)||[];
+    for(const tk of toksAll){
+      const lo = tk.toLowerCase();
+      if(TYPOS[lo] && !seenTypo.has(lo)){
+        seenTypo.add(lo);
+        push("Орфография", "опечатка", TYPOS[lo], tk);
+      }
+    }
     // повтор слова
     const toks = raw.match(/[A-Za-z']+/g)||[];
     for(let i=0;i<toks.length-1;i++){
       const a=toks[i].toLowerCase(), b=toks[i+1].toLowerCase();
-      if(a===b && a.length>1 && !DOUBLE_OK.has(a)) push("Повтор","слово продублировано: «"+a+"»","убери одно из двух", a+" "+b);
+      if(a===b && a.length>1 && !DOUBLE_OK.has(a)) push("Повтор","слово продублировано: «"+a+"»", a, a+" "+b);
     }
     // пробелы и знаки
+    const noSpAfter = raw.match(/[A-Za-z][.!?][A-Z]/);
+    if(noSpAfter){
+      const q = noSpAfter[0];
+      push("Пробел","пропущен пробел после знака препинания", q[0]+q[1]+" "+q[2], q);
+    }
     if(/\s[,.;!?]/.test(raw)) push("Пробел","пробел перед знаком препинания","убери пробел");
     if(/\w {2,}\w/.test(raw)) push("Пробел","двойной пробел","один пробел");
-    if(raw.trim() && !/[.!?»\"]\s*$/.test(raw.trim())) push("Пунктуация","нет завершающего знака в конце","поставь точку");
-    // «i» строчными
-    const badI = raw.match(/(^|[^\w'])i([^\w']|$)/g);
-    if(badI) push("Регистр","«i» строчными буквами","всегда I с большой буквы");
+    // «Best regards,\nYahor» в конце письма не требует точки
+    const trimmed = raw.trim();
+    const endsWithSign = /(best regards|sincerely|kind regards|regards|thank you|thanks|yours sincerely|yours truly),?\s*\n+\s*[A-Z][a-z]+(\s+[A-Z][a-z]+)?$/i.test(trimmed);
+    if(trimmed && !endsWithSign && !/[.!?»\"]\s*$/.test(trimmed)) push("Пунктуация","нет завершающего знака в конце","поставь точку");
+    // «i» строчными (exact quote " i " или ", i ")
+    const badI = raw.match(/(^|[^\w'])i(?=[^\w']|$)/g);
+    if(badI) push("Регистр","«i» строчными буквами ("+badI.length+"×)","I","i");
+    // калька «at all» в утвердительном предложении
+    sents.forEach(s=>{
+      if(/\bat all\b/i.test(s) && !/\b(not|n't|no|never|nothing|hardly|without)\b/i.test(s) && !/\?\s*$/.test(s)){
+        push("Грамматика","«at all» используется только в отрицаниях и вопросах","overall","at all");
+      }
+    });
     // предложения с маленькой буквы
     sents.forEach(s=>{
       const m=s.match(/^["'«(]?([a-zа-я])/);
-      if(m) push("Регистр","предложение начинается со строчной буквы","с большой буквы", s.slice(0,60));
+      if(m) push("Регистр","предложение начинается со строчной буквы","с большой буквы", s.slice(0,40));
     });
     // грамматические правила
     RULES.forEach(r=>{
       const m = raw.match(r.re);
       if(m){
-        const i = raw.search(r.re);
-        const around = raw.slice(Math.max(0,i-25), Math.min(raw.length,i+45)).replace(/\s+/g," ").trim();
-        push("Грамматика", r.msg, r.fix, around);
+        push("Грамматика", r.msg, r.fix, m[0]);
       }
     });
 
@@ -300,6 +337,11 @@ window.ETS_CHECK = (function(){
       topic: round5(topic)
     };
     let band = round5((traits.task+traits.ling+traits.disc+traits.topic)/4);
+    // Строгий порог ETS: если пропущено >=2 пунктов из 3 (или 1 из 1), выше 3.5 быть не может
+    if(useBul.length>=2 && coveredCount<=1 && band>3.5) band = 3.5;
+    if(useBul.length>=3 && coveredCount===2 && band>4.5) band = 4.5;
+    if(useBul.length>=1 && coveredCount===0 && band>2.5) band = 2.5;
+    if(a.errs.length>=6 && band>4.0) band = 4.0;
     if(band>5.5) band=5.5;
     const notes = [];
     if(!allCovered) notes.push("Не все пункты задания раскрыты — это главный источник потери баллов.");

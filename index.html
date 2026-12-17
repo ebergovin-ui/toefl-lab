@@ -291,6 +291,53 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
 .mastery-row{display:grid;grid-template-columns:minmax(130px,1.2fr) 90px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .mastery-row:last-child{border-bottom:0}
 
+/* Кликабельные слова + всплывающий переводчик */
+.vw{cursor:pointer;border-radius:4px;padding:0 1px;transition:background .12s ease,color .12s ease}
+.vw:hover{background:rgba(255,208,0,.22);color:#fff}
+.vw-saved{text-decoration:underline dotted rgba(255,208,0,.75);text-underline-offset:3px}
+.vpop{position:fixed;z-index:220;width:min(315px,calc(100vw - 20px));background:#1A1C22;border:1.5px solid var(--gold-border);border-radius:14px;padding:12px 13px;box-shadow:0 18px 48px rgba(0,0,0,.72);animation:popIn .15s var(--spring) both}
+.vpop-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.vpop-en{font-size:16px;font-weight:800;color:var(--gold);line-height:1.25;word-break:break-word}
+.vpop-meta{font-size:11.5px;color:var(--mut);margin-top:2px}
+.vpop-ico{background:rgba(255,255,255,.06);border:1px solid var(--line);color:#E5E7EB;border-radius:8px;padding:4px 8px;min-height:28px;font-size:12px;cursor:pointer}
+.vpop-ico:hover{border-color:var(--gold-border);color:var(--gold)}
+.vpop-in{width:100%;padding:7px 9px;font-size:14px;border-radius:9px;background:#121318;border:1px solid var(--line-strong);color:#fff}
+.vpop-ctx{font-size:11.5px;color:#94A3B8;font-style:italic;margin-top:6px;line-height:1.4}
+.vpop-foot{display:flex;gap:6px;margin-top:10px;align-items:center}
+.vpop-save-ok{background:rgba(34,197,94,.2)!important;color:#86EFAC!important;border:1px solid rgba(34,197,94,.55)!important}
+.vpill{position:fixed;z-index:220;padding:5px 10px;font-size:12px;font-weight:700;border-radius:999px;background:var(--gold);color:#141517;border:0;box-shadow:0 8px 22px rgba(0,0,0,.55);cursor:pointer;min-height:28px}
+
+/* Walk Mode: бегущие караоке-субтитры */
+.wsub-now{margin-top:14px;padding:15px 18px;border-radius:14px;background:linear-gradient(135deg,rgba(255,208,0,.09),rgba(24,26,32,.96));border:1.5px solid var(--gold-border);min-height:86px;transition:border-color .2s ease}
+.wsub-prog{height:3px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:10px}
+.wsub-prog i{display:block;height:100%;background:var(--gold);transition:width .18s linear}
+.wsub-list{max-height:290px;overflow-y:auto;border-radius:12px;border:1px solid var(--line);background:#121318;padding:6px;display:grid;gap:4px;scroll-behavior:smooth}
+.wsub-row{display:grid;grid-template-columns:38px minmax(78px,auto) 1fr;gap:8px;align-items:baseline;padding:7px 10px;border-radius:9px;cursor:pointer;border-left:3px solid transparent;transition:background .15s ease,opacity .2s ease,border-color .15s ease}
+.wsub-row:hover{background:rgba(255,255,255,.04)}
+.wsub-row.past{opacity:.52}
+.wsub-row.active{opacity:1;background:rgba(255,208,0,.13);border-left-color:var(--gold)}
+.wsub-pause{grid-template-columns:38px 1fr;color:var(--gold);font-size:12.5px;font-style:italic;background:rgba(255,208,0,.04)}
+.wsub-t{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut)}
+.wsub-spk{font-size:11.5px;font-weight:700;white-space:nowrap}
+.wsub-txt{font-size:13.5px;line-height:1.5}
+
+/* Яркая карточка оценки Writing + правки прямо в тексте */
+.w-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 18px;border-radius:14px;margin-bottom:12px;border:2px solid var(--gold-border);background:linear-gradient(135deg,rgba(255,208,0,.14),rgba(20,22,28,.96))}
+.w-hero.hi{border-color:#22C55E;background:linear-gradient(135deg,rgba(34,197,94,.2),rgba(16,24,20,.96))}
+.w-hero.mid{border-color:var(--gold);background:linear-gradient(135deg,rgba(255,208,0,.16),rgba(24,22,16,.96))}
+.w-hero.low{border-color:#F97316;background:linear-gradient(135deg,rgba(249,115,22,.18),rgba(26,18,14,.96))}
+.w-hero.bad{border-color:#EF4444;background:linear-gradient(135deg,rgba(239,68,68,.2),rgba(28,14,16,.96))}
+.w-score-badge{display:flex;align-items:baseline;justify-content:center;gap:2px;min-width:94px;padding:10px 14px;border-radius:12px;font-weight:900;font-size:34px;line-height:1;letter-spacing:-.02em;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.w-hero.hi .w-score-badge{background:#22C55E;color:#06120A}
+.w-hero.mid .w-score-badge{background:var(--gold);color:#141208}
+.w-hero.low .w-score-badge{background:#F97316;color:#1A0D05}
+.w-hero.bad .w-score-badge{background:#EF4444;color:#fff}
+.w-annot{white-space:pre-wrap;font-family:'Inter',sans-serif;font-size:14.5px;line-height:1.9;padding:14px 16px;border-radius:12px;background:#111217;border:1px solid var(--line-strong);color:#E5E7EB}
+.wd-del{background:rgba(239,68,68,.22);color:#FCA5A5;text-decoration:line-through 2px #EF4444;padding:1px 4px;border-radius:5px;margin-right:2px;cursor:help}
+.wd-fix{background:rgba(34,197,94,.22);color:#86EFAC;font-weight:700;padding:1px 5px;border-radius:5px;border:1px solid rgba(34,197,94,.45);cursor:help}
+.wd-tip{display:inline;background:rgba(255,208,0,.18);color:#FDE047;border:1px dashed rgba(255,208,0,.7);padding:1px 6px;border-radius:6px;font-size:13px;font-weight:600;margin:0 3px;cursor:help}
+.wd-tip-block{display:block;margin:8px 0;padding:7px 11px;border-radius:9px;background:rgba(255,208,0,.13);border-left:3px solid var(--gold);color:#FDE68A;font-size:13px;line-height:1.45}
+
 @media(max-width:860px){
   .app-shell{flex-direction:column}
   .sidebar{width:100%;height:auto;position:static;border-right:0;border-bottom:1px solid var(--line);padding:12px}
@@ -437,18 +484,19 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261217f"></script>
-<script src="TOEFL_CHECK.js?v=20261217f"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261217f"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261217f"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261217f"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261217f"></script>
-<script src="TOEFL_ANCHORS.js?v=20261217f"></script>
-<script src="TOEFL_STUDIOS.js?v=20261217f"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261217f"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261217f"></script>
-<script src="TOEFL_MASCOTS.js?v=20261217f"></script>
-<script src="TOEFL_SYNC.js?v=20261217f"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261217g"></script>
+<script src="TOEFL_CHECK.js?v=20261217g"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261217g"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261217g"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261217g"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261217g"></script>
+<script src="TOEFL_ANCHORS.js?v=20261217g"></script>
+<script src="TOEFL_VOCAB.js?v=20261217g"></script>
+<script src="TOEFL_STUDIOS.js?v=20261217g"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261217g"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261217g"></script>
+<script src="TOEFL_MASCOTS.js?v=20261217g"></script>
+<script src="TOEFL_SYNC.js?v=20261217g"></script>
 <script>
 (function(){
 "use strict";
@@ -458,7 +506,7 @@ const TARGET = {W:4, S:4, R:4, L:4};
 const TEST_DATE = new Date(2027,0,13);
 
 /* ---------------- состояние ---------------- */
-let S = {bas:[], email:[], disc:[], lnr:[], ti:[], calib:[], days:{}, metro:[], phraseMastery:{}, studioLog:[]};
+let S = {bas:[], email:[], disc:[], lnr:[], ti:[], calib:[], days:{}, metro:[], phraseMastery:{}, studioLog:[], vocab:[]};
 try{ const p = JSON.parse(localStorage.getItem(KEY)); if(p) S = Object.assign(S,p); }catch(e){}
 function save(){
   try{
@@ -475,6 +523,18 @@ function save(){
       if(!seenLog.has(k)){ seenLog.add(k); mergedLog.push(x); }
     });
     S.studioLog = mergedLog.slice(-400);
+    // Сохраняем личный словарь vocab, записанный из TOEFL_VOCAB.js
+    const vMap = new Map();
+    const putV = (item)=>{
+      if(!item || !item.en) return;
+      const k = String(item.en).trim().toLowerCase();
+      if(!k) return;
+      const prev = vMap.get(k);
+      if(!prev || Number(item.updatedAt||item.ts||0) >= Number(prev.updatedAt||prev.ts||0)) vMap.set(k, item);
+    };
+    (Array.isArray(S.vocab)?S.vocab:[]).forEach(putV);
+    (Array.isArray(cur.vocab)?cur.vocab:[]).forEach(putV);
+    S.vocab = Array.from(vMap.values()).sort((a,b)=>(a.ts||0)-(b.ts||0));
     localStorage.setItem(KEY, JSON.stringify(S));
   }catch(e){}
 }
@@ -567,13 +627,20 @@ let TAB = "today";
 const TABS = [
   ["today","Сегодня"],["course","📚 Курс 30 дней"],["walk","🎧 В наушники"],["listening","Listening Studio"],["reading","Reading Studio"],["bas","Build a Sentence"],
   ["email","Email (194)"],["disc","Discussion (115)"],["speaking","Speaking Studio"],
-  ["grammar","Грамматика · 12 времён"],["phrases","⚡ Фразы (+10 слов)"],["tests","Тесты ETS"],
+  ["grammar","Грамматика · 12 времён"],["phrases","⚡ Фразы (+10 слов)"],["vocab","🔖 Словарь"],["tests","Тесты ETS"],
   ["metro","Метро"],["calib","Замеры"],["analytics","Аналитика"],["theory","Теория и форумы"]
 ];
 
 function renderTabs(){
-  $("tabs").innerHTML = TABS.map(([id,name])=>`<button data-t="${id}" class="${TAB===id?"on":""}">${name}</button>`).join("");
-  $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{ TAB=b.dataset.t; render(); window.scrollTo(0,0); });
+  const due = (window.ETS_VOCAB && ETS_VOCAB.dueCount) ? ETS_VOCAB.dueCount() : 0;
+  $("tabs").innerHTML = TABS.map(([id,name])=>{
+    const extra = (id==="vocab" && due>0) ? ` <span style="background:var(--gold);color:#141517;border-radius:99px;padding:0 6px;font-size:10.5px;font-weight:800;margin-left:3px">${due}</span>` : "";
+    return `<button data-t="${id}" class="${TAB===id?"on":""}">${name}${extra}</button>`;
+  }).join("");
+  $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    if(window.ETS_VOCAB && ETS_VOCAB.hidePopover) ETS_VOCAB.hidePopover();
+    TAB=b.dataset.t; render(); window.scrollTo(0,0);
+  });
 }
 
 function topbar(){
@@ -955,6 +1022,7 @@ function refreshGuidedBannerInPlace(){
     if(v){ v.insertAdjacentHTML("afterbegin", html); wireGuidedBanner(); }
   }
 }
+window.ETS_REFRESH_BANNER = refreshGuidedBannerInPlace;
 
 function viewToday(){
   const cur = currentStructuredPlan();
@@ -1443,7 +1511,10 @@ function skelHide(hidden){
 }
 
 /* ---------- Email / Discussion ---------- */
-let WD = {tab:"email", idx:0, idx2:0, text:"", t0:0, timer:null, mode:"learn", hintOpen:false, hintStep:null, aiOpts:null, aiLoading:false, showTopics:false, showMethod:false};
+let WD = {tab:"email", idx:0, idx2:0, text:"", t0:0, timer:null, mode:"learn", hintOpen:false, hintStep:null, aiOpts:null, aiLoading:false, showTopics:false, showMethod:false, lastResByKey:{}};
+function wrapVocab(s){
+  return (window.ETS_VOCAB && typeof ETS_VOCAB.wrapWords==="function") ? ETS_VOCAB.wrapWords(s) : esc(s);
+}
 function bestBandById(tab){
   const map = {};
   (S[tab]||[]).forEach(x=>{
@@ -1463,6 +1534,259 @@ function fmtShortDt(ts){
   return dd+" · "+tm;
 }
 
+function bandTier(band){
+  const b = Number(band||0);
+  if(b>=5.0) return {cls:"hi", lbl:"Отлично! Уровень 5.0–6.0", pill:"background:rgba(34,197,94,.24);color:#4ADE80;border:1px solid rgba(34,197,94,.65)"};
+  if(b>=4.0) return {cls:"mid", lbl:"Хорошо · порог SFU (4.0) взят", pill:"background:rgba(255,208,0,.22);color:var(--gold);border:1px solid var(--gold-border)"};
+  if(b>=3.0) return {cls:"low", lbl:"Чуть ниже 4.0 — легко поднять", pill:"background:rgba(249,115,22,.22);color:#FB923C;border:1px solid rgba(249,115,22,.55)"};
+  return {cls:"bad", lbl:"Нужно доработать базу", pill:"background:rgba(239,68,68,.24);color:#F87171;border:1px solid rgba(239,68,68,.6)"};
+}
+
+/* Подсвечивает прямо в тексте ученика ошибки (красным + зелёное исправление) и жёлтые советы (+0.5–1.0 балла) */
+function renderAnnotatedText(rawText, errList, upgrades, bullets){
+  const text = String(rawText || "");
+  if(!text.trim()) return "";
+  const ops = []; // { start, end, html }
+  const occupied = (s, e) => ops.some(o => o.end > o.start && Math.max(o.start, s) < Math.min(o.end, e));
+  const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  // 1. Ошибки: красное зачёркивание + зелёное исправление
+  for(const e of (errList || [])){
+    const orig = String((e && (e.original || e.quote)) || "").trim();
+    const fix = String((e && e.fix) || "").trim();
+    const reason = String((e && (e.reason || e.msg)) || "").trim();
+    if(!orig || !fix) continue;
+    if(orig === "i"){
+      const re = /(^|[^\w'])i(?=[^\w']|$)/g;
+      let m;
+      while((m = re.exec(text)) !== null){
+        const st = m.index + m[1].length;
+        const en = st + 1;
+        if(!occupied(st, en)){
+          ops.push({start:st, end:en, html:`<span class="wd-del" title="${esc(reason||"Местоимение I всегда с заглавной")}">i</span><span class="wd-fix" title="${esc(reason)}">I</span>`});
+        }
+      }
+      continue;
+    }
+    if(orig.length < 2) continue;
+    const isWordStart = /^[A-Za-z]/.test(orig);
+    const isWordEnd = /[A-Za-z]$/.test(orig);
+    let m = null;
+    try{
+      const pat = (isWordStart ? "\\b" : "") + escRe(orig) + (isWordEnd ? "\\b" : "");
+      m = new RegExp(pat, "i").exec(text);
+    }catch(err){}
+    if(!m){
+      const idx = text.toLowerCase().indexOf(orig.toLowerCase());
+      if(idx >= 0) m = { index: idx, 0: text.slice(idx, idx + orig.length) };
+    }
+    if(m && !occupied(m.index, m.index + m[0].length)){
+      ops.push({
+        start: m.index,
+        end: m.index + m[0].length,
+        html: `<span class="wd-del" title="${esc(reason)}">${esc(m[0])}</span><span class="wd-fix" title="${esc(reason)}">${esc(fix)}</span>`
+      });
+    }
+  }
+
+  // 2. Жёлтые точечные подсказки (+0.5–1.0 балла) прямо после нужной фразы
+  const tailTips = [];
+  for(const u of (upgrades || [])){
+    if(!u || !u.add) continue;
+    const after = String(u.after || "").trim();
+    const add = String(u.add || "").trim();
+    const tip = String(u.tip || "").trim();
+    let placed = false;
+    if(after.length >= 3){
+      const idx = text.toLowerCase().indexOf(after.toLowerCase());
+      if(idx >= 0){
+        let pos = idx + after.length;
+        if(/[.!?]/.test(text[pos]||"")) pos++;
+        if(!occupied(pos, pos)){
+          ops.push({
+            start: pos,
+            end: pos,
+            html: `<span class="wd-tip" title="${esc(tip || "Совет, как поднять балл")}">+ ${esc(add)}${tip ? ` <em>(${esc(tip)})</em>` : ""}</span>`
+          });
+          placed = true;
+        }
+      }
+    }
+    if(!placed) tailTips.push({ add, tip });
+  }
+
+  // 3. Если пропущены обязательные пункты задания — жёлтый блок перед подписью
+  const missBullets = (bullets || []).filter(b => b && (b.status === "missing" || b.status === "partial" || b.covered === false));
+  for(const mb of missBullets){
+    const req = String(mb.requirement || mb.text || "").trim();
+    if(!req) continue;
+    const isPart = mb.status === "partial";
+    tailTips.push({
+      add: (isPart ? "Дополни пункт: " : "Добавь 1 фразу (+0.5–1.0): ") + req,
+      tip: String(mb.note || "этот пункт обязателен по заданию")
+    });
+  }
+
+  if(tailTips.length){
+    const signMatch = /\n+\s*(Thank you very much|Thank you in advance|Thanks in advance|Best regards|Sincerely|Kind regards|Regards|Yours sincerely)/i.exec(text);
+    const insPos = signMatch ? signMatch.index : text.length;
+    const block = tailTips.map(t => `<span class="wd-tip-block">💡 <b>${esc(t.add)}</b>${t.tip ? ` — <span style="opacity:.9">${esc(t.tip)}</span>` : ""}</span>`).join("");
+    ops.push({ start: insPos, end: insPos, html: block });
+  }
+
+  ops.sort((a, b) => a.start - b.start || (a.end - a.start) - (b.end - b.start));
+  let out = "", cur = 0;
+  for(const op of ops){
+    if(op.start < cur) continue;
+    out += esc(text.slice(cur, op.start)) + op.html;
+    cur = Math.max(cur, op.end);
+  }
+  out += esc(text.slice(cur));
+  return out;
+}
+
+/* Возвращает последнюю сохранённую проверку для конкретной темы */
+function latestSavedForPrompt(tab, id){
+  const key = tab + ":" + id;
+  if(WD.lastResByKey && WD.lastResByKey[key]) return WD.lastResByKey[key];
+  const arr = (S[tab] || []).filter(x => x && x.id === id);
+  if(!arr.length) return null;
+  arr.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  return arr[0];
+}
+
+function buildWriteResultHtml(tab, it, rec, isFresh){
+  const band = Number(rec.band || 0);
+  const tier = bandTier(band);
+  const isAi = !!rec.ai;
+  const errList = Array.isArray(rec.errList) ? rec.errList : [];
+  const upgrades = Array.isArray(rec.upgrades) ? rec.upgrades : [];
+  const bullets = Array.isArray(rec.bulletCheck) ? rec.bulletCheck : [];
+  const ax = rec.axes || null;
+  const axCard = (title, obj)=> obj ? `<div class="qbox" style="margin:0"><div class="kv"><span>${title}</span><b style="color:var(--gold)">${Number(obj.score||0).toFixed(1)} / 6</b></div><div class="note">${esc(obj.note||"")}</div></div>` : "";
+  const annotated = renderAnnotatedText(rec.text || WD.text, errList, upgrades, bullets);
+  const unplacedErrs = errList.filter(e => e && (e.reason || e.msg || e.fix));
+
+  // Короткий блок «самые простые +0.5–1.0 балла»
+  const easyWins = [];
+  bullets.filter(b => b && (b.status==="missing" || b.status==="partial" || b.covered===false)).forEach(b => {
+    easyWins.push(`Раскрой пункт задания: «${b.requirement || b.text}»`);
+  });
+  if(unplacedErrs.length >= 2) easyWins.push(`Исправь ${unplacedErrs.length} красных правок в тексте ниже (опечатки / I / пробелы)`);
+  if((rec.words || 0) > 0 && (rec.words || 0) < (tab==="email" ? 110 : 100)) easyWins.push(`Добавь 20–30 слов конкретики (сейчас ${rec.words}, цель 120–140)`);
+  upgrades.slice(0, 2).forEach(u => { if(u.tip) easyWins.push(u.tip); });
+  if(!easyWins.length && rec.nextStep) easyWins.push(rec.nextStep);
+
+  const heroHtml = `<div class="w-hero ${tier.cls}${isFresh ? " gold-flash" : ""}" id="wHeroCard">
+    <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:220px">
+      <div class="w-score-badge">${band.toFixed(1)}<span style="font-size:13px;font-weight:700;opacity:.75">/6</span></div>
+      <div style="min-width:0">
+        <div class="row" style="gap:6px;margin-bottom:4px">
+          <b style="font-size:16px;color:#fff">${esc(tier.lbl)}</b>
+          ${rec.raw5 != null ? `<span class="sub">· raw ${rec.raw5}/5</span>` : ""}
+        </div>
+        <div style="font-size:13.5px;color:#E5E7EB;line-height:1.45">${esc(rec.verdict || (isAi ? "Проверка нейросетью завершена." : "Приблизительная офлайн-оценка (нейросеть не ответила — ниже можно перепроверить через AI)."))}</div>
+        <div class="sub" style="margin-top:4px">${rec.words||0} слов · ${rec.errors||errList.length} правок · ${esc(fmtShortDt(rec.ts))}</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+      ${isAi
+        ? `<span class="pill p-ok" style="font-weight:700">🤖 ${esc(rec.provider || "AI ETS Rater")}</span>`
+        : `<span class="pill p-warn" style="font-weight:700;background:rgba(245,158,11,.22);color:#FBBF24;border:1px solid rgba(245,158,11,.6)">⚠ Офлайн-оценка</span>
+           <button type="button" class="sm" id="axRetryAi">↻ Перепроверить через AI</button>`}
+    </div>
+  </div>`;
+
+  const easyHtml = easyWins.length ? `<div class="qbox-gold" style="margin-bottom:12px">
+    <b style="color:var(--gold);font-size:13.5px">⚡ Как проще всего поднять ещё +0.5–1.0 балла:</b>
+    <ul style="margin:6px 0 0;padding-left:18px;line-height:1.55;font-size:13.5px;color:#FEF08A">
+      ${easyWins.slice(0, 4).map(w => `<li>${esc(w)}</li>`).join("")}
+    </ul>
+  </div>` : "";
+
+  const annotHtml = annotated ? `<div style="margin-bottom:12px">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+      <b style="font-size:14px;color:#fff">🖍 Твой текст с правками и подсказками</b>
+      <div class="row" style="gap:8px;font-size:11.5px">
+        <span><span class="wd-del">ошибка</span> → <span class="wd-fix">как надо</span></span>
+        <span><span class="wd-tip">+ совет (+балл)</span></span>
+      </div>
+    </div>
+    <div class="w-annot">${annotated}</div>
+  </div>` : "";
+
+  const offlineWarn = !isAi ? `<div class="qbox" style="margin-bottom:12px;border-color:rgba(245,158,11,.45)">
+    ${rec.reason ? `<div class="note" style="color:#FBBF24;margin-bottom:8px">${esc(rec.reason)}</div>` : ""}
+    <div class="row" style="gap:8px">
+      <button type="button" class="sm ghost" id="openAiFromRes">⚙ Настройки AI / Gemini</button>
+      <button type="button" class="sm ghost" id="copyAntigravity">📋 Скопировать на разбор в Antigravity</button>
+      <span class="sub" id="copyAgOk"></span>
+    </div>
+  </div>` : "";
+
+  const nxt = getNextPendingStep();
+  const nextLbl = nxt ? `▶︎ Следующее задание: ${esc(stepShortTitle(nxt.step).slice(0,40))} →` : "✓ Все шаги дня закрыты → В «Сегодня»";
+  const footerHtml = (WD.locked && WD.onSave)
+    ? `<div class="qbox" style="margin-top:12px;border:1px solid rgba(34,197,94,.55);background:rgba(16,185,129,.12);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <span style="color:#86EFAC;font-weight:700;font-size:13px">✓ Сохранено в историю (${band.toFixed(1)} / 6)</span>
+        <button id="axMockNext">▶︎ Следующий этап теста →</button>
+      </div>`
+    : `<div class="qbox" style="margin-top:12px;border:1.5px solid rgba(34,197,94,.55);background:rgba(16,185,129,.12)">
+        <div style="color:#86EFAC;font-weight:700;font-size:13.5px">✓ Засчитано и сохранено в историю (${band.toFixed(1)} / 6 · ${rec.words||0} сл. · ☁ синхр.)</div>
+        <div class="row" style="margin-top:10px;gap:8px">
+          <button id="axNextPlan">${nextLbl}</button>
+          <button type="button" class="sm ghost" id="axAnotherTopic">🎲 Другая новая тема</button>
+          <button type="button" class="sm ghost" id="axRewriteSame">✎ Улучшить это же ${tab==="email"?"письмо":"эссе"}</button>
+        </div>
+      </div>`;
+
+  return `<div class="res ${isAi ? "ok" : ""}" style="border-width:1.5px">
+    ${heroHtml}
+    ${easyHtml}
+    ${annotHtml}
+    ${offlineWarn}
+    ${ax ? `<div class="grid g2" style="margin-bottom:12px">
+      ${axCard("Раскрытие задания (Content)", ax.content)}
+      ${axCard("Логика и связность (Organization)", ax.organization)}
+      ${axCard("Грамматика (Language Use)", ax.grammar)}
+      ${axCard("Лексика и тон (Vocabulary)", ax.vocabulary)}
+    </div>` : ""}
+    ${bullets.length ? `<div class="qbox" style="margin-bottom:12px"><b>Проверка пунктов задания</b>
+      ${bullets.map(b=>{
+        const st = b.status || (b.covered ? "done" : "missing");
+        const col = st==="done" ? "#4ADE80" : (st==="partial" ? "#FBBF24" : "#F87171");
+        return `<div class="kv"><span style="color:${col}">${st==="done"?"✓":(st==="partial"?"◐":"✗")} ${esc(b.requirement||b.text||"")}</span><span class="sub" style="text-align:right">${esc(b.note||"")}</span></div>`;
+      }).join("")}
+    </div>` : ""}
+    ${unplacedErrs.length ? `<details class="qbox" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700">Список всех правок (${unplacedErrs.length})</summary>
+      <div style="margin-top:8px">${unplacedErrs.map(e=>`<div class="kv"><span style="max-width:54%">${e.original?`<span style="color:#F87171">«${esc(e.original)}»</span> → `:""}<b style="color:#34D399">«${esc(e.fix||"")}»</b></span><span class="sub" style="text-align:right">${esc(e.reason||e.msg||"")}</span></div>`).join("")}</div>
+    </details>` : ""}
+    ${rec.modelRewrite ? `<details class="qbox" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">✨ Показать твоё же ${tab==="email"?"письмо":"эссе"} на уровне Band 5.5–6.0</summary><div style="white-space:pre-wrap;font-family:'Inter',sans-serif;margin:10px 0 0;color:var(--ink);line-height:1.65;font-size:14px">${wrapVocab(rec.modelRewrite)}</div></details>` : ""}
+    ${footerHtml}
+  </div>`;
+}
+
+function renderWriteResultCard(tab, it, rec, isFresh, scroll){
+  const res = $("wres");
+  if(!res || !rec) return;
+  res.innerHTML = buildWriteResultHtml(tab, it, rec, isFresh);
+  const ra = $("axRetryAi");
+  if(ra) ra.onclick = () => { const ws = $("wsave"); if(ws) ws.click(); };
+  const oa = $("openAiFromRes"); if(oa) oa.onclick = openAiModal;
+  const ca = $("copyAntigravity"); if(ca) ca.onclick = () => {
+    const p = ETS_AI.buildAntigravityPrompt(tab, it, rec.text || WD.text);
+    navigator.clipboard.writeText(p).then(()=>{ const o=$("copyAgOk"); if(o) o.textContent="Скопировано — вставь в чат Antigravity!"; });
+  };
+  const mn = $("axMockNext"); if(mn) mn.onclick = () => { if(WD.onSave){ const f=WD.onSave; WD.onSave=null; f(); } };
+  const np = $("axNextPlan"); if(np) np.onclick = launchNextAutopilotStep;
+  const at = $("axAnotherTopic"); if(at) at.onclick = () => { WD.cat="ALL"; selectWritingTask(tab, pickFreshWritingIdx(tab,"ALL",WD.idx)); window.scrollTo(0,0); };
+  const rw = $("axRewriteSame"); if(rw) rw.onclick = () => {
+    const t = $("wtext");
+    if(t){ t.scrollIntoView({behavior:"smooth", block:"center"}); t.focus(); }
+  };
+  if(scroll) setTimeout(()=>{ res.scrollIntoView({behavior:"smooth", block:"start"}); }, 40);
+}
+
 function writeHistoryHtml(tab){
   const items = (S[tab]||[]).slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
   const list = tab==="email" ? EMAILS : DISCS;
@@ -1477,22 +1801,21 @@ function writeHistoryHtml(tab){
         const ref = list.find(o=>o.id===x.id);
         const title = x.subject || (ref && (ref.subject || ref.question)) || x.id || "Без темы";
         const b = Number(x.band||0);
-        const bStyle = b>=4.5 ? "background:rgba(16,185,129,.22);color:#4ADE80;border:1px solid rgba(34,197,94,.55)"
-          : (b>=3.5 ? "background:rgba(245,196,81,.18);color:var(--gold);border:1px solid var(--gold-border)"
-          : "background:rgba(239,68,68,.18);color:#F87171;border:1px solid rgba(239,68,68,.45)");
-        return `<details style="padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.02)" ${hi===0?"open":""}>
+        const tier = bandTier(b);
+        const hasAnn = (Array.isArray(x.errList) && x.errList.length) || (Array.isArray(x.upgrades) && x.upgrades.length) || (Array.isArray(x.bulletCheck) && x.bulletCheck.length);
+        return `<details style="padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.02)" ${hi===0?"open":""}>
           <summary style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
             <span style="font-size:13px;color:var(--ink)"><span class="sub">${esc(fmtShortDt(x.ts))}</span> · <b>${esc(String(title).slice(0,68))}</b></span>
             <span class="row" style="gap:6px">
-              <span class="pill" style="font-size:11px;font-weight:700;${bStyle}">${b.toFixed(1)} / 6</span>
-              <span class="sub" style="font-size:11.5px">${x.words||0} сл. · ${x.errors||0} ош. · ${x.ai?"AI":"офлайн"}</span>
+              <span class="pill" style="font-size:12px;font-weight:800;padding:3px 10px;${tier.pill}">${b.toFixed(1)} / 6</span>
+              <span class="sub" style="font-size:11.5px">${x.words||0} сл. · ${x.errors||0} ош. · ${x.ai?"🤖 AI":"⚠ офлайн"}</span>
             </span>
           </summary>
           <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">
-            <pre style="white-space:pre-wrap;font-family:'Inter',sans-serif;font-size:13px;line-height:1.55;margin:0;color:#E5E7EB">${esc(x.text||"")}</pre>
+            <div class="${hasAnn ? "w-annot" : ""}" style="${hasAnn ? "font-size:13px;line-height:1.7;padding:10px 12px" : "white-space:pre-wrap;font-family:'Inter',sans-serif;font-size:13px;line-height:1.55;color:#E5E7EB"}">${hasAnn ? renderAnnotatedText(x.text||"", x.errList, x.upgrades, x.bulletCheck) : esc(x.text||"")}</div>
             ${x.verdict?`<div class="note" style="margin-top:8px;color:#CBD5E1"><b>Вердикт:</b> ${esc(x.verdict)}</div>`:""}
             ${x.nextStep?`<div class="note" style="margin-top:4px;color:var(--gold)"><b>Фокус:</b> ${esc(x.nextStep)}</div>`:""}
-            ${ref?`<div style="margin-top:8px"><button type="button" class="sm ghost" data-retry-write-id="${esc(x.id)}">✎ Открыть эту тему ещё раз</button></div>`:""}
+            ${ref?`<div style="margin-top:8px"><button type="button" class="sm ghost" data-retry-write-id="${esc(x.id)}" data-retry-ts="${esc(x.ts||0)}">✎ Открыть и улучшить / перепроверить</button></div>`:""}
           </div>
         </details>`;
       }).join("")}
@@ -1504,7 +1827,17 @@ function wireWriteHistory(tab){
   document.querySelectorAll("[data-retry-write-id]").forEach(b=>b.onclick=()=>{
     const list = tab==="email" ? EMAILS : DISCS;
     const i = list.findIndex(o=>o.id===b.dataset.retryWriteId);
-    if(i>=0){ WD.cat="ALL"; selectWritingTask(tab, i); window.scrollTo(0,0); }
+    if(i>=0){
+      const ts = Number(b.dataset.retryTs||0);
+      const saved = (S[tab]||[]).find(x=>x && x.id===b.dataset.retryWriteId && (!ts || x.ts===ts)) || latestSavedForPrompt(tab, b.dataset.retryWriteId);
+      WD.cat="ALL";
+      writingDraft(tab);
+      if(saved && saved.text && (!WD.drafts[tab].items[i] || !WD.drafts[tab].items[i].text.trim())){
+        WD.drafts[tab].items[i] = { text: saved.text, t0: 0 };
+      }
+      selectWritingTask(tab, i);
+      window.scrollTo(0,0);
+    }
   });
 }
 
@@ -1564,14 +1897,14 @@ function viewWrite(tab){
           <span>Тема: <b>${esc(it.subject||"—")}</b></span>
           ${it.official?`<span style="color:var(--gold)">ETS</span>`:""}
         </div>
-        <div style="font-size:15px;color:#F3F4F6;line-height:1.58">${esc(it.situation)}</div>
+        <div style="font-size:15px;color:#F3F4F6;line-height:1.58">${wrapVocab(it.situation)}</div>
         ${reqs.length ? `<ul class="w-bullets" id="wBulletList">${reqs.slice(0,3).map((b,bi)=>{
           const d = sh.steps[2+bi] && sh.steps[2+bi].done;
-          return `<li class="${d?"done":""}"><span class="b-dot">${d?"✓":bi+1}</span><span>${esc(b)}</span></li>`;
+          return `<li class="${d?"done":""}"><span class="b-dot">${d?"✓":bi+1}</span><span>${wrapVocab(b)}</span></li>`;
         }).join("")}</ul>` : ""}`
-      : `<div style="font-size:15px;color:#F3F4F6;line-height:1.6">${esc(it.question)}</div>
+      : `<div style="font-size:15px;color:#F3F4F6;line-height:1.6">${wrapVocab(it.question)}</div>
          ${(it.comments||[]).length?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:7px">
-           ${it.comments.map(c=>`<div style="font-size:13.5px;color:#CBD5E1;line-height:1.5">— ${esc(c)}</div>`).join("")}
+           ${it.comments.map(c=>`<div style="font-size:13.5px;color:#CBD5E1;line-height:1.5">— ${wrapVocab(c)}</div>`).join("")}
          </div>`:""}`}
     </div>
 
@@ -2269,6 +2602,7 @@ function render(){
   else if(TAB==="reading"){ v.innerHTML=ETS_STUDIOS.viewReading(); ETS_STUDIOS.wireReading(render); }
   else if(TAB==="grammar"){ v.innerHTML=ETS_STUDIOS.viewGrammar(); ETS_STUDIOS.wireGrammar(render); }
   else if(TAB==="phrases"){ v.innerHTML=ETS_STUDIOS.viewPhrases(); ETS_STUDIOS.wirePhrases(render); }
+  else if(TAB==="vocab"){ v.innerHTML=ETS_VOCAB.viewVocab(); ETS_VOCAB.wireVocab(render); }
   else if(TAB==="theory") v.innerHTML=viewTheory();
   v.querySelectorAll("[data-email]").forEach(button=>button.onclick=()=>{
     const index=EMAILS.findIndex(item=>item.id===button.dataset.email);
@@ -2313,7 +2647,7 @@ function render(){
       return;
     }
     try{ localStorage.removeItem(KEY); }catch(e){}
-    S={bas:[],email:[],disc:[],lnr:[],ti:[],calib:[],days:{},metro:[],phraseMastery:{},studioLog:[]};
+    S={bas:[],email:[],disc:[],lnr:[],ti:[],calib:[],days:{},metro:[],phraseMastery:{},studioLog:[],vocab:[]};
     rs.dataset.arm="0"; rs.textContent="Сбросить все мои результаты (очистить localStorage)";
     render();
   };
@@ -2503,8 +2837,8 @@ function wireWrite(){
     ws.disabled=false;
 
     let finalBand = 3.0, words = wCount(), errCount = 0;
-    let verdict = "", nextStep = "", errList = [];
-    let bodyHtml = "", isOffline = false;
+    let verdict = "", nextStep = "", errList = [], upgrades = [], bulletCheck = [];
+    let axes = null, raw5 = null, provider = "", modelRewrite = "", reason = "";
 
     if(aiResp.ai && aiResp.result){
       const r = aiResp.result;
@@ -2512,49 +2846,21 @@ function wireWrite(){
       errCount = (r.errors||[]).length;
       verdict = r.verdict || "";
       nextStep = r.next_step || "";
-      errList = (r.errors || []).slice(0, 8);
-      const ax = r.axes||{};
-      const axCard = (title, obj)=> obj ? `<div class="qbox" style="margin:0"><div class="kv"><span>${title}</span><b style="color:var(--gold)">${Number(obj.score||0).toFixed(1)} / 6</b></div><div class="note">${esc(obj.note||"")}</div></div>` : "";
-      bodyHtml=`
-        <div class="row" style="justify-content:space-between;margin-bottom:8px">
-          <div>
-            <div class="big">${finalBand.toFixed(1)} <span style="font-size:16px;color:var(--mut)">/ 6.0 · raw ${r.raw_5!=null?r.raw_5:"—"}/5</span></div>
-            <div style="margin-top:4px">${esc(verdict)}</div>
-          </div>
-          <span class="pill p-acc">${esc(r.provider||"AI ETS Rater")}</span>
-        </div>
-        <div class="grid g2" style="margin-top:12px">
-          ${axCard("Раскрытие задания (Content)", ax.content)}
-          ${axCard("Логика и связность (Organization)", ax.organization)}
-          ${axCard("Грамматика (Language Use)", ax.grammar)}
-          ${axCard("Лексика и тон (Vocabulary)", ax.vocabulary)}
-        </div>
-        ${(r.bullet_check&&r.bullet_check.length)?`<div class="qbox" style="margin-top:12px"><b>Проверка пунктов по смыслу</b>
-          ${r.bullet_check.map(b=>`<div class="kv"><span>${b.status==="done"?"✓":(b.status==="partial"?"◐":"✗")} ${esc(b.requirement)}</span><span class="sub" style="text-align:right">${esc(b.note||"")}</span></div>`).join("")}
-        </div>`:""}
-        ${(r.errors&&r.errors.length)?`<div class="qbox" style="margin-top:12px"><b>Ошибки и исправления (${r.errors.length})</b>
-          ${r.errors.map(e=>`<div class="kv"><span style="max-width:52%"><span style="color:#F87171">«${esc(e.original)}»</span> → <b style="color:#34D399">«${esc(e.fix)}»</b></span><span class="sub" style="text-align:right">${esc(e.reason||"")}</span></div>`).join("")}
-        </div>`:`<div class="qbox" style="margin-top:12px;color:#34D399">Грубых грамматических ошибок не найдено.</div>`}
-        ${nextStep?`<div class="qbox-gold" style="margin-top:12px"><b>Главный фокус на следующую попытку:</b> ${esc(nextStep)}</div>`:""}
-        ${r.model_rewrite?`<details class="qbox" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">Показать твоё же ${WD.tab==="email"?"письмо":"эссе"} на уровне Band 5.5–6.0</summary><pre style="white-space:pre-wrap;font-family:'Inter',sans-serif;margin:10px 0 0;color:var(--ink);line-height:1.6">${esc(r.model_rewrite)}</pre></details>`:""}`;
+      errList = (r.errors || []).slice(0, 14);
+      upgrades = (r.upgrades || []).slice(0, 5);
+      bulletCheck = (r.bullet_check || []).slice(0, 6);
+      axes = r.axes || null;
+      raw5 = r.raw_5 != null ? r.raw_5 : null;
+      provider = r.provider || "AI ETS Rater";
+      modelRewrite = r.model_rewrite || "";
     } else {
-      isOffline = true;
       const rep = ETS_CHECK.checkWriting(WD.text, it, WD.tab);
       finalBand = rep.band; words = rep.words; errCount = rep.errors.length;
-      errList = (rep.errors || []).slice(0, 8).map(e=>({original:e.quote||"", fix:e.fix||"", reason:e.msg||""}));
-      bodyHtml=`
-        <div class="row" style="justify-content:space-between;margin-bottom:8px">
-          <b style="font-size:20px;color:var(--gold)">Офлайн-оценка: ${rep.band.toFixed(1)} / 6</b>
-          <span class="pill p-warn">Локальный резерв</span>
-        </div>
-        <div class="note" style="margin-bottom:10px;color:#FBBF24">${esc(aiResp.reason||"")}</div>
-        <div class="row" style="margin-bottom:12px">
-          <button class="sm" id="openAiFromRes">⚙ Подключить Gemini AI (20 сек)</button>
-          <button class="sm ghost" id="copyAntigravity">📋 Скопировать промпт на разбор в Antigravity</button>
-          <span class="sub" id="copyAgOk"></span>
-        </div>
-        <div class="kv"><span>Объём</span><b>${rep.words} слов · ${rep.sentences} предложений</b></div>
-        ${rep.errors.length?`<div class="qbox" style="margin-top:10px"><b>Базовые ошибки (${rep.errors.length})</b>${rep.errors.slice(0,10).map(e=>`<div class="kv"><span>${esc(e.msg)}${e.quote?" — «"+esc(e.quote)+"»":""}</span><b>${esc(e.fix)}</b></div>`).join("")}</div>`:""}`;
+      reason = aiResp.reason || "";
+      errList = (rep.errors || []).slice(0, 14).map(e=>({original:e.quote||"", fix:e.fix||"", reason:e.msg||""}));
+      bulletCheck = (rep.bullets || []).map(b=>({requirement:b.text||"", status:b.covered?"done":"missing", note:b.covered?"найдено по ключевым словам":"похоже, этот пункт не раскрыт"}));
+      if(rep.notes && rep.notes.length) nextStep = rep.notes[0];
+      verdict = `Офлайн-оценка: ${finalBand.toFixed(1)} / 6.0 (раскрыто пунктов: ${rep.coveredCount}/${rep.bulTotal || (it.bullets||[]).length || "—"}, правок: ${errCount}). Нажми «Перепроверить через AI» для точного ETS-разбора.`;
     }
 
     // Автоматически сохраняем и засчитываем работу сразу после проверки (дедуп повторного клика за 60 сек)
@@ -2569,6 +2875,13 @@ function wireWrite(){
       words: words,
       verdict: verdict,
       errList: errList,
+      upgrades: upgrades,
+      bulletCheck: bulletCheck,
+      axes: axes,
+      raw5: raw5,
+      provider: provider,
+      modelRewrite: modelRewrite,
+      reason: reason,
       nextStep: nextStep,
       auto: true,
       ai: !!aiResp.ai,
@@ -2580,55 +2893,29 @@ function wireWrite(){
     const sameRecent = last && last.id===entry.id && String(last.text||"").trim()===String(entry.text||"").trim() && Math.abs(nowTs-(last.ts||0))<60000;
     if(sameRecent) arr[arr.length-1] = Object.assign({}, last, entry, {ts: last.ts});
     else arr.push(entry);
+    WD.lastResByKey = WD.lastResByKey || {};
+    WD.lastResByKey[WD.tab + ":" + it.id] = entry;
     const rec = dayRec();
     if(WD.tab==="email") rec.email = true; else rec.disc = true;
     save();
     WD.lastScore = finalBand;
     topbar();
 
-    const nxt = getNextPendingStep();
-    const nextLbl = nxt ? `▶︎ Следующее задание: ${esc(stepShortTitle(nxt.step).slice(0,40))} →` : "✓ Все шаги дня закрыты → В «Сегодня»";
-    const footerHtml = (WD.locked && WD.onSave)
-      ? `<div class="qbox" style="margin-top:12px;border:1px solid rgba(34,197,94,.55);background:rgba(16,185,129,.12);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-          <span style="color:#86EFAC;font-weight:700;font-size:13px">✓ Сохранено в историю (${finalBand.toFixed(1)} / 6)</span>
-          <button id="axMockNext">▶︎ Следующий этап теста →</button>
-        </div>`
-      : `<div class="qbox" style="margin-top:12px;border:1.5px solid rgba(34,197,94,.55);background:rgba(16,185,129,.12)">
-          <div style="color:#86EFAC;font-weight:700;font-size:13.5px">✓ Засчитано и сохранено в историю (${finalBand.toFixed(1)} / 6 · ${words} сл. · ☁ синхр.)</div>
-          <div class="row" style="margin-top:10px;gap:8px">
-            <button id="axNextPlan">${nextLbl}</button>
-            <button type="button" class="sm ghost" id="axAnotherTopic">🎲 Другая новая тема</button>
-            <button type="button" class="sm ghost" id="axRewriteSame">✎ Улучшить это же ${WD.tab==="email"?"письмо":"эссе"}</button>
-          </div>
-        </div>`;
+    // Показываем яркую карточку оценки + правки прямо в тексте и плавно прокручиваем к ней
+    renderWriteResultCard(WD.tab, it, entry, true, true);
 
-    res.innerHTML = `<div class="res ${isOffline?"":"ok"}">${bodyHtml}${footerHtml}</div>`;
-
-    if(isOffline){
-      const oa=$("openAiFromRes"); if(oa) oa.onclick=openAiModal;
-      const ca=$("copyAntigravity"); if(ca) ca.onclick=()=>{
-        const p=ETS_AI.buildAntigravityPrompt(WD.tab, it, WD.text);
-        navigator.clipboard.writeText(p).then(()=>{ const o=$("copyAgOk"); if(o) o.textContent="Скопировано — вставь в чат Antigravity!"; });
-      };
-    }
-    const mn=$("axMockNext");
-    if(mn) mn.onclick=()=>{ if(WD.onSave){ const f=WD.onSave; WD.onSave=null; f(); } };
-    const np=$("axNextPlan");
-    if(np) np.onclick=launchNextAutopilotStep;
-    const at=$("axAnotherTopic");
-    if(at) at.onclick=()=>{ WD.cat="ALL"; selectWritingTask(WD.tab, pickFreshWritingIdx(WD.tab,"ALL",WD.idx)); window.scrollTo(0,0); };
-    const rw=$("axRewriteSame");
-    if(rw) rw.onclick=()=>{
-      const t=$("wtext");
-      if(t){ t.scrollIntoView({behavior:"smooth", block:"center"}); t.focus(); }
-    };
-
-    // Обновляем баннер автопилота и историю на месте, не стирая разбор нейросети
+    // Обновляем баннер автопилота и историю на месте, не стирая разбор
     refreshGuidedBannerInPlace();
     const hw=$("wHistoryWrap");
     if(hw && !WD.locked){ hw.innerHTML = writeHistoryHtml(WD.tab); wireWriteHistory(WD.tab); }
   };
-  if(!WD.locked) wireWriteHistory(WD.tab);
+  if(!WD.locked){
+    wireWriteHistory(WD.tab);
+    // Если эта тема уже оценивалась — сразу показываем её последнюю карточку с оценкой и правками (чтобы не пропадала!)
+    const curIt = WD.item || (WD.tab==="email"?EMAILS:DISCS)[WD.idx];
+    const prevRec = curIt ? latestSavedForPrompt(WD.tab, curIt.id) : null;
+    if(prevRec) renderWriteResultCard(WD.tab, curIt, prevRec, false, false);
+  }
 }
 function wireCalib(){
   const s=$("cSave"); if(!s) return;
@@ -3062,16 +3349,25 @@ if(window.ETS_SYNC){
   ETS_SYNC.init({
     onStatus: updateSyncBadge,
     onMerged: (mergedLab)=>{
-      S = Object.assign({bas:[],email:[],disc:[],lnr:[],ti:[],calib:[],days:{},metro:[],phraseMastery:{},studioLog:[]}, mergedLab);
+      S = Object.assign({bas:[],email:[],disc:[],lnr:[],ti:[],calib:[],days:{},metro:[],phraseMastery:{},studioLog:[],vocab:[]}, mergedLab);
       if(window.ETS_COURSE && ETS_COURSE.reloadState) ETS_COURSE.reloadState();
+      if(window.ETS_VOCAB && ETS_VOCAB.invalidateCache) ETS_VOCAB.invalidateCache();
       applyMascotVisual(currentMascotId());
-      // Не сбиваем фокус/курсор, если пользователь прямо сейчас печатает письмо или ответ!
+      renderTabs();
+      // Не сбиваем фокус, открытый разбор письма (#wres) или играющее аудио Walk Mode!
       const ae = document.activeElement && document.activeElement.id;
-      if(ae !== "wtext" && ae !== "cuTypeInput" && ae !== "anInput" && ae !== "cuRetInput"){
+      const busyInputs = new Set(["wtext","cuTypeInput","anInput","cuRetInput","vAddEn","vAddRu","vSearch","vTypeIn","vEditEn","vEditRu","vpRu"]);
+      const hasWriteRes = (TAB==="email" || TAB==="disc") && $("wres") && $("wres").innerHTML.trim().length > 0;
+      const walkPlaying = TAB==="walk" && window.ETS_STUDIOS && ETS_STUDIOS.isWalkPlaying && ETS_STUDIOS.isWalkPlaying();
+      if(!busyInputs.has(ae) && !hasWriteRes && !walkPlaying){
         render();
       }
     }
   });
+}
+if(window.ETS_VOCAB){
+  ETS_VOCAB.init();
+  ETS_VOCAB.setOnChanged((arr)=>{ S.vocab = arr; renderTabs(); });
 }
 ETS_AI.refreshStatus().then(updateAiBadge);
 if("serviceWorker" in navigator && location.protocol==="https:"){

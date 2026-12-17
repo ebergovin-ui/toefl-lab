@@ -161,6 +161,20 @@ window.ETS_SYNC = (function () {
       pm[pid] = Math.max(Number((L.phraseMastery || {})[pid] || 0), Number((R.phraseMastery || {})[pid] || 0));
     });
     merged.phraseMastery = pm;
+    // Синхронизируем личный словарь (по нормализованному en, побеждает более свежее updatedAt)
+    const vMap = new Map();
+    const putV = (item) => {
+      if (!item || !item.en) return;
+      const k = String(item.en).trim().toLowerCase();
+      if (!k) return;
+      const prev = vMap.get(k);
+      if (!prev || Number(item.updatedAt || item.ts || 0) >= Number(prev.updatedAt || prev.ts || 0)) {
+        vMap.set(k, item);
+      }
+    };
+    (Array.isArray(R.vocab) ? R.vocab : []).forEach(putV);
+    (Array.isArray(L.vocab) ? L.vocab : []).forEach(putV);
+    merged.vocab = Array.from(vMap.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
     return merged;
   }
 
