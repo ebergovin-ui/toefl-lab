@@ -362,7 +362,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">BERNETICS</div>
-        <div class="brand-sub">TOEFL LAB · 4.5+</div>
+        <div class="brand-sub">TOEFL LAB · v2.5</div>
       </div>
     </div>
     <nav class="tabs" id="tabs"></nav>
@@ -484,19 +484,19 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261217g"></script>
-<script src="TOEFL_CHECK.js?v=20261217g"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261217g"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261217g"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261217g"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261217g"></script>
-<script src="TOEFL_ANCHORS.js?v=20261217g"></script>
-<script src="TOEFL_VOCAB.js?v=20261217g"></script>
-<script src="TOEFL_STUDIOS.js?v=20261217g"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261217g"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261217g"></script>
-<script src="TOEFL_MASCOTS.js?v=20261217g"></script>
-<script src="TOEFL_SYNC.js?v=20261217g"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261217h"></script>
+<script src="TOEFL_CHECK.js?v=20261217h"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261217h"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261217h"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261217h"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261217h"></script>
+<script src="TOEFL_ANCHORS.js?v=20261217h"></script>
+<script src="TOEFL_VOCAB.js?v=20261217h"></script>
+<script src="TOEFL_STUDIOS.js?v=20261217h"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261217h"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261217h"></script>
+<script src="TOEFL_MASCOTS.js?v=20261217h"></script>
+<script src="TOEFL_SYNC.js?v=20261217h"></script>
 <script>
 (function(){
 "use strict";
@@ -1615,15 +1615,17 @@ function renderAnnotatedText(rawText, errList, upgrades, bullets){
     if(!placed) tailTips.push({ add, tip });
   }
 
-  // 3. Если пропущены обязательные пункты задания — жёлтый блок перед подписью
+    // 3. Если пропущены обязательные пункты задания — жёлтый блок (только если его уже нет в upgrades)
   const missBullets = (bullets || []).filter(b => b && (b.status === "missing" || b.status === "partial" || b.covered === false));
   for(const mb of missBullets){
     const req = String(mb.requirement || mb.text || "").trim();
     if(!req) continue;
+    const already = tailTips.some(t => (t.tip || "").toLowerCase().includes(req.toLowerCase().slice(0, 18)));
+    if(already) continue;
     const isPart = mb.status === "partial";
     tailTips.push({
-      add: (isPart ? "Дополни пункт: " : "Добавь 1 фразу (+0.5–1.0): ") + req,
-      tip: String(mb.note || "этот пункт обязателен по заданию")
+      add: draftSentenceForBullet(req) || ((isPart ? "Дополни пункт: " : "Добавь 1 фразу (+0.5–1.0): ") + req),
+      tip: (isPart ? "дополни пункт: " : "закрывает пропущенный пункт «") + req + (isPart ? "" : "» (+0.5–1.0)")
     });
   }
 
@@ -1645,6 +1647,68 @@ function renderAnnotatedText(rawText, errList, upgrades, bullets){
   return out;
 }
 
+/* Превращает пропущенный пункт задания в готовую простую английскую фразу (для жёлтой вставки) */
+function draftSentenceForBullet(req){
+  const s = String(req || "").trim().replace(/\.$/, "");
+  if(!s) return "";
+  const mAskWh = s.match(/^ask\s+(whether|if|when|where|what|how|which|who)\s+(.+)$/i);
+  if(mAskWh) return `Could you also let me know ${mAskWh[1].toLowerCase()} ${mAskWh[2]}?`;
+  const mAsk = s.match(/^ask\s+(?:about|for)\s+(.+)$/i);
+  if(mAsk) return `Could you please give me more details about ${mAsk[1]}?`;
+  const mState = s.match(/^(?:state|mention|introduce|explain|describe)\s+(?:your\s+)?(.+)$/i);
+  if(mState) return `I would also like to share a brief detail about my ${mState[1]}.`;
+  const mSug = s.match(/^(?:suggest|propose)\s+(.+)$/i);
+  if(mSug) return `If possible, I would like to suggest ${mSug[1]}.`;
+  return `Could you please clarify this point: ${s.toLowerCase()}?`;
+}
+
+function buildOfflineUpgrades(tab, it, rep, text){
+  const out = [];
+  const raw = String(text || "");
+  (rep.bullets || []).forEach(b => {
+    if(b && b.covered === false && !b.generic){
+      const ex = draftSentenceForBullet(b.text);
+      out.push({ after: "", add: ex, tip: `закрывает пропущенный пункт «${b.text}» (+0.5–1.0 балла)` });
+    }
+  });
+  if(tab === "email" && !/\b(by\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday|the\s+end|tomorrow)|this\s+week|next\s+week|in\s+advance|before\s+\w+|at\s+your\s+earliest\s+convenience)\b/i.test(raw)){
+    out.push({ after: "", add: "I would really appreciate your reply before the end of this week so I can prepare properly.", tip: "вежливый срок ответа делает письмо естественнее (+0.5)" });
+  }
+  if(tab === "email" && (rep.words || 0) < 115){
+    out.push({ after: "", add: "For example, I can share [1 конкретная деталь: дата, номер или проект].", tip: `добавь конкретику (сейчас ${rep.words} сл., цель 120–140)` });
+  }
+  if(tab === "disc" && (rep.words || 0) < 105){
+    out.push({ after: "", add: "For instance, in my own experience with [конкретный пример], this made a noticeable difference.", tip: `добавь личный пример (сейчас ${rep.words} сл., цель 110–130)` });
+  }
+  if(!out.length && (rep.errors || []).length === 0){
+    out.push({ after: "", add: "Please let me know if you need any additional information from my side.", tip: "сильная естественная концовка перед подписью" });
+  }
+  return out.slice(0, 4);
+}
+
+/* Автоматически обогащает старые офлайн-записи из истории (чтобы сразу были красные правки и жёлтые советы!) */
+function enrichWriteRec(tab, it, rec){
+  if(!rec) return null;
+  if(rec.ai) return rec;
+  if(rec.checkVer === "20261217h" && Array.isArray(rec.bulletCheck) && Array.isArray(rec.upgrades)) return rec;
+  if(!rec.text || !window.ETS_CHECK || !it) return rec;
+  const rep = ETS_CHECK.checkWriting(rec.text, it, tab);
+  const errList = (rep.errors || []).slice(0, 18).map(e=>({original:e.quote||"", fix:e.fix||"", reason:e.msg||""}));
+  const bulletCheck = (rep.bullets || []).map(b=>({requirement:b.text||"", status:b.covered?"done":"missing", note:b.covered?"найдено по ключевым словам":"пункт не раскрыт — допиши 1 фразу!"}));
+  const upgrades = buildOfflineUpgrades(tab, it, rep, rec.text);
+  return Object.assign({}, rec, {
+    band: rep.band,
+    words: rep.words,
+    errors: rep.errors.length,
+    errList,
+    bulletCheck,
+    upgrades,
+    verdict: `Офлайн-оценка: ${rep.band.toFixed(1)} / 6.0 (раскрыто пунктов: ${rep.coveredCount}/${rep.bulTotal || (it.bullets||[]).length || "—"}, правок: ${rep.errors.length}). Нажми «Перепроверить через AI» для глубокого ETS-разбора.`,
+    nextStep: (rep.notes && rep.notes[0]) || rec.nextStep || "",
+    checkVer: "20261217h"
+  });
+}
+
 /* Возвращает последнюю сохранённую проверку для конкретной темы */
 function latestSavedForPrompt(tab, id){
   const key = tab + ":" + id;
@@ -1655,7 +1719,8 @@ function latestSavedForPrompt(tab, id){
   return arr[0];
 }
 
-function buildWriteResultHtml(tab, it, rec, isFresh){
+function buildWriteResultHtml(tab, it, rawRec, isFresh){
+  const rec = enrichWriteRec(tab, it, rawRec) || rawRec;
   const band = Number(rec.band || 0);
   const tier = bandTier(band);
   const isAi = !!rec.ai;
@@ -1797,8 +1862,9 @@ function writeHistoryHtml(tab){
   return `<details class="qbox" id="wHistoryDetails" style="margin-top:14px">
     <summary style="cursor:pointer;font-weight:700;color:var(--gold)">📜 История твоих ${label} (${items.length}) · сохраняется автоматически</summary>
     <div style="display:grid;gap:8px;margin-top:10px">
-      ${items.map((x,hi)=>{
-        const ref = list.find(o=>o.id===x.id);
+      ${items.map((rawX,hi)=>{
+        const ref = list.find(o=>o.id===rawX.id);
+        const x = enrichWriteRec(tab, ref, rawX) || rawX;
         const title = x.subject || (ref && (ref.subject || ref.question)) || x.id || "Без темы";
         const b = Number(x.band||0);
         const tier = bandTier(b);
@@ -2830,15 +2896,20 @@ function wireWrite(){
     const res=$("wres");
     if(!WD.text.trim()){ res.innerHTML='<div class="res bad">Сначала напиши ответ.</div>'; return; }
     ws.disabled=true;
-    res.innerHTML='<div class="res"><b style="color:var(--gold)">🤖 Нейросеть проверяет текст по алгоритмам ETS TOEFL iBT 2026…</b><div class="sub" style="margin-top:4px">Оцениваем смысл, раскрытие всех пунктов, логику, грамматику и естественность стиля.</div></div>';
+    WD.grading = true;
+    let waitSec = 0;
+    res.innerHTML='<div class="res"><b style="color:var(--gold)">🤖 Нейросеть проверяет текст по алгоритмам ETS TOEFL iBT 2026… <span id="wGradeSec">0</span> с</b><div class="sub" style="margin-top:4px">Оцениваем смысл, раскрытие всех пунктов, ошибки (красным) и что лучше дописать (жёлтым). На локальной модели обычно 30–120 сек.</div></div>';
+    const secTimer = setInterval(()=>{ waitSec++; const el=$("wGradeSec"); if(el) el.textContent=String(waitSec); }, 1000);
 
     const elapsed = WD.t0 ? Math.round((Date.now()-WD.t0)/1000) : 0;
     const aiResp = await ETS_AI.gradeWriting(WD.tab, it, WD.text, elapsed);
+    clearInterval(secTimer);
+    WD.grading = false;
     ws.disabled=false;
 
     let finalBand = 3.0, words = wCount(), errCount = 0;
     let verdict = "", nextStep = "", errList = [], upgrades = [], bulletCheck = [];
-    let axes = null, raw5 = null, provider = "", modelRewrite = "", reason = "";
+    let axes = null, raw5 = null, provider = "", modelRewrite = "", reason = "", checkVer = "20261217h";
 
     if(aiResp.ai && aiResp.result){
       const r = aiResp.result;
@@ -2846,7 +2917,7 @@ function wireWrite(){
       errCount = (r.errors||[]).length;
       verdict = r.verdict || "";
       nextStep = r.next_step || "";
-      errList = (r.errors || []).slice(0, 14);
+      errList = (r.errors || []).slice(0, 18);
       upgrades = (r.upgrades || []).slice(0, 5);
       bulletCheck = (r.bullet_check || []).slice(0, 6);
       axes = r.axes || null;
@@ -2857,10 +2928,11 @@ function wireWrite(){
       const rep = ETS_CHECK.checkWriting(WD.text, it, WD.tab);
       finalBand = rep.band; words = rep.words; errCount = rep.errors.length;
       reason = aiResp.reason || "";
-      errList = (rep.errors || []).slice(0, 14).map(e=>({original:e.quote||"", fix:e.fix||"", reason:e.msg||""}));
-      bulletCheck = (rep.bullets || []).map(b=>({requirement:b.text||"", status:b.covered?"done":"missing", note:b.covered?"найдено по ключевым словам":"похоже, этот пункт не раскрыт"}));
+      errList = (rep.errors || []).slice(0, 18).map(e=>({original:e.quote||"", fix:e.fix||"", reason:e.msg||""}));
+      bulletCheck = (rep.bullets || []).map(b=>({requirement:b.text||"", status:b.covered?"done":"missing", note:b.covered?"найдено по ключевым словам":"пункт не раскрыт — допиши 1 фразу!"}));
+      upgrades = buildOfflineUpgrades(WD.tab, it, rep, WD.text);
       if(rep.notes && rep.notes.length) nextStep = rep.notes[0];
-      verdict = `Офлайн-оценка: ${finalBand.toFixed(1)} / 6.0 (раскрыто пунктов: ${rep.coveredCount}/${rep.bulTotal || (it.bullets||[]).length || "—"}, правок: ${errCount}). Нажми «Перепроверить через AI» для точного ETS-разбора.`;
+      verdict = `Офлайн-оценка: ${finalBand.toFixed(1)} / 6.0 (раскрыто пунктов: ${rep.coveredCount}/${rep.bulTotal || (it.bullets||[]).length || "—"}, правок: ${errCount}). Нажми «Перепроверить через AI» для глубокого ETS-разбора.`;
     }
 
     // Автоматически сохраняем и засчитываем работу сразу после проверки (дедуп повторного клика за 60 сек)
@@ -2883,6 +2955,7 @@ function wireWrite(){
       modelRewrite: modelRewrite,
       reason: reason,
       nextStep: nextStep,
+      checkVer: checkVer,
       auto: true,
       ai: !!aiResp.ai,
       elapsed: elapsed,
@@ -3371,8 +3444,53 @@ if(window.ETS_VOCAB){
 }
 ETS_AI.refreshStatus().then(updateAiBadge);
 if("serviceWorker" in navigator && location.protocol==="https:"){
-  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  navigator.serviceWorker.register("./sw.js").then(reg=>{ try{ reg.update(); }catch(e){} }).catch(()=>{});
 }
+
+/* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
+const APP_VERSION = "20261217h";
+async function forceReloadVersion(ver){
+  try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
+  try{
+    if("caches" in window){
+      const ks = await caches.keys();
+      await Promise.all(ks.map(k=>caches.delete(k)));
+    }
+  }catch(e){}
+  location.replace(location.pathname + "?u=" + encodeURIComponent(ver || Date.now()));
+}
+function showUpdateBar(info){
+  if($("appUpdateBar")) return;
+  const bar = document.createElement("div");
+  bar.id = "appUpdateBar";
+  bar.style.cssText = "position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:300;background:#FFD000;color:#141517;padding:9px 16px;border-radius:999px;font-weight:800;font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:0 12px 32px rgba(0,0,0,.6)";
+  bar.innerHTML = `<span>🔄 Вышло обновление (${esc(info.label || info.version)})</span><button type="button" id="appUpdBtn" style="background:#141517;color:#FFD000;border:0;border-radius:999px;padding:4px 12px;min-height:28px;font-weight:800;cursor:pointer">Обновить</button>`;
+  document.body.appendChild(bar);
+  $("appUpdBtn").onclick = () => forceReloadVersion(info.version);
+}
+async function checkAppUpdate(){
+  if(location.protocol === "file:") return;
+  try{
+    const r = await fetch("./version.json?t=" + Date.now(), { cache: "no-store" });
+    if(!r.ok) return;
+    const info = await r.json();
+    if(!info || !info.version || info.version === APP_VERSION) return;
+    let tried = "";
+    try{ tried = sessionStorage.getItem("toefl_reloaded_ver") || ""; }catch(e){}
+    const ae = document.activeElement && document.activeElement.tagName;
+    const typing = ae === "TEXTAREA" || ae === "INPUT";
+    const walkPlaying = TAB==="walk" && window.ETS_STUDIOS && ETS_STUDIOS.isWalkPlaying && ETS_STUDIOS.isWalkPlaying();
+    const hasUnsaved = (TAB==="email" || TAB==="disc") && WD.text && WD.text.trim().length > 20;
+    if(tried !== info.version && !typing && !WD.grading && !walkPlaying && !hasUnsaved){
+      forceReloadVersion(info.version);
+    } else {
+      showUpdateBar(info);
+    }
+  }catch(e){}
+}
+setTimeout(checkAppUpdate, 2500);
+setInterval(checkAppUpdate, 45000);
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible") checkAppUpdate(); });
 render();
 })();
 </script>

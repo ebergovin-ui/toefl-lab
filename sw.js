@@ -1,6 +1,6 @@
 /* sw.js — Service Worker для офлайн-работы BERNETICS TOEFL Lab (в метро и на прогулке)
    при сохранении единого origin (https://ebergovin-ui.github.io/toefl-lab/) и автосинхронизации. */
-const CACHE_NAME = "toefl-lab-v2026-12-17-v10";
+const CACHE_NAME = "toefl-lab-v2026-12-17-v11";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -36,8 +36,8 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
-  // Никогда не кэшируем внешние API (GitHub Gist, Gemini, локальный /api/)
-  if (url.origin !== location.origin || url.pathname.includes("/api/")) return;
+  // Никогда не кэшируем внешние API (GitHub Gist, Gemini, локальный /api/) и version.json
+  if (url.origin !== location.origin || url.pathname.includes("/api/") || url.pathname.endsWith("/version.json")) return;
   if (e.request.method !== "GET") return;
 
   // Network-first для HTML/JS (всегда свежая версия), с мгновенным откатом в кэш в метро!

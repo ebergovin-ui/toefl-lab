@@ -48,7 +48,11 @@ window.ETS_CHECK = (function(){
     ["culture","culture","custom","tradition","society","language","history","art","music","musical","guitar","piano","instrument","orchestra","band","sing","literature"],
     ["background","background","experience","experienced","history","years","participate","participating","played"],
     ["education","education","school","university","student","study","course","learning","teacher","exam","grade","degree"],
-    ["work","work","job","career","office","employer","company","business","profession","internship","salary"],
+    ["work","work","job","career","office","employer","company","companies","business","profession","internship","internships","intern","interns","salary"],
+    ["resume","resume","resumes","cv","portfolio","cover letter"],
+    ["upload","upload","uploaded","attach","submit","send","bring"],
+    ["advance","advance","beforehand","earlier","ahead","prior","before"],
+    ["major","major","field","specialization","specializing","degree","engineering","robotics","computer"],
     ["travel","travel","trip","journey","tour","flight","hotel","vacation","visit","abroad"],
     ["food","food","restaurant","cook","meal","cuisine","dinner","recipe","eat","coffee"],
     ["meeting","meeting","call","appointment","interview","conference","session","workshop","lecture","seminar","presentation","webinar"],
@@ -74,7 +78,8 @@ window.ETS_CHECK = (function(){
 
   /* ---------------- грамматические правила ---------------- */
   const RULES = [
-    {re:/\b(i|we|they|you)\s+(is|was)\b/i, msg:"подлежащее и глагол не согласованы", fix:"I/we/they/you → are (или were в прошедшем)"},
+    {re:/\b(i|we|they|you)\s+is\b/i, msg:"подлежащее и глагол не согласованы", fix:"am / are"},
+    {re:/\b(we|they|you)\s+was\b/i, msg:"подлежащее и глагол не согласованы", fix:"were"},
     {re:/\b(he|she|it)\s+(are|were)\b/i, msg:"подлежащее и глагол не согласованы", fix:"he/she/it → is/was"},
     {re:/\bthere\s+is\s+(\w+\s+)?(many|several|few|two|three|four|five|six|seven|eight|nine|ten|numerous|various|multiple)\b/i, msg:"there is + множественное число", fix:"there are"},
     {re:/\bpeople\s+(is|was|has)\b/i, msg:"people всегда во множественном числе", fix:"people are / people have"},
@@ -129,13 +134,22 @@ window.ETS_CHECK = (function(){
     {re:/\ban\s+(?!hour|honest|honor|heir|hourly|honestly|honesty)[bcdfghjklmnpqrstvwxyz]\w+/i, msg:"an + согласный звук", fix:"a university / a book"},
     {re:/\ba\s+(apple|email|error|exam|exercise|event|idea|item|island|english|example|email)\b/i, msg:"a + звук гласной", fix:"an error / an idea"},
     {re:/\bthe\s+most\s+unique\b/i, msg:"most + абсолютная степень", fix:"unique"},
+    {re:/\bvery\s+unique\b/i, msg:"unique не требует very", fix:"unique"},
     {re:/\bto\s+say\s+shorter\b/i, msg:"калька с русского", fix:"in short"},
+    {re:/\bhave\s+been\s+participated\b/i, msg:"participate — активный залог, не пассив", fix:"have participated"},
+    {re:/\blook\s+forward\s+for\s+hearing\s+you\b/i, msg:"устойчивая фраза: to + -ing + from you", fix:"look forward to hearing from you"},
+    {re:/\blook\s+forward\s+for\b/i, msg:"нужен предлог to, а не for", fix:"look forward to"},
+    {re:/\band\s+than\b/i, msg:"than = сравнение, then = затем", fix:"and then"},
+    {re:/\bAlso,\s+Could\b/, msg:"после запятой с маленькой буквы", fix:"Also, could"},
+    {re:/\b(inquire|know|ask|tell\s+me)\s+witch\b/i, msg:"опечатка: witch = ведьма, which = какой", fix:"inquire which"},
+    {re:/\bwitch\s+(companies|ones?|time|day|room|events?|of|projects?|program|course|students?|teams?)\b/i, msg:"опечатка: witch = ведьма, which = какой", fix:"which $1"},
     {re:/\bmore\s+better\b/i, msg:"двойное сравнение", fix:"better"}
   ];
 
   /* Частые опечатки для офлайн-резерва (точные замены для подсветки в тексте) */
   const TYPOS = {
-    "especcially":"especially","especialy":"especially","inernational":"international","internationall":"international",
+    "especcially":"especially","especialy":"especially","expecially":"especially",
+    "inernational":"international","internationall":"international",
     "campuse":"campus","belive":"believe","beleive":"believe","forvard":"forward","foward":"forward",
     "additon":"addition","adition":"addition","recieve":"receive","receve":"receive","definately":"definitely",
     "seperate":"separate","occured":"occurred","untill":"until","tommorow":"tomorrow","tomorow":"tomorrow",
@@ -145,7 +159,10 @@ window.ETS_CHECK = (function(){
     "requirments":"requirements","auditon":"audition","rehersal":"rehearsal","shedule":"schedule",
     "calender":"calendar","neccessary":"necessary","necesary":"necessary","accomodation":"accommodation",
     "adress":"address","bussiness":"business","studing":"studying","writting":"writing","tought":"thought",
-    "allways":"always","finaly":"finally","usualy":"usually","probly":"probably","maby":"maybe","particpate":"participate"
+    "allways":"always","finaly":"finally","usualy":"usually","probly":"probably","maby":"maybe","particpate":"participate",
+    "recruting":"recruiting","intership":"internship","interships":"internships","possiple":"possible",
+    "phisics":"physics","competitiona":"competitions","compettitions":"competitions","mem":"me",
+    "thw":"the","teh":"the","atending":"attending","publshed":"published","coordintor":"coordinator","engeneering":"engineering"
   };
 
   const DOUBLE_OK = new Set(["had","that","very","no","so","in","mm","ha"]);
@@ -203,10 +220,16 @@ window.ETS_CHECK = (function(){
       if(m) push("Регистр","предложение начинается со строчной буквы","с большой буквы", s.slice(0,40));
     });
     // грамматические правила
+    const matchedSpans = [];
     RULES.forEach(r=>{
       const m = raw.match(r.re);
       if(m){
-        push("Грамматика", r.msg, r.fix, m[0]);
+        const st = m.index != null ? m.index : raw.indexOf(m[0]);
+        const en = st + m[0].length;
+        if(matchedSpans.some(([a,b])=>Math.max(a,st)<Math.min(b,en))) return;
+        matchedSpans.push([st,en]);
+        const fixStr = String(r.fix||"").replace(/\$1/g, m[1]||"");
+        push("Грамматика", r.msg, fixStr, m[0]);
       }
     });
 
@@ -341,7 +364,8 @@ window.ETS_CHECK = (function(){
     if(useBul.length>=2 && coveredCount<=1 && band>3.5) band = 3.5;
     if(useBul.length>=3 && coveredCount===2 && band>4.5) band = 4.5;
     if(useBul.length>=1 && coveredCount===0 && band>2.5) band = 2.5;
-    if(a.errs.length>=6 && band>4.0) band = 4.0;
+    if(a.errs.length>=10 && band>3.5) band = 3.5;
+    else if(a.errs.length>=6 && band>4.0) band = 4.0;
     if(band>5.5) band=5.5;
     const notes = [];
     if(!allCovered) notes.push("Не все пункты задания раскрыты — это главный источник потери баллов.");
