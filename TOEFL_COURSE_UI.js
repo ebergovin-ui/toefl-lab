@@ -7,6 +7,27 @@ window.ETS_COURSE = (function () {
   "use strict";
 
   const STORE_KEY = "toefl_course_v1";
+  const OVERRIDE_KEY = "toefl_daily_overrides_v1";
+  let LIVE_OVERRIDES = (() => {
+    try {
+      if (window.ETS_DAILY_OVERRIDES && window.ETS_DAILY_OVERRIDES.days) {
+        return window.ETS_DAILY_OVERRIDES;
+      }
+      const raw = JSON.parse(localStorage.getItem(OVERRIDE_KEY) || "{}");
+      return raw && raw.days ? raw : { updatedAt: "", days: {} };
+    } catch (e) {
+      return { updatedAt: "", days: {} };
+    }
+  })();
+  function setLiveOverrides(obj) {
+    if (!obj || typeof obj !== "object" || !obj.days) return false;
+    const prevStr = JSON.stringify(LIVE_OVERRIDES);
+    const nextStr = JSON.stringify(obj);
+    if (prevStr === nextStr) return false;
+    LIVE_OVERRIDES = obj;
+    try { localStorage.setItem(OVERRIDE_KEY, nextStr); } catch (e) {}
+    return true;
+  }
   const esc = (s) =>
     String(s == null ? "" : s)
       .replace(/&/g, "&amp;")
@@ -620,6 +641,24 @@ window.ETS_COURSE = (function () {
       for (const d of sorted) {
         if (d.date <= isoDate) base = d;
       }
+    }
+
+    // Оперативное переопределение дня из daily_overrides.json (меняется мгновенно без правки кода)
+    const ovr = LIVE_OVERRIDES && LIVE_OVERRIDES.days && LIVE_OVERRIDES.days[isoDate];
+    if (ovr && Array.isArray(ovr.steps) && ovr.steps.length) {
+      const steps = ovr.steps.map((s) => Object.assign({}, s, { mins: stepMinutes(s) }));
+      const totalMins = steps.reduce((a, s) => a + stepMinutes(s), 0);
+      return Object.assign({}, base, {
+        phase: ovr.phase || base.phase,
+        title: ovr.title || base.title,
+        overrideNote: ovr.note || "",
+        isOverride: true,
+        steps,
+        plannedUnits: [],
+        totalMins,
+        all12: false,
+        hours: fmtHoursRu(totalMins),
+      });
     }
 
     // Умная адаптация под опережение графика:
@@ -1440,5 +1479,7 @@ window.ETS_COURSE = (function () {
     markStepDone: (k) => { ST.stepsDone[k] = true; saveState(ST); },
     getMascot: () => ST.mascot || "",
     setMascot: (id) => { ST.mascot = String(id || ""); ST.mascotUpdatedAt = Date.now(); saveState(ST); },
+    setLiveOverrides,
+    getLiveOverrides: () => LIVE_OVERRIDES,
   };
 })();

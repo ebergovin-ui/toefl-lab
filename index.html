@@ -362,7 +362,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">BERNETICS</div>
-        <div class="brand-sub">TOEFL LAB · v2.8</div>
+        <div class="brand-sub">TOEFL LAB · v2.9</div>
       </div>
     </div>
     <nav class="tabs" id="tabs"></nav>
@@ -484,19 +484,19 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261218c"></script>
-<script src="TOEFL_CHECK.js?v=20261218c"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261218c"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261218c"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261218c"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261218c"></script>
-<script src="TOEFL_ANCHORS.js?v=20261218c"></script>
-<script src="TOEFL_VOCAB.js?v=20261218c"></script>
-<script src="TOEFL_STUDIOS.js?v=20261218c"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261218c"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261218c"></script>
-<script src="TOEFL_MASCOTS.js?v=20261218c"></script>
-<script src="TOEFL_SYNC.js?v=20261218c"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261218d"></script>
+<script src="TOEFL_CHECK.js?v=20261218d"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261218d"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261218d"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261218d"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261218d"></script>
+<script src="TOEFL_ANCHORS.js?v=20261218d"></script>
+<script src="TOEFL_VOCAB.js?v=20261218d"></script>
+<script src="TOEFL_STUDIOS.js?v=20261218d"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261218d"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261218d"></script>
+<script src="TOEFL_MASCOTS.js?v=20261218d"></script>
+<script src="TOEFL_SYNC.js?v=20261218d"></script>
 <script>
 (function(){
 "use strict";
@@ -1153,6 +1153,7 @@ function viewToday(){
       <span class="pill p-acc">Юниты ≥9/10: ${gStat.mastered}/24 · 48ч ✓✓: ${gStat.retained||0}/24</span>
     </div>
     <div class="bar" style="margin:10px 0 4px"><i style="width:${Math.max(5,pct)}%;background:${pct>=100?"#22C55E":"var(--gold)"}"></i></div>
+    ${plan.overrideNote ? `<div class="note" style="margin:8px 0 4px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,208,0,.38);background:rgba(255,208,0,.08);color:#FDE68A"><b>⚡ Обновление на сегодня:</b> ${esc(plan.overrideNote)}</div>` : ""}
     ${secStrip}
 
     <div class="qbox-gold" style="margin-top:12px">
@@ -3492,7 +3493,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261218c";
+const APP_VERSION = "20261218d";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{
@@ -3532,9 +3533,22 @@ async function checkAppUpdate(){
     }
   }catch(e){}
 }
+async function syncDailyOverrides(){
+  if(location.protocol === "file:" || !window.ETS_COURSE || !ETS_COURSE.setLiveOverrides) return;
+  try{
+    const r = await fetch("./daily_overrides.json?t=" + Date.now(), { cache: "no-store" });
+    if(!r.ok) return;
+    const obj = await r.json();
+    if(ETS_COURSE.setLiveOverrides(obj) && TAB === "today"){
+      render();
+    }
+  }catch(e){}
+}
+setTimeout(syncDailyOverrides, 200);
+setInterval(syncDailyOverrides, 45000);
 setTimeout(checkAppUpdate, 2500);
 setInterval(checkAppUpdate, 45000);
-document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible") checkAppUpdate(); });
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible"){ syncDailyOverrides(); checkAppUpdate(); } });
 render();
 })();
 </script>
