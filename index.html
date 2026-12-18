@@ -362,7 +362,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">BERNETICS</div>
-        <div class="brand-sub">TOEFL LAB · v2.5</div>
+        <div class="brand-sub">TOEFL LAB · v2.6</div>
       </div>
     </div>
     <nav class="tabs" id="tabs"></nav>
@@ -484,19 +484,19 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261217h"></script>
-<script src="TOEFL_CHECK.js?v=20261217h"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261217h"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261217h"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261217h"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261217h"></script>
-<script src="TOEFL_ANCHORS.js?v=20261217h"></script>
-<script src="TOEFL_VOCAB.js?v=20261217h"></script>
-<script src="TOEFL_STUDIOS.js?v=20261217h"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261217h"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261217h"></script>
-<script src="TOEFL_MASCOTS.js?v=20261217h"></script>
-<script src="TOEFL_SYNC.js?v=20261217h"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261218a"></script>
+<script src="TOEFL_CHECK.js?v=20261218a"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261218a"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261218a"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261218a"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261218a"></script>
+<script src="TOEFL_ANCHORS.js?v=20261218a"></script>
+<script src="TOEFL_VOCAB.js?v=20261218a"></script>
+<script src="TOEFL_STUDIOS.js?v=20261218a"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261218a"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261218a"></script>
+<script src="TOEFL_MASCOTS.js?v=20261218a"></script>
+<script src="TOEFL_SYNC.js?v=20261218a"></script>
 <script>
 (function(){
 "use strict";
@@ -950,6 +950,15 @@ function launchPlanStep(step){
     }
     TAB = "metro"; render(); window.scrollTo(0,0); return;
   }
+  if(step.tab==="speaking"){
+    TAB = "speaking"; render();
+    if(step.submode==="ti"){
+      setTimeout(()=>{ const tb=$("tiBox"); if(tb) tb.scrollIntoView({behavior:"smooth", block:"start"}); }, 60);
+    } else {
+      window.scrollTo(0,0);
+    }
+    return;
+  }
   TAB = step.tab || "course";
   render();
   window.scrollTo(0,0);
@@ -1101,6 +1110,20 @@ function viewToday(){
   const dow = new Date(date + "T12:00:00").getDay();
   const extraTheory = step.type === "app" ? dayTheoryCard(dow, step.tab==="reading"||step.tab==="listening"?"focusOther":"focusMain") : "";
 
+  const stepMins = (s)=>{ if(Number.isFinite(s.mins)) return s.mins; const m=String(s.t||"").match(/(\d+)\s*мин/i); return m?Number(m[1]):10; };
+  const remMins = steps.reduce((a,s,i)=>a+(progs[i].done?0:stepMins(s)), 0);
+  const fmtRem = (m)=> m>=60 ? `${Math.floor(m/60)} ч ${m%60} мин` : `${m} мин`;
+  const secCounts = {};
+  steps.forEach((s,i)=>{ const k=s.sec||""; if(!k) return; if(!secCounts[k]) secCounts[k]=[0,0]; secCounts[k][1]++; if(progs[i].done) secCounts[k][0]++; });
+  const secMeta = [["G","Грамматика","#A78BFA"],["W","Writing","#FBBF24"],["S","Speaking","#F472B6"],["R","Reading","#34D399"],["L","Listening","#60A5FA"],["V","Словарь/Блиц","#94A3B8"]];
+  const secStrip = Object.keys(secCounts).length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px">
+    ${secMeta.filter(([k])=>secCounts[k]).map(([k,lbl,col])=>{
+      const [d,t]=secCounts[k];
+      return `<span class="pill" style="font-size:11px;border:1px solid ${d===t?"rgba(34,197,94,.6)":"rgba(255,255,255,.12)"};background:${d===t?"rgba(16,185,129,.18)":"rgba(255,255,255,.03)"};color:${d===t?"#86EFAC":col}"><b>${lbl}</b> ${d}/${t}${d===t?" ✓":""}</span>`;
+    }).join("")}
+    <span class="pill" style="font-size:11px;background:rgba(255,208,0,.12);color:var(--gold);border:1px solid var(--gold-border)">⏱ Осталось: ~${fmtRem(remMins)}</span>
+  </div>` : "";
+
   return `<section class="card">
     <div class="row" style="justify-content:space-between;align-items:center">
       <div>
@@ -1110,6 +1133,7 @@ function viewToday(){
       <span class="pill p-acc">Юниты ≥9/10: ${gStat.mastered}/24 · 48ч ✓✓: ${gStat.retained||0}/24</span>
     </div>
     <div class="bar" style="margin:10px 0 4px"><i style="width:${Math.max(5,pct)}%;background:${pct>=100?"#22C55E":"var(--gold)"}"></i></div>
+    ${secStrip}
 
     <div class="qbox-gold" style="margin-top:12px">
       <div class="sub" style="color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.06em">Автопилот · Шаг ${idx+1} из ${steps.length} · Прогресс: ${curProg.cur}/${curProg.need}</div>
@@ -3448,7 +3472,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261217h";
+const APP_VERSION = "20261218a";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{

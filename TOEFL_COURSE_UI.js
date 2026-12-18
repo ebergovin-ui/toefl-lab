@@ -307,6 +307,9 @@ window.ETS_COURSE = (function () {
       else if (g.k === "metro") cur = onDay(lab.metro).length;
       else if (g.k === "lnr") cur = onDay(lab.lnr).length;
       else if (g.k === "ti") cur = onDay(lab.ti).length;
+      else if (g.k === "vocab") {
+        cur = (Array.isArray(lab.vocab) ? lab.vocab : []).filter((x) => x && !x.deleted && isoOfTs(x.updatedAt || x.ts) === day).length;
+      }
       else if (g.k.startsWith("read_") || g.k.startsWith("list_") || g.k === "walk") {
         const logs = onDay(lab.studioLog).filter((x) => x.kind === g.k);
         cur = new Set(logs.map((x) => x.id)).size;
@@ -370,17 +373,35 @@ window.ETS_COURSE = (function () {
         }
       }
       // 3. Speaking Listen & Repeat / Take an Interview
-      if (s.tab === "speaking" || /listen\s*&?\s*repeat/i.test(txt)) {
-        const lm = txt.match(/(\d+)\s*сет/i);
-        const n = lm ? Number(lm[1]) : 3;
-        added.push({
-          k: `${s.k}_lnr`,
-          type: "app",
-          tab: "speaking",
-          goal: { k: "lnr", need: n },
-          t: `25 мин · Speaking · Listen & Repeat (${n} сета)`,
-          d: "Слушай живого носителя и повторяй вслух в микрофон — засчитается автоматически.",
-        });
+      if (s.tab === "speaking" || /listen\s*&?\s*repeat|take an interview/i.test(txt)) {
+        if (/listen\s*&?\s*repeat/i.test(txt) || (!/interview/i.test(txt) && s.tab === "speaking")) {
+          const lm = txt.match(/(\d+)\s*сет/i);
+          const n = lm ? Number(lm[1]) : 2;
+          added.push({
+            k: `${s.k}_lnr`,
+            type: "app",
+            tab: "speaking",
+            submode: "lnr",
+            sec: "S",
+            mins: n * 7,
+            goal: { k: "lnr", need: n },
+            t: `${n * 7} мин · Speaking · Listen & Repeat (${n} сета)`,
+            d: "Слушай живого носителя и повторяй вслух в микрофон — засчитается автоматически.",
+          });
+        }
+        if (/interview/i.test(txt)) {
+          added.push({
+            k: `${s.k}_ti`,
+            type: "app",
+            tab: "speaking",
+            submode: "ti",
+            sec: "S",
+            mins: 20,
+            goal: { k: "ti", need: 1 },
+            t: "20 мин · Speaking · Take an Interview (4 × 45 с)",
+            d: "4 вопроса с ответом за 45 секунд (старт в первые 5 с) + AI/Whisper разбор.",
+          });
+        }
       }
       // 4. Build a Sentence
       const bm = txt.match(/bas\s*\((\d+)\)/i);
@@ -405,11 +426,15 @@ window.ETS_COURSE = (function () {
         if (rac) added.push({ k: `${s.k}_rac`, type: "app", tab: "reading", submode: "academic", goal: { k: "read_academic", need: Number(rac[1]) }, t: `15 мин · Reading · Academic (${rac[1]} текст)`, d: "Прочитай академический отрывок и ответь на вопросы." });
       }
       // 6. Listening Studio
-      if (s.tab === "listening" || /choose a response|announcement/i.test(txt)) {
+      if (s.tab === "listening" || /choose a response|announcement|conversation|academic talk/i.test(txt)) {
         const lc = txt.match(/(\d+)\s*choose/i);
         const la = txt.match(/(\d+)\s*announcement/i);
-        if (lc) added.push({ k: `${s.k}_lc`, type: "app", tab: "listening", submode: "choose", goal: { k: "list_choose", need: Number(lc[1]) }, t: `15 мин · Listening · Choose a Response (${lc[1]})`, d: "Слушай реплику и выбирай естественный ответ (без Echo Trap!)." });
-        if (la) added.push({ k: `${s.k}_la`, type: "app", tab: "listening", submode: "announcements", goal: { k: "list_announcements", need: Number(la[1]) }, t: `10 мин · Listening · Announcements (${la[1]})`, d: "Короткие кампусные объявления + вопросы." });
+        const lcv = txt.match(/(\d+)\s*conversation/i);
+        const lt = txt.match(/(\d+)\s*(?:academic\s+)?talk/i);
+        if (lc) added.push({ k: `${s.k}_lc`, type: "app", tab: "listening", submode: "choose", sec: "L", mins: 10, goal: { k: "list_choose", need: Number(lc[1]) }, t: `10 мин · Listening · Choose a Response (${lc[1]})`, d: "Слушай реплику и выбирай естественный ответ (без Echo Trap!)." });
+        if (la) added.push({ k: `${s.k}_la`, type: "app", tab: "listening", submode: "announcements", sec: "L", mins: 8, goal: { k: "list_announcements", need: Number(la[1]) }, t: `8 мин · Listening · Announcements (${la[1]})`, d: "Короткие кампусные объявления + вопросы." });
+        if (lcv) added.push({ k: `${s.k}_lcv`, type: "app", tab: "listening", submode: "conversations", sec: "L", mins: 8, goal: { k: "list_conversations", need: Number(lcv[1]) }, t: `8 мин · Listening · Conversations (${lcv[1]})`, d: "Диалог 2 носителей + вопросы (кликабельные слова в транскрипте)." });
+        if (lt) added.push({ k: `${s.k}_lt`, type: "app", tab: "listening", submode: "talks", sec: "L", mins: 9, goal: { k: "list_talks", need: Number(lt[1]) }, t: `9 мин · Listening · Academic Talk (${lt[1]})`, d: "Академическая мини-лекция + вопросы." });
       }
       // 7. Walk Mode + Metro
       if (s.type === "walk" || /наушники/i.test(low)) {
@@ -439,6 +464,101 @@ window.ETS_COURSE = (function () {
     });
   }
 
+  function stepMinutes(s) {
+    if (!s) return 0;
+    if (Number.isFinite(s.mins)) return s.mins;
+    const m = String(s.t || "").match(/(\d+)\s*мин/i);
+    return m ? Number(m[1]) : 10;
+  }
+
+  function fmtHoursRu(totalMins) {
+    const m = Math.max(0, Math.round(totalMins || 0));
+    const h = Math.floor(m / 60);
+    const r = m % 60;
+    if (!h) return `${r} мин`;
+    return r ? `${h} ч ${r} мин (${m} мин)` : `${h} ч (${m} мин)`;
+  }
+
+  /* Собирает полноценный плотный день на ~3.5–4 часа (все 4 секции и все 12 типов заданий TOEFL iBT 2026) */
+  function buildDenseAll12Steps(base, rawSteps, isoDate) {
+    const day = base.day;
+    const isLight = day === 0 || day === 4 || day === 11 || day === 16;
+    const isMock = day === 3 || day === 17;
+    // День 1 (2026-12-17) не переписываем, чтобы сохранить историю закрытых ключей
+    if (isoDate < "2026-12-18" || isoDate > "2027-01-12" || isLight || isMock) {
+      const exp = expandStepsToQueue(rawSteps);
+      const tot = exp.reduce((a, s) => a + stepMinutes(s), 0);
+      return { steps: exp, totalMins: tot, all12: false };
+    }
+    const grammarSteps = (rawSteps || [])
+      .filter((s) => s.type === "unit" || s.type === "review" || s.type === "diag" || s.type === "retention")
+      .map((s) => Object.assign({}, s, { sec: "G", mins: stepMinutes(s) }));
+    const p = `d${day}_f`;
+    const core = [
+      // Writing — все 3 типа (45 мин)
+      { k: `${p}_bas`, type: "app", tab: "bas", sec: "W", mins: 12, goal: { k: "bas", need: 10 },
+        t: "12 мин · Writing · Build a Sentence (10 адаптивных)",
+        d: "10 перемешанных предложений (ориентир ≤ 45 с/пункт). Слабые конструкции выпадают чаще." },
+      { k: `${p}_em1`, type: "app", tab: "email", sec: "W", mins: 15, fresh: true, goal: { k: "email", at: 1 },
+        t: "15 мин · Writing · Email (новая тема + разбор)",
+        d: "7 мин пиши (цель 115–145 слов, все 3 пункта!) + 8 мин разбор красных правок и жёлтых вставок." },
+      { k: `${p}_dc1`, type: "app", tab: "disc", sec: "W", mins: 18, fresh: true, goal: { k: "disc", at: 1 },
+        t: "18 мин · Writing · Academic Discussion (новая тема + разбор)",
+        d: "10 мин пост (тезис → реакция на студента по имени → пример, 110–145 слов) + 8 мин разбор." },
+      // Speaking — оба типа (35 мин)
+      { k: `${p}_lnr`, type: "app", tab: "speaking", submode: "lnr", sec: "S", mins: 15, goal: { k: "lnr", need: 2 },
+        t: "15 мин · Speaking · Listen & Repeat (2 сета = 14 фраз)",
+        d: "Слушай живого носителя один раз (скрой текст) и повторяй в микрофон без долгих пауз." },
+      { k: `${p}_ti`, type: "app", tab: "speaking", submode: "ti", sec: "S", mins: 20, goal: { k: "ti", need: 1 },
+        t: "20 мин · Speaking · Take an Interview (4 × 45 с)",
+        d: "4 вопроса интервью с таймером 45 с (старт в первые 5 с, отвечай на обе части!) + оценка." },
+      // Reading — все 3 типа (35 мин)
+      { k: `${p}_rct`, type: "app", tab: "reading", submode: "ctw", sec: "R", mins: 10, goal: { k: "read_ctw", need: 2 },
+        t: "10 мин · Reading · C-Test · Complete the Words (2 текста)",
+        d: "20 пропущенных половинок слов (следи за окончаниями -s/-ed/-ing и орфографией)." },
+      { k: `${p}_rdl`, type: "app", tab: "reading", submode: "daily", sec: "R", mins: 12, goal: { k: "read_daily", need: 2 },
+        t: "12 мин · Reading · Read in Daily Life (2 текста)",
+        d: "Короткие бытовые тексты (письма, объявления, расписания). Новые слова кликай в словарь!" },
+      { k: `${p}_rac`, type: "app", tab: "reading", submode: "academic", sec: "R", mins: 13, goal: { k: "read_academic", need: 1 },
+        t: "13 мин · Reading · Academic Passage (1 текст)",
+        d: "Академический отрывок + разбор каждого ответа. Незнакомые слова сразу в «🔖 Словарь»." },
+      // Listening — все 4 типа (35 мин)
+      { k: `${p}_lc`, type: "app", tab: "listening", submode: "choose", sec: "L", mins: 10, goal: { k: "list_choose", need: 10 },
+        t: "10 мин · Listening · Choose a Response (10 реплик)",
+        d: "10 коротких реплик носителей (осторожно с ловушкой Echo Trap!)." },
+      { k: `${p}_la`, type: "app", tab: "listening", submode: "announcements", sec: "L", mins: 8, goal: { k: "list_announcements", need: 2 },
+        t: "8 мин · Listening · Announcements (2 объявления)",
+        d: "Кампусные объявления + вопросы. Сначала слушай без транскрипта!" },
+      { k: `${p}_lcv`, type: "app", tab: "listening", submode: "conversations", sec: "L", mins: 8, goal: { k: "list_conversations", need: 1 },
+        t: "8 мин · Listening · Conversations (1 диалог)",
+        d: "Живой диалог 2 носителей + вопросы (потом открой расшифровку и выпиши новые слова)." },
+      { k: `${p}_lt`, type: "app", tab: "listening", submode: "talks", sec: "L", mins: 9, goal: { k: "list_talks", need: 1 },
+        t: "9 мин · Listening · Academic Talk (1 мини-лекция)",
+        d: "Академическая лекция с заметками + вопросы на понимание структуры." },
+      // Словарь + Walk Mode + Метро (22 мин)
+      { k: `${p}_voc`, type: "app", tab: "vocab", sec: "V", mins: 8, goal: { k: "vocab", need: 5 },
+        t: "8 мин · 🔖 Словарь (добавить/повторить 5 слов) + ⚡ Фразы",
+        d: "Прогони карточки/написание в «Словаре» (засчитается после 5 добавленных или повторенных слов)." },
+      { k: `${p}_w`, type: "walk", tab: "walk", sec: "V", mins: 6, goal: { k: "walk", need: 1 },
+        t: "6 мин · 🎧 Walk Mode (1 эпизод с субтитрами)",
+        d: "За компом — читай бегущие субтитры и кликай слова; в дороге — слушай в наушниках (≥ 55%)." },
+      { k: `${p}_m`, type: "app", tab: "metro", sec: "V", mins: 8, goal: { k: "metro", need: 10 },
+        t: "8 мин · Метро (10 адаптивных карточек)",
+        d: "Финальный блиц без звука — алгоритм чаще даёт твои слабые конструкции." },
+    ];
+    // Если грамматических шагов нет (финальная неделя 03–12.01), добавляем второе письмо и ещё 10 BaS до полных 3.5 ч
+    if (!grammarSteps.length) {
+      core.splice(2, 0, {
+        k: `${p}_em2`, type: "app", tab: "email", sec: "W", mins: 15, fresh: true, goal: { k: "email", at: 2 },
+        t: "15 мин · Writing · Email #2 (на таймер 7 мин)",
+        d: "Боевой прогон второго письма строго за 7 минут (115–145 слов)."
+      });
+    }
+    const all = [...grammarSteps, ...core];
+    const totalMins = all.reduce((a, s) => a + stepMinutes(s), 0);
+    return { steps: all, totalMins, all12: true };
+  }
+
   function getDayPlan(isoDate) {
     const C = window.ETS_CURRICULUM;
     if (!C || !C.course_30) return null;
@@ -456,7 +576,15 @@ window.ETS_COURSE = (function () {
     // - Юнит, сданный РАНЕЕ (до isoDate), на будущий день превращается в быстрый 5-мин повтор (10 новых без правила),
     //   а на его место автоматически подставляется следующий ещё несданный юнит (с приоритетом на ошибки диагностики!).
     const baseUnits = Array.isArray(base.units) ? base.units : [];
-    if (!baseUnits.length) return Object.assign({}, base, { steps: expandStepsToQueue(base.steps) });
+    if (!baseUnits.length) {
+      const built = buildDenseAll12Steps(base, base.steps, isoDate);
+      return Object.assign({}, base, {
+        steps: built.steps,
+        totalMins: built.totalMins,
+        all12: built.all12,
+        hours: built.all12 ? `${fmtHoursRu(built.totalMins)} · все 12 типов TOEFL` : base.hours,
+      });
+    }
 
     const todoUnits = Object.keys(C.unit_drills).filter((uid) => {
       const c = unitStatus(uid).code;
@@ -493,7 +621,7 @@ window.ETS_COURSE = (function () {
               type: "unit",
               unit: repl,
               tab: "course",
-              t: `20 мин · Новая тема (вместо сданной заранее): ${rName}${isDiagWeak ? " ⚠" : ""}`,
+              t: `25 мин · Новая тема (вместо сданной заранее): ${rName}${isDiagWeak ? " ⚠" : ""}`,
               d: `«${C.unit_names[s.unit]}» ты уже сдал заранее! Переходим к ${isDiagWeak ? "слабой теме диагностики" : "следующему юниту"}: правило → 10 свежих заданий.`,
             });
             continue;
@@ -517,10 +645,15 @@ window.ETS_COURSE = (function () {
       });
     }
 
-    if (!replacedAny && !reviewUnits.length) return Object.assign({}, base, { steps: expandStepsToQueue(base.steps) });
+    const built = buildDenseAll12Steps(base, (!replacedAny && !reviewUnits.length) ? base.steps : nextSteps, isoDate);
     return Object.assign({}, base, {
-      steps: expandStepsToQueue(nextSteps),
-      title: replacedAny ? base.title + " · адаптивно под опережение" : base.title,
+      steps: built.steps,
+      totalMins: built.totalMins,
+      all12: built.all12,
+      hours: built.all12 ? `${fmtHoursRu(built.totalMins)} · все 12 типов TOEFL` : fmtHoursRu(built.totalMins),
+      title: built.all12
+        ? `Плотный прогон: все 4 секции (12 типов)${replacedAny ? " · адаптивная грамматика" : ""}`
+        : (replacedAny ? base.title + " · адаптивно под опережение" : base.title),
     });
   }
 
