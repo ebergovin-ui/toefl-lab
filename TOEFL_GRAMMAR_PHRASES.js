@@ -523,14 +523,72 @@ window.ETS_LIBRARY = {
    "id": "c-ger",
    "name": "Герундий (-ing) vs Инфинитив (to + V1)",
    "tag": "Частые ошибки в Writing",
-   "formula": "enjoy / avoid / suggest / practice / look forward to + V-ing  |  decide / offer / plan / remind / manage + to V1",
-   "why": "После предлогов (in, of, about, without, for, look forward TO) ВСЕГДА идёт V-ing!",
-   "trap": "❌ I look forward to hear from you. → ✅ I look forward to hearing from you. | ❌ She suggested to go. → ✅ She suggested going.",
+   "formula": "V-ing = действие как предмет/процесс (что?)  |  to + V1 = цель, план, будущее (чтобы сделать)  |  V1 = после can/should/let/make",
+   "why": "Герундий (глагол + -ing) работает в предложении как существительное («плавание», «чтение», «тестирование»). Инфинитив (to + глагол) чаще показывает цель («чтобы»), желание, решение или план на будущее.",
+   "trap": "❌ I look forward to hear from you. → ✅ I look forward to hearing from you. | ❌ She suggested to go. → ✅ She suggested going. | ❌ I want that you help me. → ✅ I want you to help me.",
+   "guide": [
+    {
+     "title": "1. Что такое герундий (V-ing) простыми словами",
+     "rows": [
+      ["Суть", "В английском нельзя просто поставить глагол в начало как существительное. Берём глагол и клеим -ing: swim → swimming (плавание), test → testing (тестирование)."],
+      ["Проверка", "Если на это место можно мысленно подставить слово «ЭТО» или «ДЕЛО» (I enjoy ЭТО → I enjoy coding; Thank you for ЭТО → Thank you for helping) — ставь V-ing!"],
+      ["Отрицание", "Просто ставь not ПЕРЕД герундием или to: not going / not to go (He decided not to wait. I appreciate not being rushed.)."]
+     ]
+    },
+    {
+     "title": "2. Четыре случая, когда ВСЕГДА ставится герундий (V-ing)",
+     "rows": [
+      ["В начале предложения (подлежащее)", "Swimming is healthy. / Testing prototypes takes time. (❌ Test prototypes takes time.)"],
+      ["После ЛЮБОГО предлога", "in, on, at, of, for, about, without, before, after, by, instead of → Thank you for helping. / You learn by doing. / Instead of stopping, I fixed it."],
+      ["Ловушка с предлогом TO!", "В фразах look forward to, be used to, get used to, object to, be dedicated to слово to — это предлог («к/на»), а не частица! Поэтому ВСЕГДА + V-ing: I look forward to hearing from you. / I am used to working late."],
+      ["После глаголов-«любителей -ing»", "enjoy, finish, avoid, suggest, mind, practice, keep, quit, give up, consider, recommend, miss, risk, imagine, admit, deny, delay, can't help, can't stand, be worth. (❌ enjoy to swim → ✅ enjoy swimming!)"]
+     ]
+    },
+    {
+     "title": "3. Когда ставится инфинитив (to + V1)",
+     "rows": [
+      ["Цель («чтобы»)", "I built a calculator to save time. / I came here to study. (❌ for save time / for saving time в значении личной цели!)"],
+      ["После прилагательных", "easy, hard, important, possible, ready, happy, glad, sorry + to V1 → It is easy to use. / I am glad to help. / Would it be possible to reschedule?"],
+      ["После вопросительных слов", "what, how, where, when, whether + to V1 → I don't know what to do. / Show me how to fix it."],
+      ["После глаголов плана и желания", "want, need, decide, plan, hope, promise, offer, agree, refuse, manage, learn, expect, afford, seem, fail, choose, would like + to V1. А также: ask / tell / remind / advise / allow / want + КОГО + to V1."]
+     ]
+    },
+    {
+     "title": "4. «Голый» инфинитив (просто V1, БЕЗ to)",
+     "rows": [
+      ["Модальные глаголы", "can, could, will, would, should, must, may, might → You should check it. (❌ should to check)"],
+      ["let и make", "let / make + объект + V1 → Please let me know. / It made me think. (Но в пассиве to возвращается: I was made to wait.)"]
+     ]
+    },
+    {
+     "title": "5. Глаголы-хамелеоны (смысл МЕНЯЕТСЯ!)",
+     "rows": [
+      ["stop + V-ing vs stop + to V1", "stop working = перестал работать (бросил/закончил). | stop to work = остановился, чтобы поработать."],
+      ["remember / forget + V-ing", "Память о ПРОШЛОМ (уже сделал): I remember locking the door = помню, как запирал дверь."],
+      ["remember / forget + to V1", "ЗАДАЧА на будущее (нужно сделать): Remember to lock the door! = Не забудь запереть дверь!"],
+      ["try + V-ing vs try + to V1", "try restarting = попробуй как вариант/эксперимент. | try to restart = постарайся с усилием."]
+     ]
+    },
+    {
+     "title": "6. Быстрая проверка за 2 секунды на экзамене",
+     "rows": [
+      ["Шаг 1", "Есть предлог (for, in, of, about, without, by, look forward to, be used to)? → 100% V-ing."],
+      ["Шаг 2", "Есть прилагательное (easy/hard/important) или смысл «чтобы»? → 100% to V1."],
+      ["Шаг 3", "Это глагол (enjoy/suggest/avoid → -ing; decide/want/plan/manage → to V1)? Проверь пару по списку выше!"]
+     ]
+    }
+   ],
    "examples": [
-    "I look forward to hearing from you at your earliest convenience.",
-    "I practiced speaking for 45 seconds without stopping.",
-    "We managed to fix the camera calibration before the demo.",
-    "Thank you for taking the time to review my application."
+    ["I look forward to hearing from you soon.", "С нетерпением жду вашего ответа (to — предлог → -ing!)."],
+    ["Thank you for taking the time to review my email.", "Спасибо, что уделили время проверке письма (for + -ing)."],
+    ["Building working prototypes taught me a lot.", "Сборка рабочих прототипов многому меня научила (подлежащее)."],
+    ["Instead of giving up, I redesigned the mount.", "Вместо того чтобы сдаться, я переделал крепление (of + -ing)."],
+    ["She suggested checking the calibration first.", "Она предложила сначала проверить калибровку (suggest + -ing)."],
+    ["We managed to fix the camera before the demo.", "Нам удалось починить камеру до демо (manage + to V1)."],
+    ["I built a simple calculator to estimate the force.", "Я сделал простой калькулятор, чтобы оценивать силу (цель)."],
+    ["It is important to read the instructions carefully.", "Важно внимательно прочитать инструкцию (прилагательное + to V1)."],
+    ["I stopped checking my phone to focus on studying.", "Я перестал проверять телефон, чтобы сосредоточиться (бросил + цель)."],
+    ["Please remember to send the file, and let me know.", "Не забудь отправить файл и дай мне знать (задача + let V1)."]
    ]
   },
   {

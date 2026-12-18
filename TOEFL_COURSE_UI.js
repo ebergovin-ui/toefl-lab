@@ -704,6 +704,26 @@ window.ETS_COURSE = (function () {
           ${rule && rule.signals ? `<div class="note"><b>Маркеры:</b> <i>${esc(rule.signals)}</i></div>` : ""}
           ${rule && rule.trap ? `<div class="note" style="margin-top:8px;color:#FBBF24"><b>⚠ Главная ловушка TOEFL:</b> ${esc(rule.trap)}</div>` : ""}
         </div>
+        ${
+          rule && Array.isArray(rule.guide) && rule.guide.length
+            ? `<div style="display:grid;gap:10px;margin:12px 0">
+                ${rule.guide
+                  .map(
+                    (sec) => `<div class="qbox" style="margin:0;padding:12px 14px">
+                      <div style="font-weight:700;color:var(--gold);margin-bottom:8px">${esc(sec.title)}</div>
+                      <div style="display:grid;gap:6px">
+                        ${(sec.rows || [])
+                          .map(
+                            ([k, v]) => `<div style="font-size:13.5px;line-height:1.55"><b style="color:#fff">${esc(k)}:</b> <span style="color:var(--ink)">${esc(v)}</span></div>`
+                          )
+                          .join("")}
+                      </div>
+                    </div>`
+                  )
+                  .join("")}
+              </div>`
+            : ""
+        }
         <div class="qbox">
           <div style="font-weight:700;color:var(--gold-matte);margin-bottom:8px">Примеры носителя (кликни ▶︎)</div>
           ${exHtml}

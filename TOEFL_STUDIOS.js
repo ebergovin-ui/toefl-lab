@@ -558,12 +558,33 @@ window.ETS_STUDIOS = (function () {
           <div style="margin:6px 0"><code>${esc(c.formula)}</code></div>
           <div class="note" style="color:var(--ink)">${esc(c.why)}</div>
           <div class="note" style="margin-top:6px;color:#FBBF24">${esc(c.trap)}</div>
+          ${
+            Array.isArray(c.guide) && c.guide.length
+              ? `<div style="display:grid;gap:8px;margin:10px 0">
+                  ${c.guide
+                    .map(
+                      (sec) => `<div style="background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:10px 12px">
+                        <div style="font-weight:700;color:var(--gold);margin-bottom:6px;font-size:13.5px">${esc(sec.title)}</div>
+                        <div style="display:grid;gap:5px">
+                          ${(sec.rows || [])
+                            .map(
+                              ([k, v]) => `<div style="font-size:13px;line-height:1.5"><b style="color:#fff">${esc(k)}:</b> <span style="color:var(--ink)">${esc(v)}</span></div>`
+                            )
+                            .join("")}
+                        </div>
+                      </div>`
+                    )
+                    .join("")}
+                </div>`
+              : ""
+          }
           <div style="margin-top:8px;display:grid;gap:5px">
             ${c.examples
-              .map(
-                (ex) =>
-                  `<div class="note" style="color:var(--ink)"><button class="sm ghost" style="padding:2px 7px;margin-right:6px" data-sayphrase="${esc(ex)}">▶︎</button>${esc(ex)}</div>`
-              )
+              .map((ex) => {
+                const en = Array.isArray(ex) ? ex[0] : ex;
+                const ru = Array.isArray(ex) ? ex[1] : "";
+                return `<div class="kv"><span><button class="sm ghost" style="padding:2px 7px;margin-right:6px" data-sayphrase="${esc(en)}">▶︎</button><b>${esc(en)}</b></span>${ru ? `<span class="sub" style="text-align:right">${esc(ru)}</span>` : ""}</div>`;
+              })
               .join("")}
           </div>
         </div>`
