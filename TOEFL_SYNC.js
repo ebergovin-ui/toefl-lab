@@ -194,6 +194,7 @@ window.ETS_SYNC = (function () {
         answers: mergedDiagAns,
       },
       stepsDone: mergedSteps,
+      lockedPlans: Object.assign({}, R.lockedPlans || {}, L.lockedPlans || {}),
       mascot: lMt >= rMt ? (L.mascot || R.mascot || "") : (R.mascot || L.mascot || ""),
       mascotUpdatedAt: Math.max(lMt, rMt),
     };
@@ -208,8 +209,9 @@ window.ETS_SYNC = (function () {
         ruleRead: !!lu.ruleRead || !!ru.ruleRead,
         bestOk: Math.max(lu.bestOk || 0, ru.bestOk || 0),
         bestTypeOk: Math.max(lu.bestTypeOk || 0, ru.bestTypeOk || 0),
-        lastOk: (lu.passedAt || 0) >= (ru.passedAt || 0) ? (lu.lastOk ?? ru.lastOk ?? null) : (ru.lastOk ?? lu.lastOk ?? null),
+        lastOk: (lu.lastAttemptAt || lu.passedAt || 0) >= (ru.lastAttemptAt || ru.passedAt || 0) ? (lu.lastOk ?? ru.lastOk ?? null) : (ru.lastOk ?? lu.lastOk ?? null),
         passedAt: Math.max(lu.passedAt || 0, ru.passedAt || 0),
+        lastAttemptAt: Math.max(lu.lastAttemptAt || 0, ru.lastAttemptAt || 0),
         retained: !!lu.retained || !!ru.retained,
         seen,
         recent,

@@ -23,7 +23,7 @@ window.ETS_COURSE = (function () {
       .trim();
 
   function loadState() {
-    const def = { units: {}, diag: { done: false, answers: {} }, stepsDone: {}, mascot: "", mascotUpdatedAt: 0 };
+    const def = { units: {}, diag: { done: false, answers: {} }, stepsDone: {}, lockedPlans: {}, mascot: "", mascotUpdatedAt: 0 };
     try {
       const p = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
       const diag = Object.assign({ done: false, answers: {} }, p.diag || {});
@@ -36,6 +36,7 @@ window.ETS_COURSE = (function () {
         units: Object.assign({}, p.units || {}),
         diag,
         stepsDone,
+        lockedPlans: Object.assign({}, p.lockedPlans || {}),
         mascot: p.mascot || "",
         mascotUpdatedAt: Number(p.mascotUpdatedAt || 0),
       };
@@ -99,6 +100,19 @@ window.ETS_COURSE = (function () {
      2) если юнит уже был сдан в старой версии (bestOk >= 9, но seen пуст) — пропускает старые _01.._10 вперед;
      3) не ставит два похожих предложения (mcq + type с одной основой) в одну десятку;
      4) случайно перемешивает варианты ответа A/B/C для каждого вопроса. */
+  /* Парные темы для скрытого контрастного подмешивания (2 из 10 вопросов),
+     чтобы выбирать время/конструкцию по контексту, а не на автомате. */
+  const CONTRAST_PAIRS = {
+    "t-pap": "t-papc", "t-papc": "t-pap",
+    "t-pp": "t-ppc", "t-ppc": "t-pp",
+    "t-pas": "t-pac", "t-pac": "t-pas",
+    "t-ps": "t-pc", "t-pc": "t-ps",
+    "t-fs": "t-fc", "t-fc": "t-fs",
+    "t-fp": "t-fpc", "t-fpc": "t-fp",
+    "c-ind-wh": "c-ind-if", "c-ind-if": "c-ind-wh",
+  };
+  const CLEAR_CUE_RE = /\b(for\s+\w+|since\s+\w+|all\s+(day|week|night|morning|afternoon|evening|year|month|semester)|while|yesterday|already|yet|by\s+the\s+time|before|after|how\s+long|right\s+now|at\s+the\s+moment|currently|last\s+\w+|ago|at\s+\d|every\s+\w+|usually|always|never|ever|just|this\s+time|tomorrow|by\s+\w+|nonstop|if\s+|whether)\b/i;
+
   function pickSessionDrills(uid) {
     const C = window.ETS_CURRICULUM;
     const rawPool = (C && C.unit_drills[uid]) || [];
@@ -113,12 +127,13 @@ window.ETS_COURSE = (function () {
     const missedSet = new Set(Array.isArray(u.missed) ? u.missed : []);
     const usedStems = new Set();
 
-    const takeKind = (kind, need) => {
-      const ofKind = pool.filter((x) => x.kind === kind);
-      const b1 = shuffle(ofKind.filter((x) => !seenSet.has(x._id) && !recentSet.has(x._id)));
-      const b2 = shuffle(ofKind.filter((x) => missedSet.has(x._id) && !recentSet.has(x._id)));
-      const b3 = shuffle(ofKind.filter((x) => seenSet.has(x._id) && !missedSet.has(x._id) && !recentSet.has(x._id)));
-      const b4 = shuffle(ofKind.filter((x) => recentSet.has(x._id)));
+    const takeKindFrom = (srcPool, sSet, rSet, mSet, kind, need, preferCue) => {
+      const ofKind = srcPool.filter((x) => x.kind === kind);
+      const sortCue = (arr) => preferCue ? [...shuffle(arr.filter((x) => CLEAR_CUE_RE.test(x.q || ""))), ...shuffle(arr.filter((x) => !CLEAR_CUE_RE.test(x.q || "")))] : shuffle(arr);
+      const b1 = sortCue(ofKind.filter((x) => !sSet.has(x._id) && !rSet.has(x._id)));
+      const b2 = sortCue(ofKind.filter((x) => mSet.has(x._id) && !rSet.has(x._id)));
+      const b3 = sortCue(ofKind.filter((x) => sSet.has(x._id) && !mSet.has(x._id) && !rSet.has(x._id)));
+      const b4 = sortCue(ofKind.filter((x) => rSet.has(x._id)));
       const ordered = [...b1, ...b2, ...b3, ...b4];
       const picked = [];
       for (const item of ordered) {
@@ -136,6 +151,34 @@ window.ETS_COURSE = (function () {
       }
       return picked;
     };
+
+    const takeKind = (kind, need) => takeKindFrom(pool, seenSet, recentSet, missedSet, kind, need, false);
+
+    // Если есть парная тема — подмешиваем 2 скрытых контрастных вопроса (1 mcq + 1 type)
+    const partner = CONTRAST_PAIRS[uid];
+    const pRaw = (partner && C && C.unit_drills[partner]) || [];
+    if (partner && pRaw.length >= 10) {
+      const pName = (C.unit_names && C.unit_names[partner]) || partner;
+      const pPool = pRaw.map((it, i) => Object.assign({
+        _id: itemId(partner, it, i),
+        _perm: shuffle([0, 1, 2]),
+        _contrast: true,
+        _contrastUid: partner,
+        _contrastName: pName,
+      }, it));
+      const pu = ST.units[partner] || {};
+      const pSeen = new Set(Array.isArray(pu.seen) ? pu.seen : []);
+      const pRecent = new Set(Array.isArray(pu.recent) ? pu.recent.slice(-30) : []);
+      const pMissed = new Set(Array.isArray(pu.missed) ? pu.missed : []);
+
+      const cMcq = takeKindFrom(pPool, pSeen, pRecent, pMissed, "mcq", 1, true);
+      const cType = takeKindFrom(pPool, pSeen, pRecent, pMissed, "type", 1, true);
+      const mcqs = shuffle([...takeKind("mcq", 4 - cMcq.length), ...cMcq]);
+      const fixes = takeKind("fix", 3);
+      const types = shuffle([...takeKind("type", 3 - cType.length), ...cType]);
+      const chosen = [...mcqs, ...fixes, ...types];
+      if (chosen.length) return chosen;
+    }
 
     const chosen = [...takeKind("mcq", 4), ...takeKind("fix", 3), ...takeKind("type", 3)];
     return chosen.length ? chosen : shuffle(pool).slice(0, 10);
@@ -290,6 +333,14 @@ window.ETS_COURSE = (function () {
       const code = unitStatus(s.unit).code;
       const ok = code === "perfect" || code === "passed" || code === "retained";
       return { done: ok || !!ST.stepsDone[s.k], cur: ok ? 1 : 0, need: 1 };
+    }
+    if (s.type === "review" && s.unit) {
+      const u = ST.units[s.unit] || {};
+      const doneToday = isoOfTs(u.lastAttemptAt) === day && (u.lastOk || 0) >= 8;
+      // Совместимость со старым объединённым ключом dX_rev_u1_u2
+      const legacyDone = Object.keys(ST.stepsDone || {}).some((k) => k.startsWith("d") && k.includes("_rev_") && k.includes(s.unit) && ST.stepsDone[k]);
+      const ok = !!ST.stepsDone[s.k] || doneToday || legacyDone;
+      return { done: ok, cur: ok ? 1 : 0, need: 1 };
     }
     if (s.type === "diag") {
       const cnt = Object.keys((ST.diag && ST.diag.answers) || {}).length;
@@ -459,8 +510,8 @@ window.ETS_COURSE = (function () {
       if (planned.has(uid)) return false;
       const st = unitStatus(uid);
       if (st.code !== "perfect" && st.code !== "passed" && st.code !== "retained") return false;
-      // Считаем «сверх плана» если сдан в этот день или вообще заранее до конца курса
-      return isoOfTs(st.u.passedAt) === isoDate || (st.u.passedAt && isoOfTs(st.u.passedAt) <= isoDate);
+      // Показываем только юниты, реально сданные ИМЕННО в этот день (чтобы не путать со вчерашними!)
+      return isoOfTs(st.u.passedAt) === isoDate;
     });
   }
 
@@ -596,10 +647,23 @@ window.ETS_COURSE = (function () {
       const bw = ST.diag.answers[b] === false ? 0 : (b === "c-cond" || b === "c-ind-if" ? 1 : 2);
       return aw - bw;
     });
+    // Юниты, уже сданные именно СЕГОДНЯ (для ретроактивного зачёта при первой фиксации дня)
+    const passedTodayUnits = Object.keys(C.unit_drills).filter((uid) => {
+      if (baseUnits.includes(uid)) return false;
+      const ust = unitStatus(uid);
+      const ok = ust.code === "perfect" || ust.code === "passed" || ust.code === "retained";
+      return ok && isoOfTs(ust.u.passedAt) === isoDate;
+    }).sort((a, b) => (ST.units[a]?.passedAt || 0) - (ST.units[b]?.passedAt || 0));
+
+    ST.lockedPlans = ST.lockedPlans || {};
+    const dayLock = Object.assign({}, ST.lockedPlans[isoDate] || {});
+    let lockDirty = false;
 
     const usedReplacements = new Set(baseUnits);
+    Object.values(dayLock).forEach((u) => { if (u) usedReplacements.add(u); });
     const nextSteps = [];
     const reviewUnits = [];
+    const finalPlannedUnits = new Set();
     let replacedAny = false;
 
     for (const s of base.steps) {
@@ -607,53 +671,75 @@ window.ETS_COURSE = (function () {
         const ust = unitStatus(s.unit);
         const done = ust.code === "perfect" || ust.code === "passed" || ust.code === "retained";
         const passedDay = isoOfTs(ust.u.passedAt);
-        // Если тема была сдана В ДРУГОЙ (более ранний) день — заменяем на новую + добавляем в короткий повтор!
+        // Если тема была сдана В ДРУГОЙ (более ранний) день — фиксируем 1 замену на весь день (не крутим карусель!)
         if (done && passedDay && passedDay < isoDate) {
           reviewUnits.push(s.unit);
-          const repl = todoUnits.find((u) => !usedReplacements.has(u));
+          let repl = dayLock[s.k] || "";
+          if (!repl) {
+            repl = passedTodayUnits.find((u) => !usedReplacements.has(u)) || todoUnits.find((u) => !usedReplacements.has(u)) || "";
+            if (repl) {
+              dayLock[s.k] = repl;
+              lockDirty = true;
+              usedReplacements.add(repl);
+            }
+          }
           if (repl) {
-            usedReplacements.add(repl);
             replacedAny = true;
+            finalPlannedUnits.add(repl);
             const rName = C.unit_names[repl] || repl;
             const isDiagWeak = ST.diag.answers[repl] === false;
             nextSteps.push({
               k: `${s.k}_auto_${repl}`,
               type: "unit",
               unit: repl,
+              sec: "G",
+              mins: 20,
               tab: "course",
-              t: `25 мин · Новая тема (вместо сданной заранее): ${rName}${isDiagWeak ? " ⚠" : ""}`,
-              d: `«${C.unit_names[s.unit]}» ты уже сдал заранее! Переходим к ${isDiagWeak ? "слабой теме диагностики" : "следующему юниту"}: правило → 10 свежих заданий.`,
+              t: `20 мин · Новая тема (вместо сданной заранее): ${rName}${isDiagWeak ? " ⚠" : ""}`,
+              d: `«${C.unit_names[s.unit]}» ты уже сдал заранее! Переходим к ${isDiagWeak ? "слабой теме диагностики" : "следующему юниту"}: правило → 10 свежих заданий. Тема зафиксирована на весь день.`,
             });
             continue;
           }
         }
+        finalPlannedUnits.add(s.unit);
       }
       nextSteps.push(s);
     }
 
+    if (lockDirty) {
+      ST.lockedPlans[isoDate] = dayLock;
+      saveState(ST);
+    }
+
+    // 1 пункт = 1 тема: каждый быстрый повтор выносим отдельной строкой со своим автозачётом
     if (reviewUnits.length) {
-      const rNames = reviewUnits.map((u) => C.unit_names[u] || u).join(", ");
-      const firstRev = reviewUnits[0];
-      nextSteps.unshift({
-        k: `d${base.day}_rev_${reviewUnits.join("_")}`,
-        type: "review",
-        unit: firstRev,
-        reviewUnits,
-        tab: "course",
-        t: `10 мин · ⚡ Быстрое закрепление: ${rNames} (10 новых без правила)`,
-        d: `Интервальный повтор тем, которые ты сдал заранее — по 10 НОВЫХ вопросов из банка 60+, чтобы перевести в долговременную память.`,
+      const revSteps = reviewUnits.map((ruid) => {
+        finalPlannedUnits.add(ruid);
+        const rName = C.unit_names[ruid] || ruid;
+        return {
+          k: `d${base.day}_rev_${ruid}`,
+          type: "review",
+          unit: ruid,
+          sec: "G",
+          mins: 8,
+          tab: "course",
+          t: `8 мин · ⚡ Повтор: ${rName} (10 новых без правила)`,
+          d: `Короткое закрепление темы «${rName}», сданной заранее — 10 свежих вопросов (засчитается при ≥ 8/10).`,
+        };
       });
+      nextSteps.unshift(...revSteps);
     }
 
     const built = buildDenseAll12Steps(base, (!replacedAny && !reviewUnits.length) ? base.steps : nextSteps, isoDate);
     return Object.assign({}, base, {
       steps: built.steps,
+      plannedUnits: Array.from(finalPlannedUnits),
       totalMins: built.totalMins,
       all12: built.all12,
       hours: built.all12 ? `${fmtHoursRu(built.totalMins)} · все 12 типов TOEFL` : fmtHoursRu(built.totalMins),
       title: built.all12
-        ? `Плотный прогон: все 4 секции (12 типов)${replacedAny ? " · адаптивная грамматика" : ""}`
-        : (replacedAny ? base.title + " · адаптивно под опережение" : base.title),
+        ? `Плотный прогон: все 4 секции (12 типов)${replacedAny ? " · план дня зафиксирован" : ""}`
+        : (replacedAny ? base.title + " · план дня зафиксирован" : base.title),
     });
   }
 
@@ -729,7 +815,7 @@ window.ETS_COURSE = (function () {
           ${exHtml}
         </div>
         <div class="note" style="margin-top:10px">
-          <b>Как устроен экзамен юнита (без угадывания):</b> в банке темы <b>${poolLen} уникальных вопросов</b> (новых осталось: <b>${unseenLeft}</b>). На каждый заход система выбирает <b>10 свежих без повторов</b>: 1–4 выбор · 5–7 найди ошибку · 8–10 <b>ручной ввод</b>. При <b>10/10</b> блок подсвечивается <b>ярко-зелёным</b>!
+          <b>Как устроен экзамен юнита (без угадывания):</b> в банке темы <b>${poolLen} уникальных вопросов</b> (новых осталось: <b>${unseenLeft}</b>). На каждый заход система выбирает <b>10 свежих без повторов</b>: 1–4 выбор · 5–7 найди ошибку · 8–10 <b>ручной ввод</b>.${CONTRAST_PAIRS[uid] ? ` Внутри спрятаны <b>2 контрастных вопроса</b> из парной темы («${esc((C && C.unit_names[CONTRAST_PAIRS[uid]]) || CONTRAST_PAIRS[uid])}») — читай маркеры контекста, чтобы не решать на автомате!` : ""} При <b>10/10</b> блок подсвечивается <b>ярко-зелёным</b>!
         </div>
         <div class="row" style="margin-top:14px">
           <button id="cuStartDrill">✓ Правило выучил → Начать 10 новых заданий</button>
@@ -782,8 +868,14 @@ window.ETS_COURSE = (function () {
       if (UI.drillAns !== null) {
         const isOk = item.kind === "type" ? UI.drillAns.ok : UI.drillAns === item.ans;
         const rightText = item.kind === "type" ? item.accept[0] : item.options[item.ans];
+        const contrastBadge = item._contrast
+          ? `<span class="pill" style="background:rgba(167,139,250,.18);color:#C4B5FD;border:1px solid rgba(167,139,250,.48);font-size:11.5px">🔀 Контраст · ${esc(item._contrastName)}</span>`
+          : "";
         feedbackHtml = `<div class="res ${isOk ? "ok" : "bad"}">
-          <b>${isOk ? "Верно ✓" : "Ошибка · Правильный ответ: " + esc(rightText)}</b>
+          <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <b>${isOk ? "Верно ✓" : "Ошибка · Правильный ответ: " + esc(rightText)}</b>
+            ${contrastBadge}
+          </div>
           <p style="margin:6px 0 0;color:var(--ink)">${esc(item.why)}</p>
         </div>
         <div class="row" style="margin-top:12px">
@@ -1210,7 +1302,7 @@ window.ETS_COURSE = (function () {
         UI.drillAns = Number(b.dataset.cuopt);
         const ok = UI.drillAns === item.ans;
         if (ok) UI.drillSessionOk++;
-        recordItemSeen(UI.activeUnit, item, ok);
+        recordItemSeen(item._contrastUid || UI.activeUnit, item, ok);
         rerender();
       };
     });
@@ -1224,7 +1316,7 @@ window.ETS_COURSE = (function () {
       const ok = item.accept.some((a) => normAns(a) === normAns(val));
       UI.drillAns = { text: val, ok };
       if (ok) { UI.drillSessionOk++; UI.drillTypeOk++; }
-      recordItemSeen(UI.activeUnit, item, ok);
+      recordItemSeen(item._contrastUid || UI.activeUnit, item, ok);
       rerender();
     };
     const ts = document.getElementById("cuTypeSubmit");
@@ -1248,6 +1340,7 @@ window.ETS_COURSE = (function () {
           bestOk: Math.max(prev.bestOk || 0, UI.drillSessionOk),
           bestTypeOk: Math.max(prev.bestTypeOk || 0, UI.drillTypeOk),
           lastOk: UI.drillSessionOk,
+          lastAttemptAt: Date.now(),
           passedAt: passedNow ? (prev.passedAt || Date.now()) : prev.passedAt || 0,
           retained: passedNow ? !!prev.retained : false,
           attempts: (prev.attempts || 0) + 1,
