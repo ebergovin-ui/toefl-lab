@@ -362,7 +362,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">BERNETICS</div>
-        <div class="brand-sub">TOEFL LAB · v3.2</div>
+        <div class="brand-sub">TOEFL LAB · v3.3</div>
       </div>
     </div>
     <nav class="tabs" id="tabs"></nav>
@@ -484,20 +484,20 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261219c"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261219c"></script>
-<script src="TOEFL_CHECK.js?v=20261219c"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261219c"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261219c"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261219c"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261219c"></script>
-<script src="TOEFL_ANCHORS.js?v=20261219c"></script>
-<script src="TOEFL_VOCAB.js?v=20261219c"></script>
-<script src="TOEFL_STUDIOS.js?v=20261219c"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261219c"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261219c"></script>
-<script src="TOEFL_MASCOTS.js?v=20261219c"></script>
-<script src="TOEFL_SYNC.js?v=20261219c"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261219d"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261219d"></script>
+<script src="TOEFL_CHECK.js?v=20261219d"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261219d"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261219d"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261219d"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261219d"></script>
+<script src="TOEFL_ANCHORS.js?v=20261219d"></script>
+<script src="TOEFL_VOCAB.js?v=20261219d"></script>
+<script src="TOEFL_STUDIOS.js?v=20261219d"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261219d"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261219d"></script>
+<script src="TOEFL_MASCOTS.js?v=20261219d"></script>
+<script src="TOEFL_SYNC.js?v=20261219d"></script>
 <script>
 (function(){
 "use strict";
@@ -2377,36 +2377,48 @@ function lnrRender(){
   wireRec(box, 0);
   const lp=$("lnrpick"); if(lp) lp.onchange=e=>{ WD.idx=+e.target.value; lnrRender(); }; const lr=$("lnrRand"); if(lr) lr.onclick=()=>{ WD.idx=Math.floor(Math.random()*LNRS.length); lnrRender(); };
   $("lnrSave").onclick=async()=>{
-    const ok=$("lnrOk"); if(ok) ok.textContent="Оцениваю все записанные реплики…";
+    const btn=$("lnrSave");
+    const ok=$("lnrOk");
+    if(btn) btn.disabled=true;
     const sc=[];
     for(let i=0;i<it.lines.length;i++){
       if(REC_BLOBS["lnr"+i] || REC_TXT["lnr"+i]){
-        const v=await evaluateOneSpeaking("lnr","lnr"+i,{scenario:it.scenario,target_text:it.lines[i]},$("lnrAiOut"+i));
-        sc.push(Number.isFinite(v)?v:0);
+        if(ok) ok.textContent=`Оцениваю реплику ${i+1} из ${it.lines.length}…`;
+        try{
+          const v=await evaluateOneSpeaking("lnr","lnr"+i,{scenario:it.scenario,target_text:it.lines[i]},$("lnrAiOut"+i));
+          sc.push(Number.isFinite(v)?v:0);
+        }catch(e){
+          sc.push(0);
+        }
       } else {
         sc.push(0);
       }
     }
+    if(btn) btn.disabled=false;
     const total=sc.reduce((a,b)=>a+b,0);
     const band=ETS_CHECK.lnrBand(total);
     S.lnr.push({id:it.id,scores:sc,total:total,band:band,auto:true,ts:Date.now()});
     const rec=dayRec(); rec.lnr=true; rec.lnrScores=sc; save(); refreshGuidedBannerInPlace();
     WD.lastScore=total;
-    if(ok) ok.textContent=`Сохранено: ${total} / 35 · Band ${band.toFixed(1)} — прочитай оценки выше и нажми «Дальше»`;
-    // НЕ перекидываем автоматически — ждём, пока пользователь сам прочитает разбор и нажмёт кнопку!
-    if(WD.onSave){
-      let nb=$("lnrManualNext");
-      if(!nb){
-        nb=document.createElement("button");
-        nb.id="lnrManualNext";
-        nb.className="sm";
-        nb.style.cssText="background:#22C55E;color:#052e16;font-weight:800";
-        nb.textContent="▶︎ Прочитал разбор → Take an Interview →";
-        const parent=ok&&ok.parentElement;
-        if(parent) parent.appendChild(nb);
-      }
-      nb.onclick=()=>{ if(WD.onSave){ const f=WD.onSave; WD.onSave=null; f(); } };
+    if(ok) ok.textContent=`✓ Сохранено: ${total} / 35 · Band ${band.toFixed(1)} — прочитай оценки выше и нажми «Дальше»`;
+    // Всегда показываем заметную зелёную кнопку перехода (и в полном пробнике, и в обычной вкладке Speaking!)
+    let nb=$("lnrManualNext");
+    if(!nb){
+      nb=document.createElement("button");
+      nb.id="lnrManualNext";
+      nb.className="sm";
+      nb.style.cssText="background:#22C55E;color:#052e16;font-weight:800";
+      const parent=ok&&ok.parentElement;
+      if(parent) parent.appendChild(nb);
     }
+    nb.textContent=WD.onSave ? "▶︎ Прочитал разбор → Take an Interview →" : "▶︎ Следующее задание →";
+    nb.onclick=()=>{
+      if(WD.onSave){ const f=WD.onSave; WD.onSave=null; f(); return; }
+      const tiEl=$("tiBox");
+      if(tiEl){ tiEl.scrollIntoView({behavior:"smooth",block:"start"}); return; }
+      if(window.ETS_LAUNCH_NEXT) window.ETS_LAUNCH_NEXT();
+    };
+    try{ nb.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){}
   };
 }
 
@@ -2446,36 +2458,45 @@ function tiRender(){
   wireRec(box, 45);
   const tp=$("tipick"); if(tp) tp.onchange=e=>{ WD.idx2=+e.target.value; tiRender(); }; const tr=$("tiRand"); if(tr) tr.onclick=()=>{ WD.idx2=Math.floor(Math.random()*TIS.length); tiRender(); };
   $("tiSave").onclick=async()=>{
-    const ok=$("tiOk"); if(ok) ok.textContent="Оцениваю ответы интервью…";
+    const btn=$("tiSave");
+    const ok=$("tiOk");
+    if(btn) btn.disabled=true;
     const sc=[];
     for(let i=0;i<it.questions.length;i++){
       if(REC_BLOBS["ti"+i] || REC_TXT["ti"+i]){
-        const v=await evaluateOneSpeaking("ti","ti"+i,{scenario:it.scenario,question:it.questions[i]},$("tiAiOut"+i));
-        sc.push(Number.isFinite(v)?v:0);
+        if(ok) ok.textContent=`Оцениваю ответ ${i+1} из ${it.questions.length}…`;
+        try{
+          const v=await evaluateOneSpeaking("ti","ti"+i,{scenario:it.scenario,question:it.questions[i]},$("tiAiOut"+i));
+          sc.push(Number.isFinite(v)?v:0);
+        }catch(e){
+          sc.push(0);
+        }
       } else {
         sc.push(0);
       }
     }
+    if(btn) btn.disabled=false;
     const total=sc.reduce((a,b)=>a+b,0);
     const band=ETS_CHECK.tiBand(total);
     S.ti.push({id:it.id,scores:sc,total:total,band:band,auto:true,ts:Date.now()});
     const rec=dayRec(); rec.ti=true; save(); refreshGuidedBannerInPlace();
     WD.lastScore=total;
-    if(ok) ok.textContent=`Сохранено: ${total} / 20 · Band ${band.toFixed(1)} — прочитай оценки выше и нажми «Итоги»`;
-    // НЕ перекидываем автоматически — ждём, пока пользователь сам прочитает разбор и нажмёт кнопку!
-    if(WD.onSave){
-      let nb=$("tiManualNext");
-      if(!nb){
-        nb=document.createElement("button");
-        nb.id="tiManualNext";
-        nb.className="sm";
-        nb.style.cssText="background:#22C55E;color:#052e16;font-weight:800";
-        nb.textContent="▶︎ Прочитал разбор → Показать итоги теста →";
-        const parent=ok&&ok.parentElement;
-        if(parent) parent.appendChild(nb);
-      }
-      nb.onclick=()=>{ if(WD.onSave){ const f=WD.onSave; WD.onSave=null; f(); } };
+    if(ok) ok.textContent=`✓ Сохранено: ${total} / 20 · Band ${band.toFixed(1)} — прочитай оценки выше и нажми «Итоги»`;
+    let nb=$("tiManualNext");
+    if(!nb){
+      nb=document.createElement("button");
+      nb.id="tiManualNext";
+      nb.className="sm";
+      nb.style.cssText="background:#22C55E;color:#052e16;font-weight:800";
+      const parent=ok&&ok.parentElement;
+      if(parent) parent.appendChild(nb);
     }
+    nb.textContent=WD.onSave ? "▶︎ Прочитал разбор → Показать итоги теста →" : "▶︎ Следующее задание →";
+    nb.onclick=()=>{
+      if(WD.onSave){ const f=WD.onSave; WD.onSave=null; f(); return; }
+      if(window.ETS_LAUNCH_NEXT) window.ETS_LAUNCH_NEXT();
+    };
+    try{ nb.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){}
   };
 }
 
@@ -2704,12 +2725,12 @@ function viewTests(){
   if(RUN.phase==="lnr"){
     WD.locked=true; WD.lnrItem=t.lnr; WD.t0=RUN.t0;
     WD.onSave=()=>{ RUN.lnr=WD.lastScore; nextPhase("ti"); };
-    return head + `<div class="card"><h2>Listen and Repeat</h2><div id="lnrBox"></div></div>`;
+    return head + `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">Этап 4 из 5 · Listen and Repeat</h2><button class="sm ghost" id="runSkipStage">К Take an Interview →</button></div><div id="lnrBox"></div></div>`;
   }
   if(RUN.phase==="ti"){
     WD.locked=true; WD.tiItem=t.ti; WD.t0=RUN.t0;
     WD.onSave=()=>{ RUN.ti=WD.lastScore; nextPhase("done"); };
-    return head + `<div class="card"><h2>Take an Interview</h2><div id="tiBox"></div></div>`;
+    return head + `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">Этап 5 из 5 · Take an Interview</h2><button class="sm ghost" id="runSkipStage">Показать итоги теста →</button></div><div id="tiBox"></div></div>`;
   }
   return head + viewRunSummary(t);
 }
@@ -2756,6 +2777,8 @@ function wireTests(){
     return;
   }
   const t=D.tests.find(x=>x.id===RUN.tid);
+  const sk=$("runSkipStage");
+  if(sk) sk.onclick=()=>{ if(WD.onSave){ const f=WD.onSave; WD.onSave=null; f(); } };
   if(RUN.phase==="bas") basRender();
   else if(RUN.phase==="email"||RUN.phase==="disc") wireWrite();
   else if(RUN.phase==="lnr") lnrRender();
@@ -3576,7 +3599,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261219c";
+const APP_VERSION = "20261219d";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{
