@@ -387,9 +387,11 @@ window.ETS_COURSE = (function () {
         cur = new Set(logs.map((x) => x.id)).size;
       }
       const need = g.need || g.at || 1;
-      const ok = cur >= need || !!ST.stepsDone[s.k];
+      // Автозачёт при достижении порога >= 90% (напр. 9/10), чтобы не отмечать вручную
+      const autoOk = g.at ? (cur >= g.at) : (need >= 2 ? (cur / need >= 0.9) : (cur >= need));
+      const ok = autoOk || !!ST.stepsDone[s.k];
       if (g.at) return { done: ok, cur: cur >= g.at ? 1 : 0, need: 1, totalToday: cur };
-      return { done: ok, cur: Math.min(need, cur), need };
+      return { done: ok, cur: Math.min(need, cur), need, pct: Math.round((Math.min(need, cur) / need) * 100) };
     }
     return { done: !!ST.stepsDone[s.k], cur: ST.stepsDone[s.k] ? 1 : 0, need: 1 };
   }

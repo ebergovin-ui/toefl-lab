@@ -362,7 +362,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">BERNETICS</div>
-        <div class="brand-sub">TOEFL LAB · v2.9</div>
+        <div class="brand-sub">TOEFL LAB · v3.0</div>
       </div>
     </div>
     <nav class="tabs" id="tabs"></nav>
@@ -484,19 +484,20 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261218d"></script>
-<script src="TOEFL_CHECK.js?v=20261218d"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261218d"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261218d"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261218d"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261218d"></script>
-<script src="TOEFL_ANCHORS.js?v=20261218d"></script>
-<script src="TOEFL_VOCAB.js?v=20261218d"></script>
-<script src="TOEFL_STUDIOS.js?v=20261218d"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261218d"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261218d"></script>
-<script src="TOEFL_MASCOTS.js?v=20261218d"></script>
-<script src="TOEFL_SYNC.js?v=20261218d"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261219a"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261219a"></script>
+<script src="TOEFL_CHECK.js?v=20261219a"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261219a"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261219a"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261219a"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261219a"></script>
+<script src="TOEFL_ANCHORS.js?v=20261219a"></script>
+<script src="TOEFL_VOCAB.js?v=20261219a"></script>
+<script src="TOEFL_STUDIOS.js?v=20261219a"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261219a"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261219a"></script>
+<script src="TOEFL_MASCOTS.js?v=20261219a"></script>
+<script src="TOEFL_SYNC.js?v=20261219a"></script>
 <script>
 (function(){
 "use strict";
@@ -875,14 +876,33 @@ function currentStructuredPlan(){
   return null;
 }
 
-/* Выбирает случайную ещё не написанную тему письма/дискуссии в указанной категории */
+/* Жёсткая проверка, писалось ли уже письмо/дискуссия (по id, теме subject И началу текста) */
+function _wNormKey(s){
+  return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().slice(0, 48);
+}
+function isWritingDone(tab, item){
+  if(!item) return false;
+  const arr = (S && Array.isArray(S[tab])) ? S[tab] : [];
+  if(!arr.length) return false;
+  const id = item.id || "";
+  const subj = _wNormKey(item.subject || "");
+  const body = _wNormKey(item.situation || item.question || "");
+  return arr.some(x=>{
+    if(!x) return false;
+    if(id && x.id === id) return true;
+    if(subj && x.subject && _wNormKey(x.subject) === subj) return true;
+    if(body && x.prompt && _wNormKey(x.prompt) === body) return true;
+    return false;
+  });
+}
+
+/* Выбирает случайную ещё не написанную тему письма/дискуссии в указанной категории (написанные вычёркиваются!) */
 function pickFreshWritingIdx(tab, cat, avoidIdx){
   const list = tab==="email" ? EMAILS : DISCS;
-  const doneIds = new Set((S[tab]||[]).map(x=>x && x.id).filter(Boolean));
   const curCat = cat || "ALL";
   const pool = list.map((x,i)=>({x,i})).filter(o=>curCat==="ALL"||(o.x.cat||(o.x.official?"Официальные ETS":"Базовые"))===curCat);
   if(!pool.length) return 0;
-  let fresh = pool.filter(o=>!doneIds.has(o.x.id));
+  let fresh = pool.filter(o=>!isWritingDone(tab, o.x));
   if(typeof avoidIdx==="number" && fresh.length>1) fresh = fresh.filter(o=>o.i!==avoidIdx);
   let src = fresh.length ? fresh : pool;
   if(typeof avoidIdx==="number" && src.length>1) src = src.filter(o=>o.i!==avoidIdx);
@@ -931,6 +951,11 @@ function launchPlanStep(step){
     TAB = "bas";
     BAS.mode = "adaptive";
     basStart();
+    window.scrollTo(0,0);
+    return;
+  }
+  if(step.tab==="tests" && step.runId){
+    startTest(step.runId);
     window.scrollTo(0,0);
     return;
   }
@@ -1053,7 +1078,7 @@ function viewToday(){
         ? "border:1px solid rgba(34,197,94,.45);background:rgba(16,185,129,.11)"
         : (isCur ? "border:1.5px solid var(--gold);background:rgba(245,196,81,.09)" : "border:1px solid var(--line);background:rgba(255,255,255,.02)");
       const badge = isDone
-        ? `<span class="pill p-ok" style="font-size:11px">${uSt && uSt.perfect ? "10/10 ✓" : (p.need>1 ? `${p.need}/${p.need} ✓` : "Засчитано ✓")}</span>`
+        ? `<span class="pill p-ok" style="font-size:11px">${uSt && uSt.perfect ? "10/10 ✓" : (p.need>1 && p.cur<p.need ? `${p.cur}/${p.need} · ≥90% ✓` : (p.need>1 ? `${p.need}/${p.need} ✓` : "Засчитано ✓"))}</span>`
         : `<span class="pill" style="font-size:11px;${isCur?"background:rgba(245,196,81,.18);color:var(--gold);border:1px solid var(--gold-border)":"opacity:.75"}">${p.cur}/${p.need}</span>`;
       return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:11px;${rowStyle}">
         <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1">
@@ -1989,7 +2014,8 @@ function viewWrite(tab){
       <select id="wcat" style="width:auto;max-width:220px">${cats.map(c=>`<option value="${esc(c)}" ${c===curCat?"selected":""}>${c==="ALL"?"Все категории ("+list.length+")":esc(c)}</option>`).join("")}</select>
       <select id="wpick" style="flex:1;min-width:200px">${filtered.map(o=>{
         const bb = bestMap[o.x.id];
-        return `<option value="${o.i}" ${o.i===WD.idx?"selected":""}>№${o.i+1}${bb!=null?` · ✓ ${bb.toFixed(1)}/6`:""} · ${esc((o.x.subject||o.x.question||o.x.src).slice(0,52))}</option>`;
+        const doneMark = isWritingDone(tab, o.x);
+        return `<option value="${o.i}" ${o.i===WD.idx?"selected":""}>${doneMark?"✓ [написано] ":""}№${o.i+1}${bb!=null?` · ${bb.toFixed(1)}/6`:""} · ${esc((o.x.subject||o.x.question||o.x.src).slice(0,48))}</option>`;
       }).join("")}</select>
     </div>` : ""}
 
@@ -2565,32 +2591,29 @@ function viewTestList(){
   const off = D.tests.filter(t=>t.official);
   const rows = off.map(t=>{
     const mail=t.email, disc=t.discussion, lnr=t.lnr, ti=t.ti;
-    return `<div class="task"><div style="flex:1">
-      <div class="t">${esc(t.label)}</div>
-      <div class="d">Build a Sentence ${t.bas.length} · Write an Email · Academic Discussion · Listen and Repeat ${lnr.lines.length} · Take an Interview ${ti.questions.length}</div>
-      <div class="d">Письмо: «${esc(mail.subject)}» · Дискуссия: ${esc(String(disc.question).slice(0,72))}…</div>
+    const mailDone = isWritingDone("email", Object.assign({id:t.id+"-email"}, mail));
+    const discDone = isWritingDone("disc", Object.assign({id:t.id+"-disc"}, disc));
+    const isBattle = !!t.isBattleMock;
+    return `<div class="task" style="${isBattle?"border:1.5px solid var(--gold);background:rgba(255,208,0,.08);border-radius:12px;padding:12px 14px":""}"><div style="flex:1">
+      <div class="t" style="${isBattle?"color:var(--gold);font-weight:800":""}">${isBattle?"🔥 ":""}${esc(t.label)}</div>
+      <div class="d">Build a Sentence ${t.bas.length} · Write an Email (7:00) · Academic Discussion (10:00) · Listen and Repeat ${lnr.lines.length} · Take an Interview ${ti.questions.length}</div>
+      <div class="d">Письмо: «${esc(mail.subject)}» ${mailDone?`<span style="color:#4ADE80;font-weight:700">✓ уже написано (при запуске подменится на новое)</span>`:""} · Дискуссия: ${esc(String(disc.question).slice(0,64))}… ${discDone?`<span style="color:#4ADE80;font-weight:700">✓</span>`:""}</div>
     </div>
     <div class="row">
-      <button class="sm" data-run="${t.id}">Пройти Writing + Speaking</button>
-      <a class="chip" href="${esc(t.url)}" target="_blank">PDF на ets.org</a>
-      ${t.pdf?`<a class="chip" href="${esc(t.pdf)}" target="_blank">локальный PDF</a>`:""}
+      <button class="sm" data-run="${t.id}">${isBattle?"▶︎ Начать боевой пробник":"Пройти Writing + Speaking"}</button>
+      ${isBattle?`<button class="sm ghost" data-go="reading">📖 Reading</button><button class="sm ghost" data-go="listening">🎧 Listening</button>`:`<a class="chip" href="${esc(t.url)}" target="_blank">PDF на ets.org</a>${t.pdf?`<a class="chip" href="${esc(t.pdf)}" target="_blank">локальный PDF</a>`:""}`}
     </div></div>`;
   }).join("");
   return `<div class="card">
-    <h2>Семь официальных тестов ETS — новый формат</h2>
+    <h2>Полные тесты TOEFL iBT 2026 (свежий боевой пробник + 7 ETS)</h2>
     <div class="note" style="margin-bottom:12px">
-      Каждый тест — настоящий тест ETS в формате 2026: Writing (Build a Sentence + Write an Email +
-      Academic Discussion) и Speaking (Listen and Repeat + Take an Interview).
-      Здесь ты проходишь Writing и Speaking с настоящими таймерами и автопроверкой.
-      Reading и Listening проходятся по PDF ETS — там тексты и аудио (ссылки справа), их в приложение
-      не переносим намеренно.
+      Вверху — <b>свежий боевой пробник 19.12</b> со всеми новыми темами (без Poetry Magazine!).
+      В любом тесте, если исходное письмо или дискуссия <b>уже были написаны</b>, тренажёр автоматически подставляет <b>свежую тему</b>, а таймер Email (<b>7:00</b>) и Discussion (<b>10:00</b>) стартует честно с первой буквы!
     </div>
     <div class="planlist">${rows}</div>
     <hr class="sep">
-    <div class="note">Все 7 тестов разобраны программно: <b>70</b> пунктов Build a Sentence с ключами,
-    7 писем, 7 дискуссий, 7 наборов Listen and Repeat, 7 наборов Take an Interview.
-    Пункты не повторяются: адаптивная подборка сначала даёт то, что ты ещё не решал, и не выдаёт
-    свежие пункты дважды подряд.</div>
+    <div class="note">Все 7 официальных тестов + свежий боевой пробник: <b>80</b> пунктов Build a Sentence с ключами,
+    свежие письма, дискуссии, наборы Listen and Repeat и Take an Interview с живой нейросетевой озвучкой.</div>
   </div>`;
 }
 
@@ -2620,11 +2643,28 @@ function viewTests(){
   }
   if(RUN.phase==="email"||RUN.phase==="disc"){
     const raw = RUN.phase==="email" ? t.email : t.discussion;
-    const it = Object.assign({id:t.id+"-"+RUN.phase, src:t.label, official:true}, raw);
-    WD.tab=RUN.phase; WD.item=it; WD.locked=true; WD.text=""; WD.t0=RUN.t0;
+    const baseItem = Object.assign({id:t.id+"-"+RUN.phase, src:t.label, official:true}, raw);
+    // Если эта тема уже писалась раньше (напр. Poetry Magazine) — автоматически берём свежую из банка!
+    const swapKey = RUN.phase + "Swap";
+    let it = baseItem;
+    let swapped = false;
+    if(RUN[swapKey]){
+      it = RUN[swapKey];
+      swapped = true;
+    } else if(isWritingDone(RUN.phase, baseItem)){
+      const list = RUN.phase==="email" ? EMAILS : DISCS;
+      const freshIdx = pickFreshWritingIdx(RUN.phase, "ALL");
+      if(list[freshIdx]){
+        it = Object.assign({}, list[freshIdx], {src: t.label + " (свежая замена)"});
+        RUN[swapKey] = it;
+        swapped = true;
+      }
+    }
+    WD.tab=RUN.phase; WD.item=it; WD.locked=true; WD.text=""; WD.t0=0;
     WD.onSave=()=>{ if(RUN.phase==="email"){ RUN.email=WD.lastScore; nextPhase("disc"); }
                     else { RUN.disc=WD.lastScore; nextPhase("lnr"); } };
-    return head + viewWrite(RUN.phase);
+    const swapBanner = swapped ? `<div class="note" style="margin:-4px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid rgba(34,197,94,.45);background:rgba(16,185,129,.1);color:#86EFAC">🆕 Исходное задание ты уже писал — автоматически подставлена <b>новая тема</b> без повторов!</div>` : "";
+    return head + swapBanner + viewWrite(RUN.phase);
   }
   if(RUN.phase==="lnr"){
     WD.locked=true; WD.lnrItem=t.lnr; WD.t0=RUN.t0;
@@ -2674,7 +2714,7 @@ function startTest(tid){
   BAS.set=t.bas.slice(); BAS.idx=0; BAS.slots=[]; BAS.used=[]; BAS.t0=0; BAS.results=[];
   TAB="tests"; render();
 }
-function nextPhase(p){ RUN.phase=p; RUN.t0=Date.now(); WD.t0=RUN.t0; render(); }
+function nextPhase(p){ RUN.phase=p; RUN.t0=Date.now(); WD.t0=(p==="email"||p==="disc")?0:RUN.t0; render(); }
 function wireTests(){
   if(!RUN){
     document.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>startTest(b.dataset.run));
@@ -3493,7 +3533,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261218d";
+const APP_VERSION = "20261219a";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{
