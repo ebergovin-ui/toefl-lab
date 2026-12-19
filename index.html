@@ -362,7 +362,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">BERNETICS</div>
-        <div class="brand-sub">TOEFL LAB · v3.1</div>
+        <div class="brand-sub">TOEFL LAB · v3.2</div>
       </div>
     </div>
     <nav class="tabs" id="tabs"></nav>
@@ -484,20 +484,20 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261219b"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261219b"></script>
-<script src="TOEFL_CHECK.js?v=20261219b"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261219b"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261219b"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261219b"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261219b"></script>
-<script src="TOEFL_ANCHORS.js?v=20261219b"></script>
-<script src="TOEFL_VOCAB.js?v=20261219b"></script>
-<script src="TOEFL_STUDIOS.js?v=20261219b"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261219b"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261219b"></script>
-<script src="TOEFL_MASCOTS.js?v=20261219b"></script>
-<script src="TOEFL_SYNC.js?v=20261219b"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261219c"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261219c"></script>
+<script src="TOEFL_CHECK.js?v=20261219c"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261219c"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261219c"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261219c"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261219c"></script>
+<script src="TOEFL_ANCHORS.js?v=20261219c"></script>
+<script src="TOEFL_VOCAB.js?v=20261219c"></script>
+<script src="TOEFL_STUDIOS.js?v=20261219c"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261219c"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261219c"></script>
+<script src="TOEFL_MASCOTS.js?v=20261219c"></script>
+<script src="TOEFL_SYNC.js?v=20261219c"></script>
 <script>
 (function(){
 "use strict";
@@ -1865,9 +1865,9 @@ function buildWriteResultHtml(tab, it, rawRec, isFresh){
   const nxt = getNextPendingStep();
   const nextLbl = nxt ? `▶︎ Следующее задание: ${esc(stepShortTitle(nxt.step).slice(0,40))} →` : "✓ Все шаги дня закрыты → В «Сегодня»";
   const footerHtml = (WD.locked && WD.onSave)
-    ? `<div class="qbox" style="margin-top:12px;border:1px solid rgba(34,197,94,.55);background:rgba(16,185,129,.12);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-        <span style="color:#86EFAC;font-weight:700;font-size:13px">✓ Сохранено в историю (${band.toFixed(1)} / 6)</span>
-        <button id="axMockNext">▶︎ Следующий этап теста →</button>
+    ? `<div class="qbox" style="margin-top:12px;border:1.5px solid rgba(34,197,94,.65);background:rgba(16,185,129,.14);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <span style="color:#86EFAC;font-weight:700;font-size:13.5px">✓ Оценка сохранена (${band.toFixed(1)} / 6). Прочитай разбор выше — автоматически ничего не перепрыгнет!</span>
+        <button id="axMockNext" style="background:#22C55E;color:#052e16;font-weight:800">▶︎ Прочитал разбор → Следующий этап теста →</button>
       </div>`
     : `<div class="qbox" style="margin-top:12px;border:1.5px solid rgba(34,197,94,.55);background:rgba(16,185,129,.12)">
         <div style="color:#86EFAC;font-weight:700;font-size:13.5px">✓ Засчитано и сохранено в историю (${band.toFixed(1)} / 6 · ${rec.words||0} сл. · ☁ синхр.)</div>
@@ -2392,8 +2392,21 @@ function lnrRender(){
     S.lnr.push({id:it.id,scores:sc,total:total,band:band,auto:true,ts:Date.now()});
     const rec=dayRec(); rec.lnr=true; rec.lnrScores=sc; save(); refreshGuidedBannerInPlace();
     WD.lastScore=total;
-    if(ok) ok.textContent=`Сохранено: ${total} / 35 · Band ${band.toFixed(1)}`;
-    if(WD.onSave){ const f=WD.onSave; WD.onSave=null; setTimeout(f,600); }
+    if(ok) ok.textContent=`Сохранено: ${total} / 35 · Band ${band.toFixed(1)} — прочитай оценки выше и нажми «Дальше»`;
+    // НЕ перекидываем автоматически — ждём, пока пользователь сам прочитает разбор и нажмёт кнопку!
+    if(WD.onSave){
+      let nb=$("lnrManualNext");
+      if(!nb){
+        nb=document.createElement("button");
+        nb.id="lnrManualNext";
+        nb.className="sm";
+        nb.style.cssText="background:#22C55E;color:#052e16;font-weight:800";
+        nb.textContent="▶︎ Прочитал разбор → Take an Interview →";
+        const parent=ok&&ok.parentElement;
+        if(parent) parent.appendChild(nb);
+      }
+      nb.onclick=()=>{ if(WD.onSave){ const f=WD.onSave; WD.onSave=null; f(); } };
+    }
   };
 }
 
@@ -2448,8 +2461,21 @@ function tiRender(){
     S.ti.push({id:it.id,scores:sc,total:total,band:band,auto:true,ts:Date.now()});
     const rec=dayRec(); rec.ti=true; save(); refreshGuidedBannerInPlace();
     WD.lastScore=total;
-    if(ok) ok.textContent=`Сохранено: ${total} / 20 · Band ${band.toFixed(1)}`;
-    if(WD.onSave){ const f=WD.onSave; WD.onSave=null; setTimeout(f,600); }
+    if(ok) ok.textContent=`Сохранено: ${total} / 20 · Band ${band.toFixed(1)} — прочитай оценки выше и нажми «Итоги»`;
+    // НЕ перекидываем автоматически — ждём, пока пользователь сам прочитает разбор и нажмёт кнопку!
+    if(WD.onSave){
+      let nb=$("tiManualNext");
+      if(!nb){
+        nb=document.createElement("button");
+        nb.id="tiManualNext";
+        nb.className="sm";
+        nb.style.cssText="background:#22C55E;color:#052e16;font-weight:800";
+        nb.textContent="▶︎ Прочитал разбор → Показать итоги теста →";
+        const parent=ok&&ok.parentElement;
+        if(parent) parent.appendChild(nb);
+      }
+      nb.onclick=()=>{ if(WD.onSave){ const f=WD.onSave; WD.onSave=null; f(); } };
+    }
   };
 }
 
@@ -2654,7 +2680,7 @@ function viewTests(){
     if(RUN[swapKey]){
       it = RUN[swapKey];
       swapped = true;
-    } else if(isWritingDone(RUN.phase, baseItem)){
+    } else if(RUN._initedPhase !== RUN.phase && isWritingDone(RUN.phase, baseItem)){
       const list = RUN.phase==="email" ? EMAILS : DISCS;
       const freshIdx = pickFreshWritingIdx(RUN.phase, "ALL");
       if(list[freshIdx]){
@@ -2663,11 +2689,17 @@ function viewTests(){
         swapped = true;
       }
     }
-    WD.tab=RUN.phase; WD.item=it; WD.locked=true; WD.text=""; WD.t0=Date.now();
-    WD.onSave=()=>{ if(RUN.phase==="email"){ RUN.email=WD.lastScore; nextPhase("disc"); }
-                    else { RUN.disc=WD.lastScore; nextPhase("lnr"); } };
+    // Инициализируем текст и таймер ТОЛЬКО при первом входе в эту фазу (чтобы фоновые render() не стирали ответ и разбор!)
+    if(RUN._initedPhase !== RUN.phase){
+      RUN._initedPhase = RUN.phase;
+      WD.tab=RUN.phase; WD.item=it; WD.locked=true; WD.text=""; WD.t0=Date.now();
+      WD.onSave=()=>{ if(RUN.phase==="email"){ RUN.email=WD.lastScore; nextPhase("disc"); }
+                      else { RUN.disc=WD.lastScore; nextPhase("lnr"); } };
+    }
+    const stageLbl = RUN.phase==="email" ? "Этап 2 из 5 · Write an Email (письмо, 7:00)" : "Этап 3 из 5 · Academic Discussion (пост на форум, 10:00)";
+    const stageBanner = `<div class="note" style="margin:-4px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid var(--gold-border);background:rgba(255,208,0,.08);color:#FDE68A"><b>${stageLbl}</b> — после оценки оставайся на экране сколько нужно, переход дальше только по кнопке.</div>`;
     const swapBanner = swapped ? `<div class="note" style="margin:-4px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid rgba(34,197,94,.45);background:rgba(16,185,129,.1);color:#86EFAC">🆕 Исходное задание ты уже писал — автоматически подставлена <b>новая тема</b> без повторов!</div>` : "";
-    return head + swapBanner + viewWrite(RUN.phase);
+    return head + stageBanner + swapBanner + viewWrite(RUN.phase);
   }
   if(RUN.phase==="lnr"){
     WD.locked=true; WD.lnrItem=t.lnr; WD.t0=RUN.t0;
@@ -2712,12 +2744,12 @@ function viewRunSummary(t){
 function startTest(tid){
   const t=D.tests.find(x=>x.id===tid);
   if(!t) return;
-  RUN={tid:tid, phase:"bas", basOk:0, basSec:0, email:0, disc:0, lnr:0, ti:0, t0:Date.now()};
+  RUN={tid:tid, phase:"bas", _initedPhase:"", basOk:0, basSec:0, email:0, disc:0, lnr:0, ti:0, t0:Date.now()};
   WD.locked=true; WD.item=null; WD.lnrItem=null; WD.tiItem=null; WD.text=""; WD.t0=RUN.t0; WD.onSave=null;
   BAS.set=t.bas.slice(); BAS.idx=0; BAS.slots=[]; BAS.used=[]; BAS.t0=0; BAS.results=[];
   TAB="tests"; render();
 }
-function nextPhase(p){ RUN.phase=p; RUN.t0=Date.now(); WD.t0=(p==="email"||p==="disc")?0:RUN.t0; render(); }
+function nextPhase(p){ RUN.phase=p; RUN._initedPhase=""; RUN.t0=Date.now(); WD.t0=(p==="email"||p==="disc")?0:RUN.t0; render(); window.scrollTo(0,0); }
 function wireTests(){
   if(!RUN){
     document.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>startTest(b.dataset.run));
@@ -3081,6 +3113,9 @@ function wireWrite(){
     const curIt = WD.item || (WD.tab==="email"?EMAILS:DISCS)[WD.idx];
     const prevRec = curIt ? latestSavedForPrompt(WD.tab, curIt.id) : null;
     if(prevRec) renderWriteResultCard(WD.tab, curIt, prevRec, false, false);
+  } else if(WD.item && WD.lastResByKey && WD.lastResByKey[WD.tab + ":" + WD.item.id]){
+    // В боевом пробнике при любом фоновом render() сохраняем открытый разбор на экране!
+    renderWriteResultCard(WD.tab, WD.item, WD.lastResByKey[WD.tab + ":" + WD.item.id], false, false);
   }
 }
 function wireCalib(){
@@ -3541,7 +3576,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261219b";
+const APP_VERSION = "20261219c";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{
