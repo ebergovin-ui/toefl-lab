@@ -362,7 +362,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">BERNETICS</div>
-        <div class="brand-sub">TOEFL LAB · v3.4</div>
+        <div class="brand-sub">TOEFL LAB · v3.5</div>
       </div>
     </div>
     <nav class="tabs" id="tabs"></nav>
@@ -484,20 +484,20 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261219e"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261219e"></script>
-<script src="TOEFL_CHECK.js?v=20261219e"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261219e"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261219e"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261219e"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261219e"></script>
-<script src="TOEFL_ANCHORS.js?v=20261219e"></script>
-<script src="TOEFL_VOCAB.js?v=20261219e"></script>
-<script src="TOEFL_STUDIOS.js?v=20261219e"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261219e"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261219e"></script>
-<script src="TOEFL_MASCOTS.js?v=20261219e"></script>
-<script src="TOEFL_SYNC.js?v=20261219e"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261219f"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261219f"></script>
+<script src="TOEFL_CHECK.js?v=20261219f"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261219f"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261219f"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261219f"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261219f"></script>
+<script src="TOEFL_ANCHORS.js?v=20261219f"></script>
+<script src="TOEFL_VOCAB.js?v=20261219f"></script>
+<script src="TOEFL_STUDIOS.js?v=20261219f"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261219f"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261219f"></script>
+<script src="TOEFL_MASCOTS.js?v=20261219f"></script>
+<script src="TOEFL_SYNC.js?v=20261219f"></script>
 <script>
 (function(){
 "use strict";
@@ -2481,6 +2481,7 @@ function tiRender(){
     S.ti.push({id:it.id,scores:sc,total:total,band:band,auto:true,ts:Date.now()});
     const rec=dayRec(); rec.ti=true; save(); refreshGuidedBannerInPlace();
     WD.lastScore=total;
+    if(RUN && RUN.phase==="ti"){ RUN.ti=total; RUN._tiDone={total,band}; saveActiveRun(); }
     if(ok) ok.textContent=`✓ Сохранено: ${total} / 20 · Band ${band.toFixed(1)} — прочитай оценки выше и нажми «Итоги»`;
     let nb=$("tiManualNext");
     if(!nb){
@@ -2493,6 +2494,7 @@ function tiRender(){
     }
     nb.textContent=WD.onSave ? "▶︎ Прочитал разбор → Показать итоги теста →" : "▶︎ Следующее задание →";
     nb.onclick=()=>{
+      if(RUN && RUN.phase==="ti"){ RUN.ti=total; delete RUN._tiDone; nextPhase("done"); return; }
       if(WD.onSave){ const f=WD.onSave; WD.onSave=null; f(); return; }
       if(window.ETS_LAUNCH_NEXT) window.ETS_LAUNCH_NEXT();
     };
@@ -2766,9 +2768,16 @@ function viewTests(){
   }
   if(RUN.phase==="ti"){
     WD.locked=true; WD.tiItem=t.ti; WD.t0=RUN.t0;
-    WD.onSave=()=>{ RUN.ti=WD.lastScore; nextPhase("done"); };
-    return head + `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">Этап 5 из 5 · Take an Interview</h2><button class="sm ghost" id="runSkipStage">Показать итоги теста →</button></div><div id="tiBox"></div></div>`;
+    WD.onSave=()=>{ RUN.ti=WD.lastScore; delete RUN._tiDone; nextPhase("done"); };
+    const doneBar = RUN._tiDone
+      ? `<div class="qbox" style="margin-bottom:10px;border:1.5px solid #22C55E;background:rgba(16,185,129,.14);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <span style="color:#86EFAC;font-weight:700">✓ Интервью уже оценено: ${RUN._tiDone.total} / 20 · Band ${Number(RUN._tiDone.band).toFixed(1)}</span>
+          <button class="sm" style="background:#22C55E;color:#052e16;font-weight:800" id="runSkipStage">▶︎ Показать итоги пробника →</button>
+        </div>`
+      : "";
+    return head + `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">Этап 5 из 5 · Take an Interview</h2>${RUN._tiDone?"":`<button class="sm ghost" id="runSkipStage">Показать итоги теста →</button>`}</div>${doneBar}<div id="tiBox"></div></div>`;
   }
+  saveActiveRun();
   return head + viewRunSummary(t);
 }
 
@@ -3645,7 +3654,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261219e";
+const APP_VERSION = "20261219f";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{
