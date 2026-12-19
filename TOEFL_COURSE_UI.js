@@ -136,7 +136,9 @@ window.ETS_COURSE = (function () {
 
   function pickSessionDrills(uid) {
     const C = window.ETS_CURRICULUM;
-    const rawPool = (C && C.unit_drills[uid]) || [];
+    const basePool = (C && C.unit_drills[uid]) || [];
+    const reviewed = (C && C.reviewed_choices && C.reviewed_choices[uid]) || [];
+    const rawPool = [...reviewed, ...basePool];
     const pool = rawPool.map((it, i) => Object.assign({ _id: itemId(uid, it, i), _perm: shuffle([0, 1, 2]) }, it));
     const u = ST.units[uid] || {};
     const seenSet = new Set(Array.isArray(u.seen) ? u.seen : []);
@@ -174,13 +176,22 @@ window.ETS_COURSE = (function () {
     };
 
     const takeKind = (kind, need) => takeKindFrom(pool, seenSet, recentSet, missedSet, kind, need, false);
+    if (uid === "t-fs" && basePool.some(item => item.id.startsWith("t-fs_context_v1_"))) {
+      return [...takeKind("mcq", 6), ...takeKind("type", 4)];
+    }
+    const ownReviewed = pool.filter(item => reviewed.some(question => question.id === item.id));
+    const focusedChoices = takeKindFrom(ownReviewed, seenSet, recentSet, missedSet, "mcq", 2, false);
+    const fallbackChoices = count => takeKindFrom(
+      pool.filter(item => !focusedChoices.includes(item)), seenSet, recentSet, missedSet, "mcq", count, false
+    );
 
     // Если есть парная тема — подмешиваем 2 скрытых контрастных вопроса (1 mcq + 1 type)
     const partner = CONTRAST_PAIRS[uid];
     const pRaw = (partner && C && C.unit_drills[partner]) || [];
+    const pReviewed = (partner && C && C.reviewed_choices && C.reviewed_choices[partner]) || [];
     if (partner && pRaw.length >= 10) {
       const pName = (C.unit_names && C.unit_names[partner]) || partner;
-      const pPool = pRaw.map((it, i) => Object.assign({
+      const pPool = [...pReviewed, ...pRaw].map((it, i) => Object.assign({
         _id: itemId(partner, it, i),
         _perm: shuffle([0, 1, 2]),
         _contrast: true,
@@ -192,16 +203,18 @@ window.ETS_COURSE = (function () {
       const pRecent = new Set(Array.isArray(pu.recent) ? pu.recent.slice(-30) : []);
       const pMissed = new Set(Array.isArray(pu.missed) ? pu.missed : []);
 
-      const cMcq = takeKindFrom(pPool, pSeen, pRecent, pMissed, "mcq", 1, true);
+      const reviewedContrast = pPool.filter(item => pReviewed.some(question => question.id === item.id) ||
+        (partner === "t-fs" && item.kind === "mcq" && item.id.startsWith("t-fs_context_v1_")));
+      const cMcq = takeKindFrom(reviewedContrast.length ? reviewedContrast : pPool, pSeen, pRecent, pMissed, "mcq", 1, true);
       const cType = takeKindFrom(pPool, pSeen, pRecent, pMissed, "type", 1, true);
-      const mcqs = shuffle([...takeKind("mcq", 4 - cMcq.length), ...cMcq]);
+      const mcqs = shuffle([...focusedChoices, ...fallbackChoices(4 - cMcq.length - focusedChoices.length), ...cMcq]);
       const fixes = takeKind("fix", 3);
       const types = shuffle([...takeKind("type", 3 - cType.length), ...cType]);
       const chosen = [...mcqs, ...fixes, ...types];
       if (chosen.length) return chosen;
     }
 
-    const chosen = [...takeKind("mcq", 4), ...takeKind("fix", 3), ...takeKind("type", 3)];
+    const chosen = [...shuffle([...focusedChoices, ...fallbackChoices(4 - focusedChoices.length)]), ...takeKind("fix", 3), ...takeKind("type", 3)];
     return chosen.length ? chosen : shuffle(pool).slice(0, 10);
   }
 
@@ -226,9 +239,13 @@ window.ETS_COURSE = (function () {
      - locked: прошёл отложенную проверку (Retention) ручным вводом без подсказок! */
   function unitStatus(uid) {
     const C = window.ETS_CURRICULUM;
-    const poolLen = (C && C.unit_drills[uid] && C.unit_drills[uid].length) || 10;
+    const bankIds = new Set([
+      ...((C && C.unit_drills[uid]) || []),
+      ...((C && C.reviewed_choices && C.reviewed_choices[uid]) || [])
+    ].map((question, index) => itemId(uid, question, index)));
+    const poolLen = bankIds.size || 10;
     const u = ST.units[uid] || { ruleRead: false, bestOk: 0, bestTypeOk: 0, lastOk: null, lastPct: null, passedAt: 0, retained: false, seen: [], missed: [] };
-    const seenCount = Array.isArray(u.seen) ? Math.min(poolLen, u.seen.length) : 0;
+    const seenCount = Array.isArray(u.seen) ? new Set(u.seen.filter(id => bankIds.has(id))).size : 0;
     const diagOk = ST.diag.answers[uid];
     const isPerfect = (u.bestOk || 0) >= 10;
     const isPassed = !!u.ruleRead && (u.bestOk || 0) >= 9 && (u.bestTypeOk || 0) >= 2;
@@ -382,7 +399,13 @@ window.ETS_COURSE = (function () {
       else if (g.k === "vocab") {
         cur = (Array.isArray(lab.vocab) ? lab.vocab : []).filter((x) => x && !x.deleted && isoOfTs(x.updatedAt || x.ts) === day).length;
       }
-      else if (g.k.startsWith("read_") || g.k.startsWith("list_") || g.k === "walk") {
+      else if (g.k.startsWith("anchors_")) {
+        const cat = g.k.slice(8); // email | disc | speaking | all
+        const pm = (lab && lab.phraseMastery) || {};
+        const list = (window.ETS_ANCHORS && window.ETS_ANCHORS.list) || [];
+        cur = list.filter((x) => (cat === "all" || x.cat === cat) && Number(pm[x.id] || 0) >= 1).length;
+      }
+      else if (g.k.startsWith("read_") || g.k.startsWith("list_") || g.k.startsWith("playbook_") || g.k === "walk") {
         const logs = onDay(lab.studioLog).filter((x) => x.kind === g.k);
         cur = new Set(logs.map((x) => x.id)).size;
       }
@@ -856,7 +879,7 @@ window.ETS_COURSE = (function () {
           ${exHtml}
         </div>
         <div class="note" style="margin-top:10px">
-          <b>Как устроен экзамен юнита (без угадывания):</b> в банке темы <b>${poolLen} уникальных вопросов</b> (новых осталось: <b>${unseenLeft}</b>). На каждый заход система выбирает <b>10 свежих без повторов</b>: 1–4 выбор · 5–7 найди ошибку · 8–10 <b>ручной ввод</b>.${CONTRAST_PAIRS[uid] ? ` Внутри спрятаны <b>2 контрастных вопроса</b> из парной темы («${esc((C && C.unit_names[CONTRAST_PAIRS[uid]]) || CONTRAST_PAIRS[uid])}») — читай маркеры контекста, чтобы не решать на автомате!` : ""} При <b>10/10</b> блок подсвечивается <b>ярко-зелёным</b>!
+          <b>Как устроен экзамен юнита (без угадывания):</b> в банке темы <b>${poolLen} уникальных вопросов</b> (новых осталось: <b>${unseenLeft}</b>). На каждый заход система выбирает <b>10 свежих без повторов</b>: ${uid==="t-fs"?"1–6 выбор будущей формы по контексту · 7–10 ручной ввод":"1–4 выбор · 5–7 исправление · 8–10 ручной ввод"}. ${uid!=="t-fs" && CONTRAST_PAIRS[uid] ? ` Внутри спрятаны <b>2 контрастных вопроса</b> из парной темы («${esc((C && C.unit_names[CONTRAST_PAIRS[uid]]) || CONTRAST_PAIRS[uid])}») — читай маркеры контекста, чтобы не решать на автомате!` : ""} При <b>10/10</b> блок подсвечивается <b>ярко-зелёным</b>!
         </div>
         <div class="row" style="margin-top:14px">
           <button id="cuStartDrill">✓ Правило выучил → Начать 10 новых заданий</button>
