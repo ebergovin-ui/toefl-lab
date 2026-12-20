@@ -501,6 +501,26 @@ window.ETS_STUDIOS = (function () {
           <div class="note" style="color:var(--ink)">${esc(t.meaning)}</div>
           <div class="note" style="margin-top:4px"><b>Маркеры:</b> <i>${esc(t.signals)}</i></div>
           <div class="note" style="margin-top:4px;color:#FBBF24"><b>⚠ Ловушка TOEFL:</b> ${esc(t.trap)}</div>
+          ${
+            Array.isArray(t.guide) && t.guide.length
+              ? `<div style="display:grid;gap:8px;margin:10px 0">
+                  ${t.guide
+                    .map(
+                      (sec) => `<div style="background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:10px 12px">
+                        <div style="font-weight:700;color:var(--gold);margin-bottom:6px;font-size:13.5px">${esc(sec.title)}</div>
+                        <div style="display:grid;gap:5px">
+                          ${(sec.rows || [])
+                            .map(
+                              ([k, v]) => `<div style="font-size:13px;line-height:1.5"><b style="color:#fff">${esc(k)}:</b> <span style="color:var(--ink)">${esc(v)}</span></div>`
+                            )
+                            .join("")}
+                        </div>
+                      </div>`
+                    )
+                    .join("")}
+                </div>`
+              : ""
+          }
           <div style="margin-top:10px;display:grid;gap:6px">
             ${t.examples
               .map(
@@ -630,7 +650,7 @@ window.ETS_STUDIOS = (function () {
   /* =========================================================================
      4. PHRASEBANK + ТРЕНАЖЁР «36 ФРАЗ-СПАСАТЕЛЕЙ (+10 СЛОВ)»
      ========================================================================= */
-  const PS = { tab: "anchors", anchorCat: "email", anchorMode: "cards", drillLvl: 1, drillIdx: 0, drillAns: null, drillQueue: [], cat: "ALL", q: "" };
+  const PS = { tab: "anchors", anchorCat: "email", anchorMode: "playbook", drillLvl: 1, drillIdx: 0, drillAns: null, drillQueue: [], cat: "ALL", q: "" };
 
   function loadPhraseMastery() {
     try {
@@ -670,6 +690,70 @@ window.ETS_STUDIOS = (function () {
     PS.drillQueue = pool;
   }
 
+  function viewPlaybookHtml(cat) {
+    const P = window.ETS_PLAYBOOKS;
+    const key = (cat === "email" || cat === "disc" || cat === "speaking") ? cat : "email";
+    const pb = P && P[key];
+    if (!pb) return `<p class="note">Гайд с примерами загружается…</p>`;
+    const renderParts = (parts) => (parts || []).map(([kind, txt]) => {
+      const safe = esc(txt).replace(/\n/g, "<br>");
+      if (kind === "a") return `<span style="background:rgba(255,208,0,.16);color:#FDE68A;border-bottom:1.5px solid rgba(255,208,0,.55);padding:1px 3px;border-radius:4px;font-weight:600">${safe}</span>`;
+      if (kind === "d") return `<span style="background:rgba(34,197,94,.16);color:#86EFAC;border-bottom:1.5px solid rgba(34,197,94,.5);padding:1px 3px;border-radius:4px">${safe}</span>`;
+      return safe;
+    }).join("");
+    const plainOf = (parts) => (parts || []).map(([, txt]) => txt).join("").replace(/\s+/g, " ").trim();
+
+    return `
+      <div class="qbox-gold" style="margin-bottom:12px">
+        <div style="font-weight:800;color:var(--gold);font-size:15.5px;margin-bottom:8px">⏱ ${esc(pb.title)}</div>
+        <div style="display:grid;gap:6px">
+          ${(pb.timing || []).map(([t, d]) => `<div style="font-size:13.5px;line-height:1.5"><code style="color:var(--gold)">${esc(t)}</code> <span style="color:var(--ink)">${esc(d)}</span></div>`).join("")}
+        </div>
+      </div>
+      <div class="grid g2" style="margin-bottom:14px">
+        <div class="qbox" style="margin:0">
+          <div style="font-weight:700;color:#4ADE80;margin-bottom:8px">⚡ Лайфхаки экономии времени и +1.0 балла</div>
+          <div style="display:grid;gap:8px">
+            ${(pb.hacks || []).map(([k, v]) => `<div style="font-size:13px;line-height:1.5"><b style="color:#fff">${esc(k)}:</b> <span style="color:var(--ink)">${esc(v)}</span></div>`).join("")}
+          </div>
+        </div>
+        <div class="qbox" style="margin:0;border-color:rgba(239,68,68,.4)">
+          <div style="font-weight:700;color:#F87171;margin-bottom:8px">❌ Что НЕ делать (частые потери балла)</div>
+          <ul style="margin:0;padding-left:18px;display:grid;gap:7px;font-size:13px;line-height:1.5;color:var(--ink)">
+            ${(pb.donts || []).map((x) => `<li>${esc(x)}</li>`).join("")}
+          </ul>
+        </div>
+      </div>
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+        <h3 style="margin:0;color:#fff">🏆 Эталонные примеры уровня 6.0 (${(pb.samples || []).length} шт.)</h3>
+        <div class="row" style="gap:8px;font-size:12px">
+          <span style="background:rgba(255,208,0,.16);color:#FDE68A;padding:2px 7px;border-radius:6px">Золотой = фраза-якорь (экономит время)</span>
+          <span style="background:rgba(34,197,94,.16);color:#86EFAC;padding:2px 7px;border-radius:6px">Зелёный = конкретика (+балл)</span>
+        </div>
+      </div>
+      <div style="display:grid;gap:12px">
+        ${(pb.samples || []).map((sp) => {
+          const plain = plainOf(sp.parts);
+          return `<div class="qbox" style="margin:0;padding:14px 16px">
+            <div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
+              <b style="color:var(--gold);font-size:14.5px">${esc(sp.title)}</b>
+              <div class="row" style="gap:6px">
+                <span class="pill p-ok" style="font-size:11px">${esc(sp.meta)}</span>
+                <button class="sm ghost" style="padding:3px 9px" data-sayphrase="${esc(plain)}">▶︎ Слушать носителя</button>
+              </div>
+            </div>
+            <div class="sub" style="margin-bottom:8px">${esc(sp.prompt)}</div>
+            <div style="background:#121318;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.68;color:#E5E7EB">${renderParts(sp.parts)}</div>
+            <div class="note" style="margin-top:8px;color:#86EFAC"><b>Почему это 6.0:</b> ${esc(sp.why6)}</div>
+          </div>`;
+        }).join("")}
+      </div>
+      <div class="qbox" style="margin-top:14px;border:1.5px solid rgba(34,197,94,.55);background:rgba(16,185,129,.1);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div><b style="color:#86EFAC">Разобрал примеры и тайминг?</b><div class="sub">Следующий шаг — вбить фразы-якоря в память в тренажёре (Уровень 1 → Уровень 2)!</div></div>
+        <button class="sm" style="background:#22C55E;color:#052e16;font-weight:800" data-pbdone="${esc(key)}">✓ Прочитал примеры → Заучивать фразы →</button>
+      </div>`;
+  }
+
   function viewAnchors() {
     const A = window.ETS_ANCHORS;
     if (!A) return `<p class="note">Фразы-спасатели загружаются…</p>`;
@@ -677,19 +761,22 @@ window.ETS_STUDIOS = (function () {
     const totalDone = A.list.filter((x) => Number(pm[x.id] || 0) >= 2).length;
     const catList = A.list.filter((x) => PS.anchorCat === "all" || x.cat === PS.anchorCat);
     const catDone = catList.filter((x) => Number(pm[x.id] || 0) >= 2).length;
+    const emCnt = A.list.filter((x) => x.cat === "email").length;
+    const dcCnt = A.list.filter((x) => x.cat === "disc").length;
+    const spCnt = A.list.filter((x) => x.cat === "speaking").length;
     const recipe = A.RECIPES[PS.anchorCat];
 
     const header = `
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
         <div class="row">
-          <button class="sm ${PS.anchorCat === "email" ? "" : "ghost"}" data-acat="email">✉️ Email (12)</button>
-          <button class="sm ${PS.anchorCat === "disc" ? "" : "ghost"}" data-acat="disc">💬 Discussion (12)</button>
-          <button class="sm ${PS.anchorCat === "speaking" ? "" : "ghost"}" data-acat="speaking">🎤 Speaking (12)</button>
-          <button class="sm ${PS.anchorCat === "all" ? "" : "ghost"}" data-acat="all">Все (36)</button>
+          <button class="sm ${PS.anchorCat === "email" ? "" : "ghost"}" data-acat="email">✉️ Email (${emCnt})</button>
+          <button class="sm ${PS.anchorCat === "disc" ? "" : "ghost"}" data-acat="disc">💬 Discussion (${dcCnt})</button>
+          <button class="sm ${PS.anchorCat === "speaking" ? "" : "ghost"}" data-acat="speaking">🎤 Speaking (${spCnt})</button>
+          <button class="sm ${PS.anchorCat === "all" ? "" : "ghost"}" data-acat="all">Все (${A.list.length})</button>
         </div>
-        <span class="pill ${catDone === catList.length ? "p-ok" : "p-acc"}">Выучено: ${catDone} / ${catList.length} (всего ${totalDone}/36)</span>
+        <span class="pill ${catDone === catList.length ? "p-ok" : "p-acc"}">Выучено: ${catDone} / ${catList.length} (всего ${totalDone}/${A.list.length})</span>
       </div>
-      ${recipe ? `<div class="qbox-gold" style="margin-bottom:12px">
+      ${recipe && PS.anchorMode !== "playbook" ? `<div class="qbox-gold" style="margin-bottom:12px">
         <div class="row" style="justify-content:space-between;margin-bottom:4px">
           <b style="color:var(--gold)">${esc(recipe.title)}</b>
           <span class="pill p-ok">Экономит ${esc(recipe.saved)}</span>
@@ -697,10 +784,15 @@ window.ETS_STUDIOS = (function () {
         <ol style="margin:6px 0 0 18px;padding:0;color:var(--ink);font-size:13px;line-height:1.55">${recipe.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
       </div>` : ""}
       <div class="row" style="margin-bottom:12px">
+        <button class="sm ${PS.anchorMode === "playbook" ? "" : "ghost"}" data-amode="playbook">🏆 Примеры 6.0 + лайфхаки</button>
         <button class="sm ${PS.anchorMode === "cards" ? "" : "ghost"}" data-amode="cards">👀 Карточки и озвучка</button>
         <button class="sm ${PS.anchorMode === "drill" && PS.drillLvl === 1 ? "" : "ghost"}" data-adrill="1">✍️ Тренажёр · Уровень 1 (пропуски)</button>
         <button class="sm ${PS.anchorMode === "drill" && PS.drillLvl === 2 ? "" : "ghost"}" data-adrill="2">🔥 Тренажёр · Уровень 2 (с нуля по памяти)</button>
       </div>`;
+
+    if (PS.anchorMode === "playbook") {
+      return header + viewPlaybookHtml(PS.anchorCat);
+    }
 
     if (PS.anchorMode === "drill") {
       if (!PS.drillQueue.length) startAnchorDrill(PS.anchorCat, PS.drillLvl);
@@ -780,7 +872,7 @@ window.ETS_STUDIOS = (function () {
         <div class="sub">Простые, живые фразы без кринжа ETS — экономят 50–65 слов в каждом письме и +18 сек в Speaking.</div>
       </div>
       <div class="row">
-        <button class="sm ${PS.tab === "anchors" ? "" : "ghost"}" data-ptab="anchors">⚡ 36 фраз-спасателей</button>
+        <button class="sm ${PS.tab === "anchors" ? "" : "ghost"}" data-ptab="anchors">🏆 Примеры 6.0 и 48 фраз</button>
         <button class="sm ${PS.tab === "all" ? "" : "ghost"}" data-ptab="all">📖 Полный справочник</button>
       </div>
     </div>`;
@@ -846,6 +938,16 @@ window.ETS_STUDIOS = (function () {
     });
     document.querySelectorAll("[data-amark]").forEach((b) => {
       b.onclick = () => { savePhraseMastery(b.dataset.amark, true); savePhraseMastery(b.dataset.amark, true); rerender(); };
+    });
+    document.querySelectorAll("[data-pbdone]").forEach((b) => {
+      b.onclick = () => {
+        const key = b.dataset.pbdone || "email";
+        recordStudio("playbook_" + key, "done", 1, 1);
+        PS.anchorCat = key;
+        startAnchorDrill(key, 1);
+        rerender();
+        window.scrollTo(0, 0);
+      };
     });
     const submitAnchor = () => {
       const inp = document.getElementById("anInput");
@@ -1461,6 +1563,13 @@ window.ETS_STUDIOS = (function () {
     viewPhrases,
     wirePhrases,
     openAnchors: (cat) => { PS.tab = "anchors"; PS.anchorCat = cat || "email"; PS.anchorMode = "cards"; },
+    openPlaybook: (cat, mode) => {
+      PS.tab = "anchors";
+      PS.anchorCat = cat || "email";
+      if (mode === "drill1") { startAnchorDrill(PS.anchorCat, 1); }
+      else if (mode === "drill2") { startAnchorDrill(PS.anchorCat, 2); }
+      else { PS.anchorMode = mode || "playbook"; }
+    },
     viewWalk,
     wireWalk,
     isWalkPlaying: () => !!(WALK_AUDIO && !WALK_AUDIO.paused),
