@@ -82,11 +82,11 @@ window.ETS_AI = (function () {
 
   function statusSummary() {
     const cfg = loadCfg();
-    if (cfg.geminiKey || STATUS.gemini_configured) {
-      return { ok: true, label: "Gemini AI · готов", cls: "ai-ok" };
-    }
     if (STATUS.server && STATUS.local_llm_online) {
       return { ok: true, label: "BERNETICS LLM + Whisper", cls: "ai-ok" };
+    }
+    if (cfg.geminiKey || STATUS.gemini_configured) {
+      return { ok: true, label: "Gemini AI · готов", cls: "ai-ok" };
     }
     if (STATUS.server && STATUS.whisper) {
       return { ok: true, label: "Whisper EN · подключи AI", cls: "ai-warn" };
@@ -224,6 +224,7 @@ Return ONLY valid JSON:
   }
 
   async function gradeSpeaking(payload) {
+    if (!STATUS.server) await refreshStatus();
     const cfg = loadCfg();
     const base = cfg.serverUrl.replace(/\/$/, "");
 

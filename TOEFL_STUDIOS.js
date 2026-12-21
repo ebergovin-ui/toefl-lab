@@ -74,53 +74,9 @@ window.ETS_STUDIOS = (function () {
     }
   }
 
-  async function speakDialogue(turns, rate, statusEl) {
-    if (AUDIO_PLAYER) {
-      try {
-        AUDIO_PLAYER.pause();
-        AUDIO_PLAYER.currentTime = 0;
-      } catch (e) {}
-      AUDIO_PLAYER = null;
-    }
-    const key = "dlg|" + (rate || "-4%") + "|" + turns.map((t) => t.text).join("|");
-    if (TTS_CACHE[key]) {
-      const a = new Audio(TTS_CACHE[key]);
-      AUDIO_PLAYER = a;
-      a.play().catch(() => {});
-      return;
-    }
-    const st = window.ETS_AI ? window.ETS_AI.getStatus() : {};
-    if (st.server && st.edge_tts) {
-      if (statusEl) statusEl.textContent = "Синтез диалога двумя голосами носителей…";
-      try {
-        const base = window.ETS_AI.loadCfg().serverUrl.replace(/\/$/, "");
-        const r = await fetch(base + "/api/tts-dialogue", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ turns, rate: rate || "-4%" }),
-        });
-        if (r.ok) {
-          const url = URL.createObjectURL(await r.blob());
-          TTS_CACHE[key] = url;
-          const a = new Audio(url);
-          AUDIO_PLAYER = a;
-          if (statusEl) statusEl.textContent = "Идёт диалог (2 живых голоса)…";
-          a.onended = () => {
-            if (statusEl) statusEl.textContent = "Диалог завершён ✓";
-          };
-          a.play();
-          return;
-        }
-      } catch (e) {}
-    }
-    speakNeural(turns.map((t) => t.text).join(" "), "en-US-AriaNeural", rate, statusEl);
-  }
-
   /* =========================================================================
      1. LISTENING STUDIO
      ========================================================================= */
-  const LS = { mode: "choose", idx: 0, rate: "-4%", picked: {} };
-
   function logStudio(kind, id) {
     try {
       const lab = JSON.parse(localStorage.getItem("toefl_lab_v1") || "{}");
@@ -134,191 +90,100 @@ window.ETS_STUDIOS = (function () {
       }
     } catch (e) {}
   }
+  const LS = { mode: "choose", idx: 0, attempt: null };
 
   function viewListening() {
-    const M = window.ETS_MEGA && window.ETS_MEGA.listening;
-    if (!M) return `<div class="card">Банк Listening не загружен.</div>`;
-    const modes = [
-      ["choose", `Choose a Response (${M.choose.length})`],
-      ["announcements", `Announcements (${M.announcements.length})`],
-      ["conversations", `Conversations (${M.conversations.length})`],
-      ["talks", `Academic Talks (${M.talks.length})`],
-    ];
-    let body = "";
-    if (LS.mode === "choose") {
-      const it = M.choose[LS.idx % M.choose.length];
-      const pk = LS.picked[it.id];
-      body = `
-        <div class="row" style="justify-content:space-between;margin-bottom:10px">
-          <span class="pill p-acc">Задание ${(LS.idx % M.choose.length) + 1} из ${M.choose.length}</span>
-          <div class="row">
-            <button class="sm ghost" id="lsPrev">← Пред.</button>
-            <button class="sm ghost" id="lsRand">🎲 Случайный</button>
-            <button class="sm ghost" id="lsNext">След. →</button>
-          </div>
-        </div>
-        <div class="qbox-gold">
-          <div class="row" style="justify-content:space-between">
-            <button id="lsPlay">▶︎ Прослушать фразу носителя</button>
-            <span class="sub" id="lsAudioSt">Слушай первое слово и намерение спикера (берегись Echo Trap!)</span>
-          </div>
-          <details style="margin-top:10px"><summary class="sub" style="cursor:pointer">Показать текст фразы (после прослушивания)</summary>
-            <div style="margin-top:6px;color:var(--ink)"><i>«${wrapEn(it.prompt)}»</i></div>
-          </details>
-        </div>
-        <div class="metro-options">
-          ${it.options
-            .map((o, i) => {
-              let cls = "ghost";
-              if (pk != null) {
-                if (i === it.ans) cls = "";
-                else if (i === pk) cls = "ghost";
-              }
-              const border =
-                pk != null
-                  ? i === it.ans
-                    ? "border-color:var(--ok);background:rgba(16,185,129,.16);color:#fff"
-                    : i === pk
-                    ? "border-color:var(--bad);background:rgba(239,68,68,.15);color:#F87171"
-                    : ""
-                  : "";
-              return `<button class="${cls}" style="text-align:left;${border}" data-lsopt="${i}" ${pk != null ? "disabled" : ""}><b>${String.fromCharCode(65 + i)}.</b> ${esc(o)}</button>`;
-            })
-            .join("")}
-        </div>
-        ${
-          pk != null
-            ? `<div class="res ${pk === it.ans ? "ok" : "bad"}"><b>${pk === it.ans ? "Верно ✓" : "Ошибка · правильный ответ " + String.fromCharCode(65 + it.ans)}</b>
-               <div class="note" style="margin-top:6px;color:var(--ink)">${esc(it.why)}</div></div>`
-            : ""
-        }`;
-    } else {
-      const list = M[LS.mode];
-      const it = list[LS.idx % list.length];
-      const isConv = LS.mode === "conversations";
-      body = `
-        <div class="row" style="justify-content:space-between;margin-bottom:10px">
-          <div class="row">
-            <select id="lsPickItem" style="width:auto">${list.map((x, i) => `<option value="${i}" ${i === LS.idx % list.length ? "selected" : ""}>${i + 1}. ${esc(x.title)}</option>`).join("")}</select>
-            <button class="sm ghost" id="lsRand">🎲 Случайный</button>
-          </div>
-          <span class="pill p-acc">${isConv ? "2 голоса носителей" : "Живой голос Neural TTS"}</span>
-        </div>
-        <div class="qbox-gold">
-          <div class="row" style="justify-content:space-between">
-            <button id="lsPlayLong">▶︎ Включить аудио (${esc(it.title)})</button>
-            <span class="sub" id="lsAudioSt">Сначала слушай без текста — делай короткие заметки</span>
-          </div>
-          <details style="margin-top:10px"><summary class="sub" style="cursor:pointer">Показать расшифровку (Transcript · нажми на любое слово для перевода)</summary>
-            <div class="note" style="margin-top:8px;color:var(--ink);white-space:pre-wrap">${
-              isConv ? it.turns.map((t, k) => `Спикер ${(k % 2) + 1}: ${wrapEn(t.text)}`).join("\n\n") : wrapEn(it.script)
-            }</div>
-          </details>
-        </div>
-        ${it.questions
-          .map((q, qi) => {
-            const qkey = it.id + "-q" + qi;
-            const pk = LS.picked[qkey];
-            return `<div class="qbox">
-              <div style="font-weight:600;margin-bottom:8px">${qi + 1}. ${wrapEn(q.q)}</div>
-              <div class="metro-options">
-                ${q.options
-                  .map((o, oi) => {
-                    const style =
-                      pk != null
-                        ? oi === q.ans
-                          ? "border-color:var(--ok);background:rgba(16,185,129,.16);color:#fff"
-                          : oi === pk
-                          ? "border-color:var(--bad);background:rgba(239,68,68,.15);color:#F87171"
-                          : ""
-                        : "";
-                    return `<button class="ghost" style="text-align:left;${style}" data-lsq="${qkey}" data-lsoi="${oi}" ${pk != null ? "disabled" : ""}><b>${String.fromCharCode(65 + oi)}.</b> ${esc(o)}</button>`;
-                  })
-                  .join("")}
-              </div>
-              ${pk != null ? `<div class="note" style="margin-top:6px;color:${pk === q.ans ? "#34D399" : "#F87171"}"><b>${pk === q.ans ? "Верно ✓" : "Правильно: " + String.fromCharCode(65 + q.ans)}</b> — ${esc(q.why)}</div>` : ""}
-            </div>`;
-          })
-          .join("")}`;
-    }
-
+    const bank = window.ETS_MEGA?.listening;
+    if (!bank) return '<div class="card">Банк Listening не загружен.</div>';
+    const modes = {choose:"Choose a Response", announcements:"Announcements", conversations:"Conversations", talks:"Academic Talks"};
+    const list = bank[LS.mode];
+    const item = list[LS.idx % list.length];
+    const short = LS.mode === "choose";
+    const questions = short ? [item] : item.questions;
+    if (LS.attempt?.id !== item.id) LS.attempt = {id:item.id, stage:"ready", answers:[], selected:null};
+    const run = LS.attempt;
+    const q = questions[run.answers.length];
+    const answers = q?.options.map((answer,i)=>`<button class="${run.selected===i?"":"ghost"}" data-listening-choice="${i}">${String.fromCharCode(65+i)}. ${esc(answer)}</button>`).join("");
+    const transcript = short ? item.prompt : item.turns ? item.turns.map(turn=>turn.text).join("\n") : item.script;
     return `<div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px">
-        <div><h2 style="margin:0">Listening Studio · Формат 2026</h2>
-        <div class="sub">Настоящее аудирование с живыми голосами носителей (US / CA / UK) и разбором ловушек ETS.</div></div>
-        <select id="lsRate" style="width:auto">
-          <option value="-12%" ${LS.rate === "-12%" ? "selected" : ""}>Темп 0.9× (учебный)</option>
-          <option value="-4%" ${LS.rate === "-4%" ? "selected" : ""}>Темп 1.0× (как на TOEFL)</option>
-          <option value="+8%" ${LS.rate === "+8%" ? "selected" : ""}>Темп 1.1× (ускоренный)</option>
-        </select>
+      <h2>Listening · Практика по типам заданий</h2>
+      <div class="row">${Object.entries(modes).map(([mode,label])=>`<button class="sm ${LS.mode===mode?"":"ghost"}" data-lsmode="${mode}">${label}</button>`).join("")}</div>
+      <div class="row" style="margin:12px 0">
+        <select id="lsPickItem" aria-label="Запись">${list.map((_,i)=>`<option value="${i}" ${i===LS.idx?"selected":""}>Запись ${i+1}</option>`).join("")}</select>
       </div>
-      <div class="row" style="margin-bottom:14px">
-        ${modes.map(([k, lbl]) => `<button class="sm ${LS.mode === k ? "" : "ghost"}" data-lsmode="${k}">${lbl}</button>`).join("")}
-      </div>
-      ${body}
+      ${run.stage==="ready" ? '<button id="lsExamPlay">Слушать</button><p class="sub">Аудио прозвучит один раз. Вопросы появятся после записи.</p>' : ""}
+      ${run.stage==="playing" ? '<p role="status">Listening…</p>' : ""}
+      ${run.error ? '<p role="status">Звук недоступен. Проверь голос английского в настройках устройства.</p>' : ""}
+      ${run.stage==="questions" ? `<div class="qbox" data-exam><p>${run.answers.length+1} / ${questions.length}</p>
+        ${q.q ? `<p>${esc(q.q)}</p>` : ""}<div class="metro-options">${answers}</div>
+        <button id="lsExamNext" ${run.selected===null?"disabled":""}>Next</button></div>` : ""}
+      ${run.stage==="done" ? `<div class="qbox"><b>${questions.filter((x,i)=>x.ans===run.answers[i]).length} / ${questions.length}</b>
+        ${questions.map((x,i)=>`<p>${i+1}. ${esc(x.options[x.ans])}. ${esc(x.why||"")}</p>`).join("")}
+        <details><summary>Расшифровка</summary><div style="white-space:pre-wrap">${wrapEn(transcript)}</div></details>
+        <button id="lsNextRecording" class="sm">Следующая запись</button></div>` : ""}
     </div>`;
   }
 
   function wireListening(rerender) {
-    const M = window.ETS_MEGA && window.ETS_MEGA.listening;
-    if (!M) return;
-    document.querySelectorAll("[data-lsmode]").forEach((b) => {
-      b.onclick = () => {
-        LS.mode = b.dataset.lsmode;
-        LS.idx = 0;
-        rerender();
-      };
-    });
-    const rt = document.getElementById("lsRate");
-    if (rt) rt.onchange = () => { LS.rate = rt.value; };
-    const pv = document.getElementById("lsPrev");
-    if (pv) pv.onclick = () => { LS.idx = (LS.idx - 1 + M.choose.length) % M.choose.length; rerender(); };
-    const nx = document.getElementById("lsNext");
-    if (nx) nx.onclick = () => { LS.idx = (LS.idx + 1) % M.choose.length; rerender(); };
-    const rnd = document.getElementById("lsRand");
-    if (rnd) rnd.onclick = () => {
-      const len = M[LS.mode].length;
-      if (len > 1) { let r = LS.idx; while (r === LS.idx) r = Math.floor(Math.random() * len); LS.idx = r; rerender(); }
+    const bank = window.ETS_MEGA?.listening;
+    if (!bank) return;
+    const list = bank[LS.mode];
+    const item = list[LS.idx % list.length];
+    const run = LS.attempt;
+    const reset = index => {
+      LS.attempt?.controller?.abort();
+      LS.idx = index;
+      LS.attempt = null;
+      rerender();
     };
-    const pk = document.getElementById("lsPickItem");
-    if (pk) pk.onchange = () => { LS.idx = Number(pk.value); rerender(); };
-
-    const pl = document.getElementById("lsPlay");
-    if (pl) {
-      const it = M.choose[LS.idx % M.choose.length];
-      const voices = ["en-US-AriaNeural", "en-US-GuyNeural", "en-CA-LiamNeural", "en-GB-SoniaNeural"];
-      pl.onclick = () => speakNeural(it.prompt, voices[LS.idx % voices.length], LS.rate, document.getElementById("lsAudioSt"));
-    }
-    const plLong = document.getElementById("lsPlayLong");
-    if (plLong) {
-      const it = M[LS.mode][LS.idx % M[LS.mode].length];
-      plLong.onclick = () => {
-        const st = document.getElementById("lsAudioSt");
-        if (LS.mode === "conversations") speakDialogue(it.turns, LS.rate, st);
-        else speakNeural(it.script, it.voice, LS.rate, st);
-      };
-    }
-    document.querySelectorAll("[data-lsopt]").forEach((b) => {
-      b.onclick = () => {
-        const it = M.choose[LS.idx % M.choose.length];
-        LS.picked[it.id] = Number(b.dataset.lsopt);
-        logStudio("list_choose", it.id);
-        rerender();
-      };
+    document.querySelectorAll("[data-lsmode]").forEach(button=>{
+      button.onclick = ()=>{ LS.mode=button.dataset.lsmode; reset(0); };
     });
-    document.querySelectorAll("[data-lsq]").forEach((b) => {
-      b.onclick = () => {
-        LS.picked[b.dataset.lsq] = Number(b.dataset.lsoi);
-        logStudio("list_" + LS.mode, String(b.dataset.lsq).split("-q")[0]);
-        rerender();
-      };
+    document.getElementById("lsPickItem").onchange = e=>reset(Number(e.target.value));
+    const play = document.getElementById("lsExamPlay");
+    if(play) play.onclick = async ()=>{
+      run.controller = new AbortController();
+      run.stage = "playing";
+      run.error = false;
+      rerender();
+      const signal = run.controller.signal;
+      try{
+        if(item.turns){
+          for(const [i,turn] of item.turns.entries()){
+            const lang = turn.voice?.match(/^en-[A-Z]{2}/)?.[0] || (i%2 ? "en-GB" : "en-US");
+            await window.ETS_PLAY_EXAM_PROMPT(turn.text,{lang,signal});
+          }
+        }else{
+          const lang = item.voice?.match(/^en-[A-Z]{2}/)?.[0];
+          await window.ETS_PLAY_EXAM_PROMPT(item.prompt || item.script,{lang,signal});
+        }
+        run.stage = "questions";
+      }catch{
+        run.stage = "ready";
+        run.error = !signal.aborted;
+      }
+      if(LS.attempt === run && document.getElementById("lsPickItem")) rerender();
+    };
+    document.querySelectorAll("[data-listening-choice]").forEach(button=>{
+      button.onclick = ()=>{ run.selected=Number(button.dataset.listeningChoice); rerender(); };
     });
+    const next = document.getElementById("lsExamNext");
+    if(next) next.onclick = ()=>{
+      run.answers.push(run.selected);
+      run.selected = null;
+      if(run.answers.length === (item.questions?.length || 1)){
+        run.stage = "done";
+        logStudio("list_"+LS.mode,item.id);
+      }
+      rerender();
+    };
+    const nextItem = document.getElementById("lsNextRecording");
+    if(nextItem) nextItem.onclick = ()=>reset((LS.idx+1)%list.length);
   }
-
   /* =========================================================================
      2. READING STUDIO (Complete the Words C-Test + Daily Life + Academic)
      ========================================================================= */
-  const RS = { mode: "ctw", idx: 0, picked: {}, ctwChecked: false };
+  const RS = { question:0, submitted:null, mode: "ctw", idx: 0, picked: {}, ctwChecked: false };
 
   function viewReading() {
     const R = window.ETS_MEGA && window.ETS_MEGA.reading;
@@ -336,9 +201,9 @@ window.ETS_STUDIOS = (function () {
         if (ans !== undefined) {
           const id = `ctw_${bi++}`;
           const w = Math.max(46, ans.length * 11 + 14);
-          return `${esc(pref)}<input type="text" data-ctw-ans="${esc(ans)}" id="${id}" autocomplete="off" spellcheck="false" style="display:inline-block;width:${w}px;padding:2px 6px;margin:0 2px;font-family:'JetBrains Mono',monospace;font-size:14px;border-bottom:2px solid var(--gold);border-radius:5px;text-align:left">`;
+          return `${esc(pref)}<input type="text" data-ctw-ans="${esc(ans)}" id="${id}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="display:inline-block;width:${w}px;padding:2px 6px;margin:0 2px;font-family:'JetBrains Mono',monospace;font-size:14px;border-bottom:2px solid var(--gold);border-radius:5px;text-align:left">`;
         }
-        return wrapEn(plain);
+        return esc(plain);
       });
       body = `
         <div class="row" style="justify-content:space-between;margin-bottom:10px">
@@ -351,7 +216,7 @@ window.ETS_STUDIOS = (function () {
         <div class="qbox" style="font-size:15.5px;line-height:2.1">${htmlText}</div>
         <div class="row">
           <button class="sm" id="ctwCheck">Проверить все пропуски</button>
-          <button class="sm ghost" id="ctwReveal">Показать правильные окончания</button>
+          <button class="sm ghost" id="ctwReveal" hidden>Показать правильные окончания</button>
           <span class="sub" id="ctwRes"></span>
         </div>`;
     } else {
@@ -363,40 +228,44 @@ window.ETS_STUDIOS = (function () {
             <select id="rsPick" style="width:auto">${list.map((x, i) => `<option value="${i}" ${i === RS.idx % list.length ? "selected" : ""}>${i + 1}. ${esc(x.title)}</option>`).join("")}</select>
             <button class="sm ghost" id="rsRand">🎲 Случайный</button>
           </div>
-          <span class="pill p-acc">${RS.mode === "daily" ? "Сканируй даты и условия!" : "Академический пассаж"}</span>
+          <span class="pill p-acc">${RS.mode === "daily" ? "Read in Daily Life" : "Академический пассаж"}</span>
         </div>
-        <div class="qbox" style="white-space:pre-wrap;line-height:1.75;color:var(--ink);font-size:15px">${wrapEn(it.text)}</div>
+        <div class="qbox" ${RS.submitted!==it.id?"data-exam":""} style="white-space:pre-wrap;line-height:1.75;color:var(--ink);font-size:15px">${RS.submitted===it.id ? wrapEn(it.text) : esc(it.text)}</div>
         ${it.questions
           .map((q, qi) => {
+            if(RS.submitted!==it.id && qi!==RS.question) return "";
             const qk = it.id + "-q" + qi;
             const pk = RS.picked[qk];
-            return `<div class="qbox">
-              <div style="font-weight:600;margin-bottom:8px">${qi + 1}. ${wrapEn(q.q)}</div>
+            const reviewed = RS.submitted===it.id;
+            return `<div class="qbox" ${reviewed?"":"data-exam"}>
+              <div style="font-weight:600;margin-bottom:8px">${qi + 1}. ${reviewed ? wrapEn(q.q) : esc(q.q)}</div>
               <div class="metro-options">
                 ${q.options
                   .map((o, oi) => {
                     const style =
-                      pk != null
+                      reviewed
                         ? oi === q.ans
                           ? "border-color:var(--ok);background:rgba(16,185,129,.16);color:#fff"
                           : oi === pk
                           ? "border-color:var(--bad);background:rgba(239,68,68,.15);color:#F87171"
                           : ""
-                        : "";
-                    return `<button class="ghost" style="text-align:left;${style}" data-rsq="${qk}" data-rsoi="${oi}" ${pk != null ? "disabled" : ""}><b>${String.fromCharCode(65 + oi)}.</b> ${esc(o)}</button>`;
+                        : oi===pk ? "border-color:var(--gold)" : "";
+                    return `<button class="ghost" style="text-align:left;${style}" data-rsq="${qk}" data-rsoi="${oi}" ${reviewed ? "disabled" : ""}><b>${String.fromCharCode(65 + oi)}.</b> ${esc(o)}</button>`;
                   })
                   .join("")}
               </div>
-              ${pk != null ? `<div class="note" style="margin-top:6px;color:${pk === q.ans ? "#34D399" : "#F87171"}"><b>${pk === q.ans ? "Верно ✓" : "Правильно: " + String.fromCharCode(65 + q.ans)}</b> — ${esc(q.why)}</div>` : ""}
+              ${reviewed ? `<div class="note" style="margin-top:6px;color:${pk === q.ans ? "#34D399" : "#F87171"}"><b>${pk === q.ans ? "Верно ✓" : "Правильно: " + String.fromCharCode(65 + q.ans)}</b> — ${esc(q.why)}</div>` : ""}
             </div>`;
           })
-          .join("")}`;
+          .join("")}
+          ${RS.submitted!==it.id ? `<div class="row"><button id="rsBack" ${RS.question===0?"disabled":""}>Back</button>
+            <button id="rsAdvance">${RS.question===it.questions.length-1?"Submit":"Next"}</button></div>` : ""}`;
     }
 
     return `<div class="card">
       <div style="margin-bottom:12px">
         <h2 style="margin:0">Reading Studio · 3 типа заданий TOEFL 2026</h2>
-        <div class="sub">Complete the Words (C-Test), Read in Daily Life и короткие академические тексты · <b>нажми на любое слово или выдели фразу</b>, чтобы перевести и сохранить в словарь.</div>
+        <div class="sub">Complete the Words (C-Test), Read in Daily Life и короткие академические тексты. Перевод и разбор доступны после ответа на весь текст.</div>
       </div>
       <div class="row" style="margin-bottom:14px">
         ${modes.map(([k, lbl]) => `<button class="sm ${RS.mode === k ? "" : "ghost"}" data-rsmode="${k}">${lbl}</button>`).join("")}
@@ -406,20 +275,21 @@ window.ETS_STUDIOS = (function () {
   }
 
   function wireReading(rerender) {
+    const current = ()=>window.ETS_MEGA.reading[RS.mode][RS.idx];
+    const change = index=>{ RS.idx=index; RS.question=0; RS.submitted=null; RS.picked={}; rerender(); };
     document.querySelectorAll("[data-rsmode]").forEach((b) => {
       b.onclick = () => {
         RS.mode = b.dataset.rsmode;
-        RS.idx = 0;
-        rerender();
+        change(0);
       };
     });
     const pk = document.getElementById("rsPick");
-    if (pk) pk.onchange = () => { RS.idx = Number(pk.value); rerender(); };
+    if (pk) pk.onchange = () => { change(Number(pk.value)); };
     const rrnd = document.getElementById("rsRand");
     if (rrnd) rrnd.onclick = () => {
       const R = window.ETS_MEGA && window.ETS_MEGA.reading;
       const len = R && R[RS.mode] ? R[RS.mode].length : 0;
-      if (len > 1) { let r = RS.idx; while (r === RS.idx) r = Math.floor(Math.random() * len); RS.idx = r; rerender(); }
+      if (len > 1) { let r = RS.idx; while (r === RS.idx) r = Math.floor(Math.random() * len); change(r); }
     };
     const chk = document.getElementById("ctwCheck");
     if (chk) {
@@ -427,6 +297,7 @@ window.ETS_STUDIOS = (function () {
         let ok = 0, tot = 0;
         document.querySelectorAll("[data-ctw-ans]").forEach((inp) => {
           tot++;
+          inp.readOnly = true;
           const want = inp.dataset.ctwAns.toLowerCase();
           const got = inp.value.trim().toLowerCase();
           if (got === want) {
@@ -441,6 +312,8 @@ window.ETS_STUDIOS = (function () {
         const R = window.ETS_MEGA && window.ETS_MEGA.reading;
         const ctwIt = R && R.ctw && R.ctw[RS.idx];
         logStudio("read_ctw", (ctwIt && ctwIt.id) || ("ctw-" + RS.idx));
+        chk.disabled = true;
+        document.getElementById("ctwReveal").hidden = false;
         const r = document.getElementById("ctwRes");
         if (r) r.innerHTML = `<b style="color:var(--gold)">Результат: ${ok} из ${tot}</b> <span class="sub">· засчитано ✓</span>`;
       };
@@ -454,10 +327,21 @@ window.ETS_STUDIOS = (function () {
         });
       };
     }
+    const back = document.getElementById("rsBack");
+    if(back) back.onclick = ()=>{ RS.question--; rerender(); };
+    const advance = document.getElementById("rsAdvance");
+    if(advance) advance.onclick = ()=>{
+      const item = current();
+      if(RS.question < item.questions.length-1) RS.question++;
+      else{
+        RS.submitted = item.id;
+        logStudio("read_"+RS.mode,item.id);
+      }
+      rerender();
+    };
     document.querySelectorAll("[data-rsq]").forEach((b) => {
       b.onclick = () => {
         RS.picked[b.dataset.rsq] = Number(b.dataset.rsoi);
-        logStudio("read_" + RS.mode, String(b.dataset.rsq).split("-q")[0]);
         rerender();
       };
     });
@@ -1009,7 +893,7 @@ window.ETS_STUDIOS = (function () {
     {
       id: "walk_dlg_lab",
       cat: "Диалог + разбор",
-      title: "1. Конфликт брони в лаборатории (Lab Booking Conflict)",
+      title: "Бронь лаборатории",
       duration: "~2.5 мин",
       desc: "Диалог 2 носителей → русский разбор фразовых глаголов → медленный повтор с паузами → контрольный прогон.",
       segments: [
@@ -1039,7 +923,7 @@ window.ETS_STUDIOS = (function () {
     {
       id: "walk_dlg_bakery",
       cat: "Диалог + разбор",
-      title: "2. Путаница с заказом в пекарне (Bakery Order Mix-Up)",
+      title: "Заказ в пекарне",
       duration: "~2.2 мин",
       desc: "Бытовой диалог в пекарне + разбор 'didn't make it to', 'take 20% off' + shadowing с паузами.",
       segments: [
@@ -1063,7 +947,7 @@ window.ETS_STUDIOS = (function () {
     {
       id: "walk_phrases_email",
       cat: "Фразы · Shadowing",
-      title: "3. Топ-8 фраз для Email на Band 6.0 (с паузами для повтора)",
+      title: "Фразы для письма",
       duration: "~2.0 мин",
       desc: "Русский смысл → живой носитель → медленный повтор + пауза 2.5с, чтобы довести фразы до автоматизма.",
       segments: [
@@ -1093,7 +977,7 @@ window.ETS_STUDIOS = (function () {
     {
       id: "walk_phrases_speak",
       cat: "Фразы · Shadowing",
-      title: "4. Связки для Speaking и Discussion на Band 6.0",
+      title: "Фразы для Speaking",
       duration: "~2.0 мин",
       desc: "Готовые естественные входы в ответ за 5 секунд, реакция на студента и уступка C1.",
       segments: [
@@ -1119,7 +1003,7 @@ window.ETS_STUDIOS = (function () {
     {
       id: "walk_lecture_memory",
       cat: "Мини-лекция + термины",
-      title: "5. Мини-лекция: Как интервальный повтор побеждает зубрёжку",
+      title: "Интервальное повторение",
       duration: "~2.0 мин",
       desc: "Академическая лекция носителя → разбор терминов (cramming, retrieval, outperform) → повтор.",
       segments: [
@@ -1135,428 +1019,268 @@ window.ETS_STUDIOS = (function () {
   ];
 
   const WS = {
-    idx: 0,
-    autoNext: true,
-    loading: false,
-    playing: false,
-    audioUrl: "",
-    showSubs: true,
-    autoScroll: true,
-    cues: [],
-    cuesEpId: "",
-    activeCue: -1,
-    duration: 0,
-    pendingSeek: null,
+    id: "", playing: false, position: 0, duration: 0, activeCue: -1,
+    cues: [], transcriptOpen: false, loadError: "",
   };
+  const WALK_KEY = "toefl_walk_completed_v1";
+  const nativeWalk = window.AndroidLab && typeof window.AndroidLab.walkingState === "function"
+    ? window.AndroidLab : null;
+  document.addEventListener("click", event => {
+    if (!event.target.closest?.('[data-t="walk"], [data-go="walk"]')) return;
+    if (!window.matchMedia("(max-width: 860px)").matches) return;
+    requestAnimationFrame(() => document.getElementById("walkPlayer")?.scrollIntoView({ block: "start" }));
+  });
   let WALK_AUDIO = null;
+  let walkPoll = null;
+  let nativeStartTimer = null;
+  let nativeObserved = new Set();
 
-  const VOICE_META = {
-    "ru-RU-DmitryNeural": { label: "Диктор · RU", isRu: true, color: "#94A3B8" },
-    "en-US-GuyNeural": { label: "Guy · US", isRu: false, color: "#60A5FA" },
-    "en-US-JennyNeural": { label: "Jenny · US", isRu: false, color: "#F472B6" },
-    "en-GB-SoniaNeural": { label: "Sonia · UK", isRu: false, color: "#A78BFA" },
-    "en-US-ChristopherNeural": { label: "Chris · US", isRu: false, color: "#34D399" },
-    "en-US-AriaNeural": { label: "Aria · US", isRu: false, color: "#FBBF24" },
-    "en-CA-LiamNeural": { label: "Liam · CA", isRu: false, color: "#38BDF8" },
-  };
+  function walkCompleted() {
+    try {
+      return new Set(JSON.parse(nativeWalk ? nativeWalk.walkingCompleted()
+        : localStorage.getItem(WALK_KEY) || "[]"));
+    } catch (_) { return new Set(); }
+  }
+
+  function nextWalk(after = "") {
+    const done = walkCompleted();
+    const index = WALK_EPISODES.findIndex(ep => ep.id === after);
+    const ordered = index < 0 ? WALK_EPISODES
+      : [...WALK_EPISODES.slice(index + 1), ...WALK_EPISODES.slice(0, index)];
+    return ordered.find(ep => !done.has(ep.id));
+  }
 
   function fmtSec(sec) {
     const s = Math.max(0, Math.floor(sec || 0));
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   }
 
-  /* Строит покадровую таймлайн-разметку субтитров эпизода (разбивая длинные абзацы на предложения) */
-  function buildWalkCues(ep, totalDur) {
-    const raw = [];
-    for (const seg of ep.segments || []) {
+  function buildWalkCues(ep, duration) {
+    const cues = [];
+    for (const seg of ep.segments) {
       if (seg.pause_sec) {
-        raw.push({ pause: Number(seg.pause_sec), weight: Number(seg.pause_sec) });
+        cues.push({ pause: true, weight: seg.pause_sec });
         continue;
       }
-      const vm = VOICE_META[seg.voice] || {
-        label: String(seg.voice || "").startsWith("ru-") ? "Диктор · RU" : "Speaker · EN",
-        isRu: String(seg.voice || "").startsWith("ru-"),
-        color: "#FBBF24",
-      };
-      const rm = String(seg.rate || "0%").match(/([+-]?\d+)/);
-      const ratePct = rm ? Number(rm[1]) : 0;
-      const rateMul = 1 / Math.max(0.55, 1 + ratePct / 100);
-      const slowTag = ratePct <= -12 ? " · медленно" : (ratePct >= 4 && !vm.isRu ? " · быстро" : "");
-      const txt = String(seg.text || "").trim();
-      const parts = txt.length > 115 ? txt.split(/(?<=[.!?])\s+/).filter(Boolean) : [txt];
-      for (const p of parts) {
-        const chars = p.replace(/\s+/g, " ").length;
-        const punct = (p.match(/[.!?—]/g) || []).length * 0.28 + (p.match(/[,;:]/g) || []).length * 0.14;
-        const cps = vm.isRu ? 13.6 : 15.0;
-        const est = (chars / cps) * rateMul + punct + 0.2;
-        raw.push({
-          pause: 0,
-          text: p,
-          label: vm.label + slowTag,
-          isRu: vm.isRu,
-          color: vm.color,
-          est,
-        });
+      const isRussian = seg.voice.startsWith("ru-");
+      const rate = 1 + parseFloat(seg.rate || "0") / 100;
+      const parts = seg.text.match(/[^.!?]+[.!?]*\s*/g) || [seg.text];
+      for (const part of parts) {
+        const text = part.trim();
+        if (text) cues.push({ text, pause: false, weight: text.length / ((isRussian ? 13.6 : 15) * rate) + 0.25 });
       }
     }
-    const pauseSum = raw.reduce((a, c) => a + (c.pause || 0), 0);
-    const speechEst = raw.reduce((a, c) => a + (c.pause ? 0 : c.est), 0) || 1;
-    let speechScale = 1;
-    let pauseScale = 1;
-    if (totalDur && totalDur > 5) {
-      if (totalDur > pauseSum + 2) {
-        speechScale = (totalDur - pauseSum) / speechEst;
-      } else {
-        const all = totalDur / Math.max(1, pauseSum + speechEst);
-        speechScale = all;
-        pauseScale = all;
-      }
-    }
-    let cursor = 0;
-    return raw.map((c, idx) => {
-      const dur = c.pause ? c.pause * pauseScale : c.est * speechScale;
-      const start = cursor;
-      cursor += dur;
-      return Object.assign({}, c, { idx, start, end: cursor });
+    const pauseTotal = cues.reduce((sum, cue) => sum + (cue.pause ? cue.weight : 0), 0);
+    const speech = cues.reduce((sum, cue) => sum + (cue.pause ? 0 : cue.weight), 0);
+    const scale = duration > pauseTotal + 1 ? (duration - pauseTotal) / speech : 1;
+    let end = 0;
+    return cues.map(cue => {
+      const start = end;
+      end += cue.weight * (cue.pause ? 1 : scale);
+      return { ...cue, start, end };
     });
   }
 
-  function renderWalkNowCue(cue) {
-    if (!cue) {
-      return `<div class="sub" style="padding:8px 2px">Нажми <b>«▶︎ Запустить»</b> — здесь будет бежать текущая фраза. На любое английское слово можно нажать для перевода и сохранения в словарь.</div>`;
-    }
-    if (cue.pause) {
-      return `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
-          <span class="pill" style="background:rgba(255,208,0,.18);color:var(--gold);border:1px solid var(--gold-border)">⏸ Пауза · ${cue.pause} с</span>
-          <span class="sub">${fmtSec(cue.start)}</span>
-        </div>
-        <div style="font-size:18px;font-weight:700;color:var(--gold);line-height:1.45">Повтори предыдущую фразу вслух или про себя…</div>
-        <div class="wsub-prog"><i id="walkCueBar" style="width:0%"></i></div>`;
-    }
-    return `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
-        <span class="pill" style="background:rgba(255,255,255,.06);color:${cue.color};border:1px solid rgba(255,255,255,.12)">${esc(cue.label)}</span>
-        <span class="sub">${fmtSec(cue.start)}</span>
-      </div>
-      <div style="font-size:${cue.isRu ? "15.5px" : "18.5px"};font-weight:${cue.isRu ? 500 : 700};color:${cue.isRu ? "#CBD5E1" : "#fff"};line-height:1.5">${wrapEn(cue.text)}</div>
-      <div class="wsub-prog"><i id="walkCueBar" style="width:0%"></i></div>`;
-  }
-
-  function updateWalkPlayUI() {
-    const btn = document.getElementById("walkPlayBtn");
-    if (btn) btn.textContent = WS.loading ? "⏳ Собираем аудио-эпизод…" : (WS.playing ? "⏸ Пауза" : "▶︎ Запустить в наушники");
-    const orb = document.getElementById("walkOrb");
-    if (orb) orb.classList.toggle("playing", !!WS.playing);
-    const st = document.getElementById("walkStatus");
-    if (st && !WS.loading) {
-      st.textContent = WS.playing
-        ? "Идёт воспроизведение · клик по строке субтитров перематывает аудио, клик по слову — переводит"
-        : "На паузе · нажми «Запустить» или кликни любую строку ниже";
-    }
-    document.querySelectorAll("[data-walkpick]").forEach((row) => {
-      const i = Number(row.dataset.walkpick);
-      const pill = row.querySelector("[data-walkpill]");
-      if (pill) pill.textContent = i === WS.idx ? (WS.playing ? "🔊 Играет" : "Выбран") : "▶︎";
-    });
-  }
-
-  function updateWalkSubsDOM(ep, t, dur) {
-    if (!ep) return;
-    if (dur && dur > 5 && (Math.abs(dur - WS.duration) > 0.4 || WS.cuesEpId !== ep.id)) {
-      WS.duration = dur;
-      WS.cuesEpId = ep.id;
-      WS.cues = buildWalkCues(ep, dur);
-      document.querySelectorAll("[data-cuetime]").forEach((el) => {
-        const c = WS.cues[Number(el.dataset.cuetime)];
-        if (c) el.textContent = fmtSec(c.start);
-      });
-    }
-    const cues = WS.cues;
-    if (!cues.length) return;
-    let ci = cues.findIndex((c) => t >= c.start && t < c.end);
-    if (ci < 0) ci = t >= cues[cues.length - 1].end ? cues.length - 1 : 0;
-    const cue = cues[ci];
-    if (ci !== WS.activeCue) {
-      WS.activeCue = ci;
-      const nowBox = document.getElementById("walkNowCue");
-      if (nowBox) nowBox.innerHTML = renderWalkNowCue(cue);
-      const list = document.getElementById("walkSubList");
-      if (list) {
-        let activeRow = null;
-        list.querySelectorAll("[data-cueidx]").forEach((row) => {
-          const ri = Number(row.dataset.cueidx);
-          row.classList.toggle("active", ri === ci);
-          row.classList.toggle("past", ri < ci);
-          if (ri === ci) activeRow = row;
-        });
-        if (WS.autoScroll && activeRow) {
-          const targetTop = Math.max(0, activeRow.offsetTop - list.clientHeight * 0.34);
-          list.scrollTo({ top: targetTop, behavior: "smooth" });
-        }
-      }
-    }
-    const bar = document.getElementById("walkCueBar");
-    if (bar && cue) {
-      const pct = Math.min(100, Math.max(0, ((t - cue.start) / Math.max(0.15, cue.end - cue.start)) * 100));
-      bar.style.width = pct.toFixed(1) + "%";
-    }
+  function walkTitle(ep) {
+    return ep.title;
   }
 
   function viewWalk() {
-    const ep = WALK_EPISODES[WS.idx % WALK_EPISODES.length];
-    if (WS.cuesEpId !== ep.id) {
-      WS.cuesEpId = ep.id;
-      WS.duration = 0;
-      WS.activeCue = -1;
-      WS.cues = buildWalkCues(ep, 0);
+    const done = walkCompleted();
+    const ep = WALK_EPISODES.find(x => x.id === WS.id) || nextWalk();
+    const replay = WALK_EPISODES.filter(x => done.has(x.id));
+    const caption = WS.cues[WS.activeCue];
+    return `<section class="card" id="walkPlayer">
+      <div class="row" style="justify-content:space-between;gap:8px">
+        <h2 style="margin:0">В наушники</h2>
+        <span class="sub" id="walkCount">${done.size} / ${WALK_EPISODES.length}</span>
+      </div>
+      <h3 id="walkTitle" style="margin:16px 0 0">${ep ? esc(walkTitle(ep)) : "Все тексты прослушаны"}</h3>
+      <div id="walkNowCue" style="min-height:68px;margin:14px 0;font-size:18px;line-height:1.55">
+        ${caption ? (caption.pause ? "Пауза" : wrapEn(caption.text)) : ""}
+      </div>
+      <progress id="walkProgress" max="${WS.duration || 1}" value="${WS.position}" style="width:100%;height:5px"></progress>
+      <div class="row" style="justify-content:space-between;margin:9px 0 14px">
+        <div class="row">
+          <button id="walkPlayBtn" ${ep ? "" : "disabled"}>${WS.playing ? "Пауза" : WS.id ? "Продолжить" : "Слушать"}</button>
+          <button class="sm ghost" id="walkNext" ${ep && nextWalk(ep.id) ? "" : "disabled"}>Дальше</button>
+        </div>
+        <span class="sub" id="walkTime">${fmtSec(WS.position)} / ${fmtSec(WS.duration)}</span>
+      </div>
+      <div id="walkError" class="sub" ${WS.loadError ? "" : "hidden"}>${esc(WS.loadError)}</div>
+      ${ep ? `<details id="walkTranscript" ${WS.transcriptOpen ? "open" : ""}>
+        <summary>Текст</summary>
+        <div id="walkSubList" style="display:grid;gap:4px;margin-top:6px">
+        ${WS.cues.filter(c => !c.pause).map(c =>
+          `<div data-walkseek="${c.start}" style="padding:4px 0;cursor:pointer">${wrapEn(c.text)}</div>`).join("")}
+        </div>
+      </details>` : ""}
+      ${replay.length ? `<details style="margin-top:10px"><summary>Прослушанные</summary>
+        <div class="row" style="margin-top:8px">${replay.map(x =>
+          `<button class="sm ghost" data-walkreplay="${x.id}">${esc(walkTitle(x))}</button>`).join("")}</div></details>` : ""}
+    </section>`;
+  }
+
+  function paintWalk() {
+    const cue = WS.cues.findIndex(c => WS.position >= c.start && WS.position < c.end);
+    const box = document.getElementById("walkNowCue");
+    if (box && cue !== WS.activeCue) {
+      WS.activeCue = cue;
+      const row = WS.cues[cue];
+      box.innerHTML = row ? (row.pause ? "Пауза" : wrapEn(row.text)) : "";
     }
-    const curCue = WS.activeCue >= 0 ? WS.cues[WS.activeCue] : null;
-    return `<div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px">
-        <div>
-          <h2 style="margin:0">🎧 В наушники · Режим прогулки (Walk Mode)</h2>
-          <div class="sub">Идёшь с телефоном — слушай в наушниках. За компом — следи за бегущими субтитрами и нажимай на любое слово для перевода!</div>
-        </div>
-        <span class="pill p-acc">Lock-Screen + Субтитры</span>
-      </div>
-
-      <div class="walk-stage">
-        <div class="walk-orb ${WS.playing ? "playing" : ""}" id="walkOrb">🎧</div>
-        <div style="flex:1;min-width:220px">
-          <div class="pill p-acc" style="display:inline-block;margin-bottom:6px">${esc(ep.cat)} · ${esc(ep.duration)}</div>
-          <h3 style="margin:0 0 6px;font-size:17px">${esc(ep.title)}</h3>
-          <div class="note" style="margin-bottom:12px">${esc(ep.desc)}</div>
-          <div class="row">
-            <button id="walkPlayBtn">${WS.loading ? "⏳ Собираем аудио-эпизод…" : (WS.playing ? "⏸ Пауза" : "▶︎ Запустить в наушники")}</button>
-            <button class="sm ghost" id="walkPrev">⏮ Пред.</button>
-            <button class="sm ghost" id="walkNext">След. ⏭</button>
-          </div>
-          <div class="sub" id="walkStatus" style="margin-top:8px">${WS.playing ? "Идёт воспроизведение · клик по строке перематывает аудио, клик по слову — переводит" : "Нажми «Запустить» — текст ниже будет подсвечиваться синхронно с голосом."}</div>
-          <audio id="walkAudioEl" controls style="width:100%;margin-top:10px;${WS.audioUrl ? "" : "display:none"}" ${WS.audioUrl ? `src="${WS.audioUrl}"` : ""}></audio>
-        </div>
-      </div>
-
-      <div class="wsub-now" id="walkNowCue">${renderWalkNowCue(curCue)}</div>
-
-      <div class="row" style="justify-content:space-between;align-items:center;margin:10px 0 6px;gap:10px">
-        <div class="row" style="gap:14px">
-          <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-size:13px">
-            <input type="checkbox" id="walkShowSubs" style="width:auto" ${WS.showSubs ? "checked" : ""}>
-            <span>📜 Полный текст (субтитры)</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-size:13px">
-            <input type="checkbox" id="walkAutoScroll" style="width:auto" ${WS.autoScroll ? "checked" : ""}>
-            <span>Автопрокрутка</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-size:13px">
-            <input type="checkbox" id="walkAutoNext" style="width:auto" ${WS.autoNext ? "checked" : ""}>
-            <span>Автопереход</span>
-          </label>
-        </div>
-        <span class="sub" style="font-size:11.5px">Клик по слову = перевод · клик по строке = перемотка</span>
-      </div>
-
-      <div class="wsub-list${WS.showSubs ? "" : " hidden"}" id="walkSubList">
-        ${WS.cues.map((c) => {
-          if (c.pause) {
-            return `<div class="wsub-row wsub-pause${c.idx === WS.activeCue ? " active" : ""}" data-cueidx="${c.idx}">
-              <span class="wsub-t" data-cuetime="${c.idx}">${fmtSec(c.start)}</span>
-              <span>⏸ Пауза ${c.pause} с — повторяй вслух</span>
-            </div>`;
-          }
-          return `<div class="wsub-row${c.idx === WS.activeCue ? " active" : ""}${WS.activeCue > c.idx ? " past" : ""}" data-cueidx="${c.idx}">
-            <span class="wsub-t" data-cuetime="${c.idx}">${fmtSec(c.start)}</span>
-            <span class="wsub-spk" style="color:${c.color}">${esc(c.label)}</span>
-            <span class="wsub-txt" style="color:${c.isRu ? "#94A3B8" : "#F3F4F6"}">${wrapEn(c.text)}</span>
-          </div>`;
-        }).join("")}
-      </div>
-
-      <hr class="sep">
-      <div style="font-weight:700;margin-bottom:8px;color:var(--gold-matte)">Плейлист на дорогу (${WALK_EPISODES.length} эпизодов)</div>
-      <div style="display:grid;gap:8px">
-        ${WALK_EPISODES.map((x, i) => `<div class="qbox ${i === WS.idx ? "qbox-gold" : ""}" style="margin:0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px" data-walkpick="${i}">
-          <div><b style="color:${i === WS.idx ? "var(--gold)" : "#fff"}">${esc(x.title)}</b><div class="sub">${esc(x.cat)} · ${esc(x.duration)}</div></div>
-          <span class="pill ${i === WS.idx ? "p-acc" : ""}" data-walkpill="1">${i === WS.idx ? (WS.playing ? "🔊 Играет" : "Выбран") : "▶︎"}</span>
-        </div>`).join("")}
-      </div>
-    </div>`;
+    const progress = document.getElementById("walkProgress");
+    if (progress) {
+      progress.max = WS.duration || 1;
+      progress.value = WS.position;
+      document.getElementById("walkTime").textContent = fmtSec(WS.position) + " / " + fmtSec(WS.duration);
+      document.getElementById("walkPlayBtn").textContent = WS.playing ? "Пауза" : WS.id ? "Продолжить" : "Слушать";
+    }
   }
 
-  function attachWalkAudioEvents(el, ep, rerender) {
-    if (!el) return;
-    el.dataset.epid = ep.id;
-    WALK_AUDIO = el;
-    el.onloadedmetadata = () => {
-      updateWalkSubsDOM(ep, el.currentTime || 0, el.duration);
-      if (typeof WS.pendingSeek === "number") {
-        const idx = WS.pendingSeek;
-        WS.pendingSeek = null;
-        if (WS.cues[idx]) { el.currentTime = WS.cues[idx].start; updateWalkSubsDOM(ep, el.currentTime, el.duration); }
-      }
-    };
-    el.onended = () => {
-      WS.playing = false;
-      updateWalkPlayUI();
-      if (WS.autoNext) {
-        WS.idx = (WS.idx + 1) % WALK_EPISODES.length;
-        WS.audioUrl = "";
-        WS.activeCue = -1;
-        WALK_AUDIO = null;
-        startWalkEpisode(rerender);
-      }
-    };
-    el.onpause = () => { WS.playing = false; updateWalkPlayUI(); };
-    el.onplay = () => { WS.playing = true; updateWalkPlayUI(); };
-    el.ontimeupdate = () => {
-      updateWalkSubsDOM(ep, el.currentTime || 0, el.duration);
-      if (el.duration > 20 && el.currentTime / el.duration >= 0.55) {
-        logStudio("walk", ep.id);
-        if (window.ETS_REFRESH_BANNER) window.ETS_REFRESH_BANNER();
-      }
-    };
-    el.onseeked = () => {
-      updateWalkSubsDOM(ep, el.currentTime || 0, el.duration);
-    };
+  function renderWalkIfVisible(rerender) {
+    if (document.getElementById("walkPlayer")) rerender();
   }
 
-  async function startWalkEpisode(rerender) {
-    const ep = WALK_EPISODES[WS.idx % WALK_EPISODES.length];
-    const domEl = document.getElementById("walkAudioEl");
-    // Переключаем паузу/плей прямо на месте, не перерисовывая и не сбрасывая <audio>!
-    if (domEl && domEl.dataset.epid === ep.id && domEl.src) {
-      attachWalkAudioEvents(domEl, ep, rerender);
-      if (!domEl.paused) {
-        domEl.pause();
-        WS.playing = false;
-      } else {
-        domEl.play().catch(() => {});
-        WS.playing = true;
-      }
-      updateWalkPlayUI();
+  function selectWalk(ep) {
+    WS.id = ep ? ep.id : "";
+    WS.duration = WS.position = 0;
+    WS.cues = ep ? buildWalkCues(ep, 0) : [];
+    WS.playing = false;
+    WS.activeCue = -1;
+    WS.loadError = "";
+  }
+
+  function walkFinished(id) {
+    notifyWalkCompleted(id);
+    const done = walkCompleted();
+    done.add(id);
+    try { localStorage.setItem(WALK_KEY, JSON.stringify([...done])); } catch (_) {}
+  }
+
+  function notifyWalkCompleted(id) {
+    logStudio("walk", id);
+    if (window.ETS_REFRESH_BANNER) window.ETS_REFRESH_BANNER();
+  }
+
+  function playWalk(ep, rerender) {
+    if (!ep) return;
+    selectWalk(ep);
+    if (nativeWalk) {
+      nativeWalk.walkingPlay(ep.id);
+      clearTimeout(nativeStartTimer);
+      nativeStartTimer = setTimeout(() => readNativeWalk(rerender), 450);
+      renderWalkIfVisible(rerender);
       return;
     }
-    WS.loading = true;
-    WS.activeCue = -1;
-    updateWalkPlayUI();
-    try {
-      let blob = null;
-      try {
-        const staticResp = await fetch("audio/walk/" + encodeURIComponent(ep.id) + ".mp3");
-        if (staticResp.ok) {
-          const b = await staticResp.blob();
-          if (b.size > 4000) blob = b;
-        }
-      } catch (e) {}
-
-      if (!blob) {
-        const base = window.ETS_AI ? window.ETS_AI.loadCfg().serverUrl.replace(/\/$/, "") : "http://127.0.0.1:7878";
-        const r = await fetch(base + "/api/walk-episode", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: ep.id, segments: ep.segments }),
-        });
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        blob = await r.blob();
-      }
-      const url = URL.createObjectURL(blob);
-      WS.audioUrl = url;
-      WS.loading = false;
-      WS.playing = true;
-      rerender();
-      const el = document.getElementById("walkAudioEl");
-      if (el) {
-        el.src = url;
-        el.style.display = "block";
-        attachWalkAudioEvents(el, ep, rerender);
-        if ("mediaSession" in navigator) {
-          try {
-            navigator.mediaSession.metadata = new MediaMetadata({
-              title: ep.title,
-              artist: "BERNETICS · TOEFL Walk Coach",
-              album: ep.cat,
-            });
-            navigator.mediaSession.setActionHandler("nexttrack", () => {
-              WS.idx = (WS.idx + 1) % WALK_EPISODES.length; WS.audioUrl = ""; WS.activeCue = -1; WALK_AUDIO = null; startWalkEpisode(rerender);
-            });
-            navigator.mediaSession.setActionHandler("previoustrack", () => {
-              WS.idx = (WS.idx - 1 + WALK_EPISODES.length) % WALK_EPISODES.length; WS.audioUrl = ""; WS.activeCue = -1; WALK_AUDIO = null; startWalkEpisode(rerender);
-            });
-          } catch (e) {}
-        }
-        el.play().catch(() => {});
-      }
-    } catch (e) {
-      WS.loading = false;
-      WS.playing = false;
-      updateWalkPlayUI();
-      const s2 = document.getElementById("walkStatus");
-      if (s2) s2.innerHTML = `<span style="color:#F87171">Для генерации аудио-эпизодов нужен запущенный сервер (Start-TOEFL-Lab.bat). Ошибка: ${esc(e.message)}</span>`;
+    if (WALK_AUDIO) WALK_AUDIO.pause();
+    const audio = new Audio("audio/walk/" + encodeURIComponent(ep.id) + ".mp3");
+    WALK_AUDIO = audio;
+    const refresh = () => {
+      if (audio !== WALK_AUDIO) return;
+      WS.position = audio.currentTime || 0;
+      WS.playing = !audio.paused;
+      paintWalk();
+    };
+    audio.onloadedmetadata = () => {
+      if (audio !== WALK_AUDIO) return;
+      WS.duration = audio.duration;
+      WS.cues = buildWalkCues(ep, WS.duration);
+      refresh();
+      renderWalkIfVisible(rerender);
+    };
+    audio.ontimeupdate = audio.onplay = audio.onpause = audio.onseeked = refresh;
+    audio.onended = () => {
+      if (audio !== WALK_AUDIO) return;
+      let heard = 0;
+      for (let i = 0; i < audio.played.length; i++) heard += audio.played.end(i) - audio.played.start(i);
+      if (heard >= audio.duration - 1) walkFinished(ep.id);
+      const next = nextWalk(ep.id);
+      if (next) playWalk(next, rerender);
+      else { WALK_AUDIO = null; selectWalk(null); renderWalkIfVisible(rerender); }
+    };
+    audio.onerror = () => {
+      if (audio !== WALK_AUDIO) return;
+      WALK_AUDIO = null;
+      WS.loadError = "Аудиофайл недоступен.";
+      renderWalkIfVisible(rerender);
+    };
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: walkTitle(ep), artist: "BERNETICS TOEFL" });
+      navigator.mediaSession.setActionHandler("nexttrack", () => playWalk(nextWalk(WS.id), rerender));
     }
+    audio.play().catch(() => {});
+    renderWalkIfVisible(rerender);
+  }
+
+  function readNativeWalk(rerender) {
+    const completed = walkCompleted();
+    const fresh = [...completed].filter(id => !nativeObserved.has(id));
+    nativeObserved = completed;
+    fresh.forEach(notifyWalkCompleted);
+    const current = JSON.parse(nativeWalk.walkingState());
+    const ep = WALK_EPISODES.find(x => x.id === current.id);
+    if (!ep) {
+      if (fresh.length || WS.playing) {
+        selectWalk(null);
+        renderWalkIfVisible(rerender);
+      }
+      return;
+    }
+    const changed = current.id !== WS.id || current.duration !== WS.duration;
+    WS.id = current.id;
+    WS.position = current.position;
+    WS.playing = current.playing;
+    if (changed) {
+      WS.duration = current.duration;
+      WS.cues = buildWalkCues(ep, WS.duration);
+      WS.activeCue = -1;
+      renderWalkIfVisible(rerender);
+    }
+    paintWalk();
   }
 
   function wireWalk(rerender) {
-    const ep = WALK_EPISODES[WS.idx % WALK_EPISODES.length];
-    const domEl = document.getElementById("walkAudioEl");
-    if (domEl && WS.audioUrl && domEl.src) {
-      attachWalkAudioEvents(domEl, ep, rerender);
+    if (nativeWalk && !walkPoll) {
+      nativeObserved = walkCompleted();
+      walkPoll = setInterval(() => readNativeWalk(rerender), 250);
     }
-    const play = document.getElementById("walkPlayBtn");
-    if (play) play.onclick = () => startWalkEpisode(rerender);
-    const pv = document.getElementById("walkPrev");
-    if (pv) pv.onclick = () => { WS.idx = (WS.idx - 1 + WALK_EPISODES.length) % WALK_EPISODES.length; WS.audioUrl = ""; WS.playing = false; WS.activeCue = -1; WALK_AUDIO = null; rerender(); };
-    const nx = document.getElementById("walkNext");
-    if (nx) nx.onclick = () => { WS.idx = (WS.idx + 1) % WALK_EPISODES.length; WS.audioUrl = ""; WS.playing = false; WS.activeCue = -1; WALK_AUDIO = null; rerender(); };
-    const an = document.getElementById("walkAutoNext");
-    if (an) an.onchange = () => { WS.autoNext = an.checked; };
-    const ss = document.getElementById("walkShowSubs");
-    if (ss) ss.onchange = () => {
-      WS.showSubs = ss.checked;
-      const list = document.getElementById("walkSubList");
-      if (list) list.classList.toggle("hidden", !WS.showSubs);
+    const ep = WALK_EPISODES.find(x => x.id === WS.id) || nextWalk();
+    document.getElementById("walkPlayBtn").onclick = () => {
+      if (nativeWalk && JSON.parse(nativeWalk.walkingState()).id) nativeWalk.walkingControl("toggle", 0);
+      else if (WALK_AUDIO && WS.id) {
+        if (WALK_AUDIO.paused) WALK_AUDIO.play().catch(() => {});
+        else WALK_AUDIO.pause();
+      } else playWalk(ep, rerender);
     };
-    const as = document.getElementById("walkAutoScroll");
-    if (as) as.onchange = () => { WS.autoScroll = as.checked; };
-
-    document.querySelectorAll("[data-cueidx]").forEach((row) => {
-      row.onclick = (e) => {
-        // Не перематываем, если пользователь кликнул по английскому слову или выделил текст для перевода
-        if (e.target && e.target.closest && e.target.closest(".vw")) return;
-        const sel = window.getSelection ? String(window.getSelection().toString() || "").trim() : "";
-        if (sel) return;
-        const ci = Number(row.dataset.cueidx);
-        const cue = WS.cues[ci];
-        if (!cue) return;
-        const el = document.getElementById("walkAudioEl");
-        if (el && el.dataset.epid === ep.id && el.src && el.duration > 1) {
-          el.currentTime = Math.min(el.duration - 0.1, cue.start);
-          if (el.paused) el.play().catch(() => {});
-          updateWalkSubsDOM(ep, el.currentTime, el.duration);
-        } else {
-          WS.pendingSeek = ci;
-          startWalkEpisode(rerender);
-        }
+    document.getElementById("walkNext").onclick = () => {
+      if (nativeWalk && JSON.parse(nativeWalk.walkingState()).id) nativeWalk.walkingControl("next", 0);
+      else playWalk(nextWalk(ep?.id), rerender);
+    };
+    const transcript = document.getElementById("walkTranscript");
+    if (transcript) transcript.ontoggle = () => { WS.transcriptOpen = transcript.open; };
+    document.querySelectorAll("[data-walkseek]").forEach(row => {
+      row.onclick = e => {
+        if (e.target.closest(".vw") || window.getSelection()?.toString()) return;
+        const t = Number(row.dataset.walkseek);
+        if (nativeWalk) nativeWalk.walkingControl("seek", t);
+        else if (WALK_AUDIO) WALK_AUDIO.currentTime = t;
       };
     });
-
-    document.querySelectorAll("[data-walkpick]").forEach((el) => {
-      el.onclick = () => {
-        WS.idx = Number(el.dataset.walkpick);
-        WS.audioUrl = "";
-        WS.playing = false;
-        WS.activeCue = -1;
-        WALK_AUDIO = null;
-        startWalkEpisode(rerender);
-      };
+    document.querySelectorAll("[data-walkreplay]").forEach(button => {
+      button.onclick = () => playWalk(WALK_EPISODES.find(x => x.id === button.dataset.walkreplay), rerender);
     });
   }
 
+
   return {
+    cancelListening: ()=>LS.attempt?.controller?.abort(),
     viewListening,
     wireListening,
-    openListeningMode: (mode) => { const m = mode || "choose"; if (LS.mode !== m) { LS.mode = m; LS.idx = 0; } },
+    openListeningMode: (mode) => { const m = mode || "choose"; if (LS.mode !== m) { LS.attempt?.controller?.abort(); LS.mode = m; LS.idx = 0; LS.attempt = null; } },
     viewReading,
     wireReading,
-    openReadingMode: (mode) => { const m = mode || "daily"; if (RS.mode !== m) { RS.mode = m; RS.idx = 0; RS.ctwChecked = false; } },
+    openReadingMode: (mode) => { const m = mode || "daily"; if (RS.mode !== m) { RS.mode = m; RS.idx = 0; RS.question = 0; RS.submitted = null; RS.picked = {}; } },
     viewGrammar,
     wireGrammar,
     openGrammarRule,
@@ -1572,7 +1296,8 @@ window.ETS_STUDIOS = (function () {
     },
     viewWalk,
     wireWalk,
-    isWalkPlaying: () => !!(WALK_AUDIO && !WALK_AUDIO.paused),
+    walkQueueVersion: 1,
+    isWalkPlaying: () => WS.playing,
     speakNeural,
   };
 })();

@@ -620,6 +620,7 @@ window.ETS_VOCAB = (function () {
     const handleSelection = (e) => {
       if (_popEl && e.target && _popEl.contains(e.target)) return;
       if (_pillEl && e.target && _pillEl.contains(e.target)) return;
+      if (e.target?.closest?.("[data-exam]")) { hidePopover(); return; }
 
       // Если выделение внутри textarea (редактор письма) — показываем только маленькую пилюлю «🌐 Перевести», чтобы не мешать редактированию
       if (e.target && e.target.tagName === "TEXTAREA") {
@@ -656,6 +657,9 @@ window.ETS_VOCAB = (function () {
         // Игнорируем чисто служебные кириллические выделения
         if (/[А-Яа-яЁё]/.test(piece)) return;
         const range = sel.getRangeAt(0);
+        const selected = range.commonAncestorContainer;
+        const element = selected.nodeType === 1 ? selected : selected.parentElement;
+        if (element?.closest("[data-exam]")) return;
         const rect = range.getBoundingClientRect();
         if (!rect || (rect.width === 0 && rect.height === 0)) return;
         const ctx = extractContext(range.commonAncestorContainer, piece);
