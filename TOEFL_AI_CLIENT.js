@@ -239,7 +239,7 @@ Return ONLY valid JSON:
         if (r.ok) {
           const d = await r.json();
           if (d.ai && d.result) return { ai: true, result: d.result };
-          if (d.whisper_only) return { ai: false, whisper_only: true, data: d };
+          if (d.speaking_review) return { ai: false, review: d };
           if (d.reason) return { ai: false, reason: d.reason };
         }
       } catch (e) {}

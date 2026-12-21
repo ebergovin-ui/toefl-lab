@@ -485,21 +485,21 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261221a"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261221a"></script>
-<script src="TOEFL_CHECK.js?v=20261221a"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261221a"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261221a"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261221a"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261221a"></script>
-<script src="TOEFL_ANCHORS.js?v=20261221a"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261221a"></script>
-<script src="TOEFL_VOCAB.js?v=20261221a"></script>
-<script src="TOEFL_STUDIOS.js?v=20261221a"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261221a"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261221a"></script>
-<script src="TOEFL_MASCOTS.js?v=20261221a"></script>
-<script src="TOEFL_SYNC.js?v=20261221a"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261221b"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261221b"></script>
+<script src="TOEFL_CHECK.js?v=20261221b"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261221b"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261221b"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261221b"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261221b"></script>
+<script src="TOEFL_ANCHORS.js?v=20261221b"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261221b"></script>
+<script src="TOEFL_VOCAB.js?v=20261221b"></script>
+<script src="TOEFL_STUDIOS.js?v=20261221b"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261221b"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261221b"></script>
+<script src="TOEFL_MASCOTS.js?v=20261221b"></script>
+<script src="TOEFL_SYNC.js?v=20261221b"></script>
 <script>
 (function(){
 "use strict";
@@ -2253,35 +2253,61 @@ function renderSpeakingAiCard(res, whisperOnly){
   </div>`;
 }
 
-async function evaluateOneSpeaking(kind, recId, meta, outEl){
-  const blob = REC_BLOBS[recId];
-  const tx = "";
-  if(!blob && !tx){
-    outEl.innerHTML=`<div class="note" style="color:var(--warn)">Сначала нажми «🎙 Записать» и проговори ответ.</div>`;
-    return null;
-  }
-  outEl.innerHTML=`<div class="note" style="color:var(--gold-matte)">Нейросеть слушает и оценивает запись…</div>`;
-  const b64 = blob ? await ETS_AI.blobToBase64(blob) : "";
-  const resp = await ETS_AI.gradeSpeaking(Object.assign({
-    kind,
-    audio_b64: b64,
-    mime_type: blob ? (blob.type||"audio/webm") : "audio/webm",
-    browser_transcript: tx,
-  }, meta));
-  if(resp.ai && resp.result){
-    outEl.innerHTML = renderSpeakingAiCard(resp.result, false);
-    return resp.result.score_5;
-  }
-  if(resp.whisper_only){
-    outEl.innerHTML = renderSpeakingAiCard(resp.data, true);
-    if(kind==="ti" || !resp.data.diff) return null;
-    const pct = resp.data.diff ? resp.data.diff.match_pct : 70;
-    return Math.max(1, Math.min(5, Math.round(pct/20)));
-  }
-  outEl.innerHTML=`<div class="note" style="color:var(--warn)">${esc(resp.reason||"AI недоступен")}</div>`;
-  return null;
+const SPEECH_WARNINGS = {
+  quiet:"Тихая запись", clipping:"Возможна перегрузка микрофона",
+  asr_disagrees:"Два прогона Whisper расслышали фразу по-разному",
+  unclear:"Whisper не уверен в отдельных словах",
+  alternate_only:"Речь распознана только при повторной обработке",
+};
+
+function showSpeakingReview(out, result, confirm){
+  const m = result.metrics || {};
+  const notices = (m.warnings || []).map(w=>SPEECH_WARNINGS[w]).filter(Boolean);
+  const diff = result.diff;
+  const feedback = result.feedback;
+  out.innerHTML = `<div class="res">
+    <div class="row"><b>${result.reviewed?"Сверено вручную":"Автоматическая расшифровка"}</b>
+      <span class="sub">${esc(m.asr_model || "")}${m.wpm!=null ? ` · ≈${m.wpm} слов/мин в произнесённой части` : ""}</span></div>
+    ${notices.length ? `<p class="note">${esc(notices.join(" · "))}</p>` : ""}
+    ${m.alternative ? `<p class="note">Вторая расшифровка: ${esc(m.alternative)}</p>` : ""}
+    ${m.unsure_words?.length ? `<p class="note">Слова для сверки: ${esc(m.unsure_words.join(", "))}</p>` : ""}
+    <label>После прослушивания укажи, что ты действительно произнёс.
+      <textarea data-reviewed-text rows="2" spellcheck="false">${esc(result.transcript || "")}</textarea>
+    </label>
+    <button type="button" class="sm ghost" data-confirm-transcript>Применить сверенную расшифровку</button>
+    ${diff ? `<p>Совпало по словам: <b>${diff.match_pct}%</b>
+      ${diff.missed.length ? ` · нет в расшифровке: ${esc(diff.missed.join(", "))}` : ""}
+      ${diff.extra.length ? ` · лишние в расшифровке: ${esc(diff.extra.join(", "))}` : ""}</p>` : ""}
+    ${feedback ? `<p>${esc(feedback.verdict || "")}</p>
+      ${(feedback.errors || []).map(e=>`<p class="note">${esc(e.said || "")} → ${esc(e.better || "")}. ${esc(e.tip || "")}</p>`).join("")}
+      <p class="note">${esc(feedback.next_step || "")}</p>` : ""}
+    ${result.reason ? `<p class="note">${esc(result.reason)}</p>` : ""}
+  </div>`;
+  out.querySelector("[data-confirm-transcript]").onclick = ()=>{
+    const text = out.querySelector("[data-reviewed-text]").value.trim();
+    if(text) confirm(text);
+  };
 }
 
+async function evaluateOneSpeaking(kind, recId, meta, outEl, reviewed=""){
+  const blob = REC_BLOBS[recId];
+  if(!blob || !outEl) return {completed:false};
+  outEl.innerHTML = '<div class="note">Разбираю запись…</div>';
+  const resp = await ETS_AI.gradeSpeaking({
+    ...meta, kind, audio_b64:await ETS_AI.blobToBase64(blob),
+    mime_type:blob.type || "audio/webm", review_transcript:reviewed,
+  });
+  if(resp.review){
+    showSpeakingReview(outEl,resp.review,text=>evaluateOneSpeaking(kind,recId,meta,outEl,text));
+    return {completed:true};
+  }
+  if(resp.ai && resp.result){
+    outEl.innerHTML = renderSpeakingAiCard(resp.result,false);
+    return {completed:true, score:resp.result.score_5};
+  }
+  outEl.innerHTML = `<div class="note">${esc(resp.reason || "Оценка недоступна. Запись можно прослушать.")}</div>`;
+  return {completed:false};
+}
 let activeSpeaking = null;
 
 function captureSpeaking(stream, seconds, timer, signal){
@@ -2315,10 +2341,68 @@ function captureSpeaking(stream, seconds, timer, signal){
   });
 }
 
+async function speakingMic(){
+  const deviceId = localStorage.getItem("toefl_speaking_microphone");
+  const audio = {channelCount:{ideal:1}, echoCancellation:false, noiseSuppression:false, autoGainControl:false};
+  try{
+    return await navigator.mediaDevices.getUserMedia({audio:deviceId ? {...audio,deviceId:{exact:deviceId}} : audio});
+  }catch(error){
+    if(!deviceId || !["NotFoundError","OverconstrainedError"].includes(error.name)) throw error;
+    localStorage.removeItem("toefl_speaking_microphone");
+    return navigator.mediaDevices.getUserMedia({audio});
+  }
+}
+
+async function checkSpeakingMic(panelButton, panel){
+  const status = panel.querySelector("[data-mic-status]");
+  const playback = panel.querySelector("audio");
+  const select = panel.querySelector("select");
+  let stream, ctx;
+  panelButton.disabled = true;
+  try{
+    stream = await speakingMic();
+    const current = stream.getAudioTracks()[0].getSettings().deviceId || "";
+    const inputs = (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="audioinput" && d.deviceId!=="default" && d.deviceId!=="communications");
+    select.replaceChildren(new Option("Системный микрофон",""), ...inputs.map((d,i)=>new Option(d.label || "Микрофон "+(i+1),d.deviceId)));
+    select.value = inputs.some(d=>d.deviceId===current) && localStorage.getItem("toefl_speaking_microphone") ? current : "";
+    select.hidden = false;
+    status.textContent = "Скажи: I study robotics and build prototypes.";
+    const recorded = await captureSpeaking(stream,5,panel.querySelector("[data-mic-time]"),new AbortController().signal);
+    if(playback.src) URL.revokeObjectURL(playback.src);
+    playback.src = URL.createObjectURL(recorded);
+    playback.hidden = false;
+    status.textContent = "Прослушай запись. Так звучит сигнал с выбранного микрофона.";
+    if(window.AudioContext){
+      ctx = new AudioContext();
+      const audio = await ctx.decodeAudioData(await recorded.arrayBuffer());
+      const waveform = audio.getChannelData(0);
+      let peak = 0, clipped = 0;
+      for(const sample of waveform){
+        const level = Math.abs(sample);
+        peak = Math.max(peak,level);
+        if(level>=.985) clipped++;
+      }
+      if(peak<.025) status.textContent = "Сигнал очень тихий. Прослушай запись и проверь выбранный микрофон.";
+      else if(clipped/waveform.length>=.008) status.textContent = "В записи возможна перегрузка. Прослушай её и проверь уровень входа.";
+    }
+  }catch(error){
+    if(!playback.src) status.textContent = "Запись недоступна. Проверь разрешение на микрофон или выбери системный вход.";
+  }finally{
+    stream?.getTracks().forEach(track=>track.stop());
+    ctx?.close().catch(()=>{});
+    panelButton.disabled = false;
+  }
+}
 function mountSpeakingSet(box, kind, item, prompts, bank, index){
   const repeat = kind === "lnr";
   const options = WD.locked ? "" : `<label>Набор <select data-speaking-set>${bank.map((x,i)=>`<option value="${i}" ${i===WD[index]%bank.length?"selected":""}>№${i+1} · ${esc(x.src)}</option>`).join("")}</select></label>`;
   box.innerHTML = `${options}
+    <details data-mic-panel><summary>Проверить микрофон</summary>
+      <div class="row"><select aria-label="Микрофон"><option value="">Системный микрофон</option></select>
+        <button type="button" class="sm ghost" data-mic-test>Записать 5 секунд</button>
+        <span data-mic-time></span></div>
+      <p class="sub" data-mic-status aria-live="polite"></p><audio controls hidden></audio>
+    </details>
     <p data-exam>${esc(item.scenario || "")}</p>
     <div class="row"><button class="sm" data-speaking-start>Начать запись задания</button>
       <span class="timer ok" data-speaking-timer></span></div>
@@ -2334,20 +2418,24 @@ function mountSpeakingSet(box, kind, item, prompts, bank, index){
   const timer = box.querySelector("[data-speaking-timer]");
   const review = box.querySelector("[data-speaking-review]");
   const results = box.querySelector("[data-speaking-results]");
+  const micPanel = box.querySelector("[data-mic-panel]");
+  const micButton = micPanel.querySelector("[data-mic-test]");
+  micButton.onclick = ()=>checkSpeakingMic(micButton,micPanel);
+  micPanel.querySelector("select").onchange = e=>localStorage.setItem("toefl_speaking_microphone",e.target.value);
   if(select) select.onchange = ()=>{
     WD[index] = Number(select.value);
     if(repeat) lnrRender(); else tiRender();
   };
   start.onclick = async ()=>{
-    if(activeSpeaking){ status.textContent="Сначала закончи текущий блок Speaking."; return; }
+    if(activeSpeaking || micButton.disabled){ status.textContent="Сначала закончи текущий блок Speaking."; return; }
     const controller = new AbortController();
     const {signal} = controller;
     activeSpeaking = controller;
-    start.disabled = true;
+    start.disabled = micButton.disabled = true;
     if(select) select.disabled = true;
     let stream;
     try{
-      stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      stream = await speakingMic();
       if(signal.aborted || !start.isConnected) return;
       const voice = item.speaker?.voice?.match(/^en-[A-Z]{2}/)?.[0];
       for(let i=0;i<prompts.length;i++){
@@ -2367,9 +2455,15 @@ function mountSpeakingSet(box, kind, item, prompts, bank, index){
       }
       status.textContent = "Запись завершена. Можно сверить ответы.";
       review.innerHTML = `<details><summary>Текст заданий и твои записи</summary>${prompts.map((prompt,i)=>`
-        <div class="audio"><p>${i+1}. ${esc(prompt)}</p><audio controls preload="none" data-speaking-audio="${i}"></audio></div>`).join("")}</details>${prompts.map((_,i)=>`<div id="${kind}AiOut${i}"></div>`).join("")}`;
+        <div class="audio"><p>${i+1}. ${esc(prompt)}</p><audio controls preload="none" data-speaking-audio="${i}"></audio>
+          <a class="chip" data-speaking-download="${i}">Скачать запись</a><div id="${kind}AiOut${i}"></div></div>`).join("")}</details>`;
+      review.querySelector("details").open = true;
       review.querySelectorAll("[data-speaking-audio]").forEach(el=>{
-        el.src = URL.createObjectURL(REC_BLOBS[kind+el.dataset.speakingAudio]);
+        const i = el.dataset.speakingAudio;
+        const blob = REC_BLOBS[kind+i];
+        el.src = URL.createObjectURL(blob);
+        const link = review.querySelector(`[data-speaking-download="${i}"]`);
+        if(link){ link.href=el.src; link.download=`toefl-${kind}-${Number(i)+1}.${blob.type.includes("mp4")?"m4a":"webm"}`; }
       });
       review.hidden = results.hidden = false;
       const advance = $("runSkipStage");
@@ -2384,7 +2478,7 @@ function mountSpeakingSet(box, kind, item, prompts, bank, index){
     }finally{
       stream?.getTracks().forEach(track=>track.stop());
       if(activeSpeaking === controller) activeSpeaking = null;
-      start.disabled = false;
+      start.disabled = micButton.disabled = false;
       if(select) select.disabled = false;
     }
   };
@@ -2398,31 +2492,32 @@ function lnrRender(){
     const btn=$("lnrSave");
     const ok=$("lnrOk");
     if(btn) btn.disabled=true;
-    const sc=[];
+    const sc=[]; let completed=0;
     for(let i=0;i<it.lines.length;i++){
       if(REC_BLOBS["lnr"+i]){
         if(ok) ok.textContent=`Оцениваю реплику ${i+1} из ${it.lines.length}…`;
         try{
           const v=await evaluateOneSpeaking("lnr","lnr"+i,{scenario:it.scenario,target_text:it.lines[i]},$("lnrAiOut"+i));
-          sc.push(Number.isFinite(v)?v:null);
+          if(v.completed) completed++;
+          sc.push(Number.isFinite(v.score)?v.score:null);
         }catch(e){
           sc.push(null);
         }
       } else {
-        sc.push(0);
+        sc.push(null);
       }
     }
-    if(sc.some(x=>x===null)){
+    if(!completed){
       if(btn) btn.disabled=false;
       if(ok) ok.textContent="Не удалось получить оценку всего набора. Записи доступны для разбора.";
       return;
     }
-    const total=sc.reduce((a,b)=>a+b,0);
-    const band=ETS_CHECK.lnrBand(total);
+    const total=sc.every(Number.isFinite)?sc.reduce((a,b)=>a+b,0):null;
+    const band=total==null?null:ETS_CHECK.lnrBand(total);
     S.lnr.push({id:it.id,scores:sc,total:total,band:band,auto:true,ts:Date.now()});
     const rec=dayRec(); rec.lnr=true; rec.lnrScores=sc; save(); refreshGuidedBannerInPlace();
     WD.lastScore=total;
-    if(ok) ok.textContent=`✓ Сохранено: ${total} / 35 · Band ${band.toFixed(1)} — прочитай оценки выше и нажми «Дальше»`;
+    if(ok) ok.textContent=total==null?"✓ Разбор сохранён. Общий балл по расшифровке не выставляется.":`✓ Тренировочная оценка: ${total} / 35`;
     // Всегда показываем заметную зелёную кнопку перехода (и в полном пробнике, и в обычной вкладке Speaking!)
     let nb=$("lnrManualNext");
     if(!nb){
@@ -2452,32 +2547,33 @@ function tiRender(){
     const btn=$("tiSave");
     const ok=$("tiOk");
     if(btn) btn.disabled=true;
-    const sc=[];
+    const sc=[]; let completed=0;
     for(let i=0;i<it.questions.length;i++){
       if(REC_BLOBS["ti"+i]){
         if(ok) ok.textContent=`Оцениваю ответ ${i+1} из ${it.questions.length}…`;
         try{
           const v=await evaluateOneSpeaking("ti","ti"+i,{scenario:it.scenario,question:it.questions[i]},$("tiAiOut"+i));
-          sc.push(Number.isFinite(v)?v:null);
+          if(v.completed) completed++;
+          sc.push(Number.isFinite(v.score)?v.score:null);
         }catch(e){
           sc.push(null);
         }
       } else {
-        sc.push(0);
+        sc.push(null);
       }
     }
-    if(sc.some(x=>x===null)){
+    if(!completed){
       if(btn) btn.disabled=false;
       if(ok) ok.textContent="Не удалось получить оценку всего набора. Записи доступны для разбора.";
       return;
     }
-    const total=sc.reduce((a,b)=>a+b,0);
-    const band=ETS_CHECK.tiBand(total);
+    const total=sc.every(Number.isFinite)?sc.reduce((a,b)=>a+b,0):null;
+    const band=total==null?null:ETS_CHECK.tiBand(total);
     S.ti.push({id:it.id,scores:sc,total:total,band:band,auto:true,ts:Date.now()});
     const rec=dayRec(); rec.ti=true; save(); refreshGuidedBannerInPlace();
     WD.lastScore=total;
-    if(RUN && RUN.phase==="ti"){ RUN.ti=total; RUN._tiDone={total,band}; saveActiveRun(); }
-    if(ok) ok.textContent=`✓ Сохранено: ${total} / 20 · Band ${band.toFixed(1)} — прочитай оценки выше и нажми «Итоги»`;
+    if(RUN && RUN.phase==="ti"){ RUN.ti=total; if(total!=null) RUN._tiDone={total,band}; saveActiveRun(); }
+    if(ok) ok.textContent=total==null?"✓ Разбор сохранён. Общий балл по расшифровке не выставляется.":`✓ Тренировочная оценка: ${total} / 20`;
     let nb=$("tiManualNext");
     if(!nb){
       nb=document.createElement("button");
@@ -2573,12 +2669,12 @@ const THEORY = [
  ["Build a Sentence","10 пунктов, 50 % Writing","Слова даны блоками, порядок твой. Главная ловушка — косвенный вопрос: Do you know if/whether + прямой порядок слов. Ещё: who/which/that в придаточном, will без to, пассив be + ed."],
  ["Write an Email","7 минут, 5 raw-баллов","Три пункта из задания — все три обязательны. Структура: адресат → цель → 3 пункта с конкретикой → просьба с датой → вежливое закрытие. 110–140 слов. Не переписывай."],
  ["Academic Discussion","10 минут, 5 raw-баллов","Тезис → пример → связь с мнением другого → вывод. Нужна НОВАЯ мысль, а не согласие и не пересказ. 100–150 слов."],
- ["Listen and Repeat","7 реплик, 35 raw-баллов Speaking","Услышал → повторил вслух. Точность важнее скорости: 4 из 5 = одно-два пропущенных слова. Держи окончания -s/-ed и не теряй конец фразы."],
+ ["Listen and Repeat","7 реплик, 35 raw-баллов Speaking","Услышал → повторил вслух. Важно сохранить слова и окончания и произнести фразу разборчиво. Держи окончания -s/-ed и не теряй конец фразы."],
  ["Take an Interview","4 ответа по 45 секунд","Без подготовки. Тезис в первые 5 секунд, потом причина, потом конкретный пример. Не молчать: тишина = 0."],
  ["Read in Daily Life","часть Reading","Практика поиска конкретной детали в письмах и объявлениях. Не перечитывай всё."],
  ["Complete the Words","часть Reading","Ритм и формула: восстанови слово по форме и звучанию. Тренируется на автомате после 20–30 пунктов."],
  ["Read an Academic Passage","часть Reading","Вопросы сначала, потом текст. Ищи опору в тексте на «why/imply/purpose»."],
- ["Listen and Choose a Response","самый лёгкий тип Speaking","Обычная бытовая реакция. Слушай, кто говорит и чего хочет."],
+ ["Listen and Choose a Response","часть Listening","Обычная бытовая реакция. Слушай, кто говорит и чего хочет."],
  ["Listen to an Announcement","самый сложный тип Listening","Сигналы: but, actually, in fact, the point is. Отметь главное раньше деталей."],
  ["Listen to a Conversation","часть Listening","Следи за сменой темы и за тем, кто что предлагает."],
  ["Listen to an Academic Talk","часть Listening","Лекция: следи за структурой (пример, гипотеза, вывод)."]
@@ -3493,7 +3589,7 @@ function openAiModal(){
   const st = ETS_AI.getStatus();
   $("aiStatusGrid").innerHTML = `
     <div class="kv"><span>Локальный сервер (toefl_server.py)</span><b>${st.server?"✓ Онлайн":"✗ Не запущен"}</b></div>
-    <div class="kv"><span>Whisper-Small (EN, распознавание речи)</span><b>${st.whisper?"✓ Готов":"— (нужен сервер)"}</b></div>
+    <div class="kv"><span>Whisper EN (локальная расшифровка)</span><b>${st.whisper?esc(st.whisper_model || "✓ Готов"):"— (нужен сервер)"}</b></div>
     <div class="kv"><span>BERNETICS Local LLM (порт 8080)</span><b>${st.local_llm_online?"✓ Онлайн":"— Офлайн"}</b></div>
     <div class="kv"><span>Google Gemini API</span><b>${(cfg.geminiKey||st.gemini_configured)?"✓ Ключ подключён":"✗ Не задан"}</b></div>`;
   m.classList.remove("hidden");
@@ -3664,7 +3760,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261221a";
+const APP_VERSION = "20261221b";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{
