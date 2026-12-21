@@ -363,7 +363,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v4.2</div>
+        <div class="brand-sub">v4.3</div>
       </div>
     </div>
     <nav class="tabs" id="tabs"></nav>
@@ -485,21 +485,22 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261221g"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261221g"></script>
-<script src="TOEFL_CHECK.js?v=20261221g"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261221g"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261221g"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261221g"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261221g"></script>
-<script src="TOEFL_ANCHORS.js?v=20261221g"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261221g"></script>
-<script src="TOEFL_VOCAB.js?v=20261221g"></script>
-<script src="TOEFL_STUDIOS.js?v=20261221g"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261221g"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261221g"></script>
-<script src="TOEFL_MASCOTS.js?v=20261221g"></script>
-<script src="TOEFL_SYNC.js?v=20261221g"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261221h"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261221h"></script>
+<script src="TOEFL_MOCK_22.js?v=20261221h"></script>
+<script src="TOEFL_CHECK.js?v=20261221h"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261221h"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261221h"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261221h"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261221h"></script>
+<script src="TOEFL_ANCHORS.js?v=20261221h"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261221h"></script>
+<script src="TOEFL_VOCAB.js?v=20261221h"></script>
+<script src="TOEFL_STUDIOS.js?v=20261221h"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261221h"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261221h"></script>
+<script src="TOEFL_MASCOTS.js?v=20261221h"></script>
+<script src="TOEFL_SYNC.js?v=20261221h"></script>
 <script>
 (function(){
 "use strict";
@@ -547,9 +548,10 @@ function fmtDate(iso){ const p=iso.split("-"); return p[2]+"."+p[1]+"."+p[0]; }
 
 /* ---------------- банк заданий ---------------- */
 const ALL_BAS = [];
-D.tests.forEach(t=>{ if(t.bas && t.bas.length) t.bas.forEach(b=>ALL_BAS.push(b)); });
+D.tests.forEach(t=>{ if(!t.privateMock && t.bas?.length) ALL_BAS.push(...t.bas); });
 const EMAILS = [], DISCS = [], LNRS = [], TIS = [];
 D.tests.forEach(t=>{
+  if(t.privateMock) return;
   const E = Array.isArray(t.email)?t.email:(t.email?[t.email]:[]);
   E.forEach((e,i)=>EMAILS.push(Object.assign({id:t.id+"-e"+i, src:t.label, official:t.official}, e)));
   const Q = Array.isArray(t.discussion)?t.discussion:(t.discussion?[t.discussion]:[]);
@@ -591,13 +593,18 @@ function tagStats(){
   S.bas.forEach(r=>{ (r.tags||[]).forEach(t=>{ if(!m[t]) m[t]={n:0,err:0}; m[t].n++; if(!r.ok) m[t].err++; }); });
   return m;
 }
+function neutralStudyItem(item){
+  const prompt = [item.ctx,item.answer,item.subject,item.situation,item.question,item.scenario,
+    ...(item.lines||[]), ...(item.questions||[]), ...(item.comments||[])].join(" ");
+  return !/\b(?:robot\w*|3\s*[-–]?\s*d\b|three[- ]d\b|computer vision|fishing reels?|pneumatic muscles?|ICYS|BERETS|raspberry pi)\b/i.test(prompt);
+}
 function adaptiveSet(n){
   const st = tagStats();
   // жёсткий анти-повтор: пункты, решённые в последние 65 попыток, выпадают из подборки
   const recentIds = {}, seenIds = {};
   S.bas.slice(-65).forEach(r=>{ recentIds[r.id]=(recentIds[r.id]||0)+1; });
   S.bas.forEach(r=>{ seenIds[r.id]=(seenIds[r.id]||0)+1; });
-  const scored = ALL_BAS.map(b=>{
+  const scored = ALL_BAS.filter(b=>neutralStudyItem(b) && !seenIds[b.id]).map(b=>{
     let s = 0;
     (b.tags||[]).forEach(t=>{ const x = st[t]; if(x) s += (x.err/x.n); });
     const rec = recentIds[b.id]||0, seen = seenIds[b.id]||0;
@@ -902,11 +909,12 @@ function isWritingDone(tab, item){
 function pickFreshWritingIdx(tab, cat, avoidIdx){
   const list = tab==="email" ? EMAILS : DISCS;
   const curCat = cat || "ALL";
-  const pool = list.map((x,i)=>({x,i})).filter(o=>curCat==="ALL"||(o.x.cat||(o.x.official?"Официальные ETS":"Базовые"))===curCat);
-  if(!pool.length) return 0;
+  const pool = list.map((x,i)=>({x,i})).filter(o=>neutralStudyItem(o.x) && (curCat==="ALL"||(o.x.cat||(o.x.official?"Официальные ETS":"Базовые"))===curCat));
+  if(!pool.length) return -1;
   let fresh = pool.filter(o=>!isWritingDone(tab, o.x));
   if(typeof avoidIdx==="number" && fresh.length>1) fresh = fresh.filter(o=>o.i!==avoidIdx);
-  let src = fresh.length ? fresh : pool;
+  if(!fresh.length) return -1;
+  let src = fresh;
   if(typeof avoidIdx==="number" && src.length>1) src = src.filter(o=>o.i!==avoidIdx);
   return src[Math.floor(Math.random()*src.length)].i;
 }
@@ -952,6 +960,7 @@ function launchPlanStep(step){
   if(step.tab==="email" || step.tab==="disc"){
     WD.cat = "ALL";
     const idx = step.fresh ? pickFreshWritingIdx(step.tab, "ALL") : writingDraft(step.tab).idx;
+    if(idx<0){ showPracticeExhausted(); return; }
     selectWritingTask(step.tab, idx);
     window.scrollTo(0,0);
     return;
@@ -973,11 +982,11 @@ function launchPlanStep(step){
     TAB = "phrases"; render(); window.scrollTo(0,0); return;
   }
   if(step.tab==="reading"){
-    if(window.ETS_STUDIOS && ETS_STUDIOS.openReadingMode) ETS_STUDIOS.openReadingMode(step.submode || "daily");
+    if(ETS_STUDIOS.openReadingMode(step.submode || "daily",true)===false){ showPracticeExhausted(); return; }
     TAB = "reading"; render(); window.scrollTo(0,0); return;
   }
   if(step.tab==="listening"){
-    if(window.ETS_STUDIOS && ETS_STUDIOS.openListeningMode) ETS_STUDIOS.openListeningMode(step.submode || "choose");
+    if(ETS_STUDIOS.openListeningMode(step.submode || "choose",true)===false){ showPracticeExhausted(); return; }
     TAB = "listening"; render(); window.scrollTo(0,0); return;
   }
   if(step.tab==="metro"){
@@ -995,12 +1004,15 @@ function launchPlanStep(step){
       const attempts = interview ? S.ti : S.lnr;
       const seen = new Set(attempts.map(entry=>entry.id));
       const todayIds = new Set(attempts.filter(entry=>new Date(entry.ts).toDateString()===new Date().toDateString()).map(entry=>entry.id));
-      const options = pool.map((item,index)=>({id:item.id,index}));
-      const next = options.find(item=>!seen.has(item.id)) || options.find(item=>!todayIds.has(item.id)) || options[0];
+      const prompts=item=>interview?item.questions:item.lines;
+      const used=new Set(pool.filter(item=>seen.has(item.id)).flatMap(item=>prompts(item)||[]).map(_wNormKey));
+      const options = pool.map((item,index)=>({item,index})).filter(({item})=>neutralStudyItem(item));
+      const next = options.find(({item})=>!seen.has(item.id) && !todayIds.has(item.id)
+        && (prompts(item)||[]).every(line=>!used.has(_wNormKey(line))));
       if(next){
         if(interview){ WD.idx2=next.index; WD.tiItem=null; }
         else{ WD.idx=next.index; WD.lnrItem=null; }
-      }
+      }else { showPracticeExhausted(); return; }
     }
     TAB = "speaking"; render();
     if(step.submode==="ti"){
@@ -1013,6 +1025,11 @@ function launchPlanStep(step){
   TAB = step.tab || "course";
   render();
   window.scrollTo(0,0);
+}
+
+function showPracticeExhausted(){
+  TAB="today"; GUIDED_ACTIVE=false; GUIDED_STEP_KEY=null; render();
+  $("view").insertAdjacentHTML("afterbegin",'<div class="qbox">В этой подборке закончились незнакомые задания. Для нового материала открой <a href="https://toefltestready.org/" target="_blank" rel="noopener">TestReady</a>.</div>');
 }
 
 function launchNextAutopilotStep(){
@@ -1054,7 +1071,7 @@ function guidedBannerHtml(){
       <div class="sub" style="margin-top:3px">${esc(step.type==="external-mock" ? "Сохрани четыре секционных балла, чтобы засчитать пробник." : cur.plan.phase)}</div>
     </div>
     <div class="row">
-      ${step.type==="external-mock" ? "" : `<button class="sm ghost" id="guidedDoneNext" data-csk="${esc(step.k)}">${idx+1===steps.length?"✓ Засчитать и закрыть день":"✓ Засчитать → Следующее"}</button>`}
+      ${step.type==="external-mock" || step.goal?.k==="mock_full" ? "" : `<button class="sm ghost" id="guidedDoneNext" data-csk="${esc(step.k)}">${idx+1===steps.length?"✓ Засчитать и закрыть день":"✓ Засчитать → Следующее"}</button>`}
       <button class="sm ghost" id="guidedBackToday">← В «Сегодня»</button>
     </div>
   </div></div>`;
@@ -1213,7 +1230,7 @@ function viewToday(){
       <p style="margin:0 0 14px;color:var(--ink)">${esc(step.d)}</p>
       <div class="row">
         <button id="startGuidedStep">▶︎ Продолжить: ${esc(stepShortTitle(step).slice(0,44))} →</button>
-        ${step.type==="external-mock" ? "" : `<button class="sm ghost" id="finishTodayStep" data-step="${esc(step.k)}">Отметить вручную ✓</button>`}
+        ${step.type==="external-mock" || step.goal?.k==="mock_full" ? "" : `<button class="sm ghost" id="finishTodayStep" data-step="${esc(step.k)}">Отметить вручную ✓</button>`}
       </div>
     </div>
 
@@ -1511,6 +1528,8 @@ function basCheck(skip){
   save();
   if(RUN?.phase==="bas"){
     BAS.results.push({ok,sec:secs});
+    RUN.basProgress=BAS.results.slice();
+    saveActiveRun();
     BAS.idx++; BAS.slots=[]; BAS.used=[]; BAS.t0=0;
     basRender();
     return;
@@ -2436,6 +2455,16 @@ function mountSpeakingSet(box, kind, item, prompts, bank, index){
   const results = box.querySelector("[data-speaking-results]");
   const micPanel = box.querySelector("[data-mic-panel]");
   const micButton = micPanel.querySelector("[data-mic-test]");
+  const isPrivate = WD.locked && RUN?.tid===window.ETS_SURPRISE_MOCK?.id;
+  if(isPrivate && RUN.speakingOpened?.[kind]){
+    start.disabled=true;
+    status.textContent="Этот блок уже звучал. Если запись прервалась, можно продолжить к следующему этапу.";
+    const skip = document.createElement("button");
+    skip.className = "sm ghost";
+    skip.textContent = "Продолжить без балла за этот блок";
+    status.after(skip);
+    skip.onclick=()=>{ WD.lastScore=null; WD.onSave?.(); };
+  }
   micButton.onclick = ()=>checkSpeakingMic(micButton,micPanel);
   micPanel.querySelector("select").onchange = e=>localStorage.setItem("toefl_speaking_microphone",e.target.value);
   if(select) select.onchange = ()=>{
@@ -2491,6 +2520,7 @@ function mountSpeakingSet(box, kind, item, prompts, bank, index){
     try{
       stream = await speakingMic();
       if(signal.aborted || !start.isConnected) return;
+      if(isPrivate){ (RUN.speakingOpened ||= {})[kind]=true; saveActiveRun(); }
       const voice = item.speaker?.voice?.match(/^en-[A-Z]{2}/)?.[0];
       for(let i=0;i<prompts.length;i++){
         status.textContent = `Listen · ${i+1}/${prompts.length}`;
@@ -2511,11 +2541,13 @@ function mountSpeakingSet(box, kind, item, prompts, bank, index){
       status.textContent = "Запись завершена. Можно сверить ответы.";
       showRecordings();
     }catch(error){
-      if(!signal.aborted) status.textContent = stream ? "Не удалось воспроизвести или записать звук. Проверь аудио и запусти набор снова." : "Разреши доступ к микрофону и запусти набор снова.";
+      if(!signal.aborted && isPrivate && RUN.speakingOpened?.[kind]) render();
+      else if(!signal.aborted) status.textContent = stream ? "Не удалось воспроизвести или записать звук. Проверь аудио и запусти набор снова." : "Разреши доступ к микрофону и запусти набор снова.";
     }finally{
       stream?.getTracks().forEach(track=>track.stop());
       if(activeSpeaking === controller) activeSpeaking = null;
-      start.disabled = micButton.disabled = false;
+      micButton.disabled = false;
+      start.disabled = isPrivate && !!RUN?.speakingOpened?.[kind];
       if(select) select.disabled = false;
     }
   };
@@ -2756,6 +2788,136 @@ function viewTheory(){
 /* ---------- вкладка «Тесты» (полный прогон официального теста) ---------- */
 const RUN_KEY = "toefl_active_run_v1";
 let RUN = null;
+let objectiveTimer = null;
+let objectiveAudio = null;
+const MOCK_DATE = "2026-12-22";
+
+function mockDayRecord(){
+  return S.days[MOCK_DATE] || {};
+}
+
+function objectiveResult(groups, answers){
+  const byType = {};
+  const mistakes = [];
+  groups.forEach((group,i)=>group.questions.forEach((question,j)=>{
+    const input = answers[i]?.[j];
+    const typed = typeof question.answer==="string";
+    const ok = typed ? String(input??"").trim().toLowerCase()===question.answer.toLowerCase() : input===question.answer;
+    const tally = (byType[group.kind] ||= {correct:0,max:0});
+    tally.max++;
+    if(ok) tally.correct++;
+    else mistakes.push({prompt:question.prompt, given:typed?input:question.options[input], answer:typed?question.answer:question.options[question.answer]});
+  }));
+  const totals = Object.values(byType).reduce((a,b)=>({correct:a.correct+b.correct,max:a.max+b.max}),{correct:0,max:0});
+  return {...totals,byType,mistakes};
+}
+
+function objectiveSeconds(){
+  const o=RUN.objective;
+  return Math.max(0, Math.ceil((o.deadline-Date.now())/1000));
+}
+
+function renderObjective(t){
+  const listen = RUN.phase==="l";
+  const o = RUN.objective;
+  const groups = listen ? t.listening : t.reading;
+  const group = groups[o.index];
+  const unlocked = !listen || o.played.includes(o.index);
+  const pos = o.index + 1;
+  return `<section class="card" data-exam>
+    <div class="row" style="justify-content:space-between">
+      <h2>${listen?"Listening":"Reading"} · ${pos}/${groups.length}</h2>
+      <span class="timer ok" id="mockClock"></span>
+    </div>
+    <p class="sub">${esc(group.kind)}</p>
+    ${listen ? `<button id="mockPlay" ${unlocked?"disabled":""}>▶ Прослушать один раз</button>
+      <p id="mockAudioStatus" class="note" aria-live="polite">${unlocked?"Запись прослушана.":"Вопросы появятся после аудио."}</p>`
+      : `<p class="qbox" style="white-space:pre-line">${esc(group.passage)}</p>`}
+    ${unlocked ? group.questions.map((q,i)=>{
+      const answer = o.answers[o.index]?.[i];
+      const heading = esc(q.prompt);
+      if(typeof q.answer==="string"){
+        return `<label class="qbox" style="display:block">${i+1}. ${heading}
+          <input data-mock-input="${i}" value="${esc(answer??"")}" autocomplete="off" spellcheck="false"></label>`;
+      }
+      return `<fieldset class="qbox"><legend>${heading}</legend>
+        ${q.options.map((option,j)=>`<label style="display:block;margin:4px 0"><input type="radio" name="mock-${i}" data-mock-option="${i}" value="${j}" ${answer===j?"checked":""}> ${esc(option)}</label>`).join("")}</fieldset>`;
+    }).join("") : ""}
+    <div class="row">
+      ${!listen && o.index>0 ? `<button class="sm ghost" id="mockPrev">Назад</button>` : ""}
+      <button class="sm" id="mockNext" ${unlocked?"":"disabled"}>${pos===groups.length?"Сдать секцию":"Следующий блок"}</button>
+    </div>
+  </section>`;
+}
+
+function wireObjective(t){
+  const listen=RUN.phase==="l";
+  const o=RUN.objective;
+  const groups=listen?t.listening:t.reading;
+  const clock=$("mockClock");
+  const finish=()=>{
+    const section=RUN.phase;
+    const result=objectiveResult(groups,o.answers);
+    RUN[section]=result;
+    S.studioLog.push({kind:"mock_section",id:t.id+"-"+section,section,ts:Date.now(),
+      correct:result.correct,max:result.max,byType:result.byType});
+    save();
+    nextPhase(listen?"bas":"l");
+  };
+  const tick=()=>{
+    if(!clock.isConnected) return;
+    const left=objectiveSeconds();
+    clock.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+    if(!left) finish();
+    else objectiveTimer=setTimeout(tick,250);
+  };
+  const store=(i,value)=>{
+    (o.answers[o.index] ||= {})[i]=value;
+    saveActiveRun();
+  };
+  document.querySelectorAll("[data-mock-input]").forEach(el=>el.oninput=()=>store(el.dataset.mockInput,el.value));
+  document.querySelectorAll("[data-mock-option]").forEach(el=>el.onchange=()=>store(el.dataset.mockOption,Number(el.value)));
+  if($("mockPrev")) $("mockPrev").onclick=()=>{o.index--; saveActiveRun(); render(); window.scrollTo(0,0);};
+  $("mockNext").onclick=()=>{
+    if(o.index===groups.length-1) finish();
+    else {o.index++; saveActiveRun(); render(); window.scrollTo(0,0);}
+  };
+  const play=$("mockPlay");
+  if(play) play.onclick=async()=>{
+    if(play.disabled) return;
+    play.disabled=true;
+    const status=$("mockAudioStatus");
+    const controller=new AbortController();
+    objectiveAudio=controller;
+    const {signal}=controller;
+    const index=o.index;
+    const scripts=groups[index].script;
+    let completed=0;
+    o.played.push(index);
+    saveActiveRun();
+    try{
+      status.textContent="Идёт воспроизведение…";
+      for(const [i,line] of scripts.entries()){
+        if(signal.aborted) return;
+        try{ await playExamPrompt(line,{path:`audio/mock-22/l${index}-${i}.mp3`,signal}); }
+        catch(error){ if(signal.aborted) throw error; await playExamPrompt(line,{lang:i%2?"en-GB":"en-US",signal}); }
+        completed++;
+      }
+      saveActiveRun();
+      render();
+    }catch(error){
+      if(signal.aborted) return;
+      if(completed){ saveActiveRun(); render(); }
+      else {
+        o.played.pop();
+        saveActiveRun();
+        status.textContent="Аудио не запустилось. Проверь звук и попробуй снова.";
+        play.disabled=false;
+      }
+    }finally{ if(objectiveAudio===controller) objectiveAudio=null; }
+  };
+  tick();
+}
 function saveActiveRun(){
   try{
     if(RUN && RUN.phase && RUN.phase !== "done") localStorage.setItem(RUN_KEY, JSON.stringify(RUN));
@@ -2786,7 +2948,7 @@ function resumeMockAtTI(tid){
 function viewTestList(){
   const savedRun = loadActiveRun();
   const savedT = savedRun ? D.tests.find(x=>x.id===savedRun.tid) : null;
-  const phaseNames = {bas:"1/5 Build a Sentence", email:"2/5 Write an Email", disc:"3/5 Academic Discussion", lnr:"4/5 Listen and Repeat", ti:"5/5 Take an Interview"};
+  const phaseNames = {r:"Reading",l:"Listening",bas:"Build a Sentence", email:"Write an Email", disc:"Academic Discussion", lnr:"Listen and Repeat", ti:"Take an Interview"};
   const resumeBanner = (savedRun && savedT)
     ? `<div class="qbox-gold" style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
         <div><b style="color:var(--gold)">⏸ Есть незавершённый пробник: ${esc(savedT.label)}</b><div class="sub">Остановился на этапе: ${esc(phaseNames[savedRun.phase]||savedRun.phase)}</div></div>
@@ -2794,6 +2956,16 @@ function viewTestList(){
       </div>`
     : "";
   const off = D.tests.filter(t=>t.official);
+  const form = window.ETS_SURPRISE_MOCK;
+  const record = mockDayRecord();
+  const fresh = form ? `<div class="qbox-gold">
+    <h3>${esc(form.label)}</h3><p>Reading → Listening → Writing → Speaking. Задания открываются только по ходу попытки.</p>
+    ${savedT?.id===form.id ? "<p>Продолжить можно из сохранённой попытки.</p>"
+      : record.completed ? '<button class="sm" id="mockSavedResults">Открыть сохранённые итоги</button>'
+      : record.started ? '<p>Этот вариант уже открывался. Для новой попытки возьми свежий полный вариант.</p><a href="https://toefltestready.org/" target="_blank" rel="noopener">Открыть TestReady</a>'
+      : today()<MOCK_DATE ? "<p>Откроется 22 декабря.</p>"
+      : `<button class="sm" data-run="${form.id}">Начать новый пробник</button>`}
+    </div>` : "";
   const rows = off.map(t=>{
     const mail=t.email, disc=t.discussion, lnr=t.lnr, ti=t.ti;
     const mailDone = isWritingDone("email", Object.assign({id:t.id+"-email"}, mail));
@@ -2810,7 +2982,8 @@ function viewTestList(){
     </div></div>`;
   }).join("");
   return `<div class="card">
-    <h2>Пробники Writing + Speaking · TOEFL iBT</h2>
+    <h2>Пробники TOEFL iBT</h2>
+    ${fresh}
     ${resumeBanner}
     <div class="note" style="margin-bottom:12px">
       Вверху — <b>свежий боевой пробник 19.12</b> со всеми новыми темами (без Poetry Magazine!).
@@ -2826,18 +2999,19 @@ function viewTestList(){
 function viewTests(){
   if(!RUN) return viewTestList();
   const t = D.tests.find(x=>x.id===RUN.tid);
+  if(RUN.phase==="r" || RUN.phase==="l") return renderObjective(t);
   const steps = [["bas","Build a Sentence"],["email","Write an Email"],["disc","Academic Discussion"],
                  ["lnr","Listen and Repeat"],["ti","Take an Interview"]];
   const si = steps.findIndex(s=>s[0]===RUN.phase);
   const head = `<div class="card">
     <div class="row" style="justify-content:space-between">
       <div><h2 style="margin:0">${esc(t.label)}</h2>
-        <div class="sub">Официальный тест ETS · Writing + Speaking · один пункт за раз, как в тесте</div></div>
+        <div class="sub">${t.privateMock?"Авторский пробник · Writing и Speaking":"Writing + Speaking · один пункт за раз"}</div></div>
       <div class="row">${steps.map((s,i)=>`<span class="chip ${i===si?"on":""}">${i+1}. ${s[1]}</span>`).join("")}</div>
     </div>
-    <div class="note" style="margin-top:10px">Reading и Listening этого теста — в PDF ETS:
+    ${t.privateMock?"":`<div class="note" style="margin-top:10px">Reading и Listening этого теста — в PDF ETS:
       <a href="${esc(t.url)}" target="_blank">открыть на ets.org</a>${t.pdf?` · <a href="${esc(t.pdf)}" target="_blank">локальная копия</a>`:""}.
-      Тайминги роутера и запись голоса в PDF не работают — поэтому Writing и Speaking идут здесь.</div>
+      Тайминги роутера и запись голоса в PDF не работают — поэтому Writing и Speaking идут здесь.</div>`}
   </div>`;
   if(RUN.phase==="bas"){
     BAS.onDone=(res)=>{
@@ -2849,7 +3023,7 @@ function viewTests(){
   }
   if(RUN.phase==="email"||RUN.phase==="disc"){
     const raw = RUN.phase==="email" ? t.email : t.discussion;
-    const baseItem = Object.assign({id:t.id+"-"+RUN.phase, src:t.label, official:true}, raw);
+    const baseItem = Object.assign({id:t.id+"-"+RUN.phase, src:t.label, official:!!t.official}, raw);
     // Если эта тема уже писалась раньше (напр. Poetry Magazine) — автоматически берём свежую из банка!
     const swapKey = RUN.phase + "Swap";
     let it = baseItem;
@@ -2857,7 +3031,7 @@ function viewTests(){
     if(RUN[swapKey]){
       it = RUN[swapKey];
       swapped = true;
-    } else if(RUN._initedPhase !== RUN.phase && isWritingDone(RUN.phase, baseItem)){
+    } else if(!t.privateMock && RUN._initedPhase !== RUN.phase && isWritingDone(RUN.phase, baseItem)){
       const list = RUN.phase==="email" ? EMAILS : DISCS;
       const freshIdx = pickFreshWritingIdx(RUN.phase, "ALL");
       if(list[freshIdx]){
@@ -2869,7 +3043,9 @@ function viewTests(){
     // Инициализируем текст и таймер ТОЛЬКО при первом входе в эту фазу (чтобы фоновые render() не стирали ответ и разбор!)
     if(RUN._initedPhase !== RUN.phase){
       RUN._initedPhase = RUN.phase;
-      WD.tab=RUN.phase; WD.item=it; WD.locked=true; WD.text=""; WD.t0=Date.now();
+      WD.tab=RUN.phase; WD.item=it; WD.locked=true;
+      WD.text=t.privateMock?RUN.writingDraft||"":"";
+      WD.t0=t.privateMock?RUN.t0:Date.now();
       WD.onSave=()=>{ if(RUN.phase==="email"){ RUN.emailRaw=WD.lastScore; nextPhase("disc"); }
                       else { RUN.discRaw=WD.lastScore; nextPhase("lnr"); } };
     }
@@ -2903,9 +3079,16 @@ function viewRunSummary(t){
   const row=(a,b)=>`<div class="kv"><span>${a}</span><span><b>${b}</b></span></div>`;
   const score = ETS_CHECK.formatPracticeBand;
   const total = (scores,max)=>score(scores.every(Number.isInteger)?scores.reduce((sum,score)=>sum+score,0):null,max);
+  const objective = (name,result)=>result ? `<div class="qbox"><h3>${name}</h3>
+    ${row("Тренировочный результат",score(result.correct,result.max))}
+    ${Object.entries(result.byType).map(([kind,x])=>row(esc(kind),score(x.correct,x.max))).join("")}
+    ${result.mistakes.length ? `<details><summary>Разобрать ошибки</summary><ol>${result.mistakes.map(x=>
+      `<li>${esc(x.prompt)}<br>Ответ: ${esc(x.given??"пропущено")} · Ключ: ${esc(x.answer)}</li>`).join("")}</ol></details>`:""}
+    </div>` : "";
   return `<div class="card">
     <h2>Итоги: ${esc(t.label)}</h2>
     <div class="grid g2">
+      ${objective("Reading",RUN.r)}${objective("Listening",RUN.l)}
       <div class="qbox"><div class="t" style="font-weight:700;margin-bottom:6px">Writing</div>
         ${row("Build a Sentence", score(RUN.basOk,10))}
         ${row("Write an Email",score(RUN.emailRaw,5))}
@@ -2921,7 +3104,7 @@ function viewRunSummary(t){
     <div class="note" style="margin-top:12px">Среднее время на отвеченный пункт Build a Sentence: ${RUN.basSec} с.
       Здесь тренировочные оценки из 6. Результаты полного пробника хранятся во вкладке «Замеры».</div>
     <div class="row" style="margin-top:12px">
-      <button class="sm" id="runAgain">Пройти этот тест ещё раз</button>
+      ${t.privateMock?"":`<button class="sm" id="runAgain">Пройти этот тест ещё раз</button>`}
       <button class="sm ghost" id="runBack">К списку тестов</button>
       <button class="sm ghost" id="runAnal">Открыть аналитику</button>
     </div></div>`;
@@ -2930,13 +3113,46 @@ function viewRunSummary(t){
 function startTest(tid){
   const t=D.tests.find(x=>x.id===tid);
   if(!t) return;
+  if(t.privateMock){
+    TAB="tests";
+    const saved=loadActiveRun();
+    if(saved?.tid===tid){ resumeTest(saved); return; }
+    if(today()<MOCK_DATE || mockDayRecord().started){ RUN=null; render(); return; }
+    S.days[MOCK_DATE]={...mockDayRecord(),started:true};
+    save();
+  }
   RUN={tid:tid, phase:"bas", _initedPhase:"", basOk:0, basSec:0, emailRaw:null, discRaw:null, lnr:null, ti:null, t0:Date.now()};
   saveActiveRun();
   WD.locked=true; WD.item=null; WD.lnrItem=null; WD.tiItem=null; WD.text=""; WD.t0=RUN.t0; WD.onSave=null;
   BAS.set=t.bas.slice(); BAS.idx=0; BAS.slots=[]; BAS.used=[]; BAS.t0=0; BAS.results=[];
-  TAB="tests"; render();
+  TAB="tests";
+  if(t.privateMock) nextPhase("r");
+  else render();
 }
-function nextPhase(p){ RUN.phase=p; RUN._initedPhase=""; RUN.t0=Date.now(); WD.t0=(p==="email"||p==="disc")?0:RUN.t0; saveActiveRun(); render(); window.scrollTo(0,0); }
+function nextPhase(p){
+  RUN.phase=p;
+  delete RUN.writingDraft;
+  RUN._initedPhase="";
+  RUN.t0=Date.now();
+  if(p==="r" || p==="l") RUN.objective={index:0,answers:{},played:[],deadline:RUN.t0+(p==="r"?30:29)*60000};
+  if(p==="done" && RUN.tid===window.ETS_SURPRISE_MOCK?.id){
+    const {r,l,basOk,basSec,emailRaw,discRaw,lnr,ti,tid,phase}=RUN;
+    S.days[MOCK_DATE]={...mockDayRecord(),completed:{r,l,basOk,basSec,emailRaw,discRaw,lnr,ti,tid,phase}};
+    S.studioLog.push({kind:"mock_full",id:tid,ts:Date.now()});
+    save();
+  }
+  WD.t0=(p==="email"||p==="disc")?0:RUN.t0;
+  saveActiveRun(); render(); window.scrollTo(0,0);
+}
+function resumeTest(saved){
+  RUN=saved; RUN._initedPhase=""; TAB="tests";
+  if(RUN.phase==="bas"){
+    BAS.set=D.tests.find(t=>t.id===RUN.tid).bas.slice();
+    BAS.results=RUN.basProgress||[];
+    BAS.idx=BAS.results.length; BAS.slots=[]; BAS.used=[]; BAS.t0=RUN.t0;
+  }
+  render(); window.scrollTo(0,0);
+}
 function wireTests(){
   if(!RUN){
     document.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>startTest(b.dataset.run));
@@ -2944,10 +3160,12 @@ function wireTests(){
     const rb=$("runResumeBtn");
     if(rb) rb.onclick=()=>{
       const s=loadActiveRun();
-      if(s){ RUN=s; RUN._initedPhase=""; TAB="tests"; render(); window.scrollTo(0,0); }
+      if(s) resumeTest(s);
     };
     const db=$("runDiscardBtn");
     if(db) db.onclick=()=>{ try{ localStorage.removeItem(RUN_KEY); }catch(e){} render(); };
+    const report=$("mockSavedResults");
+    if(report) report.onclick=()=>{ RUN=mockDayRecord().completed; render(); };
     return;
   }
   const t=D.tests.find(x=>x.id===RUN.tid);
@@ -2958,7 +3176,8 @@ function wireTests(){
     delete RUN._tiDone;
     nextPhase(phase==="lnr" ? "ti" : "done");
   };
-  if(RUN.phase==="bas") basRender();
+  if(RUN.phase==="r" || RUN.phase==="l") wireObjective(t);
+  else if(RUN.phase==="bas") basRender();
   else if(RUN.phase==="email"||RUN.phase==="disc") wireWrite();
   else if(RUN.phase==="lnr") lnrRender();
   else if(RUN.phase==="ti") tiRender();
@@ -2972,6 +3191,8 @@ function wireTests(){
 /* ---------- сборка ---------- */
 function render(){
   activeSpeaking?.abort();
+  clearTimeout(objectiveTimer);
+  objectiveAudio?.abort();
   if(TAB!=="listening") window.ETS_STUDIOS?.cancelListening();
   clearTimeout(WD.timer);
   renderTabs(); topbar();
@@ -3057,6 +3278,7 @@ function writingDraft(tab){
   return {idx:state.idx,draft};
 }
 function selectWritingTask(tab,index){
+  if(index<0){ showPracticeExhausted(); return; }
   writingDraft(tab);
   WD.drafts[tab].idx=index;
   WD.hintOpen=false; WD.hintStep=null; WD.aiOpts=null; WD.aiLoading=false;
@@ -3135,6 +3357,7 @@ function wireWrite(){
   }
   ta.oninput=()=>{
     WD.text=ta.value;
+    if(WD.locked && RUN?.tid===window.ETS_SURPRISE_MOCK?.id){ RUN.writingDraft=WD.text; saveActiveRun(); }
     // В режиме «С таймером» / «Экзамен» таймер сам стартует от первой нажатой буквы!
     if(mode!=="learn" && !WD.t0 && ta.value.trim()){
       WD.t0=Date.now();
@@ -3800,7 +4023,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261221g";
+const APP_VERSION = "20261221h";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{

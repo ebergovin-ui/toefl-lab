@@ -91,6 +91,15 @@ window.ETS_STUDIOS = (function () {
     } catch (e) {}
   }
   const LS = { mode: "choose", idx: 0, attempt: null };
+  function unseenStudioIndex(type, mode){
+    const bank = window.ETS_MEGA?.[type]?.[mode] || [];
+    let log=[];
+    try{ log=JSON.parse(localStorage.getItem("toefl_lab_v1") || "{}").studioLog || []; }catch(e){}
+    const seen = new Set(log.filter(row=>row.kind===(type==="reading"?"read_":"list_")+mode).map(row=>row.id));
+    return bank.findIndex(item=>!seen.has(String(item.id)) &&
+      !/\b(?:robot\w*|3d|three-d|computer vision|fishing reels?|ICYS|BERETS)\b/i.test(
+        [item.title,item.text,item.prompt,item.script,...(item.turns||[]).map(turn=>turn.text)].join(" ")));
+  }
 
   function viewListening() {
     const bank = window.ETS_MEGA?.listening;
@@ -1285,10 +1294,20 @@ window.ETS_STUDIOS = (function () {
     cancelListening: ()=>LS.attempt?.controller?.abort(),
     viewListening,
     wireListening,
-    openListeningMode: (mode) => { const m = mode || "choose"; if (LS.mode !== m) { LS.attempt?.controller?.abort(); LS.mode = m; LS.idx = 0; LS.attempt = null; } },
+    openListeningMode(mode="choose", fresh=false) {
+      const index=fresh?unseenStudioIndex("listening",mode):0;
+      if(index<0) return false;
+      if(fresh || LS.mode!==mode){ LS.attempt?.controller?.abort(); Object.assign(LS,{mode,idx:index,attempt:null}); }
+      return true;
+    },
     viewReading,
     wireReading,
-    openReadingMode: (mode) => { const m = mode || "daily"; if (RS.mode !== m) { RS.mode = m; RS.idx = 0; RS.question = 0; RS.submitted = null; RS.picked = {}; } },
+    openReadingMode(mode="daily", fresh=false) {
+      const index=fresh?unseenStudioIndex("reading",mode):0;
+      if(index<0) return false;
+      if(fresh || RS.mode!==mode) Object.assign(RS,{mode,idx:index,question:0,submitted:null,picked:{},ctwChecked:false});
+      return true;
+    },
     viewGrammar,
     wireGrammar,
     openGrammarRule,
