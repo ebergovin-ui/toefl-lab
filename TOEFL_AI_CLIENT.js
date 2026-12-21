@@ -95,35 +95,17 @@ window.ETS_AI = (function () {
   }
 
   /* ---------- Прямой вызов Gemini из браузера (работает даже из file:// и с телефона!) ---------- */
-  const WRITING_SYS = `You are an official, strict ETS TOEFL iBT (2026 new format, 1.0–6.0 scale with 0.5 increments) certified rater.
-Evaluate the student's writing purely by COMMUNICATIVE MEANING, TASK ACHIEVEMENT, ORGANIZATION, GRAMMAR, and VOCABULARY — NEVER penalize a student for not using formulaic template words like "First/Second/Finally" or "Dear Mr. Brown". Judge whether they genuinely fulfilled every requirement of the prompt with natural, clear, accurate English.
-Write ALL feedback, comments, error reasons, and advice in crisp, honest RUSSIAN. Keep English quotes and model_rewrite in natural English.
-Return ONLY valid JSON:
-{
-  "band": 4.5,
-  "raw_5": 4,
-  "verdict": "Короткий честный вердикт в 1–2 предложения на русском",
-  "axes": {
-    "content": {"score": 4.5, "note": "Как раскрыты пункты задания по смыслу"},
-    "organization": {"score": 4.5, "note": "Логика, абзацы, естественность переходов"},
-    "grammar": {"score": 4.0, "note": "Точность грамматики, косвенные вопросы, артикли, времена"},
-    "vocabulary": {"score": 4.5, "note": "Естественность лексики и тона для данного адресата"}
-  },
-  "bullet_check": [
-    {"requirement": "Кратко суть требования из задания", "status": "done|partial|missing", "note": "Как именно раскрыто или чего не хватило"}
-  ],
-  "errors": [
-    {"original": "ТОЧНАЯ короткая ошибочная фраза/слово из текста", "fix": "исправленный вариант", "reason": "коротко по-русски"}
-  ],
-  "upgrades": [
-    {"after": "точная короткая фраза из текста (2–5 слов), после которой лучше вставить улучшение, или пустая строка", "add": "простая фраза на английском (4–14 слов), которую легко дописать/добавить", "tip": "почему это даст +0.5–1.0 балла (коротко по-русски)"}
-  ],
-  "strengths": ["Сильная сторона 1", "Сильная сторона 2"],
-  "next_step": "Один главный фокус на следующую попытку",
-  "model_rewrite": "Полный переписанный вариант уровня 5.5–6.0 на основе идей самого ученика"
-}`;
+  const WRITING_SYS = `Apply the 2026 TOEFL writing task rubric. Return integer raw_5 (0–5), verdict,
+next_step, and errors (original, fix, reason) as JSON, with Russian feedback.
+5: full and effective, well supported, precise varied language, almost no errors.
+4: generally effective and clear, adequate support and vocabulary, few errors.
+3: partially effective, some unclear or incomplete ideas or noticeable errors.
+2: weakly developed and difficult to follow; 1: minimal attempt;
+0: blank, entirely off-topic, entirely copied, or not in English.
+Email: attend to purpose and register. Discussion: attend to relevance and support of position.
+Do not use word-count caps or require a template.`;
 
-  const SPEAKING_SYS = `You are an official, strict ETS TOEFL iBT (2026 new format, 1.0–6.0 scale with 0.5 increments) Speaking rater.
+  const SPEAKING_SYS = `Give TOEFL iBT 2026 Speaking practice feedback. Use an integer score_5 (0–5) for the single response.
 Listen carefully to the student's audio recording and evaluate accurately:
 - For Listen and Repeat: exact word recall, endings (-s/-ed), pronunciation clarity, rhythm, stress, fluency.
 - For Take an Interview (45s): Delivery (pronunciation, intonation, natural pace, pauses), Language Use (grammar, vocabulary), Topic Development (direct answer in first 5s, reason, concrete example, conclusion).

@@ -123,13 +123,15 @@ window.ETS_SYNC = (function () {
   /* Умное слияние локального и облачного состояния БЕЗ потери офлайн-ответов */
   function mergeArray(a, b, keyFn) {
     const out = [];
-    const seen = new Set();
+    const seen = new Map();
     for (const item of [...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])]) {
       if (!item) continue;
       const k = keyFn(item);
       if (!seen.has(k)) {
-        seen.add(k);
+        seen.set(k,out.length);
         out.push(item);
+      } else if(Number(item.updatedAt || 0)>Number(out[seen.get(k)].updatedAt || 0)){
+        out[seen.get(k)]=item;
       }
     }
     out.sort((x, y) => (x.ts || 0) - (y.ts || 0));
@@ -143,8 +145,8 @@ window.ETS_SYNC = (function () {
       bas: mergeArray(L.bas, R.bas, (x) => `${x.id}|${x.ts}|${x.ok}`),
       email: mergeArray(L.email, R.email, (x) => `${x.id}|${x.ts}|${x.words}`),
       disc: mergeArray(L.disc, R.disc, (x) => `${x.id}|${x.ts}|${x.words}`),
-      lnr: mergeArray(L.lnr, R.lnr, (x) => `${x.id}|${x.ts}|${x.total}`),
-      ti: mergeArray(L.ti, R.ti, (x) => `${x.id}|${x.ts}|${x.total}`),
+      lnr: mergeArray(L.lnr, R.lnr, (x) => `${x.id}|${x.ts}`),
+      ti: mergeArray(L.ti, R.ti, (x) => `${x.id}|${x.ts}`),
       calib: mergeArray(L.calib, R.calib, (x) => `${x.date}|${x.source}|${x.ts}`),
       metro: mergeArray(L.metro, R.metro, (x) => `${x.id}|${x.ts}|${x.ok}`),
       studioLog: mergeArray(L.studioLog, R.studioLog, (x) => `${x.kind}|${x.id}|${new Date(x.ts || 0).toDateString()}`),

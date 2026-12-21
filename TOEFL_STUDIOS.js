@@ -77,17 +77,17 @@ window.ETS_STUDIOS = (function () {
   /* =========================================================================
      1. LISTENING STUDIO
      ========================================================================= */
-  function logStudio(kind, id) {
+  function logStudio(kind, id, score) {
     try {
       const lab = JSON.parse(localStorage.getItem("toefl_lab_v1") || "{}");
       const arr = Array.isArray(lab.studioLog) ? lab.studioLog : [];
       const day = new Date().toDateString();
-      const exists = arr.some((x) => x && x.kind === kind && x.id === String(id) && new Date(x.ts || 0).toDateString() === day);
-      if (!exists) {
-        arr.push({ kind, id: String(id), ts: Date.now() });
-        lab.studioLog = arr.slice(-400);
-        localStorage.setItem("toefl_lab_v1", JSON.stringify(lab));
-      }
+      const index = arr.findIndex(x=>x && x.kind===kind && x.id===String(id) && new Date(x.ts||0).toDateString()===day);
+      const record = {kind,id:String(id),ts:Date.now(),...(score || {})};
+      if(index<0) arr.push(record);
+      else if(score) arr[index] = record;
+      lab.studioLog = arr.slice(-400);
+      localStorage.setItem("toefl_lab_v1", JSON.stringify(lab));
     } catch (e) {}
   }
   const LS = { mode: "choose", idx: 0, attempt: null };
@@ -173,7 +173,10 @@ window.ETS_STUDIOS = (function () {
       run.selected = null;
       if(run.answers.length === (item.questions?.length || 1)){
         run.stage = "done";
-        logStudio("list_"+LS.mode,item.id);
+        const scored = item.questions || [item];
+        logStudio("list_"+LS.mode,item.id,{
+          correct:scored.filter((q,i)=>q.ans===run.answers[i]).length, max:scored.length,
+        });
       }
       rerender();
     };
@@ -230,6 +233,8 @@ window.ETS_STUDIOS = (function () {
           </div>
           <span class="pill p-acc">${RS.mode === "daily" ? "Read in Daily Life" : "Академический пассаж"}</span>
         </div>
+        ${RS.submitted===it.id ? `<p><b>Результат: ${it.questions.filter((q,i)=>q.ans===RS.picked[it.id+"-q"+i]).length} / ${it.questions.length}</b></p>` : ""}
+
         <div class="qbox" ${RS.submitted!==it.id?"data-exam":""} style="white-space:pre-wrap;line-height:1.75;color:var(--ink);font-size:15px">${RS.submitted===it.id ? wrapEn(it.text) : esc(it.text)}</div>
         ${it.questions
           .map((q, qi) => {
@@ -311,7 +316,7 @@ window.ETS_STUDIOS = (function () {
         });
         const R = window.ETS_MEGA && window.ETS_MEGA.reading;
         const ctwIt = R && R.ctw && R.ctw[RS.idx];
-        logStudio("read_ctw", (ctwIt && ctwIt.id) || ("ctw-" + RS.idx));
+        logStudio("read_ctw",ctwIt?.id || ("ctw-" + RS.idx),{correct:ok,max:tot});
         chk.disabled = true;
         document.getElementById("ctwReveal").hidden = false;
         const r = document.getElementById("ctwRes");
@@ -335,7 +340,10 @@ window.ETS_STUDIOS = (function () {
       if(RS.question < item.questions.length-1) RS.question++;
       else{
         RS.submitted = item.id;
-        logStudio("read_"+RS.mode,item.id);
+        logStudio("read_"+RS.mode,item.id,{
+          correct:item.questions.filter((q,i)=>q.ans===RS.picked[item.id+"-q"+i]).length,
+          max:item.questions.length,
+        });
       }
       rerender();
     };
