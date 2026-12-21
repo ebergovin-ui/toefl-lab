@@ -163,6 +163,12 @@ window.ETS_SYNC = (function () {
       pm[pid] = Math.max(Number((L.phraseMastery || {})[pid] || 0), Number((R.phraseMastery || {})[pid] || 0));
     });
     merged.phraseMastery = pm;
+    merged.phraseCards = Object.assign({}, R.phraseCards || {});
+    for (const [id, card] of Object.entries(L.phraseCards || {})) {
+      if ((card?.updatedAt || 0) >= (merged.phraseCards[id]?.updatedAt || 0)){
+        merged.phraseCards[id] = card;
+      }
+    }
     // Синхронизируем личный словарь (по нормализованному en, побеждает более свежее updatedAt)
     const vMap = new Map();
     const putV = (item) => {

@@ -339,10 +339,24 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
 .wd-tip{display:inline;background:rgba(255,208,0,.18);color:#FDE047;border:1px dashed rgba(255,208,0,.7);padding:1px 6px;border-radius:6px;font-size:13px;font-weight:600;margin:0 3px;cursor:help}
 .wd-tip-block{display:block;margin:8px 0;padding:7px 11px;border-radius:9px;background:rgba(255,208,0,.13);border-left:3px solid var(--gold);color:#FDE68A;font-size:13px;line-height:1.45}
 
+.lab-settings{margin-top:auto;color:var(--mut);font-size:.85rem}
+.lab-settings summary,.plan-more summary{cursor:pointer;padding:9px 0}
+.lab-settings .side-metrics{margin-top:0}
+.practice-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;margin:8px 0 18px}
+.practice-links button{text-align:left}
+.phrase-deck{max-width:680px}
+.phrase-controls{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 12px}
+.phrase-controls button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:var(--gold-soft)}
+.phrase-direction{margin-inline-start:auto}
+.phrase-study{background:var(--bg-composer);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,4vw,26px);min-height:164px}
+.phrase-text{margin:12px 0 14px;font:650 clamp(1.12rem,4.5vw,1.6rem)/1.42 system-ui,sans-serif}
+.phrase-translation{margin:12px 0 14px;padding-top:12px;border-top:1px solid var(--line);font-size:clamp(1rem,4vw,1.25rem);color:var(--gold-matte)}
+.phrase-actions{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:12px}
+.phrase-deck button:focus-visible,nav.tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:860px){
   .app-shell{flex-direction:column}
   .sidebar{width:100%;height:auto;position:static;border-right:0;border-bottom:1px solid var(--line);padding:12px}
-  nav.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:10px}
+  nav.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-bottom:0}
   nav.tabs button{border-left:0;border-bottom:2px solid transparent;justify-content:center;text-align:center;min-height:40px;padding:6px 4px;font-size:12px}
   nav.tabs button.on{border-bottom-color:var(--gold);border-left-color:transparent}
   .side-metrics{flex-direction:row;flex-wrap:wrap;padding-top:8px}
@@ -353,6 +367,11 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   select,textarea,input{font-size:16px}
   button,.chunk{min-height:42px}
   .metro-options button{width:100%;text-align:left}
+  .lab-settings{margin-top:3px}
+  .brand-lockup{margin-bottom:8px}
+}
+@media(max-width:380px){
+  nav.tabs button{font-size:11px;padding-inline:1px}
 }
 </style>
 </head>
@@ -363,10 +382,11 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v4.3</div>
+        <div class="brand-sub">v4.4</div>
       </div>
     </div>
-    <nav class="tabs" id="tabs"></nav>
+    <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
+    <details class="lab-settings"><summary>Настройки</summary>
     <div class="side-metrics">
       <div class="metric-pill"><span>До экзамена</span><b><span id="days">—</span> дн.</b></div>
       <div class="metric-pill"><span>Текущий замер</span><b id="ovtop">—</b></div>
@@ -383,30 +403,21 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
         <span style="display:flex;align-items:center;gap:8px"><span class="ai-dot"></span><span id="syncStatusTxt">Облако: проверка…</span></span>
         <span style="font-size:11px;opacity:.7">☁</span>
       </button>
+      <button class="sm ghost" id="resetAll">Сбросить все результаты</button>
     </div>
+    </details>
   </aside>
 
   <main class="main-stage">
     <div class="wrap">
       <header class="top">
         <div>
-          <h1>TOEFL iBT 2026 Studio</h1>
           <div class="sub" id="hd">Home Edition · ориентир 09.01.2027</div>
-        </div>
-        <div class="row">
-          <span class="chip on"><b>Режим</b> 4 ч/день · 6 дн/нед</span>
-          <span class="chip"><b>Профиль</b> R 4.5 · L 4.5 · W 4.0 · S 4.0</span>
         </div>
       </header>
 
       <div id="view"></div>
 
-      <p class="note" style="margin-top:22px">
-        Данные хранятся локально в браузере (<code>localStorage</code>). Официальные задания из 7 PDF ETS + живая нейросетевая озвучка носителей (Microsoft Neural TTS) + реальная AI-оценка Writing и Speaking по рубрикам ETS 2026.
-      </p>
-      <div class="row" style="margin-top:8px">
-        <button class="sm ghost" id="resetAll">Сбросить все мои результаты</button>
-      </div>
     </div>
   </main>
 </div>
@@ -485,22 +496,23 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261221h"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261221h"></script>
-<script src="TOEFL_MOCK_22.js?v=20261221h"></script>
-<script src="TOEFL_CHECK.js?v=20261221h"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261221h"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261221h"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261221h"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261221h"></script>
-<script src="TOEFL_ANCHORS.js?v=20261221h"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261221h"></script>
-<script src="TOEFL_VOCAB.js?v=20261221h"></script>
-<script src="TOEFL_STUDIOS.js?v=20261221h"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261221h"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261221h"></script>
-<script src="TOEFL_MASCOTS.js?v=20261221h"></script>
-<script src="TOEFL_SYNC.js?v=20261221h"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261221i"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261221i"></script>
+<script src="TOEFL_MOCK_22.js?v=20261221i"></script>
+<script src="TOEFL_CHECK.js?v=20261221i"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261221i"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261221i"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261221i"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261221i"></script>
+<script src="TOEFL_ANCHORS.js?v=20261221i"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261221i"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261221i"></script>
+<script src="TOEFL_VOCAB.js?v=20261221i"></script>
+<script src="TOEFL_STUDIOS.js?v=20261221i"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261221i"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261221i"></script>
+<script src="TOEFL_MASCOTS.js?v=20261221i"></script>
+<script src="TOEFL_SYNC.js?v=20261221i"></script>
 <script>
 (function(){
 "use strict";
@@ -510,7 +522,7 @@ const TARGET = {W:4, S:4, R:4, L:4};
 const TEST_DATE = new Date(2027,0,9);
 
 /* ---------------- состояние ---------------- */
-let S = {bas:[], email:[], disc:[], lnr:[], ti:[], calib:[], days:{}, metro:[], phraseMastery:{}, studioLog:[], vocab:[]};
+let S = {bas:[], email:[], disc:[], lnr:[], ti:[], calib:[], days:{}, metro:[], phraseMastery:{}, phraseCards:{}, studioLog:[], vocab:[]};
 try{ const p = JSON.parse(localStorage.getItem(KEY)); if(p) S = Object.assign(S,p); }catch(e){}
 function save(){
   try{
@@ -518,6 +530,10 @@ function save(){
     const pm = Object.assign({}, cur.phraseMastery || {}, S.phraseMastery || {});
     if(cur.phraseMastery){ Object.keys(cur.phraseMastery).forEach(k=>{ pm[k]=cur.phraseMastery[k]; }); }
     S.phraseMastery = pm;
+    S.phraseCards = Object.assign({}, S.phraseCards || {});
+    for(const [id,card] of Object.entries(cur.phraseCards || {})){
+      if((card?.updatedAt || 0) > (S.phraseCards[id]?.updatedAt || 0)) S.phraseCards[id]=card;
+    }
     // Сохраняем studioLog, записанный из TOEFL_STUDIOS.js (Reading / Listening / Walk), чтобы не затереть его
     const seenLog = new Set();
     const mergedLog = [];
@@ -635,22 +651,34 @@ const esc = s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").r
 let TAB = "today";
 
 const TABS = [
-  ["today","Сегодня"],["course","📚 Курс 30 дней"],["walk","🎧 В наушники"],["listening","Listening Studio"],["reading","Reading Studio"],["bas","Build a Sentence"],
-  ["email","Email (194)"],["disc","Discussion (115)"],["speaking","Speaking Studio"],
-  ["grammar","Грамматика · 12 времён"],["phrases","⚡ Фразы (+10 слов)"],["vocab","🔖 Словарь"],["tests","Тесты ETS"],
-  ["metro","Метро"],["calib","Замеры"],["analytics","Аналитика"],["theory","Теория и форумы"]
+  ["today","Сегодня"],["cards","Карточки"],["practice","Практика"],["tests","Пробники"],["analytics","Прогресс"],
 ];
 
 function renderTabs(){
-  const due = (window.ETS_VOCAB && ETS_VOCAB.dueCount) ? ETS_VOCAB.dueCount() : 0;
+  const active = TAB==="calib" ? "analytics" : TABS.some(([id])=>id===TAB) ? TAB : "practice";
   $("tabs").innerHTML = TABS.map(([id,name])=>{
-    const extra = (id==="vocab" && due>0) ? ` <span style="background:var(--gold);color:#141517;border-radius:99px;padding:0 6px;font-size:10.5px;font-weight:800;margin-left:3px">${due}</span>` : "";
-    return `<button data-t="${id}" class="${TAB===id?"on":""}">${name}${extra}</button>`;
+    return `<button data-t="${id}" class="${active===id?"on":""}" ${active===id?'aria-current="page"':""}>${name}</button>`;
   }).join("");
   $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{
     if(window.ETS_VOCAB && ETS_VOCAB.hidePopover) ETS_VOCAB.hidePopover();
     TAB=b.dataset.t; render(); window.scrollTo(0,0);
   });
+}
+
+function viewPracticeHub(){
+  const buttons = items=>items.map(([id,label])=>`<button class="ghost" data-go="${id}">${label}</button>`).join("");
+  return `<section class="card">
+    <h1>Практика</h1>
+    <div class="practice-links">
+      ${buttons([["reading","Reading"],["listening","Listening"],["speaking","Speaking"],["bas","Build a Sentence"],["email","Write an Email"],["disc","Academic Discussion"]])}
+    </div>
+    <div class="practice-links">
+      ${buttons([["walk","В наушники"],["course","Курс и грамматика"],["vocab","Мой словарь"]])}
+    </div>
+    <details class="plan-more"><summary>Дополнительно</summary><div class="practice-links">
+      ${buttons([["metro","Блиц в метро"],["grammar","Справочник по грамматике"],["phrases","Разбор фраз"],["theory","Формат TOEFL"]])}
+    </div></details>
+  </section>`;
 }
 
 function topbar(){
@@ -659,8 +687,7 @@ function topbar(){
   const b = currentBands();
   const ov = overallOf(b);
   $("ovtop").textContent = ov==null ? "—" : String(ov).replace(".0","");
-  const d=new Date();
-  $("hd").textContent = "Home Edition · ориентир 09.01.2027 · дедлайн SFU 31.01.2027 · сегодня "+fmtDate(today())+" ("+["вс","пн","вт","ср","чт","пт","сб"][d.getDay()]+")";
+  $("hd").textContent = "Home Edition · ориентир 9 января · срок SFU 31 января";
 }
 
 /* ---------- фазы подготовки: план 13.12.2026 → 09.01.2027 ---------- */
@@ -1177,20 +1204,16 @@ function viewToday(){
   if(idx < 0){
     return `<section class="card">
       <div class="row" style="justify-content:space-between">
-        <h2>${fmtDate(date)} · День ${plan.day} · ${esc(plan.phase)}</h2>
+        <h2>${fmtDate(date)} · ${esc(plan.phase)}</h2>
         <span class="pill p-ok">100% выполнено ✓ (${doneCount}/${steps.length}${extraDoneIds.length?` + ${extraDoneIds.length} сверх плана`:""} · ~${fmtRem(totalDoneMins)})</span>
       </div>
-      <div class="big" style="color:var(--ok);margin:8px 0">Все шаги на сегодня закрыты!</div>
-      <p class="note">${esc(plan.title)}</p>
-      ${extraBonusHtml}
-      ${queueHtml}
-      ${weakChips}
-      <div class="row" style="margin-top:14px">
-        <button class="sm" data-go="course">📚 Матрица 24 юнитов и план 30 дней</button>
-        <button class="sm ghost" data-go="walk">🎧 В наушники (Walk Mode)</button>
-        <button class="sm ghost" id="randMixEmail">🎲 Новое письмо</button>
-        <button class="sm ghost" id="randMixSpeak">🎲 Случайный Speaking</button>
+      <div class="row" style="margin-top:12px">
+        <button class="sm" data-go="cards">Повторить фразы</button>
+        <button class="sm ghost" data-go="walk">В наушники</button>
       </div>
+      <details class="plan-more"><summary>Выполненные задания</summary>
+        ${queueHtml}${extraBonusHtml}${weakChips}
+      </details>
     </section>`;
   }
 
@@ -1200,32 +1223,18 @@ function viewToday(){
   const extraTheory = step.type === "app" ? dayTheoryCard(dow, step.tab==="reading"||step.tab==="listening"?"focusOther":"focusMain") : "";
 
   const remMins = steps.reduce((a,s,i)=>a+(progs[i].done?0:stepMins(s)), 0);
-  const secCounts = {};
-  steps.forEach((s,i)=>{ const k=s.sec||""; if(!k) return; if(!secCounts[k]) secCounts[k]=[0,0]; secCounts[k][1]++; if(progs[i].done) secCounts[k][0]++; });
-  const secMeta = [["G","Грамматика","#A78BFA"],["W","Writing","#FBBF24"],["S","Speaking","#F472B6"],["R","Reading","#34D399"],["L","Listening","#60A5FA"],["V","Словарь/Блиц","#94A3B8"]];
-  const secStrip = Object.keys(secCounts).length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px">
-    ${secMeta.filter(([k])=>secCounts[k]).map(([k,lbl,col])=>{
-      const [d,t]=secCounts[k];
-      return `<span class="pill" style="font-size:11px;border:1px solid ${d===t?"rgba(34,197,94,.6)":"rgba(255,255,255,.12)"};background:${d===t?"rgba(16,185,129,.18)":"rgba(255,255,255,.03)"};color:${d===t?"#86EFAC":col}"><b>${lbl}</b> ${d}/${t}${d===t?" ✓":""}</span>`;
-    }).join("")}
-    ${totalDoneMins>0 ? `<span class="pill p-ok" style="font-size:11px">✓ Сделано сегодня: ~${fmtRem(totalDoneMins)}${extraDoneIds.length?` (+${extraDoneIds.length} тем)`:""}</span>` : ""}
-    <span class="pill" style="font-size:11px;background:rgba(255,208,0,.12);color:var(--gold);border:1px solid var(--gold-border)">⏱ Осталось: ~${fmtRem(remMins)}</span>
-  </div>` : "";
-
   return `<section class="card">
     <div class="row" style="justify-content:space-between;align-items:center">
       <div>
-        <h2 style="margin:0">${fmtDate(date)} · День ${plan.day} · ${esc(plan.phase)}</h2>
-        <div class="sub">${esc(plan.title)} · <b>${esc(plan.hours)}</b> · выполнено ${doneCount} из ${steps.length}${extraDoneIds.length?` (+${extraDoneIds.length} сверх плана)`:""}</div>
+        <h2 style="margin:0">${fmtDate(date)} · ${esc(plan.phase)}</h2>
+        <div class="sub">Выполнено ${doneCount} из ${steps.length} · осталось около ${fmtRem(remMins)}</div>
       </div>
-      <span class="pill p-acc">Юниты ≥9/10: ${gStat.mastered}/24 · 48ч ✓✓: ${gStat.retained||0}/24</span>
     </div>
     <div class="bar" style="margin:10px 0 4px"><i style="width:${Math.max(5,pct)}%;background:${pct>=100?"#22C55E":"var(--gold)"}"></i></div>
-    ${plan.overrideNote ? `<div class="note" style="margin:8px 0 4px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,208,0,.38);background:rgba(255,208,0,.08);color:#FDE68A"><b>⚡ Обновление на сегодня:</b> ${esc(plan.overrideNote)}</div>` : ""}
-    ${secStrip}
+    ${plan.overrideNote ? `<div class="note" style="margin:8px 0 4px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,208,0,.38);background:rgba(255,208,0,.08);color:#FDE68A">${esc(plan.overrideNote)}</div>` : ""}
 
     <div class="qbox-gold" style="margin-top:12px">
-      <div class="sub" style="color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.06em">Автопилот · Шаг ${idx+1} из ${steps.length} · Прогресс: ${curProg.cur}/${curProg.need}</div>
+      <div class="sub" style="color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.06em">Шаг ${idx+1} из ${steps.length}${curProg.need>1?` · ${curProg.cur}/${curProg.need}`:""}</div>
       <h3 style="margin:5px 0 8px;font-size:18px">${esc(step.t)}</h3>
       <p style="margin:0 0 14px;color:var(--ink)">${esc(step.d)}</p>
       <div class="row">
@@ -1234,27 +1243,13 @@ function viewToday(){
       </div>
     </div>
 
-    ${extraBonusHtml}
-    ${queueHtml}
-    ${extraTheory}
-    ${weakChips}
-
-    <div class="row" style="margin-top:12px">
-      <button class="sm ghost" data-go="course">📅 Весь 30-дневный план и сроки SFU</button>
-      <button class="sm ghost" data-go="grammar">📘 Справочник 12 времён</button>
-      <button class="sm ghost" data-go="phrases">⚡ Фразы Band 6.0</button>
-      <button class="sm ghost" data-go="walk">🎧 В наушники</button>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Быстрая случайная тренировка (как на экзамене)</h2>
-    <div class="row">
-      <button class="sm ghost" id="randMixEmail">🎲 Новый Email (${EMAILS.length})</button>
-      <button class="sm ghost" id="randMixDisc">🎲 Новый Discussion (${DISCS.length})</button>
-      <button class="sm ghost" id="randMixSpeak">🎲 Speaking (${LNRS.length + TIS.length})</button>
-      <button class="sm ghost" data-go="listening">🎧 Listening Studio</button>
-      <button class="sm ghost" data-go="reading">📖 Reading Studio</button>
+    <details class="plan-more"><summary>Все задания на сегодня</summary>
+      ${queueHtml}${extraBonusHtml}${weakChips}
+      ${extraTheory}
+    </details>
+    <div class="row" style="margin-top:8px">
+      <button class="sm ghost" data-go="cards">Повторить фразы</button>
+      <button class="sm ghost" data-go="walk">В наушники</button>
     </div>
   </section>`;
 }
@@ -3190,6 +3185,7 @@ function wireTests(){
 
 /* ---------- сборка ---------- */
 function render(){
+  if(TAB!=="cards") window.ETS_PHRASE_CARDS?.stopAudio();
   activeSpeaking?.abort();
   clearTimeout(objectiveTimer);
   objectiveAudio?.abort();
@@ -3199,13 +3195,19 @@ function render(){
   const v=$("view");
   const gbar = guidedBannerHtml();
   if(TAB==="today") v.innerHTML=viewToday();
+  else if(TAB==="cards"){
+    const cards=S.phraseCards || (S.phraseCards={});
+    v.innerHTML=ETS_PHRASE_CARDS.view(cards);
+    ETS_PHRASE_CARDS.wire(v,cards,(id,card)=>{ S.phraseCards[id]=card; save(); },render);
+  }
+  else if(TAB==="practice") v.innerHTML=viewPracticeHub();
   else if(TAB==="metro"){ v.innerHTML=viewMetro(); wireMetro(); }
   else if(TAB==="tests"){ v.innerHTML=viewTests(); wireTests(); }
   else if(TAB==="bas"){ v.innerHTML=viewBas(); basRender(); }
   else if(TAB==="email"||TAB==="disc"){ WD.tab=TAB; WD.item=null; WD.locked=false; WD.onSave=null; WD.drafts=WD.drafts||{}; const state=writingDraft(TAB); WD.idx=state.idx; WD.text=state.draft.text; WD.t0=state.draft.t0; WD.noHints=!!(WD.drafts[TAB]&&WD.drafts[TAB].noHints); v.innerHTML=viewWrite(TAB); wireWrite(); }
   else if(TAB==="speaking"){ WD.locked=false; WD.onSave=null; WD.lnrItem=null; WD.tiItem=null; v.innerHTML=viewSpeaking(); lnrRender(); tiRender(); }
   else if(TAB==="calib"){ v.innerHTML=viewCalib(); wireCalib(); }
-  else if(TAB==="analytics"){ v.innerHTML=viewAnalytics(); wireAnalytics(); }
+  else if(TAB==="analytics"){ v.innerHTML='<div class="row" style="margin-bottom:12px"><button class="sm" data-go="calib">Добавить внешний замер</button></div>'+viewAnalytics(); wireAnalytics(); }
   else if(TAB==="course"){ v.innerHTML=ETS_COURSE.viewCourse(); ETS_COURSE.wireCourse(t=>{ TAB=t; render(); window.scrollTo(0,0); }, render); }
   else if(TAB==="walk"){ v.innerHTML=ETS_STUDIOS.viewWalk(); ETS_STUDIOS.wireWalk(render); }
   else if(TAB==="listening"){ v.innerHTML=ETS_STUDIOS.viewListening(); ETS_STUDIOS.wireListening(render); }
@@ -3257,7 +3259,7 @@ function render(){
       return;
     }
     try{ localStorage.removeItem(KEY); }catch(e){}
-    S={bas:[],email:[],disc:[],lnr:[],ti:[],calib:[],days:{},metro:[],phraseMastery:{},studioLog:[],vocab:[]};
+    S={bas:[],email:[],disc:[],lnr:[],ti:[],calib:[],days:{},metro:[],phraseMastery:{},phraseCards:{},studioLog:[],vocab:[]};
     rs.dataset.arm="0"; rs.textContent="Сбросить все мои результаты (очистить localStorage)";
     render();
   };
@@ -3988,7 +3990,7 @@ if(window.ETS_SYNC){
   ETS_SYNC.init({
     onStatus: updateSyncBadge,
     onMerged: (mergedLab)=>{
-      S = Object.assign({bas:[],email:[],disc:[],lnr:[],ti:[],calib:[],days:{},metro:[],phraseMastery:{},studioLog:[],vocab:[]}, mergedLab);
+      S = Object.assign({bas:[],email:[],disc:[],lnr:[],ti:[],calib:[],days:{},metro:[],phraseMastery:{},phraseCards:{},studioLog:[],vocab:[]}, mergedLab);
       if(window.ETS_COURSE && ETS_COURSE.reloadState) ETS_COURSE.reloadState();
       if(window.ETS_VOCAB && ETS_VOCAB.invalidateCache) ETS_VOCAB.invalidateCache();
       applyMascotVisual(currentMascotId());
@@ -3999,7 +4001,7 @@ if(window.ETS_SYNC){
       const hasWriteRes = (TAB==="email" || TAB==="disc") && $("wres") && $("wres").innerHTML.trim().length > 0;
       const walkPlaying = TAB==="walk" && window.ETS_STUDIOS && ETS_STUDIOS.isWalkPlaying && ETS_STUDIOS.isWalkPlaying();
       const working = ["speaking","listening","reading","bas"].includes(TAB) || (TAB==="tests" && !!RUN);
-      if(!busyInputs.has(ae) && !hasWriteRes && !walkPlaying && !working){
+      if(TAB!=="cards" && !busyInputs.has(ae) && !hasWriteRes && !walkPlaying && !working){
         render();
       }
     }
@@ -4023,7 +4025,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261221h";
+const APP_VERSION = "20261221i";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{
