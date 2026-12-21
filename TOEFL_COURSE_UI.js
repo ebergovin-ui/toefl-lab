@@ -390,11 +390,18 @@ window.ETS_COURSE = (function () {
       const lab = readLabSafe();
       const onDay = (arr) => (Array.isArray(arr) ? arr : []).filter((x) => x && isoOfTs(x.ts) === day);
       let cur = 0;
-      if (g.k === "email") cur = new Set(onDay(lab.email).map((x) => x.id || x.ts)).size;
+      if (g.k === "external_mock") {
+        const done = (lab.calib || []).some(x => x.date === day && x.source && completeBenchmark(x));
+        return {done, cur:Number(done), need:1};
+      }
+      else if (g.k === "email") cur = new Set(onDay(lab.email).map((x) => x.id || x.ts)).size;
       else if (g.k === "disc") cur = new Set(onDay(lab.disc).map((x) => x.id || x.ts)).size;
       else if (g.k === "bas") cur = onDay(lab.bas).length;
       else if (g.k === "metro") cur = onDay(lab.metro).length;
-      else if (g.k === "lnr") cur = onDay(lab.lnr).length;
+      else if (g.k === "lnr") {
+        const attempts = onDay(lab.lnr);
+        cur = g.distinct ? new Set(attempts.map(x => x.id || x.ts)).size : attempts.length;
+      }
       else if (g.k === "ti") cur = onDay(lab.ti).length;
       else if (g.k === "vocab") {
         cur = (Array.isArray(lab.vocab) ? lab.vocab : []).filter((x) => x && !x.deleted && isoOfTs(x.updatedAt || x.ts) === day).length;
@@ -656,6 +663,85 @@ window.ETS_COURSE = (function () {
     return { steps: all, totalMins, all12: true };
   }
 
+  function completeBenchmark(entry) {
+    return ["R", "L", "W", "S"].every(key => Number.isFinite(entry[key]) && entry[key] >= 1
+      && entry[key] <= 6 && Number.isInteger(entry[key] * 2));
+  }
+
+  function recentTaskRatio(rows, day, scoreKey, max, minItems) {
+    const recent = new Map();
+    for (const row of (rows || []).slice().sort((a, b) => b.ts - a.ts)) {
+      const date = isoOfTs(row.ts);
+      if (!date || date >= day || !Number.isFinite(row[scoreKey])) continue;
+      const id = row.id || row.ts;
+      if (!recent.has(id)) recent.set(id, row[scoreKey] / max);
+      if (recent.size === 3) break;
+    }
+    return recent.size < minItems ? null : [...recent.values()].reduce((sum, score) => sum + score, 0) / recent.size;
+  }
+
+  function examDayPlan(day, base) {
+    if (day < "2026-12-22" || day > "2027-01-08") return null;
+    const lab = readLabSafe();
+    const benchmark = (lab.calib || []).filter(x => x.date < day && completeBenchmark(x))
+      .sort((a, b) => b.date.localeCompare(a.date) || (b.ts || 0) - (a.ts || 0))[0];
+    const weekday = new Date(day + "T12:00:00").getDay();
+    const step = (id, tab, sec, mins, title, d, goal, options = {}) => ({
+      k: day + "-" + id, type: "app", tab, sec, mins, t: mins + " мин · " + title, d, goal, ...options,
+    });
+    const plan = (title, overrideNote, steps) => {
+      const totalMins = steps.reduce((sum, item) => sum + item.mins, 0);
+      return {...base, phase: title, title, overrideNote, isOverride: true, steps, plannedUnits: [],
+        all12: false, totalMins, hours: fmtHoursRu(totalMins)};
+    };
+    if (day === "2026-12-22" || day === "2027-01-04") {
+      const later = day === "2027-01-04";
+      return plan("Полный контрольный пробник", "Один свежий вариант, четыре секции, без подсказок. Итоги упражнений и секционные баллы хранятся отдельно.", [
+        step("mock", "calib", "R/L/W/S", 120, "Внешний пробник TOEFL 2026",
+          later ? "Возьми новый полный вариант ETS TestReady или Magoosh. Проверь, что есть Listen and Repeat и Take an Interview. Перенеси четыре секции из одной попытки в «Замеры»."
+            : "Пройди новый полный пробник ETS TestReady за один подход. Если доступный полный вариант уже решал, возьми свежий вариант Magoosh формата 2026. Перенеси четыре секции из одной попытки в «Замеры».",
+          {k:"external_mock", need:1}, {type:"external-mock", url:later ? "https://toefl.magoosh.com/" : "https://goglobal.ets.org/try-the-toefl-test-for-free"}),
+        step("read-analysis", "calib", "R/L/W/S", 40, "Разбор ошибок пробника",
+          "Запиши, где потерял время, что пропустил в повторах и где не закончил мысль в Discussion. Выбери по одной ошибке для исправления.", null),
+      ]);
+    }
+    if (weekday === 0) return plan("День восстановления", "Основные блоки вернутся завтра.", [
+      step("walk", "walk", "L", 20, "Лёгкое аудирование по желанию", "Прослушай один эпизод. Воспроизведи по памяти одну фразу после паузы.", {k:"walk", need:1}),
+    ]);
+
+    const repeat = recentTaskRatio(lab.lnr, day, "total", 35, 2);
+    const discussion = recentTaskRatio(lab.disc, day, "raw5", 5, 2);
+    // Keep the reported difficulty as the default until there is enough recent practice.
+    // Compare each task against its own practice threshold, not an estimated TOEFL band.
+    const repeatGap = repeat === null ? 0.22 : Math.max(0, .8 - repeat);
+    const discussionGap = discussion === null ? 0.18 : Math.max(0, .8 - discussion);
+    const preferRepeat = benchmark && benchmark.S !== benchmark.W && Math.min(benchmark.S, benchmark.W) < 4
+      ? benchmark.S < benchmark.W
+      : (Math.abs(repeatGap - discussionGap) < .04 ? weekday % 2 !== 0 : repeatGap > discussionGap);
+    const dayOffset = (Date.parse(day) - Date.parse("2026-12-23")) / 86400000;
+    const read = benchmark && benchmark.R !== benchmark.L
+      ? (dayOffset % 3 === 2 ? benchmark.R > benchmark.L : benchmark.R < benchmark.L)
+      : weekday % 2 === 0;
+    const repeatStep = step("lnr", "speaking", "S", preferRepeat ? 65 : 45, "Listen and Repeat",
+      "Разминка: короткие фразы по 2–3 смысловых отрезка. Потом незнакомый набор: одно прослушивание, один ответ, без текста. Сверь запись, затем снова открой шаг для следующего набора.",
+      {k:"lnr", need:preferRepeat ? 3 : 2, distinct:true}, {fresh:true});
+    const discStep = step("disc", "disc", "W", preferRepeat ? 45 : 65, "Academic Discussion",
+      "Сначала позиция, причина и конкретный пример на черновике. Затем новая тема на 10 минут без подсказок. Проверь, что ответ завершён и добавляет мысль к обсуждению.", {k:"disc", at:preferRepeat ? 1 : 2}, {fresh:true});
+    const note = benchmark ? "Учтён внешний замер от " + benchmark.date.split("-").reverse().join(".") + " и журнал предыдущих дней."
+      : "Приоритет по твоим трудностям и сохранённым упражнениям. После внешнего замера учтём секционные баллы.";
+    return plan(preferRepeat ? "Главный фокус · Listen and Repeat" : "Главный фокус · Academic Discussion", note, [
+      preferRepeat ? repeatStep : discStep,
+      preferRepeat ? discStep : repeatStep,
+      step("ti", "speaking", "S", 30, "Take an Interview", "Один новый набор. В каждом ответе дай позицию, причину и конкретный пример.", {k:"ti", need:1}, {submode:"ti", fresh:true}),
+      step("bas", "bas", "W", 15, "Build a Sentence", "Десять заданий, сначала без подсказок. Ошибку перепроверь на другом предложении.", {k:"bas", need:10}),
+      step("email", "email", "W", 15, "Write an Email", "Одно новое письмо на 7 минут. Проверь каждый пункт задания и оставь время на вычитку.", {k:"email", at:1}, {fresh:true}),
+      read
+        ? step("read", "reading", "R", 35, "Reading на время", "Начни с полного академического текста. Следи, чтобы успеть ответить на каждый вопрос.", {k:"read_academic", need:1}, {submode:"academic"})
+        : step("list", "listening", "L", 35, "Listening на время", "Прослушай новый набор один раз. Сверяй транскрипт после ответа.", {k:"list_talks", need:1}, {submode:"talks"}),
+      step("review", "course", "G", 15, "Повтор ошибок", "Воспроизведи по памяти две вчерашние ошибки и примени правило в новых ответах.", null, {type:"retention"}),
+    ]);
+  }
+
   function getDayPlan(isoDate) {
     const C = window.ETS_CURRICULUM;
     if (!C || !C.course_30) return null;
@@ -667,6 +753,9 @@ window.ETS_COURSE = (function () {
         if (d.date <= isoDate) base = d;
       }
     }
+
+    const examPlan = examDayPlan(isoDate, base);
+    if (examPlan) return examPlan;
 
     // Оперативное переопределение дня из daily_overrides.json (меняется мгновенно без правки кода)
     const ovr = LIVE_OVERRIDES && LIVE_OVERRIDES.days && LIVE_OVERRIDES.days[isoDate];

@@ -363,7 +363,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v4.1</div>
+        <div class="brand-sub">v4.2</div>
       </div>
     </div>
     <nav class="tabs" id="tabs"></nav>
@@ -391,7 +391,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
       <header class="top">
         <div>
           <h1>TOEFL iBT 2026 Studio</h1>
-          <div class="sub" id="hd">Home Edition · ориентир 13.01.2027</div>
+          <div class="sub" id="hd">Home Edition · ориентир 09.01.2027</div>
         </div>
         <div class="row">
           <span class="chip on"><b>Режим</b> 4 ч/день · 6 дн/нед</span>
@@ -485,28 +485,28 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261221d"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261221d"></script>
-<script src="TOEFL_CHECK.js?v=20261221d"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261221d"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261221d"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261221d"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261221d"></script>
-<script src="TOEFL_ANCHORS.js?v=20261221d"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261221d"></script>
-<script src="TOEFL_VOCAB.js?v=20261221d"></script>
-<script src="TOEFL_STUDIOS.js?v=20261221d"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261221d"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261221d"></script>
-<script src="TOEFL_MASCOTS.js?v=20261221d"></script>
-<script src="TOEFL_SYNC.js?v=20261221d"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261221e"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261221e"></script>
+<script src="TOEFL_CHECK.js?v=20261221e"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261221e"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261221e"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261221e"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261221e"></script>
+<script src="TOEFL_ANCHORS.js?v=20261221e"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261221e"></script>
+<script src="TOEFL_VOCAB.js?v=20261221e"></script>
+<script src="TOEFL_STUDIOS.js?v=20261221e"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261221e"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261221e"></script>
+<script src="TOEFL_MASCOTS.js?v=20261221e"></script>
+<script src="TOEFL_SYNC.js?v=20261221e"></script>
 <script>
 (function(){
 "use strict";
 const D = window.ETS_DATA;
 const KEY = "toefl_lab_v1";
 const TARGET = {W:4, S:4, R:4, L:4};
-const TEST_DATE = new Date(2027,0,13);
+const TEST_DATE = new Date(2027,0,9);
 
 /* ---------------- состояние ---------------- */
 let S = {bas:[], email:[], disc:[], lnr:[], ti:[], calib:[], days:{}, metro:[], phraseMastery:{}, studioLog:[], vocab:[]};
@@ -653,10 +653,10 @@ function topbar(){
   const ov = overallOf(b);
   $("ovtop").textContent = ov==null ? "—" : String(ov).replace(".0","");
   const d=new Date();
-  $("hd").textContent = "Home Edition · ориентир 13.01.2027 · дедлайн SFU 31.01.2027 · сегодня "+fmtDate(today())+" ("+["вс","пн","вт","ср","чт","пт","сб"][d.getDay()]+")";
+  $("hd").textContent = "Home Edition · ориентир 09.01.2027 · дедлайн SFU 31.01.2027 · сегодня "+fmtDate(today())+" ("+["вс","пн","вт","ср","чт","пт","сб"][d.getDay()]+")";
 }
 
-/* ---------- фазы подготовки: план 13.12.2026 → 13.01.2027 ---------- */
+/* ---------- фазы подготовки: план 13.12.2026 → 09.01.2027 ---------- */
 const PHASES = [
   {
     id:1, title:"Учимся писать", from:"2026-12-14", to:"2026-12-18",
@@ -706,7 +706,7 @@ const PHASES = [
     ]
   },
   {
-    id:5, title:"Сушка и тест", from:"2027-01-06", to:"2027-01-13",
+    id:5, title:"Сушка и тест", from:"2027-01-06", to:"2027-01-09",
     goal:"12.01 — лёгкая сушка, 13.01 — сам тест Home Edition",
     why:"Неделя перед экзаменом — не время для нового. Тренировка сверху даёт усталость и сбивает темп, который ты наработал. Сушка значит: сохранить форму, не выматывая себя. Тут важен не объём, а чтобы 13.01 ты был свежий и попал в свой обычный ритм.",
     tasks:[
@@ -730,7 +730,7 @@ function phaseLabel(){
   const i = phaseNow();
   if(i>=0) return "Фаза "+(i+1)+" из "+PHASES.length+" · "+PHASES[i].title;
   if(today()<PHASES[0].from) return "Сегодня — день запуска · завтра "+fmtDate(PHASES[0].from)+" начинается Фаза 1";
-  return "Все фазы пройдены · тест 13.01.2027";
+  return "Все фазы пройдены · тест 09.01.2027";
 }
 
 /* Основной и дополнительный навык на день. Время указано без перерывов. */
@@ -938,6 +938,13 @@ function launchPlanStep(step){
   if(!step){ GUIDED_ACTIVE=false; GUIDED_STEP_KEY=null; TAB="today"; render(); window.scrollTo(0,0); return; }
   GUIDED_ACTIVE = true;
   GUIDED_STEP_KEY = step.k || null;
+  if(step.type==="external-mock"){
+    TAB="calib";
+    render();
+    window.open(step.url, "_blank", "noopener,noreferrer");
+    window.scrollTo(0,0);
+    return;
+  }
   if(step.type==="diag" && window.ETS_COURSE){ ETS_COURSE.openDiagnostic(); TAB="course"; render(); window.scrollTo(0,0); return; }
   if(step.type==="retention" && window.ETS_COURSE){ ETS_COURSE.openRetention(); TAB="course"; render(); window.scrollTo(0,0); return; }
   if(step.type==="review" && step.unit && window.ETS_COURSE){ ETS_COURSE.openQuickReview(step.unit, step.k); TAB="course"; render(); window.scrollTo(0,0); return; }
@@ -982,6 +989,19 @@ function launchPlanStep(step){
     TAB = "metro"; render(); window.scrollTo(0,0); return;
   }
   if(step.tab==="speaking"){
+    if(step.fresh){
+      const interview = step.submode==="ti";
+      const pool = interview ? TIS : LNRS;
+      const attempts = interview ? S.ti : S.lnr;
+      const seen = new Set(attempts.map(entry=>entry.id));
+      const todayIds = new Set(attempts.filter(entry=>new Date(entry.ts).toDateString()===new Date().toDateString()).map(entry=>entry.id));
+      const options = pool.map((item,index)=>({id:item.id,index}));
+      const next = options.find(item=>!seen.has(item.id)) || options.find(item=>!todayIds.has(item.id)) || options[0];
+      if(next){
+        if(interview){ WD.idx2=next.index; WD.tiItem=null; }
+        else{ WD.idx=next.index; WD.lnrItem=null; }
+      }
+    }
     TAB = "speaking"; render();
     if(step.submode==="ti"){
       setTimeout(()=>{ const tb=$("tiBox"); if(tb) tb.scrollIntoView({behavior:"smooth", block:"start"}); }, 60);
@@ -1031,10 +1051,10 @@ function guidedBannerHtml(){
     <div>
       <span class="pill p-acc">ДЕНЬ ${cur.plan.day} · ШАГ ${idx+1} ИЗ ${steps.length}</span>${progBadge}
       <b style="margin-left:8px;color:#fff">${esc(step.t)}</b>
-      <div class="sub" style="margin-top:3px">${esc(cur.plan.phase)} · засчитается автоматически</div>
+      <div class="sub" style="margin-top:3px">${esc(step.type==="external-mock" ? "Сохрани четыре секционных балла, чтобы засчитать пробник." : cur.plan.phase)}</div>
     </div>
     <div class="row">
-      <button class="sm ghost" id="guidedDoneNext" data-csk="${esc(step.k)}">${idx+1===steps.length?"✓ Засчитать и закрыть день":"✓ Засчитать → Следующее"}</button>
+      ${step.type==="external-mock" ? "" : `<button class="sm ghost" id="guidedDoneNext" data-csk="${esc(step.k)}">${idx+1===steps.length?"✓ Засчитать и закрыть день":"✓ Засчитать → Следующее"}</button>`}
       <button class="sm ghost" id="guidedBackToday">← В «Сегодня»</button>
     </div>
   </div></div>`;
@@ -1193,7 +1213,7 @@ function viewToday(){
       <p style="margin:0 0 14px;color:var(--ink)">${esc(step.d)}</p>
       <div class="row">
         <button id="startGuidedStep">▶︎ Продолжить: ${esc(stepShortTitle(step).slice(0,44))} →</button>
-        <button class="sm ghost" id="finishTodayStep" data-step="${esc(step.k)}">Отметить вручную ✓</button>
+        ${step.type==="external-mock" ? "" : `<button class="sm ghost" id="finishTodayStep" data-step="${esc(step.k)}">Отметить вручную ✓</button>`}
       </div>
     </div>
 
@@ -3780,7 +3800,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261221d";
+const APP_VERSION = "20261221e";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{
