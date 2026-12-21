@@ -700,7 +700,7 @@ window.ETS_COURSE = (function () {
         step("mock", "calib", "R/L/W/S", 120, "Внешний пробник TOEFL 2026",
           later ? "Возьми новый полный вариант ETS TestReady или Magoosh. Проверь, что есть Listen and Repeat и Take an Interview. Перенеси четыре секции из одной попытки в «Замеры»."
             : "Пройди новый полный пробник ETS TestReady за один подход. Если доступный полный вариант уже решал, возьми свежий вариант Magoosh формата 2026. Перенеси четыре секции из одной попытки в «Замеры».",
-          {k:"external_mock", need:1}, {type:"external-mock", url:later ? "https://toefl.magoosh.com/" : "https://goglobal.ets.org/try-the-toefl-test-for-free"}),
+          {k:"external_mock", need:1}, {type:"external-mock", url:later ? "https://toefl.magoosh.com/" : "https://toefltestready.org/"}),
         step("read-analysis", "calib", "R/L/W/S", 40, "Разбор ошибок пробника",
           "Запиши, где потерял время, что пропустил в повторах и где не закончил мысль в Discussion. Выбери по одной ошибке для исправления.", null),
       ]);
