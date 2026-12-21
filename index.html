@@ -485,21 +485,21 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261221e"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261221e"></script>
-<script src="TOEFL_CHECK.js?v=20261221e"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261221e"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261221e"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261221e"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261221e"></script>
-<script src="TOEFL_ANCHORS.js?v=20261221e"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261221e"></script>
-<script src="TOEFL_VOCAB.js?v=20261221e"></script>
-<script src="TOEFL_STUDIOS.js?v=20261221e"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261221e"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261221e"></script>
-<script src="TOEFL_MASCOTS.js?v=20261221e"></script>
-<script src="TOEFL_SYNC.js?v=20261221e"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261221f"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261221f"></script>
+<script src="TOEFL_CHECK.js?v=20261221f"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261221f"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261221f"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261221f"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261221f"></script>
+<script src="TOEFL_ANCHORS.js?v=20261221f"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261221f"></script>
+<script src="TOEFL_VOCAB.js?v=20261221f"></script>
+<script src="TOEFL_STUDIOS.js?v=20261221f"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261221f"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261221f"></script>
+<script src="TOEFL_MASCOTS.js?v=20261221f"></script>
+<script src="TOEFL_SYNC.js?v=20261221f"></script>
 <script>
 (function(){
 "use strict";
@@ -707,8 +707,8 @@ const PHASES = [
   },
   {
     id:5, title:"Сушка и тест", from:"2027-01-06", to:"2027-01-09",
-    goal:"12.01 — лёгкая сушка, 13.01 — сам тест Home Edition",
-    why:"Неделя перед экзаменом — не время для нового. Тренировка сверху даёт усталость и сбивает темп, который ты наработал. Сушка значит: сохранить форму, не выматывая себя. Тут важен не объём, а чтобы 13.01 ты был свежий и попал в свой обычный ритм.",
+    goal:"08.01 — лёгкая практика, 09.01 — ориентир TOEFL Home Edition",
+    why:"Неделя перед экзаменом — не время для нового. Тренировка сверху даёт усталость и сбивает темп, который ты наработал. Сушка значит: сохранить форму, не выматывая себя. Тут важен не объём, а чтобы 09.01 ты был свежий и попал в свой обычный ритм.",
     tasks:[
       {k:"dry", t:"06–11.01 — сушка: BaS 10 + 1 письмо + 1 пост в день, темп без нового", d:"Не добавляй заданий: цель — сохранить форму. Повтори сложные конструкции, а остальное время удели самому слабому навыку по свежему замеру.", btn:"bas"},
       {k:"backup", t:"08.01 — решение по резервному слоту 16.01", d:"Если замер №2 и сводка показали 4.5+ — идёшь 13.01. Если нет — переносишь на 16.01 и получаешь 3 лишних дня спокойной подготовки. Слот держим до этого дня.", btn:null},
@@ -3800,7 +3800,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261221e";
+const APP_VERSION = "20261221f";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{
