@@ -638,7 +638,7 @@ window.ETS_COURSE = (function () {
         d: "Прогони карточки/написание в «Словаре» (засчитается после 5 добавленных или повторенных слов)." },
       { k: `${p}_w`, type: "walk", tab: "walk", sec: "V", mins: 6, goal: { k: "walk", need: 1 },
         t: "6 мин · 🎧 Walk Mode (1 эпизод с субтитрами)",
-        d: "За компом — читай бегущие субтитры и кликай слова; в дороге — слушай в наушниках (≥ 55%)." },
+        d: "Прослушай один новый эпизод до конца. Текущая фраза видна на экране." },
       { k: `${p}_m`, type: "app", tab: "metro", sec: "V", mins: 8, goal: { k: "metro", need: 10 },
         t: "8 мин · Метро (10 адаптивных карточек)",
         d: "Финальный блиц без звука — алгоритм чаще даёт твои слабые конструкции." },
@@ -977,8 +977,8 @@ window.ETS_COURSE = (function () {
     return `<div class="card">
       ${stepBar}
       <div class="res ${passed ? "ok" : "bad"}" style="${resStyle}">
-        <div class="big" style="color:${passed ? "#22C55E" : "var(--gold)"}">${UI.drillSessionOk} / ${drills.length}${isPerfectNow ? " ★ ИДЕАЛ!" : ""} · Ручной ввод: ${UI.drillTypeOk} / 3</div>
-        <h3 style="margin:6px 0">${isPerfectNow ? "Юнит «" + esc(name) + "» сдан на 10/10 — блок подсвечен зелёным ✓" : passed ? "Юнит «" + esc(name) + "» ПРОЙДЕН ЧЕСТНО ✓" : "Порог анти-угадай (≥ 9/10 и ≥ 2/3 ручного ввода) пока не взят"}</h3>
+        <div class="big" style="color:${passed ? "#22C55E" : "var(--gold)"}">${ETS_CHECK.formatPracticeBand(UI.drillSessionOk,drills.length)}</div>
+        <h3 style="margin:6px 0">${isPerfectNow ? "Юнит «" + esc(name) + "» пройден без ошибок ✓" : passed ? "Юнит «" + esc(name) + "» ПРОЙДЕН ЧЕСТНО ✓" : "Тему ещё нужно закрепить. Проверь ошибки в заданиях и ручном вводе."}</h3>
         <div class="note" style="color:var(--ink)">${
           passed
             ? `Отличный результат! Пройдено уникальных вопросов в этой теме: <b>${st.seenCount} / ${poolLen}</b>. Через 48 часов тема появится в «🔁 Отложенная проверка» (ручной ввод без вариантов).`
@@ -1010,7 +1010,7 @@ window.ETS_COURSE = (function () {
     if (UI.retIdx >= UI.retQueue.length) {
       return `<div class="card">
         <div class="res ok">
-          <div class="big" style="color:var(--ok)">${UI.retOkCount} / ${UI.retQueue.length} подтверждено ✓✓</div>
+          <div class="big" style="color:var(--ok)">${ETS_CHECK.formatPracticeBand(UI.retOkCount,UI.retQueue.length)}</div>
           <div class="note" style="margin-top:6px;color:var(--ink)">Верные темы переведены в статус «Закреплён навсегда ✓✓». Ошибочные автоматически возвращены в работу.</div>
         </div>
         <div class="row" style="margin-top:12px">
@@ -1070,8 +1070,8 @@ window.ETS_COURSE = (function () {
       return `<div class="card">
         <div class="row" style="justify-content:space-between;margin-bottom:10px">
           <div><h2 style="margin:0">Срез диагностики (24 темы)</h2>
-          <div class="sub">Анти-угадай правило: диагностика НЕ засчитывает темы автоматически — каждую из 24 тем мы сдаём честно на ≥ 9/10 с ручным вводом!</div></div>
-          <span class="pill ${pct >= 75 ? "p-ok" : "p-warn"}">${okList.length} / ${qs.length} (${pct}%)</span>
+          <div class="sub">Диагностика помогает найти слабые темы. Навыки подтверждаются в заданиях с ручным вводом.</div></div>
+          <span class="pill ${pct >= 75 ? "p-ok" : "p-warn"}">${ETS_CHECK.formatPracticeBand(okList.length,qs.length)}</span>
         </div>
         <div class="qbox-gold">
           <b>Что это даёт:</b> красные темы (${badList.length}) берём с особым вниманием, но проходим по плану <b>все 24 юнита (ровно по 2 юнита в день, 17–31 декабря)</b>, чтобы полностью исключить эффект угадывания.
@@ -1080,7 +1080,7 @@ window.ETS_COURSE = (function () {
           badList.length
             ? `<h3 style="color:#F87171">Ошибки на диагностике (${badList.length}) — особый контроль</h3>
                <div class="row" style="margin-bottom:14px">${badList
-                 .map((q) => `<button class="sm" style="background:rgba(239,68,68,.18);color:#F87171;border:1px solid rgba(239,68,68,.45)" data-openunit="${esc(q.unit)}">⚠ ${esc(q.unitName)} (0/10) →</button>`)
+                 .map((q) => `<button class="sm" style="background:rgba(239,68,68,.18);color:#F87171;border:1px solid rgba(239,68,68,.45)" data-openunit="${esc(q.unit)}">⚠ ${esc(q.unitName)} →</button>`)
                  .join("")}</div>`
             : ""
         }

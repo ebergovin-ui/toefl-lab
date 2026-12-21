@@ -579,7 +579,19 @@ window.ETS_CHECK = (function(){
     return {score:Math.max(0, Math.min(5, Math.round(s*2)/2)), why};
   }
 
-  return {checkWriting, checkSpeaking, analyseAudio, compareTranscript, basBand, lnrBand, tiBand,
+  function practiceBand(earned, possible) {
+    if (!Number.isFinite(earned) || !Number.isFinite(possible) ||
+        possible <= 0 || earned < 0 || earned > possible) return null;
+    if (earned === 0) return 0;
+    return Math.max(1, Math.round(12 * earned / possible) / 2);
+  }
+
+  function formatPracticeBand(earned, possible) {
+    const band = practiceBand(earned, possible);
+    return band === null ? "—" : `${band.toLocaleString("ru-RU")} / 6`;
+  }
+
+  return {practiceBand, formatPracticeBand, checkWriting, checkSpeaking, analyseAudio, compareTranscript, basBand, lnrBand, tiBand,
     writingBand, speakingBand, overallBand, analyseText, bulletCoverage, round5, words, sentences,
     scoreLnrLine, scoreTiAnswer, CONNECTORS, RULES};
 })();

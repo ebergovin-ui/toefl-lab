@@ -1,4 +1,4 @@
-/* TOEFL_STUDIOS.js — 4 интерактивные студии для BERNETICS · TOEFL Lab:
+/* TOEFL_STUDIOS.js — 4 интерактивные студии для TOEFL Lab:
    1. Listening Studio (4 официальных типа 2026: Choose a Response, Announcements, Multi-Voice Conversations, Academic Talks)
    2. Reading Studio (3 официальных типа 2026: Complete the Words C-Test, Read in Daily Life, Academic Passages)
    3. Grammar & Tenses Lab (все 12 времён + 12 ключевых конструкций TOEFL с мини-квизами и озвучкой)
@@ -117,7 +117,7 @@ window.ETS_STUDIOS = (function () {
       ${run.stage==="questions" ? `<div class="qbox" data-exam><p>${run.answers.length+1} / ${questions.length}</p>
         ${q.q ? `<p>${esc(q.q)}</p>` : ""}<div class="metro-options">${answers}</div>
         <button id="lsExamNext" ${run.selected===null?"disabled":""}>Next</button></div>` : ""}
-      ${run.stage==="done" ? `<div class="qbox"><b>${questions.filter((x,i)=>x.ans===run.answers[i]).length} / ${questions.length}</b>
+      ${run.stage==="done" ? `<div class="qbox"><b>${ETS_CHECK.formatPracticeBand(questions.filter((x,i)=>x.ans===run.answers[i]).length,questions.length)}</b>
         ${questions.map((x,i)=>`<p>${i+1}. ${esc(x.options[x.ans])}. ${esc(x.why||"")}</p>`).join("")}
         <details><summary>Расшифровка</summary><div style="white-space:pre-wrap">${wrapEn(transcript)}</div></details>
         <button id="lsNextRecording" class="sm">Следующая запись</button></div>` : ""}
@@ -233,7 +233,7 @@ window.ETS_STUDIOS = (function () {
           </div>
           <span class="pill p-acc">${RS.mode === "daily" ? "Read in Daily Life" : "Академический пассаж"}</span>
         </div>
-        ${RS.submitted===it.id ? `<p><b>Результат: ${it.questions.filter((q,i)=>q.ans===RS.picked[it.id+"-q"+i]).length} / ${it.questions.length}</b></p>` : ""}
+        ${RS.submitted===it.id ? `<p><b>Результат: ${ETS_CHECK.formatPracticeBand(it.questions.filter((q,i)=>q.ans===RS.picked[it.id+"-q"+i]).length,it.questions.length)}</b></p>` : ""}
 
         <div class="qbox" ${RS.submitted!==it.id?"data-exam":""} style="white-space:pre-wrap;line-height:1.75;color:var(--ink);font-size:15px">${RS.submitted===it.id ? wrapEn(it.text) : esc(it.text)}</div>
         ${it.questions
@@ -320,7 +320,7 @@ window.ETS_STUDIOS = (function () {
         chk.disabled = true;
         document.getElementById("ctwReveal").hidden = false;
         const r = document.getElementById("ctwRes");
-        if (r) r.innerHTML = `<b style="color:var(--gold)">Результат: ${ok} из ${tot}</b> <span class="sub">· засчитано ✓</span>`;
+        if (r) r.innerHTML = `<b style="color:var(--gold)">Результат: ${ETS_CHECK.formatPracticeBand(ok,tot)}</b> <span class="sub">· засчитано ✓</span>`;
       };
     }
     const rev = document.getElementById("ctwReveal");
@@ -1214,7 +1214,7 @@ window.ETS_STUDIOS = (function () {
       renderWalkIfVisible(rerender);
     };
     if ("mediaSession" in navigator) {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: walkTitle(ep), artist: "BERNETICS TOEFL" });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: walkTitle(ep), artist: "TOEFL Lab" });
       navigator.mediaSession.setActionHandler("nexttrack", () => playWalk(nextWalk(WS.id), rerender));
     }
     audio.play().catch(() => {});

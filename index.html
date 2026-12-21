@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BERNETICS · TOEFL Lab · 4.5+</title>
+<title>TOEFL Lab</title>
 <meta name="theme-color" content="#141517">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" id="appFavicon" type="image/png" href="icon-192.png?v=5">
@@ -49,7 +49,7 @@ html,body{margin:0;padding:0;background:var(--bg-main);color:var(--ink);font:14.
 ::-webkit-scrollbar-thumb{background:rgba(255,208,0,0.22);border-radius:6px}
 ::-webkit-scrollbar-thumb:hover{background:var(--gold)}
 
-/* BERNETICS App Shell */
+/* TOEFL Lab App Shell */
 .app-shell{display:flex;min-height:100vh}
 .sidebar{
   width:262px;flex-shrink:0;background:var(--bg-sidebar);border-right:1px solid var(--line);
@@ -267,7 +267,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
 .modal-box{background:var(--bg-card);border:1px solid var(--gold-border);border-radius:16px;max-width:540px;width:100%;padding:20px 22px;box-shadow:0 24px 60px rgba(0,0,0,.7)}
 
-/* BERNETICS Micro-Animations & Walk Mode */
+/* Micro-Animations & Walk Mode */
 @keyframes stageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @keyframes popIn{0%{opacity:0;transform:scale(.97) translateY(6px)}100%{opacity:1;transform:scale(1) translateY(0)}}
 @keyframes goldFlash{
@@ -359,11 +359,11 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
 <body>
 <div class="app-shell">
   <aside class="sidebar">
-    <div class="brand-lockup" id="brandLockupBtn" title="Нажми, чтобы выбрать енота BERNETICS (19 вариантов)">
+    <div class="brand-lockup" id="brandLockupBtn" title="Нажми, чтобы выбрать енота (19 вариантов)">
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
-        <div class="brand-title">BERNETICS</div>
-        <div class="brand-sub">TOEFL LAB · v3.7</div>
+        <div class="brand-title">TOEFL Lab</div>
+        <div class="brand-sub">v4.1</div>
       </div>
     </div>
     <nav class="tabs" id="tabs"></nav>
@@ -430,7 +430,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
       </select>
     </div>
     <div class="note" style="margin-bottom:14px">
-      <b>Без ключа Gemini:</b> запусти <code>Start-TOEFL-Lab.bat</code> — включится локальный <b>Whisper-Small (EN)</b> для расшифровки речи и (если запущен BERNETICS на порту 8080) локальная нейросеть <b>Qwen 3.8</b>. Если всё офлайн, всегда работает резервная проверка + кнопка копирования на разбор в Antigravity.
+      В настольном приложении ответы проверяются локально.
     </div>
     <div class="row" style="justify-content:flex-end">
       <button class="sm ghost" id="aiModalCancel">Отмена</button>
@@ -467,12 +467,12 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<!-- Модалка выбора всех 19 енотов BERNETICS (аватарка + ярлык Android на Pixel) -->
+<!-- Модалка выбора всех 19 енотов (аватарка + ярлык Android на Pixel) -->
 <div class="modal-bg hidden" id="mascotModal" role="dialog" aria-modal="true">
   <div class="modal" style="max-width:600px">
     <div class="row" style="justify-content:space-between;margin-bottom:8px">
       <div>
-        <h2 style="margin:0">🦝 Выбери енота BERNETICS (19)</h2>
+        <h2 style="margin:0">🦝 Выбери енота (19)</h2>
         <div class="sub">Меняет аватарку в приложении, иконку вкладки, синхронизируется с ПК и (на Pixel) меняет ярлык самого приложения!</div>
       </div>
       <button class="sm ghost" id="mascotModalClose">✕</button>
@@ -485,21 +485,21 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261221c"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261221c"></script>
-<script src="TOEFL_CHECK.js?v=20261221c"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261221c"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261221c"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261221c"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261221c"></script>
-<script src="TOEFL_ANCHORS.js?v=20261221c"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261221c"></script>
-<script src="TOEFL_VOCAB.js?v=20261221c"></script>
-<script src="TOEFL_STUDIOS.js?v=20261221c"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261221c"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261221c"></script>
-<script src="TOEFL_MASCOTS.js?v=20261221c"></script>
-<script src="TOEFL_SYNC.js?v=20261221c"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261221d"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261221d"></script>
+<script src="TOEFL_CHECK.js?v=20261221d"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261221d"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261221d"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261221d"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261221d"></script>
+<script src="TOEFL_ANCHORS.js?v=20261221d"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261221d"></script>
+<script src="TOEFL_VOCAB.js?v=20261221d"></script>
+<script src="TOEFL_STUDIOS.js?v=20261221d"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261221d"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261221d"></script>
+<script src="TOEFL_MASCOTS.js?v=20261221d"></script>
+<script src="TOEFL_SYNC.js?v=20261221d"></script>
 <script>
 (function(){
 "use strict";
@@ -1227,9 +1227,9 @@ function bandPanel(){
   const overall=overallOf(b);
   const meets=overall>=4.5 && ["W","S","R","L"].every(k=>b[k]>=4);
   return `<p class="sub">${fmtDate(b.date)} · ${esc(label)}</p>
-    <p><b>Overall ${overall} / 6</b> · ${meets?"порог достигнут на этом замере":"цель 4.5 overall и минимум 4.0 в каждой секции"}</p>` + ["W","S","R","L"].map(k=>{
+    <p><b>Overall ${overall.toLocaleString("ru-RU")} / 6</b> · ${meets?"порог достигнут на этом замере":"цель 4.5 overall и минимум 4.0 в каждой секции"}</p>` + ["W","S","R","L"].map(k=>{
     const name={W:"Writing",S:"Speaking",R:"Reading",L:"Listening"}[k];
-    return `<div class="kv"><span>${name}</span><b>${b[k]} / 6</b></div>`;
+    return `<div class="kv"><span>${name}</span><b>${b[k].toLocaleString("ru-RU")} / 6</b></div>`;
   }).join("");
 }
 function recoPanel(){
@@ -1387,7 +1387,7 @@ function basRender(){
     const badList=Object.keys(bad).map(k=>`${k} (${bad[k]})`).join(", ");
     const nxt = getNextPendingStep();
     const nextLbl = nxt ? `▶︎ Следующее по плану: ${esc(stepShortTitle(nxt.step).slice(0,38))} →` : "✓ Все шаги дня закрыты → «Сегодня»";
-    box.innerHTML=`<div class="qbox"><div class="big">${ok} / ${BAS.results.length}</div>
+    box.innerHTML=`<div class="qbox"><div class="big">${ETS_CHECK.formatPracticeBand(ok,BAS.results.length)}</div>
       <div class="sub">среднее время на пункт: ${avg} с (потолок 45)</div>
       ${badList?`<div class="note" style="margin-top:8px">Ошибки по типам: <b>${esc(badList)}</b> — их и подтянет адаптивная подборка.</div>`:""}</div>
       <div class="row" style="margin-top:10px">
@@ -1795,7 +1795,7 @@ function enrichWriteRec(tab, it, rec){
     errList,
     bulletCheck,
     upgrades,
-    verdict: "Офлайн-разбор подсвечивает возможные правки. Для балла 0–5 перепроверь через AI.",
+    verdict: "Офлайн-разбор подсвечивает возможные правки. Для оценки перепроверь через AI.",
     nextStep: (rep.notes && rep.notes[0]) || rec.nextStep || "",
     checkVer: "20261217h"
   });
@@ -1820,7 +1820,7 @@ function buildWriteResultHtml(tab, it, rawRec, isFresh){
   const upgrades = Array.isArray(rec.upgrades) ? rec.upgrades : [];
   const bullets = Array.isArray(rec.bulletCheck) ? rec.bulletCheck : [];
   const ax = rec.axes || null;
-  const axCard = (title, obj)=> obj ? `<div class="qbox" style="margin:0"><div class="kv"><span>${title}</span><b style="color:var(--gold)">${Number(obj.score||0).toFixed(1)} / 6</b></div><div class="note">${esc(obj.note||"")}</div></div>` : "";
+  const axCard = (title, obj)=> obj ? `<div class="qbox" style="margin:0"><div class="kv"><span>${title}</span></div><div class="note">${esc(obj.note||"")}</div></div>` : "";
   const annotated = renderAnnotatedText(rec.text || WD.text, errList, upgrades, bullets);
   const unplacedErrs = errList.filter(e => e && (e.reason || e.msg || e.fix));
 
@@ -1836,7 +1836,7 @@ function buildWriteResultHtml(tab, it, rawRec, isFresh){
 
   const heroHtml = `<div class="w-hero ${tier.cls}${isFresh ? " gold-flash" : ""}" id="wHeroCard">
     <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:220px">
-      <div class="w-score-badge">${raw ?? "—"}<span style="font-size:13px;font-weight:700;opacity:.75">/5</span></div>
+      <div class="w-score-badge">${ETS_CHECK.formatPracticeBand(raw,5)}</div>
       <div style="min-width:0">
         <div class="row" style="gap:6px;margin-bottom:4px">
           <b style="font-size:16px;color:#fff">${esc(raw==null?"Разбор без балла":tier.lbl)}</b>
@@ -1848,7 +1848,7 @@ function buildWriteResultHtml(tab, it, rawRec, isFresh){
     </div>
     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
       ${isAi
-        ? `<span class="pill p-ok" style="font-weight:700">🤖 ${esc(rec.provider || "Тренировочная проверка AI")}</span>`
+        ? `<span class="pill p-ok" style="font-weight:700">🤖 Тренировочная проверка</span>`
         : `<span class="pill p-warn" style="font-weight:700;background:rgba(245,158,11,.22);color:#FBBF24;border:1px solid rgba(245,158,11,.6)">Офлайн-разбор</span>
            <button type="button" class="sm" id="axRetryAi">↻ Перепроверить через AI</button>`}
     </div>
@@ -1873,7 +1873,7 @@ function buildWriteResultHtml(tab, it, rawRec, isFresh){
   </div>` : "";
 
   const offlineWarn = !isAi ? `<div class="qbox" style="margin-bottom:12px;border-color:rgba(245,158,11,.45)">
-    ${rec.reason ? `<div class="note" style="color:#FBBF24;margin-bottom:8px">${esc(rec.reason)}</div>` : ""}
+    ${rec.reason ? `<div class="note" style="color:#FBBF24;margin-bottom:8px">${esc(rec.reason.replace(/bernetics(?:[ -]125b)?/gi,"").replace(/ {2,}/g," "))}</div>` : ""}
     <div class="row" style="gap:8px">
       <button type="button" class="sm ghost" id="openAiFromRes">⚙ Настройки AI / Gemini</button>
       <button type="button" class="sm ghost" id="copyAntigravity">📋 Скопировать на разбор в Antigravity</button>
@@ -1885,11 +1885,11 @@ function buildWriteResultHtml(tab, it, rawRec, isFresh){
   const nextLbl = nxt ? `▶︎ Следующее задание: ${esc(stepShortTitle(nxt.step).slice(0,40))} →` : "✓ Все шаги дня закрыты → В «Сегодня»";
   const footerHtml = (WD.locked && WD.onSave)
     ? `<div class="qbox" style="margin-top:12px;border:1.5px solid rgba(34,197,94,.65);background:rgba(16,185,129,.14);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-        <span style="color:#86EFAC;font-weight:700;font-size:13.5px">✓ Результат сохранён${raw==null?"":` · ${raw} / 5`}.</span>
+        <span style="color:#86EFAC;font-weight:700;font-size:13.5px">✓ Результат сохранён${raw==null?"":` · ${ETS_CHECK.formatPracticeBand(raw,5)}`}.</span>
         <button id="axMockNext" style="background:#22C55E;color:#052e16;font-weight:800">▶︎ Прочитал разбор → Следующий этап теста →</button>
       </div>`
     : `<div class="qbox" style="margin-top:12px;border:1.5px solid rgba(34,197,94,.55);background:rgba(16,185,129,.12)">
-        <div style="color:#86EFAC;font-weight:700;font-size:13.5px">✓ Сохранено в историю${raw==null?"":` · ${raw} / 5`} · ${rec.words||0} сл.</div>
+        <div style="color:#86EFAC;font-weight:700;font-size:13.5px">✓ Сохранено в историю${raw==null?"":` · ${ETS_CHECK.formatPracticeBand(raw,5)}`} · ${rec.words||0} сл.</div>
         <div class="row" style="margin-top:10px;gap:8px">
           <button id="axNextPlan">${nextLbl}</button>
           <button type="button" class="sm ghost" id="axAnotherTopic">🎲 Другая новая тема</button>
@@ -1965,7 +1965,7 @@ function writeHistoryHtml(tab){
           <summary style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
             <span style="font-size:13px;color:var(--ink)"><span class="sub">${esc(fmtShortDt(x.ts))}</span> · <b>${esc(String(title).slice(0,68))}</b></span>
             <span class="row" style="gap:6px">
-              <span class="pill" style="font-size:12px;font-weight:800;padding:3px 10px;${tier.pill}">${b ?? "—"} / 5</span>
+              <span class="pill" style="font-size:12px;font-weight:800;padding:3px 10px;${tier.pill}">${ETS_CHECK.formatPracticeBand(b,5)}</span>
               <span class="sub" style="font-size:11.5px">${x.words||0} сл. · ${x.errors||0} ош. · ${x.ai?"🤖 AI":"⚠ офлайн"}</span>
             </span>
           </summary>
@@ -2038,7 +2038,7 @@ function viewWrite(tab){
       <select id="wpick" style="flex:1;min-width:200px">${filtered.map(o=>{
         const bb = bestMap[o.x.id];
         const doneMark = isWritingDone(tab, o.x);
-        return `<option value="${o.i}" ${o.i===WD.idx?"selected":""}>${doneMark?"✓ [написано] ":""}№${o.i+1}${bb!=null?` · ${bb}/5`:""} · ${esc((o.x.subject||o.x.question||o.x.src).slice(0,48))}</option>`;
+        return `<option value="${o.i}" ${o.i===WD.idx?"selected":""}>${doneMark?"✓ [написано] ":""}№${o.i+1}${bb!=null?` · ${ETS_CHECK.formatPracticeBand(bb,5)}`:""} · ${esc((o.x.subject||o.x.question||o.x.src).slice(0,48))}</option>`;
       }).join("")}</select>
     </div>` : ""}
 
@@ -2084,7 +2084,7 @@ function viewWrite(tab){
       </div>
       <div class="row" style="gap:8px">
         ${!WD.locked && WD.text.trim() ? `<button type="button" class="sm ghost" id="wClearBtn" title="Очистить и начать заново">↺</button>` : ""}
-        <button id="wsave">Оценить по рубрике (0–5)</button>
+        <button id="wsave">Оценить</button>
       </div>
     </div>
 
@@ -2112,7 +2112,7 @@ function viewWrite(tab){
       </div>
       <div class="row" style="justify-content:space-between;align-items:center;margin-top:10px">
         <button type="button" class="sm ghost" id="wAiHintBtn" ${WD.aiLoading?"disabled":""}>${WD.aiLoading?"✨ Думаю…":"✨ 3 простые идеи от AI под мой текст"}</button>
-        ${WD.aiOpts && WD.aiOpts.step===stepIdx ? `<span class="sub" style="color:var(--gold)">Идеи от ${esc(WD.aiOpts.provider||"AI")}</span>` : `<span class="sub">Кликни по фразе — вставится в письмо</span>`}
+        ${WD.aiOpts && WD.aiOpts.step===stepIdx ? `<span class="sub" style="color:var(--gold)">Идеи от Подсказки</span>` : `<span class="sub">Кликни по фразе — вставится в письмо</span>`}
       </div>
     </div>` : ""}
 
@@ -2222,32 +2222,18 @@ function viewSpeaking(){
   </div>`;
 }
 
-function renderSpeakingAiCard(res, whisperOnly){
-  if(whisperOnly){
-    const m=res.metrics||{};
-    const df=res.diff;
-    return `<div class="res" style="margin-top:8px;padding:12px">
-      <div class="row" style="justify-content:space-between">
-        <span class="pill p-acc">Whisper EN · локально</span>
-        <span class="sub">${m.duration_sec||"?"} с · ${m.wpm||0} слов/мин · пауз >0.9с: ${m.long_pauses||0}</span>
-      </div>
-      <div style="margin-top:8px"><b>Что услышал Whisper:</b> <i>«${esc(res.transcript)}»</i></div>
-      ${df?`<div class="note" style="margin-top:6px">Совпадение по словам: <b style="color:var(--gold)">${df.match_pct}%</b>${df.missed.length?` · пропущено: <code>${esc(df.missed.join(", "))}</code>`:""}</div>`:""}
-      <div class="sub" style="margin-top:6px">${esc(res.reason||"")}</div>
-    </div>`;
-  }
-  const score5 = res.score_5!=null ? res.score_5 : "—";
+function renderSpeakingAiCard(res){
+  const score = ETS_CHECK.formatPracticeBand(res.score_5,5);
 
   return `<div class="res ok" style="margin-top:8px;padding:13px">
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
-      <div><b style="font-size:16px;color:var(--gold)">Тренировочная оценка: ${score5} / 5</b></div>
-      <span class="pill p-acc">${esc(res.provider||"AI Rater")}</span>
+      <div><b style="font-size:16px;color:var(--gold)">Тренировочная оценка: ${score}</b></div>
     </div>
     ${res.transcript?`<div class="note" style="margin-bottom:6px"><b style="color:var(--ink)">Твоя речь:</b> «${esc(res.transcript)}»</div>`:""}
     <div style="margin-bottom:8px">${esc(res.verdict||"")}</div>
-    <div class="kv"><span>Произношение и ритм (${res.delivery?.score||"—"})</span><span>${esc(res.delivery?.note||"")}</span></div>
-    <div class="kv"><span>Грамматика и лексика (${res.language?.score||"—"})</span><span>${esc(res.language?.note||"")}</span></div>
-    <div class="kv"><span>Содержание / точность (${res.content?.score||"—"})</span><span>${esc(res.content?.note||"")}</span></div>
+    <div class="kv"><span>Произношение и ритм</span><span>${esc(res.delivery?.note||"")}</span></div>
+    <div class="kv"><span>Грамматика и лексика</span><span>${esc(res.language?.note||"")}</span></div>
+    <div class="kv"><span>Содержание / точность</span><span>${esc(res.content?.note||"")}</span></div>
     ${(res.missed_words&&res.missed_words.length)?`<div class="note" style="margin-top:6px">Пропущенные слова: <code>${esc(res.missed_words.join(", "))}</code></div>`:""}
     ${(res.errors&&res.errors.length)?`<div style="margin-top:8px"><b>Что поправить:</b>${res.errors.map(e=>`<div class="note">• «${esc(e.said)}» → <b style="color:var(--ok)">«${esc(e.better)}»</b> (${esc(e.tip)})</div>`).join("")}</div>`:""}
     ${res.model_answer?`<details style="margin-top:8px"><summary class="sub" style="cursor:pointer;color:var(--gold-matte)">Показать образцовый ответ (5.5–6.0)</summary><div class="note" style="margin-top:5px;color:var(--ink)">${esc(res.model_answer)}</div></details>`:""}
@@ -2267,9 +2253,9 @@ function showSpeakingReview(out, result, confirm){
   const diff = result.diff;
   const feedback = result.feedback;
   out.innerHTML = `<div class="res">
-    ${Number.isInteger(result.score_5) ? `<p><b>Тренировочная оценка: ${result.score_5} / 5</b> · ${result.kind==="lnr"?"точность повтора":"содержание, язык и темп"}</p>` : `<p><b>Оценка отложена</b></p>`}
+    ${Number.isInteger(result.score_5) ? `<p><b>Тренировочная оценка: ${ETS_CHECK.formatPracticeBand(result.score_5,5)}</b> · ${result.kind==="lnr"?"точность повтора":"содержание, язык и темп"}</p>` : `<p><b>Оценка отложена</b></p>`}
     <div class="row"><b>${result.reviewed?"Сверено вручную":"Автоматическая расшифровка"}</b>
-      <span class="sub">${esc(m.asr_model || "")}${m.wpm!=null ? ` · ≈${m.wpm} слов/мин в произнесённой части` : ""}</span></div>
+      <span class="sub">${m.wpm!=null ? `≈${m.wpm} слов/мин` : ""}</span></div>
     ${notices.length ? `<p class="note">${esc(notices.join(" · "))}</p>` : ""}
     ${m.alternative ? `<p class="note">Вторая расшифровка: ${esc(m.alternative)}</p>` : ""}
     ${m.unsure_words?.length ? `<p class="note">Слова для сверки: ${esc(m.unsure_words.join(", "))}</p>` : ""}
@@ -2277,9 +2263,8 @@ function showSpeakingReview(out, result, confirm){
       <textarea data-reviewed-text rows="2" spellcheck="false">${esc(result.transcript || "")}</textarea>
     </label>
     <button type="button" class="sm ghost" data-confirm-transcript>Применить сверенную расшифровку</button>
-    ${diff ? `<p>Совпало по словам: <b>${diff.match_pct}%</b>
-      ${diff.missed.length ? ` · нет в расшифровке: ${esc(diff.missed.join(", "))}` : ""}
-      ${diff.extra.length ? ` · лишние в расшифровке: ${esc(diff.extra.join(", "))}` : ""}</p>` : ""}
+    ${diff?.missed.length ? `<p>Нет в расшифровке: ${esc(diff.missed.join(", "))}</p>` : ""}
+    ${diff?.extra.length ? `<p>Лишние в расшифровке: ${esc(diff.extra.join(", "))}</p>` : ""}
     ${feedback ? `<p>${esc(feedback.verdict || "")}</p>
       ${(feedback.errors || []).map(e=>`<p class="note">${esc(e.said || "")} → ${esc(e.better || "")}. ${esc(e.tip || "")}</p>`).join("")}
       <p class="note">${esc(feedback.next_step || "")}</p>` : ""}
@@ -2308,7 +2293,7 @@ async function evaluateOneSpeaking(kind, recId, meta, outEl, reviewed=REC_REVIEW
     return {completed:true};
   }
   if(resp.ai && resp.result){
-    outEl.innerHTML = renderSpeakingAiCard(resp.result,false);
+    outEl.innerHTML = renderSpeakingAiCard(resp.result);
     outEl.onRubricScore?.(resp.result.score_5);
     return {completed:true, score:resp.result.score_5};
   }
@@ -2527,8 +2512,8 @@ function wireSpeakingGrading(box, kind, item, prompts){
     const available = scores.filter(Number.isInteger);
     const earned = available.reduce((sum,score)=>sum+score,0);
     const total = available.length===prompts.length ? earned : null;
-    status.textContent = total!=null ? `Тренировочная оценка: ${total} / ${prompts.length*5}` :
-      available.length ? `${earned} / ${available.length*5} по ${available.length} из ${prompts.length} ответов. Остальные требуют сверки.` :
+    status.textContent = total!=null ? `Тренировочная оценка: ${ETS_CHECK.formatPracticeBand(total,prompts.length*5)}` :
+      available.length ? "Часть ответов требует сверки. Итог появится после проверки всего набора." :
       "Оценка появится после сверки записи или получения результата от модели.";
     if(entry){
       entry.scores = scores.slice();
@@ -2629,7 +2614,7 @@ function practiceScoreRows(){
   return [["Reading","read_"],["Listening","list_"]].map(([name,prefix])=>{
     const last=log.filter(x=>x.kind?.startsWith(prefix) && Number.isInteger(x.correct) && x.max>0)
       .sort((a,b)=>b.ts-a.ts)[0];
-    return `<div class="kv"><span>${name} · последний набор</span><b>${last?`${last.correct} / ${last.max}`:"—"}</b></div>`;
+    return `<div class="kv"><span>${name} · последний набор</span><b>${last?ETS_CHECK.formatPracticeBand(last.correct,last.max):"—"}</b></div>`;
   }).join("");
 }
 
@@ -2653,12 +2638,12 @@ function viewAnalytics(){
     `<text x="${xs[i]}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--mut)">${fmtDate(k)}</text>`; });
   return `<div class="grid g2">
     <div class="card"><h2>Баллы по секциям</h2>${bandPanel()}
-      <hr class="sep"><div class="kv"><span>Общий (среднее 4 секций)</span><span><b>${overallOf(b)==null?"—":String(overallOf(b)).replace(".0","")}</b></span></div>
+      <hr class="sep"><div class="kv"><span>Общий (среднее 4 секций)</span><span><b>${overallOf(b)==null?"—":`${overallOf(b).toLocaleString("ru-RU")} / 6`}</b></span></div>
       <div class="note">Среднее четырёх секций последнего внесённого замера, округлённое до 0,5.</div></div>
     <div class="card"><h2>Build a Sentence: ошибки по типам конструкций</h2>
       ${tags.length?`<div class="heat">${tags.map(t=>{ const x=st[t]; const pct=Math.round(x.err/x.n*100);
         const col = pct>=50?"var(--bad)":(pct>=25?"var(--warn)":"var(--ok)");
-        return `<div class="heatrow"><span>${esc(t)}</span><span class="sub">${x.err} из ${x.n}</span>
+        return `<div class="heatrow"><span>${esc(t)}</span><span class="sub">${ETS_CHECK.formatPracticeBand(x.n-x.err,x.n)}</span>
           <span class="bar"><i style="width:${pct}%;background:${col}"></i></span></div>`; }).join("")}</div>
         <div class="note" style="margin-top:10px">Адаптивная подборка в «Сегодня» сперва даёт пункты с этими типами — это и есть адаптация подготовки.</div>`
       :`<p class="note">Пока нет данных. Сделай 10 Build a Sentence.</p>`}</div>
@@ -2669,7 +2654,7 @@ function viewAnalytics(){
       ["Listen and Repeat",S.lnr,"total",35],["Take an Interview",S.ti,"total",20]
     ].map(([label,entries,key,max])=>{
       const last=entries.at(-1);
-      return `<div class="kv"><span>${label}</span><b>${last && Number.isFinite(last[key])?last[key]+" / "+max:"—"}</b></div>`;
+      return `<div class="kv"><span>${label}</span><b>${last?ETS_CHECK.formatPracticeBand(last[key],max):"—"}</b></div>`;
     }).join("")}
     ${practiceScoreRows()}
     <p class="note">Баллы отдельных упражнений. Для сравнения с порогом вуза используй секционные результаты из «Замеров».</p>
@@ -2687,10 +2672,10 @@ function viewAnalytics(){
 
 /* ---------- Теория ---------- */
 const THEORY = [
- ["Build a Sentence","10 пунктов, до 10 баллов","Слова даны блоками, порядок твой. Главная ловушка — косвенный вопрос: Do you know if/whether + прямой порядок слов. Ещё: who/which/that в придаточном, will без to, пассив be + ed."],
- ["Write an Email","7 минут, 5 raw-баллов","Три пункта из задания — все три обязательны. Структура: адресат → цель → 3 пункта с конкретикой → просьба с датой → вежливое закрытие. 110–140 слов. Не переписывай."],
- ["Academic Discussion","10 минут, 5 raw-баллов","Тезис → пример → связь с мнением другого → вывод. Нужна НОВАЯ мысль, а не согласие и не пересказ. 100–150 слов."],
- ["Listen and Repeat","7 реплик, до 35 баллов за 7 реплик","Услышал → повторил вслух. Важно сохранить слова и окончания и произнести фразу разборчиво. Держи окончания -s/-ed и не теряй конец фразы."],
+ ["Build a Sentence","10 пунктов","Слова даны блоками, порядок твой. Главная ловушка — косвенный вопрос: Do you know if/whether + прямой порядок слов. Ещё: who/which/that в придаточном, will без to, пассив be + ed."],
+ ["Write an Email","7 минут","Три пункта из задания — все три обязательны. Структура: адресат → цель → 3 пункта с конкретикой → просьба с датой → вежливое закрытие. 110–140 слов. Не переписывай."],
+ ["Academic Discussion","10 минут","Тезис → пример → связь с мнением другого → вывод. Нужна НОВАЯ мысль, а не согласие и не пересказ. 100–150 слов."],
+ ["Listen and Repeat","7 реплик","Услышал → повторил вслух. Важно сохранить слова и окончания и произнести фразу разборчиво. Держи окончания -s/-ed и не теряй конец фразы."],
  ["Take an Interview","4 ответа по 45 секунд","Без подготовки. Тезис в первые 5 секунд, потом причина, потом конкретный пример. Не молчать: тишина = 0."],
  ["Read in Daily Life","часть Reading","Практика поиска конкретной детали в письмах и объявлениях. Не перечитывай всё."],
  ["Complete the Words","часть Reading","Ритм и формула: восстанови слово по форме и звучанию. Тренируется на автомате после 20–30 пунктов."],
@@ -2883,7 +2868,7 @@ function viewTests(){
     WD.onSave=()=>{ RUN.ti=WD.lastScore; delete RUN._tiDone; nextPhase("done"); };
     const doneBar = RUN._tiDone
       ? `<div class="qbox" style="margin-bottom:10px;border:1.5px solid #22C55E;background:rgba(16,185,129,.14);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-          <span style="color:#86EFAC;font-weight:700">✓ Интервью уже оценено: ${RUN._tiDone.total} / 20</span>
+          <span style="color:#86EFAC;font-weight:700">✓ Интервью уже оценено: ${ETS_CHECK.formatPracticeBand(RUN._tiDone.total,20)}</span>
           <button class="sm" style="background:#22C55E;color:#052e16;font-weight:800" id="runSkipStage">▶︎ Показать итоги пробника →</button>
         </div>`
       : "";
@@ -2896,25 +2881,25 @@ function viewTests(){
 function viewRunSummary(t){
   
   const row=(a,b)=>`<div class="kv"><span>${a}</span><span><b>${b}</b></span></div>`;
-  const raw = (score,max)=>Number.isInteger(score)?`${score} / ${max}`:"—";
-  const total = (scores,max)=>raw(scores.every(Number.isInteger)?scores.reduce((sum,score)=>sum+score,0):null,max);
+  const score = ETS_CHECK.formatPracticeBand;
+  const total = (scores,max)=>score(scores.every(Number.isInteger)?scores.reduce((sum,score)=>sum+score,0):null,max);
   return `<div class="card">
     <h2>Итоги: ${esc(t.label)}</h2>
     <div class="grid g2">
       <div class="qbox"><div class="t" style="font-weight:700;margin-bottom:6px">Writing</div>
-        ${row("Build a Sentence", RUN.basOk+" / 10")}
-        ${row("Write an Email",raw(RUN.emailRaw,5))}
-        ${row("Academic Discussion",raw(RUN.discRaw,5))}
-        ${row("Writing · сумма заданий",total([RUN.basOk,RUN.emailRaw,RUN.discRaw],20))}
+        ${row("Build a Sentence", score(RUN.basOk,10))}
+        ${row("Write an Email",score(RUN.emailRaw,5))}
+        ${row("Academic Discussion",score(RUN.discRaw,5))}
+        ${row("Writing · тренировочный итог",total([RUN.basOk,RUN.emailRaw,RUN.discRaw],20))}
         </div>
       <div class="qbox"><div class="t" style="font-weight:700;margin-bottom:6px">Speaking</div>
-        ${row("Listen and Repeat", RUN.lnr==null?"—":RUN.lnr+" / 35")}
-        ${row("Take an Interview", RUN.ti==null?"—":RUN.ti+" / 20")}
-        ${row("Speaking · сумма заданий",total([RUN.lnr,RUN.ti],55))}
+        ${row("Listen and Repeat", score(RUN.lnr,35))}
+        ${row("Take an Interview", score(RUN.ti,20))}
+        ${row("Speaking · тренировочный итог",total([RUN.lnr,RUN.ti],55))}
         </div>
     </div>
     <div class="note" style="margin-top:12px">Среднее время на отвеченный пункт Build a Sentence: ${RUN.basSec} с.
-      Указаны тренировочные баллы заданий. Баллы секций по шкале 1–6 можно внести из внешнего пробника во вкладке «Замеры».</div>
+      Здесь тренировочные оценки из 6. Результаты полного пробника хранятся во вкладке «Замеры».</div>
     <div class="row" style="margin-top:12px">
       <button class="sm" id="runAgain">Пройти этот тест ещё раз</button>
       <button class="sm ghost" id="runBack">К списку тестов</button>
@@ -3210,7 +3195,7 @@ function wireWrite(){
     if(resp && resp.ok && resp.options.length){
       WD.aiOpts={step:sIdx, list:resp.options, provider:resp.provider};
     } else {
-      WD.aiOpts={step:sIdx, list:cs.options, provider:"офлайн (включи bernetics-125b для AI)"};
+      WD.aiOpts={step:sIdx, list:cs.options, provider:"офлайн"};
     }
     render();
   };
@@ -3267,7 +3252,7 @@ function wireWrite(){
       bulletCheck = (rep.bullets || []).map(b=>({requirement:b.text||"", status:b.covered?"done":"missing", note:b.covered?"найдено по ключевым словам":"пункт не раскрыт — допиши 1 фразу!"}));
       upgrades = buildOfflineUpgrades(tab,it,rep,answer);
       if(rep.notes && rep.notes.length) nextStep = rep.notes[0];
-      verdict = "Офлайн-разбор подсвечивает возможные правки. Для балла 0–5 перепроверь через AI.";
+      verdict = "Офлайн-разбор подсвечивает возможные правки. Для оценки перепроверь через AI.";
     }
 
     // Автоматически сохраняем и засчитываем работу сразу после проверки (дедуп повторного клика за 60 сек)
@@ -3499,7 +3484,7 @@ function viewMetro(){
         <h2 style="margin:0">Метро · умная тренировка без звука</h2>
         <div class="sub">Тема скрыта до ответа. Слабые темы рекомендуются чаще (3.6×), усвоенные (10/10) — реже.</div>
       </div>
-      <span class="pill p-acc">Сегодня: ${seen.filter(r=>r.ok).length} / ${seen.length}</span>
+      <span class="pill p-acc">Сегодня: ${ETS_CHECK.formatPracticeBand(seen.filter(r=>r.ok).length,seen.length)}</span>
     </div>
 
     ${!card ? `
@@ -3625,7 +3610,7 @@ function openAiModal(){
   $("aiStatusGrid").innerHTML = `
     <div class="kv"><span>Локальный сервер (toefl_server.py)</span><b>${st.server?"✓ Онлайн":"✗ Не запущен"}</b></div>
     <div class="kv"><span>Whisper EN (локальная расшифровка)</span><b>${st.whisper?esc(st.whisper_model || "✓ Готов"):"— (нужен сервер)"}</b></div>
-    <div class="kv"><span>BERNETICS Local LLM (порт 8080)</span><b>${st.local_llm_online?"✓ Онлайн":"— Офлайн"}</b></div>
+    <div class="kv"><span>Локальная проверка</span><b>${st.local_llm_online?"✓ Онлайн":"— Офлайн"}</b></div>
     <div class="kv"><span>Google Gemini API</span><b>${(cfg.geminiKey||st.gemini_configured)?"✓ Ключ подключён":"✗ Не задан"}</b></div>`;
   m.classList.remove("hidden");
 }
@@ -3677,7 +3662,7 @@ if($("syncSaveManual")) $("syncSaveManual").onclick = async()=>{
   await ETS_SYNC.syncNow(false);
   $("syncModal").classList.add("hidden");
 };
-/* ---------------- 19 енотов BERNETICS (аватарка + ярлык Android + облако) ---------------- */
+/* ---------------- 19 енотов (аватарка + ярлык Android + облако) ---------------- */
 let pendingMascotId = null;
 function findMascot(id){
   const M = window.ETS_MASCOTS;
@@ -3795,7 +3780,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261221c";
+const APP_VERSION = "20261221d";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{
@@ -3828,7 +3813,7 @@ async function checkAppUpdate(){
     const typing = ae === "TEXTAREA" || ae === "INPUT";
     const walkPlaying = TAB==="walk" && window.ETS_STUDIOS && ETS_STUDIOS.isWalkPlaying && ETS_STUDIOS.isWalkPlaying();
     const hasUnsaved = (TAB==="email" || TAB==="disc") && WD.text && WD.text.trim().length > 20;
-    if(tried !== info.version && !typing && !WD.grading && !walkPlaying && !hasUnsaved && !activeSpeaking && !$("lsPickItem") && !RUN){
+    if(tried !== info.version && !typing && !WD.grading && !walkPlaying && !hasUnsaved && !activeSpeaking && !document.querySelector("[data-speaking-review]:not([hidden])") && !$("lsPickItem") && !RUN){
       forceReloadVersion(info.version);
     } else {
       showUpdateBar(info);

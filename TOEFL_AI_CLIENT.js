@@ -1,7 +1,7 @@
 /* TOEFL_AI_CLIENT.js — клиент нейросетевой оценки Writing и Speaking по алгоритмам ETS TOEFL iBT 2026.
    Поддерживает 3 режима автоматически:
    1. Google Gemini API (прямо из браузера или через toefl_server.py — для Writing и сырого аудио Speaking!)
-   2. Локальный сервер toefl_server.py: faster-whisper (EN) + BERNETICS/Strata LLM (127.0.0.1:8080)
+   2. Локальный сервер toefl_server.py: faster-whisper (EN) + Strata LLM (127.0.0.1:8080)
    3. Офлайн-резерв (TOEFL_CHECK.js) + 1-клик копирование пакета на разбор в Antigravity. */
 window.ETS_AI = (function () {
   "use strict";
@@ -83,7 +83,7 @@ window.ETS_AI = (function () {
   function statusSummary() {
     const cfg = loadCfg();
     if (STATUS.server && STATUS.local_llm_online) {
-      return { ok: true, label: "BERNETICS LLM + Whisper", cls: "ai-ok" };
+      return { ok: true, label: "Локальная проверка готова", cls: "ai-ok" };
     }
     if (cfg.geminiKey || STATUS.gemini_configured) {
       return { ok: true, label: "Gemini AI · готов", cls: "ai-ok" };
@@ -201,7 +201,7 @@ Return ONLY valid JSON:
 
     return {
       ai: false,
-      reason: "AI-проверка не подключена. Вставь бесплатный Gemini API ключ в «AI Настройки» или запусти Start-TOEFL-Lab.bat + BERNETICS.",
+      reason: "AI-проверка не подключена. Вставь бесплатный Gemini API ключ в «AI Настройки» или запусти настольный тренажёр.",
     };
   }
 
@@ -210,7 +210,7 @@ Return ONLY valid JSON:
     const cfg = loadCfg();
     const base = cfg.serverUrl.replace(/\/$/, "");
 
-    // 1. Локальный сервер (Gemini аудио ИЛИ локальный Whisper EN + BERNETICS LLM)
+    // 1. Локальный сервер (Gemini аудио ИЛИ локальный Whisper EN + локальная LLM)
     if (STATUS.server) {
       try {
         const r = await fetch(base + "/api/grade-speaking", {
