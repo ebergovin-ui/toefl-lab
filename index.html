@@ -422,6 +422,9 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
 .big-next-btn.done-step{background:#22C55E!important;color:#052e16!important;box-shadow:0 8px 24px rgba(34,197,94,.28)}
 .plan-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:11px;cursor:pointer;transition:border-color .15s ease,background .15s ease}
 .plan-row:hover{border-color:var(--gold-border)!important;background:rgba(255,255,255,.05)!important}
+/* Плавающий статус и голосовой отчёт автопроверки Speaking */
+.speech-toast{position:fixed;right:16px;bottom:16px;z-index:260;width:min(390px,calc(100vw - 24px));background:#181A20;border:1.5px solid var(--gold-border);border-radius:14px;padding:12px 14px;box-shadow:0 16px 44px rgba(0,0,0,.68);animation:popIn .22s var(--spring) both}
+.speech-toast.done{border-color:#22C55E;background:linear-gradient(135deg,rgba(16,185,129,.18),#16191F 55%)}
 </style>
 <link rel="stylesheet" href="TOEFL_TIPS.css">
 </head>
@@ -432,7 +435,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v5.1</div>
+        <div class="brand-sub">v5.2</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -546,26 +549,26 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261222f"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261222f"></script>
-<script src="TOEFL_MOCK_22.js?v=20261222f"></script>
-<script src="TOEFL_CHECK.js?v=20261222f"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261222f"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261222f"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261222f"></script>
-<script src="TOEFL_SPRINT_BANK.js?v=20261222f"></script>
-<script src="TOEFL_TIPS.js?v=20261222f"></script>
-<script src="TOEFL_SPEECH_QUEUE.js?v=20261222f"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261222f"></script>
-<script src="TOEFL_ANCHORS.js?v=20261222f"></script>
-<script src="TOEFL_PHRASE_CARDS.js?v=20261222f"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261222f"></script>
-<script src="TOEFL_VOCAB.js?v=20261222f"></script>
-<script src="TOEFL_STUDIOS.js?v=20261222f"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261222f"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261222f"></script>
-<script src="TOEFL_MASCOTS.js?v=20261222f"></script>
-<script src="TOEFL_SYNC.js?v=20261222f"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261222g"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261222g"></script>
+<script src="TOEFL_MOCK_22.js?v=20261222g"></script>
+<script src="TOEFL_CHECK.js?v=20261222g"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261222g"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261222g"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261222g"></script>
+<script src="TOEFL_SPRINT_BANK.js?v=20261222g"></script>
+<script src="TOEFL_TIPS.js?v=20261222g"></script>
+<script src="TOEFL_SPEECH_QUEUE.js?v=20261222g"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261222g"></script>
+<script src="TOEFL_ANCHORS.js?v=20261222g"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261222g"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261222g"></script>
+<script src="TOEFL_VOCAB.js?v=20261222g"></script>
+<script src="TOEFL_STUDIOS.js?v=20261222g"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261222g"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261222g"></script>
+<script src="TOEFL_MASCOTS.js?v=20261222g"></script>
+<script src="TOEFL_SYNC.js?v=20261222g"></script>
 <script>
 (function(){
 "use strict";
@@ -2463,8 +2466,139 @@ async function gradeQueuedSpeech(job,index,signal){
 function queuedSpeechStatus(job){
   const pending=job.answers.filter((answer,i)=>answer===null && job.blobs[i]?.size).length;
   const scored=job.answers.filter(answer=>Number.isInteger(answer?.score)).length;
-  return pending ? "Проверяется в фоне · "+scored+"/"+job.prompts.length :
-    scored===job.prompts.length ? "Проверка завершена" : "Оценено "+scored+" из "+job.prompts.length+" · остальное можно сверить";
+  const maxTotal=job.prompts.length*5;
+  if(pending) return `🤖 Проверяется автоматически: ${scored}/${job.prompts.length}…`;
+  if(scored===job.prompts.length){
+    const sum=job.answers.reduce((a,x)=>a+(x?.score||0),0);
+    return `✓ Проверено: ${sum}/${maxTotal} (${Math.round(sum/Math.max(1,maxTotal)*100)}%)`;
+  }
+  return `Оценено ${scored} из ${job.prompts.length}`;
+}
+
+/* Озвучка краткого русского отчёта по завершённому Speaking (нейроголос ru-RU-DmitryNeural или speechSynthesis) */
+let SPEECH_ANNOUNCE_AUDIO = null;
+async function speakRussianSummary(text){
+  if(!text) return;
+  try{ if(SPEECH_ANNOUNCE_AUDIO){ SPEECH_ANNOUNCE_AUDIO.pause(); SPEECH_ANNOUNCE_AUDIO=null; } }catch(e){}
+  const st = window.ETS_AI ? ETS_AI.getStatus() : {};
+  if(st.server && st.edge_tts){
+    try{
+      const base = ETS_AI.loadCfg().serverUrl.replace(/\/$/, "");
+      const r = await fetch(base + "/api/tts", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({text: text.slice(0, 500), voice: "ru-RU-DmitryNeural", rate: "+4%"})
+      });
+      if(r.ok){
+        const url = URL.createObjectURL(await r.blob());
+        const a = new Audio(url);
+        SPEECH_ANNOUNCE_AUDIO = a;
+        a.onended = () => URL.revokeObjectURL(url);
+        await a.play();
+        return;
+      }
+    }catch(e){}
+  }
+  if("speechSynthesis" in window){
+    try{
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ru-RU"; u.rate = 1.04;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+}
+
+function summarizeSpeechJob(job, scores){
+  const wpms = [];
+  const missed = [];
+  const verdicts = [];
+  const tips = [];
+  (job.answers || []).forEach(ans => {
+    const rev = ans?.review;
+    const fb = ans?.feedback || rev?.feedback;
+    if(rev?.metrics?.wpm > 0) wpms.push(rev.metrics.wpm);
+    if(Array.isArray(rev?.diff?.missed)) missed.push(...rev.diff.missed);
+    if(fb?.verdict) verdicts.push(fb.verdict);
+    if(fb?.next_step) tips.push(fb.next_step);
+  });
+  const avgWpm = wpms.length ? Math.round(wpms.reduce((a,b)=>a+b,0)/wpms.length) : null;
+  const uniqMissed = [...new Set(missed)].slice(0, 8);
+  const mainTip = tips[0] || "";
+  const mainVerdict = verdicts[0] || "";
+  const validScores = scores.filter(Number.isInteger);
+  const maxTotal = (job.prompts?.length || scores.length) * 5;
+  const sum = validScores.length === scores.length ? validScores.reduce((a,b)=>a+b,0) : null;
+  const pct = sum !== null ? Math.round((sum / Math.max(1, maxTotal)) * 100) : null;
+  const kindRu = job.kind === "lnr" ? "Listen and Repeat" : "Take an Interview";
+  let spokenRu = sum !== null
+    ? `${kindRu} проверен: ${sum} из ${maxTotal}, это ${pct} процентов.`
+    : `${kindRu} обработан.`;
+  if(job.kind === "lnr" && uniqMissed.length){
+    spokenRu += ` Выпали слова: ${uniqMissed.slice(0, 4).join(", ")}.`;
+  } else if(mainTip){
+    spokenRu += ` Главный совет: ${mainTip}`;
+  }
+  return { avgWpm, missedTop: uniqMissed, mainVerdict, mainTip, pct, spokenRu };
+}
+
+const SEEN_PENDING_SPEECH = new Set();
+const ANNOUNCED_SPEECH = new Set();
+
+function renderSpeechToast(mode, job, summary, scores){
+  let el = document.getElementById("speechToast");
+  if(!mode){ if(el) el.remove(); return; }
+  if(!el){
+    el = document.createElement("div");
+    el.id = "speechToast";
+    document.body.appendChild(el);
+  }
+  if(mode === "pending"){
+    const stats = ETS_SPEECH_QUEUE.getPendingStats();
+    if(!stats.pendingItems){ el.remove(); return; }
+    el.className = "speech-toast";
+    el.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;gap:8px">
+      <div style="font-size:13px;font-weight:700;color:var(--gold)">🤖 Проверяю Speaking автоматически…</div>
+      <span class="pill p-acc">осталось ${stats.pendingItems}</span>
+    </div>
+    <div class="sub" style="margin-top:4px">Whisper + Qwen оценивают записи в фоне — результат сразу попадёт в статистику и озвучится.</div>`;
+    return;
+  }
+  const maxTotal = (job.prompts?.length || scores.length) * 5;
+  const sum = scores.reduce((a,b)=>a+(b||0),0);
+  const muted = localStorage.getItem("toefl_mute_speech_announce") === "1";
+  const detailLine = job.kind === "lnr"
+    ? (summary.missedTop.length ? `Пропущено: ${summary.missedTop.slice(0,6).join(", ")}` : "Почти без пропусков слов ✓")
+    : (summary.mainTip || summary.mainVerdict || "Подробный разбор готов во вкладке Speaking.");
+  el.className = "speech-toast done";
+  el.innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px">
+    <div>
+      <div style="font-size:12px;font-weight:800;color:#4ADE80;text-transform:uppercase;letter-spacing:.04em">✓ ${job.kind==="lnr"?"Listen & Repeat":"Take an Interview"} проверен</div>
+      <div style="font-size:20px;font-weight:900;color:#fff;margin-top:2px">${sum} / ${maxTotal} <span style="font-size:14px;color:#86EFAC">(${summary.pct ?? 0}%)</span>${summary.avgWpm?` <span class="sub">· ${summary.avgWpm} сл/мин</span>`:""}</div>
+    </div>
+    <button type="button" class="sm ghost" id="spToastClose" style="padding:2px 8px;min-height:26px">✕</button>
+  </div>
+  <div class="sub" style="color:var(--ink);margin:6px 0 10px;line-height:1.45">${esc(detailLine)}</div>
+  <div class="row" style="gap:6px">
+    <button type="button" class="sm" id="spToastSpeak" style="background:#22C55E;color:#052e16;font-weight:800">🔊 Озвучить</button>
+    <button type="button" class="sm ghost" id="spToastOpen">📊 Открыть разбор</button>
+    <button type="button" class="sm ghost" id="spToastMute" title="Автоозвучка результатов">${muted?"🔇 Без голоса":"🔈 Автоголос"}</button>
+  </div>`;
+  $("spToastClose").onclick = () => el.remove();
+  $("spToastSpeak").onclick = () => speakRussianSummary(summary.spokenRu);
+  $("spToastMute").onclick = () => {
+    const nextMuted = localStorage.getItem("toefl_mute_speech_announce") !== "1";
+    try{ localStorage.setItem("toefl_mute_speech_announce", nextMuted ? "1" : "0"); }catch(e){}
+    renderSpeechToast("done", job, summary, scores);
+  };
+  $("spToastOpen").onclick = () => {
+    el.remove();
+    TAB = "speaking"; render();
+    setTimeout(() => {
+      const target = document.querySelector('[data-queued-job="'+job.key+'"]');
+      if(target){ target.open = true; target.scrollIntoView({behavior:"smooth", block:"start"}); }
+    }, 60);
+  };
 }
 
 function paintSpeechAnswer(box,job,index){
@@ -2489,7 +2623,20 @@ function paintSpeechAnswer(box,job,index){
 function drawSpeakingHistory(){
   const root=$("speakingHistory");
   if(!root) return;
-  for(const job of ETS_SPEECH_QUEUE.list().reverse()){
+  const jobs = ETS_SPEECH_QUEUE.list();
+  const hasUnscored = jobs.some(job => (job.answers||[]).some((a,i) => job.blobs?.[i]?.size && a !== null && !Number.isInteger(a?.score)));
+  let retryBar = root.querySelector("#spRetryAllBar");
+  if(hasUnscored){
+    if(!retryBar){
+      retryBar = document.createElement("div");
+      retryBar.id = "spRetryAllBar";
+      retryBar.style.marginBottom = "10px";
+      retryBar.innerHTML = '<button type="button" class="sm" id="spRetryAllBtn">🔄 Допроверить все неоценённые записи автоматически</button>';
+      root.prepend(retryBar);
+      retryBar.querySelector("#spRetryAllBtn").onclick = () => void ETS_SPEECH_QUEUE.retryUnscored();
+    }
+  } else if(retryBar) retryBar.remove();
+  for(const job of jobs.slice().reverse()){
     let row=root.querySelector('[data-queued-job="'+job.key+'"]');
     if(!row){
       row=document.createElement("details");
@@ -2524,7 +2671,7 @@ function drawSpeakingHistory(){
           detail.append(wrapper);
         }
       };
-      root.prepend(row);
+      if(retryBar) retryBar.after(row); else root.prepend(row);
     }
     row.querySelector("summary").textContent=job.title+" · "+queuedSpeechStatus(job);
   }
@@ -2537,11 +2684,14 @@ function syncQueuedSpeaking(job){
   }
   const scores=job.answers.map(answer=>Number.isInteger(answer?.score) && answer.score>=0 && answer.score<=5?answer.score:null);
   const total=scores.every(Number.isInteger)?scores.reduce((sum,score)=>sum+score,0):null;
+  const pendingCount=job.answers.filter((answer,i)=>answer===null && job.blobs[i]?.size).length;
+  const summary=summarizeSpeechJob(job, scores);
+  if(pendingCount > 0) SEEN_PENDING_SPEECH.add(job.key);
   const entries=S[job.kind];
   const index=entries.findIndex(row=>row.jobKey===job.key);
   const prev=entries[index];
-  if(!prev || prev.total!==total || JSON.stringify(prev.scores)!==JSON.stringify(scores)){
-    const entry={id:job.itemId,jobKey:job.key,method:"rubric2026",scores,total,ts:job.ts,updatedAt:Date.now()};
+  if(!prev || prev.total!==total || JSON.stringify(prev.scores)!==JSON.stringify(scores) || JSON.stringify(prev.summary)!==JSON.stringify(summary)){
+    const entry={id:job.itemId,jobKey:job.key,method:"rubric2026",scores,total,summary,ts:job.ts,updatedAt:Date.now()};
     if(index<0) entries.push(entry); else entries[index]=entry;
     const day=new Date(job.ts);
     const date=day.getFullYear()+"-"+String(day.getMonth()+1).padStart(2,"0")+"-"+String(day.getDate()).padStart(2,"0");
@@ -2557,6 +2707,7 @@ function syncQueuedSpeaking(job){
     const done=S.days[MOCK_DATE]?.completed;
     if(done?.speechJobs?.[job.kind]===job.key) done[job.kind]=total;
     save();
+    if(TAB==="analytics") render();
   }
   drawSpeakingHistory();
   const row=document.querySelector('[data-queued-job="'+job.key+'"]');
@@ -2567,6 +2718,19 @@ function syncQueuedSpeaking(job){
   document.querySelectorAll('[data-speech-status="'+job.key+'"]').forEach(el=>{el.textContent=queuedSpeechStatus(job);});
   const report = document.querySelector('[data-speech-summary="'+job.kind+'"]');
   if(report && RUN?.speechJobs?.[job.kind]===job.key) report.textContent=ETS_CHECK.formatPracticeBand(total,job.kind==="lnr"?35:20);
+  // Показываем статус проверки и озвучиваем готовый результат, когда сет полностью оценён!
+  if(pendingCount > 0){
+    renderSpeechToast("pending", job, summary, scores);
+  } else if(total !== null && SEEN_PENDING_SPEECH.has(job.key) && !ANNOUNCED_SPEECH.has(job.key)){
+    ANNOUNCED_SPEECH.add(job.key);
+    renderSpeechToast("done", job, summary, scores);
+    const muted = localStorage.getItem("toefl_mute_speech_announce") === "1";
+    const canSpeakNow = !muted && !activeSpeaking && TAB !== "listening" && TAB !== "walk" && !RUN;
+    if(canSpeakNow) speakRussianSummary(summary.spokenRu);
+  } else if(ETS_SPEECH_QUEUE.getPendingStats().pendingItems === 0){
+    const toast = document.getElementById("speechToast");
+    if(toast && !toast.classList.contains("done")) toast.remove();
+  }
 }
 let activeSpeaking = null;
 
@@ -2848,24 +3012,93 @@ function viewCalib(){
 function practiceScoreRows(){
   let log=[];
   try{ log=JSON.parse(localStorage.getItem(KEY) || "{}").studioLog || []; }catch(e){}
-  const names={read_ctw:"Complete the Words",read_daily:"Read in Daily Life",read_academic:"Academic Passages",
+  const names={read_ctw:"Complete the Words (C-Test)",read_daily:"Read in Daily Life",read_academic:"Academic Passages",
     list_choose:"Choose a Response",list_conversations:"Conversations",list_announcements:"Announcements",list_talks:"Academic Talks"};
   const rows=Object.entries(names).map(([kind,name])=>{
     const recent=log.filter(row=>row.kind===kind && Number.isInteger(row.correct) && row.max>0)
       .sort((a,b)=>b.ts-a.ts).slice(0,8);
     const total=recent.reduce((sum,row)=>sum+row.max,0);
     const correct=recent.reduce((sum,row)=>sum+row.correct,0);
-    return {name,total,correct};
-  }).sort((a,b)=>(a.total?a.correct/a.total:2)-(b.total?b.correct/b.total:2));
-  return `<h3>Reading и Listening по типам</h3><p class="note">Последние восемь упражнений каждого типа, включая ответы в незавершённых наборах. Слабые типы сверху.</p>${
-    rows.map(({name,total,correct})=>`<div class="kv"><span>${name}</span><b>${total?`${correct}/${total} · ошибок ${total-correct}`:"—"}</b></div>`).join("")
-  }`;
+    const pct=total?Math.round((correct/total)*100):null;
+    return {name,total,correct,pct,n:recent.length};
+  }).sort((a,b)=>(a.pct??200)-(b.pct??200));
+  return `<h3 style="margin-top:14px">Reading и Listening по типам (слабые сверху)</h3>
+    <div style="display:grid;gap:8px;margin-top:8px">${rows.map(({name,total,correct,pct,n})=>{
+      const col = pct==null ? "var(--mut)" : (pct<50?"#F87171":(pct<75?"#FBBF24":"#4ADE80"));
+      return `<div style="display:grid;grid-template-columns:minmax(150px,1.2fr) 1fr auto;gap:10px;align-items:center">
+        <span style="font-size:13px">${name}${n?` <span class="sub">(${n})</span>`:""}</span>
+        <div class="bar"><i style="width:${pct??0}%;background:${col}"></i></div>
+        <b style="font-size:13px;color:${col};min-width:86px;text-align:right">${total?`${correct}/${total} (${pct}%)`:"—"}</b>
+      </div>`;
+    }).join("")}</div>`;
+}
+
+function speakingStatsCard(){
+  const fmtDt = (ts) => {
+    if(!ts) return "";
+    const d = new Date(ts);
+    return String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  };
+  const renderList = (title, arr, maxTotal) => {
+    const list = (arr || []).slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0, 6);
+    if(!list.length) return `<div class="sub">${title}: пока нет записей.</div>`;
+    return `<div style="margin-top:10px"><b style="color:var(--gold);font-size:13.5px">${title}</b>
+      <div style="display:grid;gap:6px;margin-top:6px">${list.map(row=>{
+        const sc = Array.isArray(row.scores) ? row.scores : [];
+        const valid = sc.filter(Number.isInteger);
+        const sum = Number.isInteger(row.total) ? row.total : (valid.length ? valid.reduce((a,b)=>a+b,0) : null);
+        const den = Number.isInteger(row.total) ? maxTotal : (valid.length * 5);
+        const pct = (sum !== null && den > 0) ? Math.round((sum / den) * 100) : null;
+        const col = pct==null ? "var(--mut)" : (pct<55?"#F87171":(pct<75?"#FBBF24":"#4ADE80"));
+        const scoreLabel = Number.isInteger(row.total)
+          ? `${row.total}/${maxTotal} (${pct}%)`
+          : (valid.length ? `${sum}/${den} (оцен. ${valid.length}/${sc.length||1})` : "⏳ ожидает проверки");
+        const detail = row.summary?.missedTop?.length
+          ? `Пропуски: ${row.summary.missedTop.slice(0,5).join(", ")}`
+          : (row.summary?.mainTip || row.summary?.mainVerdict || "");
+        return `<div class="qbox" style="margin:0;padding:8px 11px">
+          <div class="row" style="justify-content:space-between;gap:8px">
+            <span class="sub">${fmtDt(row.ts)} · <b>${esc(row.id||"сет")}</b>${row.summary?.avgWpm?` · ${row.summary.avgWpm} сл/мин`:""}</span>
+            <b style="color:${col}">${scoreLabel}</b>
+          </div>
+          ${sc.length?`<div class="sub" style="margin-top:3px">По пунктам: ${sc.map(v=>Number.isInteger(v)?v:"·").join(" / ")}</div>`:""}
+          ${detail?`<div class="sub" style="margin-top:3px;color:var(--ink)">${esc(detail)}</div>`:""}
+        </div>`;
+      }).join("")}</div></div>`;
+  };
+  const pend = window.ETS_SPEECH_QUEUE ? ETS_SPEECH_QUEUE.getPendingStats() : {pendingItems:0};
+  return `<div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h2 style="margin:0">🎤 Speaking: авто-проверка и динамика</h2>
+      ${pend.pendingItems ? `<span class="pill p-acc">🤖 В проверке: ${pend.pendingItems}</span>` : `<span class="pill p-ok">✓ Автопроверка активна</span>`}
+    </div>
+    ${renderList("Listen and Repeat (макс. 35)", S.lnr, 35)}
+    ${renderList("Take an Interview (макс. 20)", S.ti, 20)}
+  </div>`;
 }
 
 function viewAnalytics(){
   const b=currentBands();
   const st=tagStats();
   const tags=Object.keys(st);
+  const gStat = window.ETS_COURSE ? ETS_COURSE.summaryStats() : {mastered:0,total:24,perfect:0,retained:0};
+  const radar = (window.ETS_COURSE && ETS_COURSE.getSkillRadar) ? ETS_COURSE.getSkillRadar(today()) : null;
+  const radarCard = radar ? `<div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h2 style="margin:0">Живой радар по всем 4 секциям</h2>
+      <span class="pill p-acc">Грамматика: ${gStat.mastered}/${gStat.total} (идеал ${gStat.perfect})</span>
+    </div>
+    <div class="radar-grid">${["R","L","W","S"].map(k=>{
+      const r=radar.sec[k]; const pctR=Math.round(r.score*100);
+      const col=pctR<45?"#F87171":(pctR<65?"#FBBF24":"#4ADE80");
+      return `<div class="radar-cell">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#fff">${r.name}</b><b style="color:${col}">${pctR}%</b></div>
+        <div class="bar" style="margin:6px 0 4px"><i style="width:${pctR}%;background:${col}"></i></div>
+        <div class="sub" style="font-size:11.5px">Слабое место: ${esc(r.weakLabel)}</div>
+      </div>`;
+    }).join("")}</div>
+  </div>` : "";
+  const latestScored = (arr, key) => (arr || []).slice().reverse().find(x => x && Number.isInteger(x[key]));
   const days={};
   S.bas.forEach(r=>{ const d=new Date(r.ts).toISOString().slice(0,10); days[d]=(days[d]||0)+(r.ok?1:0); });
   const dkeys=Object.keys(days).sort();
@@ -2880,36 +3113,31 @@ function viewAnalytics(){
   svg += `<path d="${path}" fill="none" stroke="var(--w)" stroke-width="2.5"/>`;
   dkeys.forEach((k,i)=>{ svg+=`<circle cx="${xs[i]}" cy="${ys(days[k])}" r="3" fill="var(--w)"><title>${fmtDate(k)}: ${days[k]} верно</title></circle>`+
     `<text x="${xs[i]}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--mut)">${fmtDate(k)}</text>`; });
-  return `<div class="grid g2">
-    <div class="card"><h2>Баллы по секциям</h2>${bandPanel()}
-      <hr class="sep"><div class="kv"><span>Общий (среднее 4 секций)</span><span><b>${overallOf(b)==null?"—":`${overallOf(b).toLocaleString("ru-RU")} / 6`}</b></span></div>
-      <div class="note">Среднее четырёх секций последнего внесённого замера, округлённое до 0,5.</div></div>
-    <div class="card"><h2>Build a Sentence: ошибки по типам конструкций</h2>
-      ${tags.length?`<div class="heat">${tags.map(t=>{ const x=st[t]; const pct=Math.round(x.err/x.n*100);
-        const col = pct>=50?"var(--bad)":(pct>=25?"var(--warn)":"var(--ok)");
-        return `<div class="heatrow"><span>${esc(t)}</span><span class="sub">${ETS_CHECK.formatPracticeBand(x.n-x.err,x.n)}</span>
-          <span class="bar"><i style="width:${pct}%;background:${col}"></i></span></div>`; }).join("")}</div>
-        <div class="note" style="margin-top:10px">Адаптивная подборка в «Сегодня» сперва даёт пункты с этими типами — это и есть адаптация подготовки.</div>`
-      :`<p class="note">Пока нет данных. Сделай 10 Build a Sentence.</p>`}</div>
-  </div>
-  <div class="card"><h2>Последние упражнения</h2>
+  return `${radarCard}
+  ${speakingStatsCard()}
+  <div class="card"><h2>Reading, Listening и Writing · последние оценки</h2>
     ${[
-      ["Email",S.email,"raw5",5],["Academic Discussion",S.disc,"raw5",5],
+      ["Email (AI)",S.email,"raw5",5],["Academic Discussion (AI)",S.disc,"raw5",5],
       ["Listen and Repeat",S.lnr,"total",35],["Take an Interview",S.ti,"total",20]
     ].map(([label,entries,key,max])=>{
-      const last=entries.at(-1);
+      const last=latestScored(entries, key);
       return `<div class="kv"><span>${label}</span><b>${last?ETS_CHECK.formatPracticeBand(last[key],max):"—"}</b></div>`;
     }).join("")}
     ${practiceScoreRows()}
-    <p class="note">Баллы отдельных упражнений. Для сравнения с порогом вуза используй секционные результаты из «Замеров».</p>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h2>Внешние замеры по секциям</h2>${bandPanel()}
+      <hr class="sep"><div class="kv"><span>Общий (среднее 4 секций)</span><span><b>${overallOf(b)==null?"—":`${overallOf(b).toLocaleString("ru-RU")} / 6`}</b></span></div>
+    </div>
+    <div class="card"><h2>Build a Sentence: ошибки по типам</h2>
+      ${tags.length?`<div class="heat">${tags.map(t=>{ const x=st[t]; const pct=Math.round(x.err/x.n*100);
+        const col = pct>=50?"var(--bad)":(pct>=25?"var(--warn)":"var(--ok)");
+        return `<div class="heatrow"><span>${esc(t)}</span><span class="sub">${ETS_CHECK.formatPracticeBand(x.n-x.err,x.n)}</span>
+          <span class="bar"><i style="width:${pct}%;background:${col}"></i></span></div>`; }).join("")}</div>`
+      :`<p class="note">Пока нет данных. Сделай 10 Build a Sentence.</p>`}</div>
   </div>
   <div class="card"><h2>Владение темами (Метро · адаптивная статистика)</h2>
-    <div class="sub" style="margin-bottom:6px">Слабые темы наверху — кликай ▶︎ чтобы отработать, или → чтобы открыть правило в Грамматике.</div>
     ${renderMasteryBoard(8)}
-  </div>
-  <div class="card"><h2>Динамика верных ответов Build a Sentence по дням</h2>
-    ${dkeys.length>1?`<svg viewBox="0 0 ${W} ${H}">${svg}</svg><div class="legend"><span><i style="background:var(--w)"></i>верных ответов в день</span></div>`
-      :`<p class="note">Нужно минимум два дня с замерами.</p>`}
     <div class="row" style="margin-top:12px"><button class="sm ghost" id="expAll">Экспорт всех данных (JSON)</button></div>
   </div>`;
 }
@@ -4349,7 +4577,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261222f";
+const APP_VERSION = "20261222g";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{

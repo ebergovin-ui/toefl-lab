@@ -79,12 +79,30 @@ window.ETS_SPEECH_QUEUE = (() => {
       grade = grader;
       notify = listener;
       await ready;
-      records.forEach(job => notify(job));
+      // Однократно ставим на автодопроверку старые записи, у которых раньше оценка откладывалась (score = null)
+      for (const job of [...records.values()]) {
+        if (job.regradedVer !== "v52") {
+          let changed = false;
+          const answers = (job.answers || []).slice();
+          for (let i = 0; i < answers.length; i++) {
+            const ans = answers[i];
+            if (job.blobs?.[i]?.size && (!ans || !Number.isInteger(ans.score))) {
+              answers[i] = null;
+              changed = true;
+            }
+          }
+          if (changed) {
+            await persist({...job, answers, regradedVer: "v52"});
+            continue;
+          }
+        }
+        notify(job);
+      }
       wake();
     },
     async enqueue(data) {
       await ready;
-      const job = {...data,key:crypto.randomUUID(),ts:Date.now(),answers:data.prompts.map(()=>null),transcripts:{}};
+      const job = {...data,key:crypto.randomUUID(),ts:Date.now(),regradedVer:"v52",answers:data.prompts.map(()=>null),transcripts:{}};
       await persist(job);
       wake();
       return job;
@@ -98,6 +116,29 @@ window.ETS_SPEECH_QUEUE = (() => {
       if(text) transcripts[index] = text;
       await persist({...job,answers,transcripts});
       wake();
+    },
+    async retryUnscored(key) {
+      const targets = key ? [records.get(key)].filter(Boolean) : [...records.values()];
+      for (const job of targets) {
+        const answers = (job.answers || []).slice();
+        let changed = false;
+        for (let i = 0; i < answers.length; i++) {
+          if (job.blobs?.[i]?.size && !Number.isInteger(answers[i]?.score)) {
+            answers[i] = null;
+            changed = true;
+          }
+        }
+        if (changed) await persist({...job, answers, regradedVer: "v52"});
+      }
+      wake();
+    },
+    getPendingStats() {
+      let pendingItems = 0, pendingJobs = 0;
+      for (const job of records.values()) {
+        const p = (job.answers || []).filter((a, i) => job.blobs?.[i]?.size && a === null).length;
+        if (p > 0) { pendingJobs++; pendingItems += p; }
+      }
+      return { pendingItems, pendingJobs };
     },
     list() {
       return [...records.values()].sort((a,b)=>b.ts-a.ts);
