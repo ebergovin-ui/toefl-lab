@@ -185,13 +185,13 @@ window.ETS_STUDIOS = (function () {
       ${run.stage==="playing" ? '<p role="status" style="color:var(--gold);font-weight:700">🎧 Listening… фиксируй ключевые слова в блокноте ниже</p>' : ""}
       ${run.error ? '<p role="status">Звук недоступен. Проверь голос английского в настройках устройства.</p>' : ""}
       ${notePadHtml}
-      ${run.stage==="questions" ? `<div class="qbox"><p>${run.answers.length+1} / ${questions.length}</p>
+      ${run.stage==="questions" ? `<div class="qbox"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><span>${run.answers.length+1} / ${questions.length}</span><span class="timer ok" id="lsQClock" style="font-size:13px;padding:3px 9px">0:30</span></div>
         ${q.q ? `<p>${esc(q.q)}</p>` : ""}<div class="metro-options">${answers}</div>
         ${choiceFeedback(q,run.selected)}
         <button id="lsExamNext" ${run.selected===null?"disabled":""}>${run.answers.length+1===questions.length?"Итог":"Следующий вопрос"}</button></div>` : ""}
       ${run.stage==="done" ? `<div class="qbox"><b>${ETS_CHECK.formatPracticeBand(questions.filter((x,i)=>x.ans===run.answers[i]).length,questions.length)}</b>
         ${questions.map((x,i)=>`<p>${i+1}. ${esc(x.options[x.ans])}. ${esc(x.why||"")}</p>`).join("")}
-        <details open><summary>Расшифровка (сигналы-триггеры подсвечены золотым)</summary><div style="white-space:pre-wrap;margin-top:6px;line-height:1.65">${highlightSignals(transcript)}</div></details>
+        <details open><summary>Расшифровка (триггеры — золотым, сложные слова — красным/жёлтым)</summary>${window.ETS_VOCAB && ETS_VOCAB.legendHtml ? ETS_VOCAB.legendHtml() : ""}<div style="white-space:pre-wrap;margin-top:6px;line-height:1.75">${highlightSignals(transcript)}</div></details>
         ${window.ETS_NEXT_ACTION ? window.ETS_NEXT_ACTION.renderCard("listening", LS.mode, LS.mode==="talks"?"следующая лекция":(LS.mode==="announcements"?"следующее объявление":"следующая запись"), "lsBigNext") : '<button id="lsBigNext" class="big-next-btn" style="margin-top:12px">▶︎ Продолжить дальше →</button>'}</div>` : ""}
     </div>`;
   }
@@ -260,9 +260,22 @@ window.ETS_STUDIOS = (function () {
     if(next) next.onclick = ()=>{
       run.answers.push(run.selected);
       run.selected = null;
+      run.qStartedAt = Date.now();
       if(run.answers.length === (item.questions?.length || 1)) run.stage = "done";
       rerender();
     };
+    const lsClk = document.getElementById("lsQClock");
+    if(lsClk && run.stage === "questions"){
+      if(!run.qStartedAt) run.qStartedAt = Date.now();
+      const tickLs = () => {
+        if(!lsClk.isConnected || run.selected !== null || run.stage !== "questions") return;
+        const left = Math.max(0, 30 - Math.floor((Date.now() - run.qStartedAt) / 1000));
+        lsClk.textContent = left > 0 ? "0:" + String(left).padStart(2, "0") : "0:00 — выбирай!";
+        lsClk.className = "timer " + (left <= 8 ? "low" : "ok");
+        if(left > 0) setTimeout(tickLs, 400);
+      };
+      tickLs();
+    }
     const nextItem = document.getElementById("lsBigNext");
     if(nextItem){
       if(window.ETS_NEXT_ACTION){
@@ -275,7 +288,7 @@ window.ETS_STUDIOS = (function () {
   /* =========================================================================
      2. READING STUDIO (Complete the Words C-Test + Daily Life + Academic)
      ========================================================================= */
-  const RS = { question:0, submitted:null, mode: "ctw", idx: 0, picked: {}, ctwChecked: false };
+  const RS = { question:0, submitted:null, mode: "ctw", idx: 0, picked: {}, ctwChecked: false, showVocab: true, startedAt: 0, timerFor: "" };
 
   function viewReading() {
     const R = window.ETS_MEGA && window.ETS_MEGA.reading;
@@ -329,21 +342,27 @@ window.ETS_STUDIOS = (function () {
     } else {
       const list = R[RS.mode];
       const it = list[RS.idx % list.length];
+      const limitSec = RS.mode === "daily" ? 120 : 330;
+      const showHl = RS.submitted === it.id || RS.showVocab;
+      const initMm = Math.floor(limitSec / 60) + ":" + String(limitSec % 60).padStart(2, "0");
       body = `
         ${readHackBox}
-        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
           <div class="row">
             <select id="rsPick" style="width:auto">${list.map((x, i) => `<option value="${i}" ${i === RS.idx % list.length ? "selected" : ""}>${i + 1}. ${esc(x.title)}</option>`).join("")}</select>
             <button class="sm ghost" id="rsRand">🎲 Случайный</button>
           </div>
-          <span class="pill p-acc">${RS.mode === "daily" ? "Read in Daily Life" : "Академический пассаж"}</span>
+          <div class="row" style="gap:6px;align-items:center">
+            <button type="button" class="sm ${RS.showVocab ? "" : "ghost"}" id="rsToggleVocab" title="Подсвечивать сложные слова TOEFL (красным C1 / жёлтым B2 / зелёным в словаре)">${RS.showVocab ? "🎨 Подсветка слов: ВКЛ" : "🎨 Подсветка: выкл (экзамен)"}</button>
+            <span class="timer ok" id="rsClock" style="font-size:13px;padding:3px 9px">${initMm}</span>
+          </div>
         </div>
         ${RS.submitted===it.id ? `<div class="qbox" style="margin-bottom:12px;border-color:rgba(34,197,94,.45)">
           <b style="font-size:16px">Результат: ${ETS_CHECK.formatPracticeBand(it.questions.filter((q,i)=>q.ans===RS.picked[it.id+"-q"+i]).length,it.questions.length)}</b>
           ${window.ETS_NEXT_ACTION ? window.ETS_NEXT_ACTION.renderCard("reading", RS.mode, RS.mode==="academic"?"следующий академический текст":"следующий текст", "rsBigNext") : '<button id="rsBigNext" class="big-next-btn" style="margin-top:10px">▶︎ Продолжить дальше →</button>'}
         </div>` : ""}
-
-        <div class="qbox" ${RS.submitted!==it.id?"data-exam":""} style="white-space:pre-wrap;line-height:1.75;color:var(--ink);font-size:15px">${RS.submitted===it.id ? wrapEn(it.text) : esc(it.text)}</div>
+        ${showHl && window.ETS_VOCAB && ETS_VOCAB.legendHtml ? ETS_VOCAB.legendHtml() : ""}
+        <div class="qbox" ${showHl ? "" : "data-exam"} style="white-space:pre-wrap;line-height:1.85;color:var(--ink);font-size:15px">${showHl ? wrapEn(it.text) : esc(it.text)}</div>
         ${it.questions
           .map((q, qi) => {
             if(RS.submitted!==it.id && qi!==RS.question) return "";
@@ -410,6 +429,23 @@ window.ETS_STUDIOS = (function () {
     if (rrnd){
       rrnd.textContent="Новое задание";
       rrnd.onclick=()=>nextUnseen("reading",RS.mode,RS.idx,change,rrnd);
+    }
+    const tv = document.getElementById("rsToggleVocab");
+    if (tv) tv.onclick = () => { RS.showVocab = !RS.showVocab; rerender(); };
+    const rsClk = document.getElementById("rsClock");
+    if (rsClk && RS.mode !== "ctw") {
+      const itNow = current();
+      const key = RS.mode + ":" + (itNow?.id || RS.idx);
+      const limitSec = RS.mode === "daily" ? 120 : 330;
+      if (RS.timerFor !== key) { RS.timerFor = key; RS.startedAt = Date.now(); }
+      const tickRs = () => {
+        if (!rsClk.isConnected || RS.submitted === itNow?.id) return;
+        const left = Math.max(0, limitSec - Math.floor((Date.now() - RS.startedAt) / 1000));
+        rsClk.textContent = left > 0 ? Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") : "0:00 — темп!";
+        rsClk.className = "timer " + (left <= 45 ? "low" : "ok");
+        if (left > 0) setTimeout(tickRs, 500);
+      };
+      tickRs();
     }
     const chk = document.getElementById("ctwCheck");
     if (chk) {

@@ -292,10 +292,17 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
 .mastery-row{display:grid;grid-template-columns:minmax(130px,1.2fr) 90px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .mastery-row:last-child{border-bottom:0}
 
-/* Кликабельные слова + всплывающий переводчик */
+/* Кликабельные слова + 3-цветная подсветка сложности TOEFL (красный C1, жёлтый B2, зелёный в словаре) */
 .vw{cursor:pointer;border-radius:4px;padding:0 1px;transition:background .12s ease,color .12s ease}
 .vw:hover{background:rgba(255,208,0,.22);color:#fff}
-.vw-saved{text-decoration:underline dotted rgba(255,208,0,.75);text-underline-offset:3px}
+.vw-hard{text-decoration:underline wavy #F87171 1.5px;text-underline-offset:3px;background:rgba(239,68,68,.11)}
+.vw-hard:hover{background:rgba(239,68,68,.26);color:#fff}
+.vw-mid{text-decoration:underline dotted #FACC15 1.5px;text-underline-offset:3px;background:rgba(250,204,21,.08)}
+.vw-mid:hover{background:rgba(250,204,21,.22);color:#fff}
+.vw-saved{text-decoration:underline solid #4ADE80 1.8px!important;text-underline-offset:3px;background:rgba(34,197,94,.12)!important}
+.vw-saved:hover{background:rgba(34,197,94,.26)!important;color:#fff}
+.vocab-legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:12px;color:var(--mut);margin:6px 0 8px}
+.vocab-legend span{display:inline-flex;align-items:center;gap:4px}
 .vpop{position:fixed;z-index:220;width:min(315px,calc(100vw - 20px));background:#1A1C22;border:1.5px solid var(--gold-border);border-radius:14px;padding:12px 13px;box-shadow:0 18px 48px rgba(0,0,0,.72);animation:popIn .15s var(--spring) both}
 .vpop-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
 .vpop-en{font-size:16px;font-weight:800;color:var(--gold);line-height:1.25;word-break:break-word}
@@ -356,7 +363,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
 @media(max-width:860px){
   .app-shell{flex-direction:column}
   .sidebar{width:100%;height:auto;position:static;border-right:0;border-bottom:1px solid var(--line);padding:12px}
-  nav.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-bottom:0}
+  nav.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-bottom:0}
   nav.tabs button{border-left:0;border-bottom:2px solid transparent;justify-content:center;text-align:center;min-height:40px;padding:6px 4px;font-size:12px}
   nav.tabs button.on{border-bottom-color:var(--gold);border-left-color:transparent}
   .side-metrics{flex-direction:row;flex-wrap:wrap;padding-top:8px}
@@ -435,7 +442,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v5.2</div>
+        <div class="brand-sub">v5.3</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -549,26 +556,26 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261222g"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261222g"></script>
-<script src="TOEFL_MOCK_22.js?v=20261222g"></script>
-<script src="TOEFL_CHECK.js?v=20261222g"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261222g"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261222g"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261222g"></script>
-<script src="TOEFL_SPRINT_BANK.js?v=20261222g"></script>
-<script src="TOEFL_TIPS.js?v=20261222g"></script>
-<script src="TOEFL_SPEECH_QUEUE.js?v=20261222g"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261222g"></script>
-<script src="TOEFL_ANCHORS.js?v=20261222g"></script>
-<script src="TOEFL_PHRASE_CARDS.js?v=20261222g"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261222g"></script>
-<script src="TOEFL_VOCAB.js?v=20261222g"></script>
-<script src="TOEFL_STUDIOS.js?v=20261222g"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261222g"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261222g"></script>
-<script src="TOEFL_MASCOTS.js?v=20261222g"></script>
-<script src="TOEFL_SYNC.js?v=20261222g"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261222h"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261222h"></script>
+<script src="TOEFL_MOCK_22.js?v=20261222h"></script>
+<script src="TOEFL_CHECK.js?v=20261222h"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261222h"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261222h"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261222h"></script>
+<script src="TOEFL_SPRINT_BANK.js?v=20261222h"></script>
+<script src="TOEFL_TIPS.js?v=20261222h"></script>
+<script src="TOEFL_SPEECH_QUEUE.js?v=20261222h"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261222h"></script>
+<script src="TOEFL_ANCHORS.js?v=20261222h"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261222h"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261222h"></script>
+<script src="TOEFL_VOCAB.js?v=20261222h"></script>
+<script src="TOEFL_STUDIOS.js?v=20261222h"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261222h"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261222h"></script>
+<script src="TOEFL_MASCOTS.js?v=20261222h"></script>
+<script src="TOEFL_SYNC.js?v=20261222h"></script>
 <script>
 (function(){
 "use strict";
@@ -706,13 +713,16 @@ const esc = s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").r
 let TAB = "today";
 
 const TABS = [
-  ["today","Сегодня"],["cards","Карточки"],["tips","Лайфхаки"],["practice","Практика"],["tests","Пробники"],["analytics","Прогресс"],
+  ["today","Сегодня"],["vocab","Словарь"],["cards","Карточки"],["tips","Лайфхаки"],["practice","Практика"],["tests","Пробники"],["analytics","Прогресс"],
 ];
 
 function renderTabs(){
   const active = TAB==="calib" ? "analytics" : TABS.some(([id])=>id===TAB) ? TAB : "practice";
+  const vTot = window.ETS_VOCAB && ETS_VOCAB.totalCount ? ETS_VOCAB.totalCount() : 0;
+  const vDue = window.ETS_VOCAB && ETS_VOCAB.dueCount ? ETS_VOCAB.dueCount() : 0;
   $("tabs").innerHTML = TABS.map(([id,name])=>{
-    return `<button data-t="${id}" class="${active===id?"on":""}" ${active===id?'aria-current="page"':""}>${name}</button>`;
+    const badge = id==="vocab" && vTot > 0 ? ` <span style="opacity:.75;font-size:11px">(${vDue>0?vDue:vTot})</span>` : "";
+    return `<button data-t="${id}" class="${active===id?"on":""}" ${active===id?'aria-current="page"':""}>${name}${badge}</button>`;
   }).join("");
   $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{
     if(window.ETS_VOCAB && ETS_VOCAB.hidePopover) ETS_VOCAB.hidePopover();
@@ -1757,8 +1767,8 @@ function skelHide(hidden){
   st.noHints=hidden; WD.noHints=hidden; render();
 }
 
-/* ---------- Email / Discussion ---------- */
-let WD = {tab:"email", idx:0, idx2:0, text:"", t0:0, timer:null, mode:"learn", hintOpen:false, hintStep:null, aiOpts:null, aiLoading:false, showTopics:false, showMethod:false, lastResByKey:{}};
+/* ---------- Email / Discussion (с 23.12 автоматически боевой режим с таймером 7:00 / 10:00!) ---------- */
+let WD = {tab:"email", idx:0, idx2:0, text:"", t0:0, timer:null, mode:(today() >= "2027-01-03" ? "exam" : (today() >= "2026-12-23" ? "helper" : "learn")), hintOpen:false, hintStep:null, aiOpts:null, aiLoading:false, showTopics:false, showMethod:false, lastResByKey:{}};
 function wrapVocab(s){
   return (window.ETS_VOCAB && typeof ETS_VOCAB.wrapWords==="function") ? ETS_VOCAB.wrapWords(s) : esc(s);
 }
@@ -4577,7 +4587,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261222g";
+const APP_VERSION = "20261222h";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{

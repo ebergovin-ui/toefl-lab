@@ -854,14 +854,17 @@ window.ETS_COURSE = (function () {
     const dayOffset = Math.max(0, Math.round((Date.parse(day) - Date.parse("2026-12-22")) / 86400000));
     let main, support;
     if (day === "2026-12-22") {
-      // Сегодняшний фокус ровно по запросу + реальным цифрам пробника 22.12: Reading + добивка Listening/Repeat
+      // 22.12: Reading + добивка Listening/Repeat
       main = "R";
       support = "L";
+    } else if (day === "2026-12-23") {
+      // 23.12: Боевой Writing (таймеры 7:00 / 10:00 + BaS 10) + добивка самого слабого (Speaking/C-Test) + финал грамматики
+      main = "W";
+      support = (sorted.find((x) => x.key !== "W") || sorted[0]).key;
     } else {
-      // Автоматическая ротация с приоритетом на самые слабые секции
-      const rot = ["R", "L", "W", "S"];
+      // Автоматическая ротация R → W → S → L с приоритетом на самые слабые секции
+      const rot = ["R", "W", "S", "L"];
       const baseMain = rot[dayOffset % 4];
-      // Если самая слабая секция сильно проседает (< 45%) и вчера её не было — подтягиваем её
       main = (sorted[0].score < 0.42 && dayOffset % 2 === 1) ? sorted[0].key : baseMain;
       support = (sorted.find((x) => x.key !== main) || sorted[0]).key;
     }
@@ -912,8 +915,16 @@ window.ETS_COURSE = (function () {
       ];
     };
 
+    const labNow = readLabSafe();
+    const vocabItems = (Array.isArray(labNow.vocab) ? labNow.vocab : []).filter((x) => x && x.en && !x.deleted);
+    const vocabTail = (day >= "2026-12-23" && vocabItems.length > 0) ? [
+      step("vocab-rev", "vocab", "V", 6, `🔖 Повтор личного Словаря (${Math.min(5, vocabItems.length)} слов)`,
+        "Прогони карточки или ручной ввод слов, которые ты сам выделил в текстах — система запомнит интервалы.",
+        { k: "vocab", need: Math.min(5, vocabItems.length) })
+    ] : [];
+
     const names = { R: "Reading", L: "Listening + Repeat", W: "Writing", S: "Speaking" };
-    const steps = [...buildMainSteps(main), ...buildSupportSteps(support), ...grammarTail];
+    const steps = [...buildMainSteps(main), ...buildSupportSteps(support), ...grammarTail, ...vocabTail];
     const autoWhy = `Главный фокус дня: ${names[main]} (${radar.sec[main].weakLabel}) · Авто-добивка слабого: ${names[support]} (${radar.sec[support].weakLabel}). Сильные блоки (Daily Life ${Math.round(sub.daily * 100)}%, Choose ${Math.round(sub.choose * 100)}%) не тратят твоё время.`;
     return plan(`Фокус: ${names[main]} + добивка ${names[support]}`, autoWhy, steps, {
       focusMain: main,

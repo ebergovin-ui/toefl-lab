@@ -114,7 +114,182 @@ window.ETS_VOCAB = (function () {
     "issue": { ru: "проблема; выпуск (журнала)", pos: "noun" },
     "certain": { ru: "уверенный; определённый", pos: "adj" },
     "uncertain": { ru: "неуверенный", pos: "adj" },
+    "ubiquitous": { ru: "повсеместный, вездесущий", pos: "adj" },
+    "ambiguous": { ru: "двусмысленный, неясный", pos: "adj" },
+    "plausible": { ru: "правдоподобный, вероятный", pos: "adj" },
+    "mitigate": { ru: "смягчать, ослаблять", pos: "verb" },
+    "exacerbate": { ru: "усугублять, обострять", pos: "verb" },
+    "resilient": { ru: "устойчивый, живучий", pos: "adj" },
+    "unprecedented": { ru: "беспрецедентный, невиданный", pos: "adj" },
+    "discrepancy": { ru: "расхождение, несоответствие", pos: "noun" },
+    "corroborate": { ru: "подтверждать (фактами)", pos: "verb" },
+    "hypothesis": { ru: "гипотеза", pos: "noun" },
+    "empirical": { ru: "эмпирический, опытный", pos: "adj" },
+    "cognitive": { ru: "когнитивный, познавательный", pos: "adj" },
+    "nocturnal": { ru: "ночной (об активности)", pos: "adj" },
+    "sediment": { ru: "осадочные породы, осадок", pos: "noun" },
+    "erosion": { ru: "эрозия, разрушение", pos: "noun" },
+    "deteriorate": { ru: "ухудшаться, разрушаться", pos: "verb" },
+    "proliferate": { ru: "быстро распространяться, размножаться", pos: "verb" },
+    "indigenous": { ru: "коренной, местный", pos: "adj" },
+    "predominant": { ru: "преобладающий", pos: "adj" },
+    "susceptible": { ru: "восприимчивый, уязвимый", pos: "adj" },
+    "viable": { ru: "жизнеспособный, осуществимый", pos: "adj" },
+    "coherent": { ru: "связный, последовательный", pos: "adj" },
+    "contemporary": { ru: "современный", pos: "adj" },
+    "deplete": { ru: "истощать (ресурсы)", pos: "verb" },
+    "diminish": { ru: "уменьшаться, ослабевать", pos: "verb" },
+    "fluctuate": { ru: "колебаться, меняться", pos: "verb" },
+    "foster": { ru: "способствовать, поощрять", pos: "verb" },
+    "hinder": { ru: "препятствовать, мешать", pos: "verb" },
+    "implement": { ru: "внедрять, реализовывать", pos: "verb" },
+    "incentive": { ru: "стимул, мотивация", pos: "noun" },
+    "inevitable": { ru: "неизбежный", pos: "adj" },
+    "inherent": { ru: "присущий, неотъемлемый", pos: "adj" },
+    "inhibit": { ru: "подавлять, сдерживать", pos: "verb" },
+    "intricate": { ru: "сложный, запутанный", pos: "adj" },
+    "negligible": { ru: "незначительный, ничтожный", pos: "adj" },
+    "obstacle": { ru: "препятствие", pos: "noun" },
+    "offset": { ru: "компенсировать, уравновешивать", pos: "verb" },
+    "perceive": { ru: "воспринимать", pos: "verb" },
+    "persistent": { ru: "устойчивый, настойчивый", pos: "adj" },
+    "phenomenon": { ru: "явление, феномен", pos: "noun" },
+    "preliminary": { ru: "предварительный", pos: "adj" },
+    "prevail": { ru: "преобладать, побеждать", pos: "verb" },
+    "prominent": { ru: "выдающийся, заметный", pos: "adj" },
+    "redundant": { ru: "избыточный, лишний", pos: "adj" },
+    "reinforce": { ru: "укреплять, подкреплять", pos: "verb" },
+    "reluctant": { ru: "неохотный, колеблющийся", pos: "adj" },
+    "replenish": { ru: "восполнять, пополнять", pos: "verb" },
+    "replicate": { ru: "воспроизводить, повторять", pos: "verb" },
+    "retain": { ru: "удерживать, сохранять", pos: "verb" },
+    "rigorous": { ru: "строгий, тщательный", pos: "adj" },
+    "scarce": { ru: "дефицитный, скудный", pos: "adj" },
+    "simultaneous": { ru: "одновременный", pos: "adj" },
+    "sparse": { ru: "редкий, разбросанный", pos: "adj" },
+    "stringent": { ru: "строгий, жёсткий (о правилах)", pos: "adj" },
+    "subsequent": { ru: "последующий", pos: "adj" },
+    "substantial": { ru: "существенный, значительный", pos: "adj" },
+    "subtle": { ru: "тонкий, едва заметный", pos: "adj" },
+    "suppress": { ru: "подавлять, сдерживать", pos: "verb" },
+    "surplus": { ru: "избыток, излишек", pos: "noun" },
+    "sustain": { ru: "поддерживать, выдерживать", pos: "verb" },
+    "tentative": { ru: "предварительный, пробный", pos: "adj" },
+    "threshold": { ru: "порог, предел", pos: "noun" },
+    "trigger": { ru: "вызывать, запускать (реакцию)", pos: "verb" },
+    "undermine": { ru: "подрывать, ослаблять", pos: "verb" },
+    "utilize": { ru: "использовать, применять", pos: "verb" },
+    "versatile": { ru: "универсальный, многосторонний", pos: "adj" },
+    "vicinity": { ru: "окрестности, близость", pos: "noun" },
+    "volatile": { ru: "нестабильный, изменчивый", pos: "adj" },
+    "vulnerable": { ru: "уязвимый", pos: "adj" },
+    "widespread": { ru: "широко распространённый", pos: "adj" },
+    "nevertheless": { ru: "тем не менее", pos: "adv" },
+    "consequently": { ru: "следовательно, в результате", pos: "adv" },
+    "infer": { ru: "делать вывод, заключать", pos: "verb" },
+    "imply": { ru: "подразумевать, намекать", pos: "verb" },
+    "distinguish": { ru: "различать, отличать", pos: "verb" },
+    "evaluate": { ru: "оценивать", pos: "verb" },
+    "accumulate": { ru: "накапливать", pos: "verb" },
+    "allocate": { ru: "распределять, выделять", pos: "verb" },
+    "compensate": { ru: "компенсировать", pos: "verb" },
+    "constrain": { ru: "ограничивать, сдерживать", pos: "verb" },
+    "contradict": { ru: "противоречить", pos: "verb" },
+    "derive": { ru: "происходить, извлекать", pos: "verb" },
+    "eliminate": { ru: "устранять, исключать", pos: "verb" },
+    "facilitate": { ru: "облегчать, способствовать", pos: "verb" },
+    "incorporate": { ru: "включать в состав, объединять", pos: "verb" },
+    "manipulate": { ru: "манипулировать, управлять", pos: "verb" },
+    "prohibit": { ru: "запрещать", pos: "verb" },
+    "restrict": { ru: "ограничивать", pos: "verb" },
+    "stabilize": { ru: "стабилизировать", pos: "verb" },
   };
+
+  /* 3-уровневый классификатор сложности слов TOEFL (🔴 C1 сложные · 🟡 B2 академические · 🟢 уже в словаре) */
+  const COMMON_BASIC = new Set((
+    "a about above across act action actually add address after again against age ago agree air all allow almost alone along already also although always am among amount an and animal another answer any anyone anything appear apple area arm around arrive art article artist as ask at attack attention August autumn available avoid away " +
+    "back bad bag ball bank bar base basic be bear beat beautiful became because become bed been before began begin behind being believe belong below beside best better between big bill bird bit black block blood blue board boat body book born both bottom box boy break bring brother brought brown build building built bus business busy but buy by " +
+    "call came camp campus can cannot car card care careful carry case cat catch cause center central century certain chair chance change chapter character charge check child children choice choose church circle city class clean clear clearly climb clock close closed cloth clothes cloud club coat coffee cold collect college color come common community company compare complete computer concern condition consider continue control cook cool copy corner correct cost could country couple course court cover create cross crowd cry cup current cut " +
+    "dad daily dance danger dark data date daughter day dead deal dear death debate December decide decision deep degree delay depend describe design desk detail develop development did die difference different difficult dinner direct direction director discover discuss discussion disease distance do doctor does dog dollar done door double doubt down draw dream dress drink drive drop dry due during " +
+    "each ear early earth east easy eat economic economy edge education effect effective effort eight either else email empty end energy enjoy enough enter entire environment equal especially establish even evening event ever every everybody everyone everything evidence exact exactly example except excited exercise exist expect experience explain express extra eye " +
+    "face fact factor fail fair fall family famous far farm fast father favor fear February feed feel feeling feet fell felt few field fight figure fill film final finally financial find fine finger finish fire firm first fish five fix flat flight floor flow flower fly focus follow food foot football for force foreign forest forget form formal former forward found four free Friday friend friendly from front fruit full fun function future " +
+    "gain game garden gas gate gather general generally get girl give given glad glass global go goal god going gold gone good got government grade grand grant grass great green ground group grow growth guard guess guest guide gun guy " +
+    "habit had hair half hall hand handle hang happen happy hard hardly has hat have he head health hear heard heart heat heavy held help her here herself high hill him himself his history hit hold hole holiday home hope horse hospital hot hotel hour house how however huge human hundred hungry hurry hurt husband " +
+    "I ice idea ideal identify if ill image imagine immediate immediately impact important impossible improve in include including income increase indeed independent indicate individual industry information inside instead institution interest interesting international internet into introduce island issue it item its itself " +
+    "January job join joint journal journey joy judge July jump June just keep kept key kick kid kill kind king kitchen knee knew knife knock know knowledge known " +
+    "lab laboratory lack lady lake land language large largely last late later latest laugh law lay lead leader learn least leave led left leg legal less lesson let letter level library lie life lift light like likely limit line link lip list listen little live local location lock long look lose loss lost lot loud love low lower luck lucky lunch " +
+    "machine made magazine main mainly major make male man manage manager manner many map March mark market marry mass master match material math matter may maybe May me meal mean meaning meant measure media medical meet meeting member memory mention message metal method middle might mile military milk million mind mine minute mirror miss mistake mix model modern moment Monday money month mood moon more morning most mother motor mountain mouse mouth move movement movie much music must my myself " +
+    "name narrow nation national native natural nature near nearly necessary neck need negative neighbor neither network never new news newspaper next nice night nine no nobody noise none nor normal north nose not note nothing notice November now number nurse " +
+    "object obvious occasion occur ocean October of off offer office officer official often oh oil ok okay old on once one only onto open operate opinion opportunity opposite or order ordinary organization organize original other otherwise ought our ourselves out outside over own owner " +
+    "pack page paid pain paint pair paper parent park part particular particularly partner party pass passage past path patient pattern pay payment peace people per percent perfect perform performance perhaps period person personal phone photo physical pick picture piece place plan plane planet plant plastic plate play player please pleasure plenty plus pocket poem point police policy political poor popular population position positive possible post pot potato pound power practice prepare present president press pressure pretty prevent previous price pride primary prince print private prize probably problem process produce product production professional professor program project promise proper properly property protect prove provide public pull purpose push put " +
+    "quality quarter queen question quick quickly quiet quietly quite " +
+    "race radio rain raise range rapid rare rarely rate rather reach react reaction read reader ready real reality realize really reason receive recent recently recognize recommend record red reduce refer reflect region regular relate relation relationship relative release relevant relief religion remain remember remove rent repair repeat replace reply report represent request require research reserve resident resource respect respond response responsibility rest restaurant result return reveal review rich ride right ring rise risk river road rock role roll roof room root rough round route row rule run running rush " +
+    "sad safe safety said sail sake salad salary sale salt same sample sand sat Saturday save saw say scale scene schedule scheme school science scientific scientist score screen sea search season seat second secret section sector secure see seed seem seen select self sell send senior sense sentence separate September series serious seriously serve service session set settle seven several severe sex shadow shake shall shape share sharp she sheet shelf shell shift shine ship shirt shock shoe shoot shop shore short shortly shot should shoulder shout show shut sick side sight sign signal silence silent silly silver similar simple simply since sing single sir sister sit site situation six size skill skin sky sleep slide slight slightly slip slow slowly small smart smell smile smoke smooth snow so social society soft software soil solar soldier solid solution solve some somebody somehow someone something sometimes somewhat somewhere son song soon sorry sort sound source south southern space spare speak speaker special specific speech speed spend spent spirit split spoke sport spot spread spring square stable staff stage stand standard star start state statement station status stay steady steal steam steel step stick still stock stomach stone stood stop store storm story straight strange stranger strategy street strength stress stretch strike string strong strongly structure struggle student studio study stuff style subject submit success successful such sudden suddenly suffer suggest suggestion suit summer sun Sunday super supply support suppose sure surely surface surprise surround survey survive suspect sweet swim switch symbol system " +
+    "table tail take taken talk tall tank tape target task taste tax tea teach teacher team tear technical technique technology telephone television tell temperature ten tend term terrible test text than thank thanks that the their them themselves then theory there therefore these they thick thin thing think third thirteen thirty this those though thought thousand threat three through throughout throw Thursday thus ticket tie tight time tiny tip tired title to today toe together told tomorrow ton tone tongue tonight too took tool tooth top topic total totally touch tough tour toward towards tower town track trade tradition traditional traffic train training transfer transport travel treat treatment tree trend trial trick trip trouble truck true truly trust truth try Tuesday turn twelve twenty twice twin two type typical " +
+    "ugly unable uncle under understand union unique unit unite university unless unlike until unusual up upon upper urban us use used useful user usual usually " +
+    "vacation valley valuable value variety various vary vast vegetable vehicle version very via victim victory video view village violence violent virtual virus visit visitor visual voice volume vote " +
+    "wage wait wake walk wall want war warm warn wash waste watch water wave way we weak wealth wear weather web website wedding Wednesday week weekend weigh weight welcome well went were west western wet what whatever wheel when whenever where whereas wherever whether which while white who whole whom whose why wide widely wife wild will willing win wind window wine wing winner winter wire wise wish with within without witness woman women won wonder wonderful wood wooden word work worker working world worry worse worst worth would wound wrap write writer writing written wrong wrote " +
+    "yard yeah year yellow yes yesterday yet you young your yourself youth zero zone"
+  ).toLowerCase().split(/\s+/));
+
+  const HARD_C1 = new Set((
+    "ubiquitous ambiguous plausible mitigate exacerbate resilient unprecedented discrepancy corroborate paradigm hypothesis synthesis cognitive empirical metabolism symbiotic predator canopy glacier isotope tectonic subterranean luminescence propulsion anomaly deteriorate proliferate scrutinize substantiate ephemeral indigenous obsolete predominant rudimentary susceptible tangible viable arbitrary coherent concise conducive contemporary deplete diminish elaborate emerge enhance fluctuate foster fundamental hinder implement incentive inevitable infer inherent inhibit initiate innovate integral intricate intrinsic marginal mechanism methodology negligible notion nuance obstacle offset optimal paradox perceive persistent phenomenon posture pragmatic precedent preliminary prevail prominent proportion prospect radical rational reconcile redundant refine reinforce reluctant remedy replenish replicate retain reveal rigorous scarce scope sequence simultaneous skeptical sparse spectrum spontaneous stagnant stimulate stringent subsequent substantial subtle supplement suppress surplus sustain tentative threshold trajectory transition trigger trivial undergo underlie undermine uniform utilize valid variable versatile vicinity vigorous volatile vulnerable widespread accumulate allocate compensate constrain contradict derive eliminate facilitate incorporate manipulate prohibit restrict stabilize " +
+    "abundant accelerate accommodate accomplish accuracy acquire adaptation adequate adjacent advocate aesthetic affiliate aggregate albeit alleviate alter alternative altitude analogy ancestor anecdote apparatus apparent appendix appreciable apprehend arbitrary archaeology arid articulate ascertain aspire assemble assert assess assimilate assumption astonish attain attribute audible augment authentic autonomous auxiliary avalanche aversion baffle barren behalf beneficial benign bias biodiversity bioluminescence biosphere bizarre bleak bolster botanical boundary brevity brittle catalyst catastrophe cease celestial census chronic chronological circulate cite civic clarity classify climax coalition coincide collaborate collapse collateral colleague collective collide combustion commemorate commerce commodity communal compact comparable compatible compel compelling compile complement compliance component composite comprehensive comprise compulsory conceal concede conceive concentrate conception concise conclude concrete concurrent condemn condense conduct confer confine confirm conflict conform confront confuse congestion congregation conjecture consecutive consensus consequence conservation conservative considerable consist consistent consolidate conspicuous constant constitute constrain construct consult consume consumption contagious contaminate contemplate contend content contest context contiguous continent contingent continual continuous contract contradict contrary contrast contribute controversy convene convenient convention converge converse convert convey convict convince cooperate coordinate cope cordial core corporate correlate correspond corridor corrupt cosmic costly council counsel counterpart countless credible crisis criterion critical critique crucial crude cruise crumble cultivate cumulative curb curiosity currency curriculum curtail cushion custody custom cynical " +
+    "debris decade decay deceive decent deception decisive declare decline decompose decorate decrease decree dedicate deduce deem defect defend defer deficiency deficit define definite definitive deflect degrade delegate deliberate delicate delight delineate deliver delusion demise democracy demographic demolish demonstrate denote dense density depart depict deplete deploy deposit depress deprive deputy derive descend descent describe desert deserve designate desirable desolate despair despise despite destination destiny destroy detach detail detain detect deteriorate determine detest devastate deviate device devise devoid devote devout diagnose diagram dialect dialogue dictate differ differentiate diffuse digest digital dignity dilemma diligent dilute dimension diminish dine diplomatic dire discard discern discharge discipline disclose discomfort disconnect discontinue discount discourse discreet discrepancy discrete discriminate disdain disease disguise disgust dish dismal dismiss disorder dispatch disperse displace display dispose dispute disregard disrupt disseminate dissent dissipate dissolve distant distinct distinguish distort distract distress distribute district disturb diverge diverse divert divide divine division divorce doctrine document dogma domain domestic dominant dominate donate doom dormant dose double doubt drastic drawback dread dreary drift drought dubious duration dwell dwindle dynamic"
+  ).toLowerCase().split(/\s+/));
+
+  const MID_B2 = new Set((
+    "abandon abstract academic access accommodate accompany account accurate achieve acknowledge acquire adapt adequate adjust administration adopt adult advance advantage adventure advertise advise affect afford agency agenda agent aggressive agriculture aid aim aircraft alarm album alcohol alert alien align allege allocate allow ally alter alternative amateur amaze ambition amend amid ample analyze ancestor ancient anger angle anniversary announce annual anonymous anticipate anxiety anxious anyway apart apartment apologize apparent appeal appear appetite applaud apply appoint appreciate approach appropriate approval approve approximate arbitrary architect architecture archive area argue argument arise armed army arrange array arrest arrival arrive arrow article artificial artistic ascend aside aspect assault assert assess asset assign assist associate assume assure astonish athlete atmosphere atom attach attack attain attempt attend attitude attorney attract attribute auction audience audio audit audition author authority authorize auto automatic autumn auxiliary avail available avenue average avoid await awake award aware awareness awkward axis " +
+    "background backup badge balance balcony ban band bang banner bare barely bargain bark barrel barrier base basement basic basin basis basket batch bath battery battle bay beach beam bean bear beard beast beat beauty behalf behave behavior behind belief believe bell belong beloved below belt bench bend beneath beneficial benefit beside besides bet betray better between beverage beyond bias bicycle bid bill billion bind biology bird birth birthday biscuit bishop bit bite bitter bizarre blade blame blank blanket blast blaze bleed blend bless blind blink block blond blood bloom blossom blow blue blueprint bluff blunt blur blush board boast boat body boil bold bolt bomb bond bone bonus book boom boost boot border bore born borrow boss both bother bottle bottom bounce bound boundary bow bowl box boy boycott brace bracket brain brake branch brand brass brave breach bread break breakfast breast breath breathe breed breeze brew brick bride bridge brief bright brilliant bring brisk broad broadcast brochure broke bronze brook broom brother brow brown browse bruise brush brutal bubble buck bucket bud budget buffer bug build bulb bulk bull bullet bulletin bully bunch bundle burden bureau bureaucracy burial burn burst bury bus bush business bust busy butcher butter button buy buzz bypass " +
+    "cab cabin cabinet cable cafe cage cake calculate calendar calf call calm calorie camel camera camp campaign campus can canal cancel cancer candidate candle candy cane cannon canoe canopy canvas canyon cap capable capacity cape capital capitalism captain caption capture car carbon card care career careful careless cargo carpet carriage carrier carrot carry cart cartoon carve case cash casino cast castle casual casualty cat catalog catastrophe catch category cater cathedral catholic cattle cause caution cautious cave cease ceiling celebrate celebrity cell cellar cement cemetery census cent center central century ceramic cereal ceremony certain certainty certificate certify chain chair chairman chalk challenge chamber champion championship chance chancellor change channel chaos chap chapel chapter character characteristic characterize charge charity charm chart charter chase chat cheap cheat check cheek cheer cheese chef chemical chemistry cheque cherish cherry chest chew chick chicken chief child childhood chill chimney chin china chip choir choke choose chop chord chorus chosen chronic chunk church cigar cigarette cinema circle circuit circular circulate circumstance circus cite citizen citizenship city civic civil civilian civilization claim clamp clan clap clarify clarity clash clasp class classic classical classification classify classroom clause claw clay clean clear clearance clerk clever click client cliff climate climb cling clinic clinical clip clock clockwise clog clone close closet cloth clothe clothing cloud cloudy club clue clump clumsy cluster clutch coach coal coalition coast coat cocktail code coefficient coffee coffin coil coin coincide cold collaborate collapse collar colleague collect collection collective collector college collision colonial colony color column comb combat combination combine come comedy comfort comfortable comic command commander commemorate commence commend comment commerce commercial commission commit commitment committee commodity common communicate communication communism communist community commute compact companion company comparable compare comparison compartment compass compassion compatible compel compensate compete competence competent competition competitive competitor compile complain complaint complement complete complex complexity compliance complicate complication compliment comply component compose composer composition compound comprehensive compress comprise compromise compulsory compute computer comrade con conceal concede conceive concentrate concentration concept conception concern concert concession conclude conclusion concrete condemn condense condition conduct conductor cone confer conference confess confession confidence confident confidential confine confirm conflict conform confront confuse confusion congratulate congress connect connection conquer conscience conscious consciousness consecutive consensus consent consequence consequently conservation conservative consider considerable consideration consist consistent console consolidate constant constitute constitution constrain constraint construct construction consult consultant consume consumer consumption contact contain container contaminate contemplate contemporary contend content contest context continent continue continuous contract contradict contrary contrast contribute contribution control controversial controversy convenience convenient convention conventional conversation converse conversion convert convey convict conviction convince cook cookie cool cooperate cooperation cooperative coordinate cop cope copper copy copyright cord core corn corner corporate corporation correct correspond corridor corrupt corruption cost costume cozy cottage cotton couch cough could council counsel count counter counterpart country countryside county couple courage course court courtesy cousin cover coverage cow coward crack cradle craft cram crane crash crate crawl crazy cream create creation creative creativity creator creature credit creed creek creep crew cricket crime criminal cripple crisis crisp criterion critic critical criticism criticize crop cross crouch crow crowd crown crucial crude cruel cruise crumb crumble crunch crush crust cry crystal cube cue cuff cultivate cultural culture cup cupboard curb cure curiosity curious curl currency current curriculum curse curtain curve cushion custom customer cut cute cycle cylinder"
+  ).toLowerCase().split(/\s+/));
+
+  function wordStems(k) {
+    const out = [k];
+    if (k.endsWith("ies") && k.length > 4) out.push(k.slice(0, -3) + "y");
+    if (k.endsWith("ied") && k.length > 4) out.push(k.slice(0, -3) + "y");
+    if (k.endsWith("es") && k.length > 4) out.push(k.slice(0, -2));
+    if (k.endsWith("s") && k.length > 3) out.push(k.slice(0, -1));
+    if (k.endsWith("ed") && k.length > 4) { out.push(k.slice(0, -2)); out.push(k.slice(0, -1)); }
+    if (k.endsWith("ing") && k.length > 5) { out.push(k.slice(0, -3)); out.push(k.slice(0, -3) + "e"); }
+    if (k.endsWith("ly") && k.length > 5) out.push(k.slice(0, -2));
+    if (k.endsWith("er") && k.length > 5) out.push(k.slice(0, -2));
+    if (k.endsWith("est") && k.length > 5) out.push(k.slice(0, -3));
+    return out;
+  }
+
+  function classifyWordDifficulty(cleanWord) {
+    const k = normKey(cleanWord);
+    if (!k || k.length < 4 || /'/.test(k)) return "";
+    const stems = wordStems(k);
+    // Базовые слова A1-B1 НИКОГДА не подсвечиваем, чтобы текст оставался чистым
+    for (const s of stems) {
+      if (COMMON_BASIC.has(s)) return "";
+    }
+    for (const s of stems) {
+      if (HARD_C1.has(s)) return "hard";
+    }
+    if (BUILTIN[k] || stems.some((s) => BUILTIN[s])) return "mid";
+    for (const s of stems) {
+      if (MID_B2.has(s)) return "mid";
+    }
+    // Редкие длинные научные/академические слова, которых нет в базовом словаре A1-B1
+    if (/(ology|graphy|metry|tious|cious|eous|escence|ification|aneous|atory|phobia|pathy|bility|ization|isation|metric|scopic|logical)$/.test(k)) {
+      return "hard";
+    }
+    if (k.length >= 11 && !/^[A-Z]/.test(cleanWord)) return "hard";
+    if (k.length >= 9 && !/^[A-Z]/.test(cleanWord)) return "mid";
+    return "";
+  }
+
+  function legendHtml() {
+    return `<div class="vocab-legend">
+      <span><b class="vw vw-hard" style="pointer-events:none">красным</b> — сложные C1</span>
+      <span><b class="vw vw-mid" style="pointer-events:none">жёлтым</b> — академические B2</span>
+      <span><b class="vw vw-saved" style="pointer-events:none">зелёным</b> — в твоём словаре</span>
+      <span style="opacity:.85">· кликни слово → перевод и «+ В словарь»</span>
+    </div>`;
+  }
 
   const VS = {
     sub: "list", // list | cards | quiz | type
@@ -435,21 +610,35 @@ window.ETS_VOCAB = (function () {
   function wrapWords(rawText) {
     const s = String(rawText == null ? "" : rawText);
     const saved = savedKeySet();
-    // Экранируем и оборачиваем только латинские слова длиной >= 2 (или с апострофом)
+    // Экранируем и оборачиваем только латинские слова длиной >= 2 (с 3-цветной подсветкой сложности TOEFL!)
     return s.replace(/([&<>"])|([A-Za-z][A-Za-z'’-]{1,})/g, (m, special, word) => {
       if (special) return esc(special);
       const clean = word.replace(/^'+|'+$/g, "");
       if (clean.length < 2) return esc(word);
       const k = normKey(clean);
       const isSav = saved.has(k);
-      return `<span class="vw${isSav ? " vw-saved" : ""}" data-vw="${esc(clean)}">${esc(word)}</span>`;
+      const tier = isSav ? "" : classifyWordDifficulty(clean);
+      const cls = isSav ? "vw vw-saved" : (tier === "hard" ? "vw vw-hard" : (tier === "mid" ? "vw vw-mid" : "vw"));
+      const ttl = isSav
+        ? "Уже в твоём словаре (клик — посмотреть перевод)"
+        : (tier === "hard" ? "Сложное слово TOEFL (C1) — клик для перевода и в Словарь" : (tier === "mid" ? "Важное слово TOEFL (B2) — клик, если не уверен" : ""));
+      return `<span class="${cls}" data-vw="${esc(clean)}"${ttl ? ` title="${ttl}"` : ""}>${esc(word)}</span>`;
     });
   }
 
   function refreshSavedMarks() {
     const saved = savedKeySet();
     document.querySelectorAll(".vw[data-vw]").forEach((el) => {
-      el.classList.toggle("vw-saved", saved.has(normKey(el.dataset.vw)));
+      const k = normKey(el.dataset.vw);
+      const isSav = saved.has(k);
+      el.classList.toggle("vw-saved", isSav);
+      if (isSav) {
+        el.classList.remove("vw-hard", "vw-mid");
+      } else {
+        const tier = classifyWordDifficulty(el.dataset.vw);
+        el.classList.toggle("vw-hard", tier === "hard");
+        el.classList.toggle("vw-mid", tier === "mid");
+      }
     });
   }
 
@@ -542,11 +731,15 @@ window.ETS_VOCAB = (function () {
     if (!_popEl || !_popState) return;
     const st = _popState;
     const saved = findItem(st.en);
+    const tier = classifyWordDifficulty(st.en);
+    const tierBadge = tier === "hard"
+      ? `<span class="pill" style="font-size:10px;padding:1px 6px;background:rgba(239,68,68,.2);color:#FCA5A5;border:1px solid rgba(239,68,68,.5)">C1 сложное</span>`
+      : (tier === "mid" ? `<span class="pill" style="font-size:10px;padding:1px 6px;background:rgba(250,204,21,.16);color:#FDE047;border:1px solid rgba(250,204,21,.45)">B2 академ.</span>` : "");
     const meta = [st.pos, st.ipa].filter(Boolean).join(" · ");
     _popEl.innerHTML = `
       <div class="vpop-head">
         <div style="min-width:0">
-          <div class="vpop-en">${esc(st.en)}</div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><div class="vpop-en">${esc(st.en)}</div>${tierBadge}</div>
           ${meta ? `<div class="vpop-meta">${esc(meta)}</div>` : ""}
         </div>
         <div style="display:flex;gap:4px;flex-shrink:0">
@@ -772,7 +965,7 @@ window.ETS_VOCAB = (function () {
             <input id="vAddRu" placeholder="Перевод на русский" style="flex:1;min-width:170px">
             <button type="button" class="sm" id="vAddSaveBtn">Добавить</button>
           </div>
-          <div class="sub" style="margin-top:6px">Совет: в <b>Reading</b> и <b>субтитрах Walk Mode</b> просто нажми на любое английское слово (или выдели фразу в любом месте сайта) — оно сразу переведётся и добавится сюда!</div>
+          <div class="sub" style="margin-top:6px">Во всех текстах (Reading, Listening, субтитры Walk Mode и образцы Writing) сложные слова TOEFL автоматически подчёркнуты: <b class="vw vw-hard" style="pointer-events:none">красным</b> (сложные C1), <b class="vw vw-mid" style="pointer-events:none">жёлтым</b> (важные B2) и <b class="vw vw-saved" style="pointer-events:none">зелёным</b> (уже в твоём словаре). Кликни любое слово → перевод и «+ В словарь»!</div>
         </div>
 
         <div class="row" style="justify-content:space-between;gap:8px;margin-bottom:10px">
@@ -1072,6 +1265,8 @@ window.ETS_VOCAB = (function () {
     viewVocab,
     wireVocab,
     wrapWords,
+    classifyWordDifficulty,
+    legendHtml,
     lookupTranslation,
     upsertWord,
     removeWord,
