@@ -1,0 +1,89 @@
+.toefl-tips {
+  --tips-surface: var(--panel, #191b20);
+  --tips-background: var(--bg, #111217);
+  --tips-text: var(--ink, #f7f6f1);
+  --tips-muted: var(--mut, #b9beca);
+  --tips-border: var(--line, #3a3c46);
+  --tips-accent: var(--gold, #ffd75f);
+  color: var(--tips-text);
+  line-height: 1.5;
+}
+
+.toefl-tips [hidden] { display: none !important; }
+
+.tips-intro h1 { margin: 0 0 5px; }
+.tips-intro p { margin: 0 0 15px; color: var(--tips-muted); }
+
+.tips-controls,
+.tips-nav,
+.tips-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tips-controls { justify-content: space-between; margin-bottom: 16px; }
+
+.toefl-tips button {
+  color: inherit;
+  border: 1px solid var(--tips-border);
+  background: var(--tips-surface);
+  padding: 7px 11px;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.toefl-tips button[aria-pressed="true"] {
+  border-color: var(--tips-accent);
+  color: var(--tips-accent);
+}
+
+.toefl-tips :is(button, summary, a):focus-visible {
+  outline: 2px solid var(--tips-accent);
+  outline-offset: 3px;
+}
+
+.tips-task {
+  margin: 0 0 9px;
+  border: 1px solid var(--tips-border);
+  border-radius: 10px;
+  background: var(--tips-surface);
+}
+
+.tips-task > summary { padding: 12px 14px; cursor: pointer; }
+.tips-task > summary span { font-weight: 750; }
+.tips-task > summary small,
+.tips-row small { display: block; color: var(--tips-muted); }
+.tips-task > summary small { margin: 3px 0 0 18px; }
+.tips-body { padding: 0 14px 12px; }
+.tips-body ol { padding-left: 24px; margin: 2px 0 13px; }
+.tips-body li + li { margin-top: 5px; }
+
+.tips-rows {
+  background: var(--tips-background);
+  border: 1px solid var(--tips-border);
+  border-radius: 8px;
+}
+
+.tips-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 8px 15px;
+  padding: 8px 10px;
+}
+
+.tips-row + .tips-row { border-top: 1px solid var(--tips-border); }
+.tips-row [lang="en"] { font-weight: 650; }
+.tips-row button { justify-self: start; }
+.tips-check { color: var(--tips-muted); margin: 12px 0 0; }
+.tips-check b { color: var(--tips-text); }
+.tips-sources { margin-top: 14px; gap: 8px 16px; font-size: 0.9em; }
+.tips-sources a { color: var(--tips-accent); }
+
+@media (max-width: 560px) {
+  .tips-row { grid-template-columns: minmax(0, 1fr); }
+  .tips-controls { justify-content: flex-start; }
+}

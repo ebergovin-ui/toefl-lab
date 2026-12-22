@@ -44,7 +44,7 @@ window.ETS_COURSE = (function () {
       .trim();
 
   function loadState() {
-    const def = { units: {}, diag: { done: false, answers: {} }, stepsDone: {}, lockedPlans: {}, mascot: "", mascotUpdatedAt: 0 };
+    const def = { units: {}, diag: { done: false, answers: {} }, stepsDone: {}, lockedPlans: {}, focusOverrides: {}, mascot: "", mascotUpdatedAt: 0 };
     try {
       const p = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
       const diag = Object.assign({ done: false, answers: {} }, p.diag || {});
@@ -58,6 +58,7 @@ window.ETS_COURSE = (function () {
         diag,
         stepsDone,
         lockedPlans: Object.assign({}, p.lockedPlans || {}),
+        focusOverrides: Object.assign({}, p.focusOverrides || {}),
         mascot: p.mascot || "",
         mascotUpdatedAt: Number(p.mascotUpdatedAt || 0),
       };
@@ -416,9 +417,9 @@ window.ETS_COURSE = (function () {
         const list = (window.ETS_ANCHORS && window.ETS_ANCHORS.list) || [];
         cur = list.filter((x) => (cat === "all" || x.cat === cat) && Number(pm[x.id] || 0) >= 1).length;
       }
-      else if (g.k.startsWith("read_") || g.k.startsWith("list_") || g.k.startsWith("playbook_") || g.k === "walk") {
+      else if (g.k.startsWith("read_") || g.k.startsWith("list_") || g.k.startsWith("playbook_") || g.k.startsWith("tips_") || g.k === "walk") {
         const logs = onDay(lab.studioLog).filter((x) => x.kind === g.k);
-        cur = new Set(logs.map((x) => x.id)).size;
+        cur = new Set(logs.filter(row=>row.complete!==false).map((x) => x.id)).size;
       }
       const need = g.need || g.at || 1;
       // Автозачёт при достижении порога >= 90% (напр. 9/10), чтобы не отмечать вручную
@@ -684,84 +685,245 @@ window.ETS_COURSE = (function () {
     return recent.size < minItems ? null : [...recent.values()].reduce((sum, score) => sum + score, 0) / recent.size;
   }
 
-  function examDayPlan(day, base) {
-    if (day < "2026-12-22" || day > "2027-01-08") return null;
+  /* Вычисляет живой радар всех 4 секций и слабейших подтипов (включая результаты ЗА СЕГОДНЯ!) */
+  function computeSkillRadar(day) {
     const lab = readLabSafe();
-    const benchmark = (lab.calib || []).filter(x => x.date < day && completeBenchmark(x))
-      .sort((a, b) => b.date.localeCompare(a.date) || (b.ts || 0) - (a.ts || 0))[0];
-    const mockSections = (lab.studioLog || []).filter(x=>x.kind==="mock_section" && isoOfTs(x.ts)<day)
-      .sort((a,b)=>b.ts-a.ts);
-    const mockReading = mockSections.find(x=>x.section==="r");
-    const mockListening = mockSections.find(x=>x.section==="l");
+    const upto = (ts) => { const d = isoOfTs(ts); return !!d && d <= day; };
+    const mockSections = (lab.studioLog || []).filter((x) => x.kind === "mock_section" && upto(x.ts)).sort((a, b) => b.ts - a.ts);
+    const mockR = mockSections.find((x) => x.section === "r");
+    const mockL = mockSections.find((x) => x.section === "l");
+    const recent = (lab.studioLog || []).filter((row) => upto(row.ts) && Number.isFinite(row.correct) && row.max > 0).sort((a, b) => b.ts - a.ts);
+    const practiceRatio = (kinds, fallback) => {
+      const sample = recent.filter((row) => kinds.includes(row.kind)).slice(0, 6);
+      const count = sample.reduce((n, row) => n + row.max, 0);
+      return count >= 6 ? sample.reduce((n, row) => n + row.correct, 0) / count : fallback;
+    };
+    const mockRatio = (m, label, fallback) => {
+      const entry = m && m.byType && m.byType[label];
+      return (entry && entry.max > 0) ? entry.correct / entry.max : fallback;
+    };
+    const avgScoresRatio = (rows, maxEach, fallback) => {
+      const vals = [];
+      for (const row of (rows || []).slice().sort((a, b) => (b.ts || 0) - (a.ts || 0))) {
+        if (!upto(row.ts)) continue;
+        if (Number.isFinite(row.total) && row.total > 0) {
+          vals.push(row.total / (maxEach === 5 ? (row.scores?.length || 7) * 5 : 20));
+        } else if (Array.isArray(row.scores)) {
+          const nums = row.scores.filter((v) => Number.isFinite(v));
+          if (nums.length) vals.push(nums.reduce((a, b) => a + b, 0) / (nums.length * 5));
+        }
+        if (vals.length >= 3) break;
+      }
+      return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : fallback;
+    };
+    const avgBandRatio = (rows, fallback) => {
+      const vals = [];
+      for (const row of (rows || []).slice().sort((a, b) => (b.ts || 0) - (a.ts || 0))) {
+        if (!upto(row.ts)) continue;
+        if (Number.isFinite(row.band) && row.band > 0) vals.push(row.band / 6);
+        else if (Number.isFinite(row.raw5) && row.raw5 > 0) vals.push(row.raw5 / 5);
+        if (vals.length >= 3) break;
+      }
+      return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : fallback;
+    };
+
+    const ctw = practiceRatio(["read_ctw"], mockRatio(mockR, "Complete the Words", 0.45));
+    const daily = practiceRatio(["read_daily"], mockRatio(mockR, "Read in Daily Life", 0.85));
+    const academic = practiceRatio(["read_academic"], mockRatio(mockR, "Read an Academic Passage", 0.50));
+    const talks = practiceRatio(["list_talks"], mockRatio(mockL, "Academic Talk", 0.25));
+    const ann = practiceRatio(["list_announcements"], mockRatio(mockL, "Announcement", 0.30));
+    const conv = practiceRatio(["list_conversations"], mockRatio(mockL, "Conversation", 0.65));
+    const choose = practiceRatio(["list_choose"], mockRatio(mockL, "Listen and Choose a Response", 0.85));
+    const basRows = (lab.bas || []).filter((row) => upto(row.ts)).slice(-20);
+    const basAcc = basRows.length >= 6 ? basRows.filter((r) => r.ok).length / basRows.length : 0.45;
+    const emailAcc = avgBandRatio(lab.email, 0.55);
+    const discAcc = avgBandRatio(lab.disc, 0.50);
+    const lnrAcc = avgScoresRatio(lab.lnr, 5, 0.55);
+    const tiAcc = avgScoresRatio(lab.ti, 5, 0.50);
+
+    const sub = { ctw, daily, academic, talks, ann, conv, choose, basAcc, emailAcc, discAcc, lnrAcc, tiAcc };
+    const sec = {
+      R: { key: "R", name: "Reading", score: Math.min(ctw, academic), avg: (ctw + academic) / 2, weakLabel: ctw <= academic ? `C-Test ${Math.round(ctw * 100)}%` : `Academic ${Math.round(academic * 100)}%` },
+      L: { key: "L", name: "Listening", score: Math.min(talks, ann), avg: (talks + ann + conv) / 3, weakLabel: talks <= ann ? `Talks ${Math.round(talks * 100)}%` : `Announcements ${Math.round(ann * 100)}%` },
+      W: { key: "W", name: "Writing", score: Math.min(basAcc, discAcc, emailAcc), avg: (basAcc + emailAcc + discAcc) / 3, weakLabel: basAcc <= discAcc ? `BaS ${Math.round(basAcc * 100)}%` : `Discussion ~${(discAcc * 6).toFixed(1)}` },
+      S: { key: "S", name: "Speaking", score: Math.min(lnrAcc, tiAcc), avg: (lnrAcc + tiAcc) / 2, weakLabel: lnrAcc <= tiAcc ? `Repeat ${Math.round(lnrAcc * 100)}%` : `Interview ${Math.round(tiAcc * 100)}%` },
+    };
+    const sorted = Object.values(sec).sort((a, b) => a.score - b.score);
+    return { sec, sub, sorted };
+  }
+
+  function getFocusOverride(isoDate) {
+    return (ST.focusOverrides && ST.focusOverrides[isoDate]) || "auto";
+  }
+  function setFocusOverride(isoDate, sec) {
+    ST.focusOverrides = ST.focusOverrides || {};
+    if (!sec || sec === "auto") delete ST.focusOverrides[isoDate];
+    else ST.focusOverrides[isoDate] = sec;
+    saveState(ST);
+  }
+
+  function examDayPlan(day, base) {
+    if (day < "2026-12-22" || day > "2027-01-30") return null;
+    const radar = computeSkillRadar(day);
+    const { sub, sorted } = radar;
     const weekday = new Date(day + "T12:00:00").getDay();
     const step = (id, tab, sec, mins, title, d, goal, options = {}) => ({
       k: day + "-" + id, type: "app", tab, sec, mins, t: mins + " мин · " + title, d, goal, ...options,
     });
-    const plan = (title, overrideNote, steps) => {
+    const plan = (title, overrideNote, steps, meta = {}) => {
       const totalMins = steps.reduce((sum, item) => sum + item.mins, 0);
-      return {...base, phase: title, title, overrideNote, isOverride: true, steps, plannedUnits: [],
-        all12: false, totalMins, hours: fmtHoursRu(totalMins)};
+      return {
+        ...base, phase: title, title, overrideNote, isOverride: true, steps, plannedUnits: [],
+        all12: false, totalMins, hours: fmtHoursRu(totalMins), ...meta
+      };
     };
-    if (day === "2026-12-22") return plan("Новый пробник в TOEFL Lab",
-      "Четыре секции подряд. Темы открываются по ходу попытки. Ответы Reading и Listening появятся в конце.", [
-        step("full", "tests", "R/L/W/S", 100, "Новый контрольный вариант",
-          "Начни с Reading и пройди до Speaking. Проверь звук и микрофон. Результаты сохраняются автоматически.",
-          {k:"mock_full", id:"neutral_20261222_a"}, {runId:"neutral_20261222_a"}),
-        step("analysis", "tests", "R/L/W/S", 40, "Разбор после пробника",
-          "В итогах открой ошибки. Отметь, где закончилось время, что пропустил при повторе и где не завершил мысль в Discussion.", null),
-      ]);
-    if (day === "2027-01-04") {
-      return plan("Полный контрольный пробник", "Один свежий вариант, четыре секции, без подсказок. Итоги упражнений и секционные баллы хранятся отдельно.", [
-        step("mock", "calib", "R/L/W/S", 120, "Внешний пробник TOEFL 2026",
-          "Возьми новый полный вариант ETS TestReady или Magoosh. Перенеси четыре секции из одной попытки в «Замеры».",
-          {k:"external_mock", need:1}, {type:"external-mock", url:"https://toefltestready.org/"}),
-        step("read-analysis", "calib", "R/L/W/S", 40, "Разбор ошибок пробника",
-          "Запиши, где потерял время, что пропустил в повторах и где не закончил мысль в Discussion. Выбери по одной ошибке для исправления.", null),
-      ]);
-    }
-    if (day === "2027-01-08") return plan("Лёгкий день перед экзаменом", "По текущему плану TOEFL на 9 января. Сегодня держим привычный темп и проверяем оборудование.", [
-      step("lnr", "speaking", "S", 20, "Один свежий Listen and Repeat", "Один набор без текста. Разбери по записи одну повторяющуюся трудность.", {k:"lnr", need:1}, {fresh:true}),
-      step("disc", "disc", "W", 20, "Одна Academic Discussion", "Одна новая тема на таймере. Проверь, что позиция и пример сформулированы ясно.", {k:"disc", at:1}, {fresh:true}),
-      step("equipment", "calib", "G", 20, "Проверка перед Home Edition", "Открой подтверждение ETS, сверь время экзамена и запусти Equipment Check на том же компьютере и микрофоне.", null),
-    ]);
-    if (weekday === 0) return plan("День восстановления", "Основные блоки вернутся завтра.", [
-      step("walk", "walk", "L", 20, "Лёгкое аудирование по желанию", "Прослушай один эпизод. Воспроизведи по памяти одну фразу после паузы.", {k:"walk", need:1}),
-    ]);
 
-    const repeat = recentTaskRatio(lab.lnr, day, "total", 35, 2);
-    const discussion = recentTaskRatio(lab.disc, day, "raw5", 5, 2);
-    // Keep the reported difficulty as the default until there is enough recent practice.
-    // Compare each task against its own practice threshold, not an estimated TOEFL band.
-    const repeatGap = repeat === null ? 0.22 : Math.max(0, .8 - repeat);
-    const discussionGap = discussion === null ? 0.18 : Math.max(0, .8 - discussion);
-    const freshExternal = benchmark && benchmark.date >= "2026-12-22";
-    const preferRepeat = freshExternal && benchmark.S !== benchmark.W && Math.min(benchmark.S, benchmark.W) < 4
-      ? benchmark.S < benchmark.W
-      : (Math.abs(repeatGap - discussionGap) < .04 ? weekday % 2 !== 0 : repeatGap > discussionGap);
-    const dayOffset = (Date.parse(day) - Date.parse("2026-12-23")) / 86400000;
-    const receptiveGap = freshExternal ? benchmark.R - benchmark.L
-      : mockReading && mockListening ? mockReading.correct/mockReading.max - mockListening.correct/mockListening.max : 0;
-    const read = Math.abs(receptiveGap) >= .08 ? (dayOffset % 3 === 2 ? receptiveGap > 0 : receptiveGap < 0)
-      : weekday % 2 === 0;
-    const repeatStep = step("lnr", "speaking", "S", preferRepeat ? 65 : 45, "Listen and Repeat",
-      "Разминка: короткие фразы по 2–3 смысловых отрезка. Потом незнакомый набор: одно прослушивание, один ответ, без текста. Сверь запись, затем снова открой шаг для следующего набора.",
-      {k:"lnr", need:preferRepeat ? 3 : 2, distinct:true}, {fresh:true});
-    const discStep = step("disc", "disc", "W", preferRepeat ? 45 : 65, "Academic Discussion",
-      "Сначала позиция, причина и конкретный пример на черновике. Затем новая тема на 10 минут без подсказок. Проверь, что ответ завершён и добавляет мысль к обсуждению.", {k:"disc", at:preferRepeat ? 1 : 2}, {fresh:true});
-    const note = freshExternal ? "Учтён внешний замер от " + benchmark.date.split("-").reverse().join(".") + " и журнал предыдущих дней."
-      : mockReading && mockListening ? "Учтены результаты контрольного пробника и упражнения Speaking и Writing."
-      : "Приоритет по твоим трудностям и сохранённым упражнениям. После внешнего замера учтём секционные баллы.";
-    return plan(preferRepeat ? "Главный фокус · Listen and Repeat" : "Главный фокус · Academic Discussion", note, [
-      preferRepeat ? repeatStep : discStep,
-      preferRepeat ? discStep : repeatStep,
-      step("ti", "speaking", "S", 30, "Take an Interview", "Один новый набор. В каждом ответе дай позицию, причину и конкретный пример.", {k:"ti", need:1}, {submode:"ti", fresh:true}),
-      step("bas", "bas", "W", 15, "Build a Sentence", "Десять заданий, сначала без подсказок. Ошибку перепроверь на другом предложении.", {k:"bas", need:10}),
-      step("email", "email", "W", 15, "Write an Email", "Одно новое письмо на 7 минут. Проверь каждый пункт задания и оставь время на вычитку.", {k:"email", at:1}, {fresh:true}),
-      read
-        ? step("read", "reading", "R", 35, "Reading на время", "Начни с полного академического текста. Следи, чтобы успеть ответить на каждый вопрос.", {k:"read_academic", need:1}, {submode:"academic"})
-        : step("list", "listening", "L", 35, "Listening на время", "Прослушай новый набор один раз. Сверяй транскрипт после ответа.", {k:"list_talks", need:1}, {submode:"talks"}),
-      step("review", "course", "G", 15, "Повтор ошибок", "Воспроизведи по памяти две вчерашние ошибки и примени правило в новых ответах.", null, {type:"retention"}),
-    ]);
+    // Особые контрольные дни (под сдачу TOEFL 15–16 января 2027)
+    if (day === "2026-12-27" || day === "2027-01-04" || day === "2027-01-11") {
+      return plan("🔥 Контрольный полный пробник (4 секции)", "Свежий полный прогон всех 4 секций в боевом режиме — по итогам этого пробника система перестроит план следующей недели.", [
+        step("mock", "calib", "R/L/W/S", 110, "Полный пробник TOEFL iBT 2026",
+          "Пройди свежий полный вариант (в «Тесты» или ETS TestReady) и внеси итоговые баллы в «Замеры».",
+          { k: "external_mock", need: 1 }, { type: "external-mock", url: "https://toefltestready.org/" }),
+        step("review", "analytics", "G", 30, "Разбор слабых мест после пробника",
+          "Запиши 3 главные причины потери баллов — завтра радар автоматически поставит их на 1-е место.", null),
+      ], { focusMain: "MOCK", focusSupport: sorted[0].key });
+    }
+    if (day === "2027-01-14") {
+      return plan("Лёгкий день перед экзаменом (цель: 15–16.01)", "Без перегруза: короткая разминка по лайфхакам и проверка оборудования Home Edition.", [
+        step("tips-final", "tips", "G", 15, "⚡ Быстрый просмотр всех шпаргалок и фраз-спасателей", "Освежи C-Test начала слов, 4 колонки Listening и каркас 45 с для Interview.", { k: "tips_reading", need: 1 }, { tipsSection: "reading" }),
+        step("lnr-warm", "speaking", "S", 15, "🎤 Listen & Repeat (1 свежий сет · ритм и чанкинг)", "Спокойный прогон без напряжения — держи темп.", { k: "lnr", need: 1 }, { submode: "lnr", fresh: true }),
+        step("equip", "calib", "G", 20, "Проверка компьютера перед TOEFL Home Edition", "Проверь ETS Equipment Check, камеру, микрофон, маркерную доску и код SFU 0999.", null),
+      ], { focusMain: "PREP", focusSupport: "" });
+    }
+
+    const tipsStep = (secKey, mins = 12) => {
+      const map = {
+        R: ["reading", "⚡ Лайфхаки Reading: автопилот C-Test по числу букв + Academic", "Изучи таблицу «начало слова + число штрихов» (th__, wh___, be_____) и суффиксы — затем сразу применяй на практике!"],
+        L: ["listening", "⚡ Лайфхаки Listening: 4 колонки заметок для Talks и Announcements", "Выучи сигналы-триггеры (moved to, due to, for example, however) — они вытащат тебя с 20% до 75%+!"],
+        W: ["writing", "⚡ Лайфхаки Writing + аварийные фразы (Email 7:00 / Discussion 10:00)", "Повтори формулу 3 пунктов + 1 мин вычитки опечаток + готовые связки, если в голове пусто."],
+        S: ["speaking", "⚡ Лайфхаки Speaking: Чанкинг LNR + Аварийный каркас 0–5–18–35–45 с", "Повтори старт-подушки и переход «As for the second part...», чтобы никогда не молчать."],
+      }[secKey];
+      return step("tips-" + map[0], "tips", secKey, mins, map[1], map[2], { k: "tips_" + map[0], need: 1 }, { tipsSection: map[0] });
+    };
+
+    const readingCtw = (id, mins, need) => step(id, "reading", "R", mins, `Complete the Words · C-Test (${need} текста с точными слотами букв)`,
+      "Сначала считай штрихи (_ = ровно 1 буква!), смотри часть речи и суффикс. На 1 абзац — 1:30. После проверки смотри разбор промахов.",
+      { k: "read_ctw", need }, { submode: "ctw" });
+    const readingAcad = (id, mins, need) => step(id, "reading", "R", mins, `Read an Academic Passage (${need} текста)`,
+      "Читай вопрос до абзаца, ищи перефраз, проверяй осторожность (may/likely vs always).",
+      { k: "read_academic", need }, { submode: "academic" });
+    const listTalk = (id, mins, need) => step(id, "listening", "L", mins, `Listening · Academic Talks (${need} лекции с блокнотом заметок)`,
+      "Пиши 2–3 слова в 4 поля (Тема | Причина→Следствие | Пример | However) прямо во время аудио! Потом сверь золотые триггеры.",
+      { k: "list_talks", need }, { submode: "talks" });
+    const listAnn = (id, mins, need) => step(id, "listening", "L", mins, `Listening · Announcements (${need} объявления по схеме Было → Стало)`,
+      "Заполняй 4 поля в блокноте: Было → Стало, Где/Когда, Обязательно (!), Причина.",
+      { k: "list_announcements", need }, { submode: "announcements" });
+    const speakLnr = (id, mins, need = 1, distinct = false) => step(id, "speaking", "S", mins, `Speaking · Listen & Repeat (${distinct ? "1 новый сет" : need + " сет"} · чанкинг 3 блоков)`,
+      "Дели длинную фразу на 3 картинки [Условие | Действие | Место/Время]. Забыл 1 слово — НИКОГДА не останавливайся!",
+      { k: "lnr", need, distinct }, { submode: "lnr", fresh: true });
+    const speakTi = (id, mins, need = 1) => step(id, "speaking", "S", mins, `Speaking · Take an Interview (${need} сет × 45 с + аварийный каркас)`,
+      "Старт на 1-й секунде с подушкой, закрой ОБЕ части вопроса, пример из жизни, точка на 40-й сек.",
+      { k: "ti", need }, { submode: "ti", fresh: true });
+    const writeAnchors = (cat, id, mins, need = 8) => step(id, "phrases", cat === "speaking" ? "S" : "W", mins,
+      `⚡ Выучи ${need}+ фраз-выручалочек (${cat === "email" ? "Email" : cat === "disc" ? "Discussion" : "Speaking"})`,
+      "Вбей готовые связки в память в тренажёре (Ур. 1 → Ур. 2) — экономят 50+ слов и спасают, если в голове пусто!",
+      { k: "anchors_" + cat, need }, { anchorCat: cat, anchorMode: "drill1" });
+    const writeBas = (id, mins, need = 10) => step(id, "bas", "W", mins, `Writing · Build a Sentence (${need} адаптивных)`,
+      "Сначала основа (кто + глагол). В косвенных вопросах — прямой порядок! Слабые конструкции выпадают чаще.",
+      { k: "bas", need });
+    const writeEmail = (id, mins, at = 1) => step(id, "email", "W", mins, `Writing · Email #${at} (7:00 + 1 мин вычитка + AI)`,
+      "Примени выученные фразы, дай конкретные дату/час/действие, последнюю минуту чисти опечатки и запятые.",
+      { k: "email", at }, { fresh: true });
+    const writeDisc = (id, mins, at = 1) => step(id, "disc", "W", mins, `Writing · Academic Discussion #${at} (10:00 + вычитка + AI)`,
+      "Тезис → имя студента → 1 пример → оговорка. На 8:30 ставь точку и вычитай опечатки (никаких обрывов!).",
+      { k: "disc", at }, { fresh: true });
+
+    // Проверяем, остался ли последний несданный юнит грамматики (например c-con)
+    const C = window.ETS_CURRICULUM;
+    const remGrammar = C ? Object.keys(C.unit_drills).filter((uid) => {
+      const c = unitStatus(uid).code;
+      return c !== "perfect" && c !== "passed" && c !== "retained";
+    }) : [];
+    const grammarTail = remGrammar.length ? [{
+      k: `${day}-u-${remGrammar[0]}`, type: "unit", unit: remGrammar[0], tab: "course", sec: "G", mins: 12,
+      t: `12 мин · 🧩 Финал грамматики (${24 - remGrammar.length + 1}/24): ${(C.unit_names && C.unit_names[remGrammar[0]]) || remGrammar[0]}`,
+      d: "Добиваем последний юнит матрицы (Despite vs Although, However) — и 24/24 закрыты!"
+    }] : [];
+
+    // Определяем Главный фокус дня + Авто-добивку самого слабого места
+    const manual = getFocusOverride(day);
+    const dayOffset = Math.max(0, Math.round((Date.parse(day) - Date.parse("2026-12-22")) / 86400000));
+    let main, support;
+    if (manual && manual !== "auto" && ["R", "L", "W", "S"].includes(manual)) {
+      main = manual;
+      support = (sorted.find((x) => x.key !== main) || sorted[0]).key;
+    } else if (day === "2026-12-22") {
+      // Сегодняшний фокус ровно по запросу + реальным цифрам пробника 22.12: Reading + добивка Listening/Repeat
+      main = "R";
+      support = "L";
+    } else {
+      // Автоматическая ротация с приоритетом на самые слабые секции
+      const rot = ["R", "L", "W", "S"];
+      const baseMain = rot[dayOffset % 4];
+      // Если самая слабая секция сильно проседает (< 45%) и вчера её не было — подтягиваем её
+      main = (sorted[0].score < 0.42 && dayOffset % 2 === 1) ? sorted[0].key : baseMain;
+      support = (sorted.find((x) => x.key !== main) || sorted[0]).key;
+    }
+
+    const buildMainSteps = (k) => {
+      if (k === "R") return [
+        tipsStep("R", 15),
+        readingCtw("r-ctw", 35, 4),
+        readingAcad("r-acad", 30, 2),
+      ];
+      if (k === "L") return [
+        tipsStep("L", 15),
+        listTalk("l-talks", 35, 3),
+        listAnn("l-ann", 25, 3),
+      ];
+      if (k === "W") return [
+        tipsStep("W", 12),
+        writeAnchors(sub.discAcc <= sub.emailAcc ? "disc" : "email", "w-anc", 18, 8),
+        writeBas("w-bas", 18, 10),
+        writeEmail("w-em1", 15, 1),
+        writeDisc("w-dc1", 18, 1),
+      ];
+      return [
+        tipsStep("S", 12),
+        writeAnchors("speaking", "s-anc", 18, 8),
+        speakLnr("s-lnr", 20, 2),
+        speakTi("s-ti", 25, 2),
+      ];
+    };
+
+    const buildSupportSteps = (k) => {
+      if (k === "L") return [
+        listTalk("sup-talk", 25, 2),
+        listAnn("sup-ann", 15, 2),
+        speakLnr("sup-lnr", 15, day === "2026-12-22" ? 3 : 1, day === "2026-12-22"),
+      ];
+      if (k === "R") return [
+        readingCtw("sup-ctw", 25, 3),
+        readingAcad("sup-acad", 18, 1),
+      ];
+      if (k === "S") return [
+        speakLnr("sup-lnr", 18, day === "2026-12-22" ? 3 : 1, day === "2026-12-22"),
+        speakTi("sup-ti", 20, 1),
+      ];
+      return [
+        writeBas("sup-bas", 15, 10),
+        sub.discAcc <= sub.emailAcc ? writeDisc("sup-dc", 18, 1) : writeEmail("sup-em", 15, 1),
+      ];
+    };
+
+    const names = { R: "Reading", L: "Listening + Repeat", W: "Writing", S: "Speaking" };
+    const steps = [...buildMainSteps(main), ...buildSupportSteps(support), ...grammarTail];
+    const autoWhy = `Главный фокус дня: ${names[main]} (${radar.sec[main].weakLabel}) · Авто-добивка слабого: ${names[support]} (${radar.sec[support].weakLabel}). Сильные блоки (Daily Life ${Math.round(sub.daily * 100)}%, Choose ${Math.round(sub.choose * 100)}%) не тратят твоё время.`;
+    return plan(`Фокус: ${names[main]} + добивка ${names[support]}`, autoWhy, steps, {
+      focusMain: main,
+      focusSupport: support,
+      radar,
+    });
   }
 
   function getDayPlan(isoDate) {
@@ -1617,5 +1779,8 @@ window.ETS_COURSE = (function () {
     setMascot: (id) => { ST.mascot = String(id || ""); ST.mascotUpdatedAt = Date.now(); saveState(ST); },
     setLiveOverrides,
     getLiveOverrides: () => LIVE_OVERRIDES,
+    getSkillRadar: computeSkillRadar,
+    getFocusOverride,
+    setFocusOverride,
   };
 })();

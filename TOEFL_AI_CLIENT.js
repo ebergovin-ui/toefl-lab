@@ -135,11 +135,12 @@ Return ONLY valid JSON:
     return JSON.parse(s);
   }
 
-  async function directGemini(cfg, sysPrompt, parts) {
+  async function directGemini(cfg, sysPrompt, parts, signal) {
     const model = cfg.geminiModel || "gemini-2.5-flash";
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.geminiKey)}`;
     const r = await fetch(url, {
       method: "POST",
+      signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         system_instruction: { parts: [{ text: sysPrompt }] },
@@ -205,7 +206,7 @@ Return ONLY valid JSON:
     };
   }
 
-  async function gradeSpeaking(payload) {
+  async function gradeSpeaking(payload, signal) {
     if (!STATUS.server) await refreshStatus();
     const cfg = loadCfg();
     const base = cfg.serverUrl.replace(/\/$/, "");
@@ -215,6 +216,7 @@ Return ONLY valid JSON:
       try {
         const r = await fetch(base + "/api/grade-speaking", {
           method: "POST",
+          signal,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(Object.assign({}, payload, { gemini_api_key: cfg.geminiKey || undefined })),
         });
@@ -224,7 +226,7 @@ Return ONLY valid JSON:
           if (d.speaking_review) return { ai: false, review: d };
           if (d.reason) return { ai: false, reason: d.reason };
         }
-      } catch (e) {}
+      } catch (e) { if(signal?.aborted) throw e; }
     }
 
     // 2. Прямой мультимодальный вызов Gemini из браузера по сырому аудио!
@@ -240,9 +242,10 @@ Return ONLY valid JSON:
         const res = await directGemini(cfg, SPEAKING_SYS, [
           { text: meta },
           { inline_data: { mime_type: (payload.mime_type || "audio/webm").split(";")[0], data: payload.audio_b64 } },
-        ]);
+        ], signal);
         return { ai: true, result: res };
       } catch (e) {
+        if(signal?.aborted) throw e;
         return { ai: false, reason: String(e.message || e) };
       }
     }

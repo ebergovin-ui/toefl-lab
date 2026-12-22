@@ -83,22 +83,55 @@ window.ETS_STUDIOS = (function () {
       const arr = Array.isArray(lab.studioLog) ? lab.studioLog : [];
       const day = new Date().toDateString();
       const index = arr.findIndex(x=>x && x.kind===kind && x.id===String(id) && new Date(x.ts||0).toDateString()===day);
-      const record = {kind,id:String(id),ts:Date.now(),...(score || {})};
+      const now=Date.now();
+      const record = {kind,id:String(id),ts:index<0?now:arr[index].ts,updatedAt:now,...(score || {})};
       if(index<0) arr.push(record);
       else if(score) arr[index] = record;
       lab.studioLog = arr.slice(-400);
       localStorage.setItem("toefl_lab_v1", JSON.stringify(lab));
     } catch (e) {}
   }
+  function choiceFeedback(question,picked){
+    if(picked===null || picked===undefined) return "";
+    const ok=picked===question.ans;
+    return `<div class="res ${ok?"ok":"bad"}" role="status"><b>${ok?"Верно":"Правильный ответ"}</b>
+      <div>${esc(question.options[question.ans])}</div>${question.why?`<p>${esc(question.why)}</p>`:""}</div>`;
+  }
+
+  function recordPracticeChoices(kind,item,questions,picks){
+    const items=questions.flatMap((question,index)=>picks[index]!==undefined?
+      [{index,ok:question.ans===picks[index],given:picks[index],answer:question.ans}]:[]);
+    const today=new Date().toDateString();
+    const log=JSON.parse(localStorage.getItem("toefl_lab_v1")||"{}").studioLog||[];
+    const previous=log.find(row=>row.kind===kind && row.id===String(item.id) && new Date(row.ts).toDateString()===today);
+    if(previous && previous.complete!==false && !previous.items) return;
+    const merged=new Map((previous?.items||[]).map(answer=>[answer.index,answer]));
+    items.forEach(answer=>{ if(!merged.has(answer.index)) merged.set(answer.index,answer); });
+    const saved=[...merged.values()];
+    logStudio(kind,item.id,{correct:saved.filter(answer=>answer.ok).length,max:saved.length,
+      complete:saved.length===questions.length,items:saved});
+    window.ETS_REFRESH_BANNER?.();
+  }
   const LS = { mode: "choose", idx: 0, attempt: null };
-  function unseenStudioIndex(type, mode){
+  function unseenStudioIndex(type, mode, current=-1){
     const bank = window.ETS_MEGA?.[type]?.[mode] || [];
     let log=[];
     try{ log=JSON.parse(localStorage.getItem("toefl_lab_v1") || "{}").studioLog || []; }catch(e){}
-    const seen = new Set(log.filter(row=>row.kind===(type==="reading"?"read_":"list_")+mode).map(row=>row.id));
-    return bank.findIndex(item=>!seen.has(String(item.id)) &&
+    const kind=(type==="reading"?"read_":"list_")+mode;
+    const seen = new Set(log.filter(row=>row.kind===kind || row.kind==="seen_"+kind).map(row=>String(row.id)));
+    const prompt = item=>[item.text,item.prompt,item.script,...(item.turns||[]).map(turn=>turn.text)].join(" ").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const seenPrompts = new Set(bank.filter((item,index)=>seen.has(String(item.id)) || current===index).map(prompt));
+    return bank.findIndex((item,index)=>index!==current && !seen.has(String(item.id)) && !seenPrompts.has(prompt(item)) &&
       !/\b(?:robot\w*|3d|three-d|computer vision|fishing reels?|ICYS|BERETS)\b/i.test(
         [item.title,item.text,item.prompt,item.script,...(item.turns||[]).map(turn=>turn.text)].join(" ")));
+  }
+
+  function nextUnseen(type, mode, current, reset, button){
+    const index=unseenStudioIndex(type,mode,current);
+    if(index>=0){ reset(index); return; }
+    button.disabled=true;
+    button.textContent="Новые задания этого типа закончились";
+    button.insertAdjacentHTML("afterend",' <a href="https://toefltestready.org/" target="_blank" rel="noopener">TOEFL TestReady</a>');
   }
 
   function viewListening() {
@@ -112,31 +145,62 @@ window.ETS_STUDIOS = (function () {
     if (LS.attempt?.id !== item.id) LS.attempt = {id:item.id, stage:"ready", answers:[], selected:null};
     const run = LS.attempt;
     const q = questions[run.answers.length];
-    const answers = q?.options.map((answer,i)=>`<button class="${run.selected===i?"":"ghost"}" data-listening-choice="${i}">${String.fromCharCode(65+i)}. ${esc(answer)}</button>`).join("");
+    const answers = q?.options.map((answer,i)=>{
+      const style=run.selected===null?"":i===q.ans?"border-color:var(--ok);background:rgba(16,185,129,.16)":i===run.selected?"border-color:var(--bad);background:rgba(239,68,68,.15)":"";
+      return `<button class="ghost" style="${style}" data-listening-choice="${i}" ${run.selected===null?"":"disabled"}>${String.fromCharCode(65+i)}. ${esc(answer)}</button>`;
+    }).join("");
     const transcript = short ? item.prompt : item.turns ? item.turns.map(turn=>turn.text).join("\n") : item.script;
+    const LIST_HACKS = {
+      choose: "Лови НАМЕРЕНИЕ говорящего (просьба / отказ / уточнение), а не слова! Вариант, повторяющий слово из аудио — почти всегда ловушка Echo Trap. Правильный ответ часто косвенный.",
+      announcements: "Схема 4 колонок (заполняй ниже прямо во время аудио!): [1. Было → Стало] [2. Где/Когда] [3. Обязательно (!)] [4. Причина (due to / because)]. Лови подмену старого времени на новое!",
+      conversations: "Следи за разворотом после «but / actually / instead» — первый предложенный вариант почти всегда меняют. Вопрос «what will they do next» = последнее решение в конце.",
+      talks: "Первые 10 сек = ТЕМА (запиши 2–3 слова). Лови 3 триггера: «for example» (какую мысль доказывает?), «however / yet» (ограничение!), финал (осторожный вывод: suggests / may)."
+    };
+    const NOTE_FIELDS = {
+      announcements: [["was","Было → Стало (время/место)"],["where","Когда / Где"],["must","Обязательно сделать (!)"],["why","Причина (due to / because)"]],
+      conversations: [["goal","Кто чего хочет"],["issue","Что мешает (but / problem)"],["deal","О чём договорились в итоге"]],
+      talks: [["topic","Тема (первые 10 сек)"],["cause","Причина → Следствие"],["ex","Пример (ex:) и ЗАЧЕМ он"],["turn","Поворот (However / Вывод)"]]
+    };
+    const nFields = NOTE_FIELDS[LS.mode] || null;
+    if (!LS.notes || LS.notesId !== item.id) { LS.notes = {}; LS.notesId = item.id; }
+    const notePadHtml = (nFields && run.stage !== "done") ? `<div class="qbox" style="margin:10px 0;padding:10px 12px;border-color:rgba(255,208,0,.32);background:rgba(255,208,0,.04)">
+      <div class="sub" style="color:var(--gold);font-weight:700;margin-bottom:6px">📝 Блокнот заметок (как маркерная доска на TOEFL — пиши 2–3 слова, не фразы!):</div>
+      <div class="grid g2" style="gap:6px">
+        ${nFields.map(([fk, ph]) => `<input type="text" data-lsnote="${fk}" value="${esc(LS.notes[fk] || "")}" placeholder="${esc(ph)}" autocomplete="off" style="padding:6px 9px;font-size:13px;background:#121318;border:1px solid var(--line);border-radius:8px;color:#fff">`).join("")}
+      </div>
+    </div>` : "";
+    const highlightSignals = (txt) => wrapEn(txt).replace(/\b(however|therefore|instead|actually|due to|because of|for example|for instance|moved to|rescheduled|required to|no longer|as a result|although|nevertheless|except)\b/gi, (m) => `<mark style="background:rgba(255,208,0,.25);color:#FEF08A;padding:0 3px;border-radius:4px;font-weight:700">${m}</mark>`);
+
     return `<div class="card">
       <h2>Listening · Практика по типам заданий</h2>
       <div class="row">${Object.entries(modes).map(([mode,label])=>`<button class="sm ${LS.mode===mode?"":"ghost"}" data-lsmode="${mode}">${label}</button>`).join("")}</div>
-      <div class="row" style="margin:12px 0">
+      <details style="margin:10px 0 4px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,208,0,.32);background:rgba(255,208,0,.06)">
+        <summary style="cursor:pointer;font-weight:700;color:var(--gold);font-size:13px">⚡ Лайфхак этого задания (${esc(modes[LS.mode])})</summary>
+        <div class="note" style="margin-top:6px;color:var(--ink);font-size:13px;line-height:1.55">${esc(LIST_HACKS[LS.mode] || "")}</div>
+      </details>
+      <div class="row" style="margin:10px 0">
         <select id="lsPickItem" aria-label="Запись">${list.map((_,i)=>`<option value="${i}" ${i===LS.idx?"selected":""}>Запись ${i+1}</option>`).join("")}</select>
       </div>
-      ${run.stage==="ready" ? '<button id="lsExamPlay">Слушать</button><p class="sub">Аудио прозвучит один раз. Вопросы появятся после записи.</p>' : ""}
-      ${run.stage==="playing" ? '<p role="status">Listening…</p>' : ""}
+      ${run.stage==="ready" ? '<button id="lsExamPlay">▶︎ Слушать (1 раз, как на TOEFL)</button><p class="sub">Аудио прозвучит один раз. Фиксируй короткие слова в блокноте ниже — вопросы появятся сразу после записи.</p>' : ""}
+      ${run.stage==="playing" ? '<p role="status" style="color:var(--gold);font-weight:700">🎧 Listening… фиксируй ключевые слова в блокноте ниже</p>' : ""}
       ${run.error ? '<p role="status">Звук недоступен. Проверь голос английского в настройках устройства.</p>' : ""}
-      ${run.stage==="questions" ? `<div class="qbox" data-exam><p>${run.answers.length+1} / ${questions.length}</p>
+      ${notePadHtml}
+      ${run.stage==="questions" ? `<div class="qbox"><p>${run.answers.length+1} / ${questions.length}</p>
         ${q.q ? `<p>${esc(q.q)}</p>` : ""}<div class="metro-options">${answers}</div>
-        <button id="lsExamNext" ${run.selected===null?"disabled":""}>Next</button></div>` : ""}
+        ${choiceFeedback(q,run.selected)}
+        <button id="lsExamNext" ${run.selected===null?"disabled":""}>${run.answers.length+1===questions.length?"Итог":"Следующий вопрос"}</button></div>` : ""}
       ${run.stage==="done" ? `<div class="qbox"><b>${ETS_CHECK.formatPracticeBand(questions.filter((x,i)=>x.ans===run.answers[i]).length,questions.length)}</b>
         ${questions.map((x,i)=>`<p>${i+1}. ${esc(x.options[x.ans])}. ${esc(x.why||"")}</p>`).join("")}
-        <details><summary>Расшифровка</summary><div style="white-space:pre-wrap">${wrapEn(transcript)}</div></details>
-        <button id="lsNextRecording" class="sm">Следующая запись</button></div>` : ""}
+        <details open><summary>Расшифровка (сигналы-триггеры подсвечены золотым)</summary><div style="white-space:pre-wrap;margin-top:6px;line-height:1.65">${highlightSignals(transcript)}</div></details>
+        <button id="lsNextRecording" class="sm" style="margin-top:10px">Следующая запись →</button></div>` : ""}
     </div>`;
   }
 
   function wireListening(rerender) {
     const bank = window.ETS_MEGA?.listening;
     if (!bank) return;
-    const list = bank[LS.mode];
+    const mode = LS.mode;
+    const list = bank[mode];
     const item = list[LS.idx % list.length];
     const run = LS.attempt;
     const reset = index => {
@@ -146,9 +210,17 @@ window.ETS_STUDIOS = (function () {
       rerender();
     };
     document.querySelectorAll("[data-lsmode]").forEach(button=>{
-      button.onclick = ()=>{ LS.mode=button.dataset.lsmode; reset(0); };
+      button.onclick = ()=>{
+        const mode=button.dataset.lsmode;
+        const index=unseenStudioIndex("listening",mode);
+        if(index<0){ button.disabled=true; button.title="Свежих записей больше нет"; return; }
+        LS.mode=mode; reset(index);
+      };
     });
     document.getElementById("lsPickItem").onchange = e=>reset(Number(e.target.value));
+    document.querySelectorAll("[data-lsnote]").forEach(inp=>{
+      inp.oninput = ()=>{ LS.notes = LS.notes || {}; LS.notes[inp.dataset.lsnote] = inp.value; };
+    });
     const play = document.getElementById("lsExamPlay");
     if(play) play.onclick = async ()=>{
       run.controller = new AbortController();
@@ -166,7 +238,9 @@ window.ETS_STUDIOS = (function () {
           const lang = item.voice?.match(/^en-[A-Z]{2}/)?.[0];
           await window.ETS_PLAY_EXAM_PROMPT(item.prompt || item.script,{lang,signal});
         }
+        if(signal.aborted) return;
         run.stage = "questions";
+        logStudio("seen_list_"+mode,item.id);
       }catch{
         run.stage = "ready";
         run.error = !signal.aborted;
@@ -174,23 +248,22 @@ window.ETS_STUDIOS = (function () {
       if(LS.attempt === run && document.getElementById("lsPickItem")) rerender();
     };
     document.querySelectorAll("[data-listening-choice]").forEach(button=>{
-      button.onclick = ()=>{ run.selected=Number(button.dataset.listeningChoice); rerender(); };
+      button.onclick = ()=>{
+        if(run.selected!==null) return;
+        run.selected=Number(button.dataset.listeningChoice);
+        recordPracticeChoices("list_"+LS.mode,item,item.questions||[item],[...run.answers,run.selected]);
+        rerender();
+      };
     });
     const next = document.getElementById("lsExamNext");
     if(next) next.onclick = ()=>{
       run.answers.push(run.selected);
       run.selected = null;
-      if(run.answers.length === (item.questions?.length || 1)){
-        run.stage = "done";
-        const scored = item.questions || [item];
-        logStudio("list_"+LS.mode,item.id,{
-          correct:scored.filter((q,i)=>q.ans===run.answers[i]).length, max:scored.length,
-        });
-      }
+      if(run.answers.length === (item.questions?.length || 1)) run.stage = "done";
       rerender();
     };
     const nextItem = document.getElementById("lsNextRecording");
-    if(nextItem) nextItem.onclick = ()=>reset((LS.idx+1)%list.length);
+    if(nextItem) nextItem.onclick = ()=>nextUnseen("listening",LS.mode,LS.idx,reset,nextItem);
   }
   /* =========================================================================
      2. READING STUDIO (Complete the Words C-Test + Daily Life + Academic)
@@ -205,6 +278,15 @@ window.ETS_STUDIOS = (function () {
       ["daily", `Read in Daily Life (${R.daily.length})`],
       ["academic", `Academic Passages (${R.academic.length})`],
     ];
+    const READ_HACKS = {
+      ctw: "1) СЧИТАЙ ШТРИХИ (_) — каждый штрих = ровно 1 буква! Вписать больше нельзя (как на реальном TOEFL). 2) 1-я целая фраза задаёт ТЕМУ и ВРЕМЯ. 3) Топ служебных слов: th[ey/at/is/eir/ere], wh[en/ich/ere/ether], be[cause/fore/tween], ho[wever], wi[th/thout]. 4) Часть речи по соседям: the/a + сущ. (-tion/-ment/-ity), глагол + наречие (-ly), have/be + V3 (-ed).",
+      daily: "Читай ВОПРОС раньше текста! Правильный ответ почти всегда перефразирует текст другими словами (одинаковые слова — часто ловушка). Лови ограничители: NOT, ONLY, UNLESS, BY, STARTING.",
+      academic: "1) Для main idea — 1-я и последняя фразы. 2) Для «Why does the author mention X?» — смотри предложение СРАЗУ ПЕРЕД примером. 3) Для inference — сохраняй осторожность (may/likely = да, always/only = ловушка)."
+    };
+    const readHackBox = `<details style="margin-bottom:10px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,208,0,.32);background:rgba(255,208,0,.06)">
+      <summary style="cursor:pointer;font-weight:700;color:var(--gold);font-size:13px">⚡ Лайфхак автопилота (${RS.mode==="ctw"?"Complete the Words · по числу букв":RS.mode==="daily"?"Read in Daily Life":"Academic Passage"})</summary>
+      <div class="note" style="margin-top:6px;color:var(--ink);font-size:13px;line-height:1.55">${esc(READ_HACKS[RS.mode] || "")}</div>
+    </details>`;
     let body = "";
     if (RS.mode === "ctw") {
       const it = R.ctw[RS.idx % R.ctw.length];
@@ -212,29 +294,36 @@ window.ETS_STUDIOS = (function () {
       const htmlText = String(it.text || "").replace(/([A-Za-z']*)\{([^}]+)\}|([^{}]+)/g, (m, pref, ans, plain) => {
         if (ans !== undefined) {
           const id = `ctw_${bi++}`;
-          const w = Math.max(46, ans.length * 11 + 14);
-          return `${esc(pref)}<input type="text" data-ctw-ans="${esc(ans)}" id="${id}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="display:inline-block;width:${w}px;padding:2px 6px;margin:0 2px;font-family:'JetBrains Mono',monospace;font-size:14px;border-bottom:2px solid var(--gold);border-radius:5px;text-align:left">`;
+          const len = ans.length;
+          return `<span class="ctw-wrap"><span class="ctw-pref">${esc(pref)}</span><input type="text" class="ctw-in" data-ctw-ans="${esc(ans)}" data-ctw-pref="${esc(pref)}" id="${id}" maxlength="${len}" size="${len}" style="--n:${len}" title="Ровно ${len} недостающих букв" aria-label="${esc(pref)} + ${len} букв" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><sup class="ctw-len">${len}</sup></span>`;
         }
         return esc(plain);
       });
       body = `
-        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        ${readHackBox}
+        <div class="row" style="justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
           <div class="row">
             <select id="rsPick" style="width:auto">${R.ctw.map((x, i) => `<option value="${i}" ${i === RS.idx % R.ctw.length ? "selected" : ""}>${i + 1}. ${esc(x.title)}</option>`).join("")}</select>
             <button class="sm ghost" id="rsRand">🎲 Случайный</button>
           </div>
-          <span class="pill p-acc">10 пропусков · орфография важна</span>
+          <div class="row" style="gap:6px">
+            <span class="pill p-acc">Штрих = 1 буква · точная длина (как на TOEFL)</span>
+            <span class="timer ok" id="ctwClock" style="font-size:13px;padding:3px 9px">1:30</span>
+          </div>
         </div>
-        <div class="qbox" style="font-size:15.5px;line-height:2.1">${htmlText}</div>
-        <div class="row">
+        <p class="sub">Каждый золотой штрих — ровно 1 буква (число букв сверху). <b>Tab / Пробел</b> — к следующему слову, <b>Enter</b> — проверить текущее слово.</p>
+        <div class="qbox" style="font-size:16px;line-height:2.25">${htmlText}</div>
+        <div class="row" style="flex-wrap:wrap;gap:8px">
           <button class="sm" id="ctwCheck">Проверить все пропуски</button>
           <button class="sm ghost" id="ctwReveal" hidden>Показать правильные окончания</button>
           <span class="sub" id="ctwRes"></span>
-        </div>`;
+        </div>
+        <div id="ctwDiag" style="margin-top:10px"></div>`;
     } else {
       const list = R[RS.mode];
       const it = list[RS.idx % list.length];
       body = `
+        ${readHackBox}
         <div class="row" style="justify-content:space-between;margin-bottom:10px">
           <div class="row">
             <select id="rsPick" style="width:auto">${list.map((x, i) => `<option value="${i}" ${i === RS.idx % list.length ? "selected" : ""}>${i + 1}. ${esc(x.title)}</option>`).join("")}</select>
@@ -250,7 +339,7 @@ window.ETS_STUDIOS = (function () {
             if(RS.submitted!==it.id && qi!==RS.question) return "";
             const qk = it.id + "-q" + qi;
             const pk = RS.picked[qk];
-            const reviewed = RS.submitted===it.id;
+            const reviewed = RS.submitted===it.id || Number.isInteger(pk);
             return `<div class="qbox" ${reviewed?"":"data-exam"}>
               <div style="font-weight:600;margin-bottom:8px">${qi + 1}. ${reviewed ? wrapEn(q.q) : esc(q.q)}</div>
               <div class="metro-options">
@@ -268,18 +357,18 @@ window.ETS_STUDIOS = (function () {
                   })
                   .join("")}
               </div>
-              ${reviewed ? `<div class="note" style="margin-top:6px;color:${pk === q.ans ? "#34D399" : "#F87171"}"><b>${pk === q.ans ? "Верно ✓" : "Правильно: " + String.fromCharCode(65 + q.ans)}</b> — ${esc(q.why)}</div>` : ""}
+              ${reviewed ? choiceFeedback(q,pk) : ""}
             </div>`;
           })
           .join("")}
           ${RS.submitted!==it.id ? `<div class="row"><button id="rsBack" ${RS.question===0?"disabled":""}>Back</button>
-            <button id="rsAdvance">${RS.question===it.questions.length-1?"Submit":"Next"}</button></div>` : ""}`;
+            <button id="rsAdvance" ${Number.isInteger(RS.picked[it.id+"-q"+RS.question])?"":"disabled"}>${RS.question===it.questions.length-1?"Итог":"Следующий вопрос"}</button></div>` : ""}`;
     }
 
     return `<div class="card">
       <div style="margin-bottom:12px">
         <h2 style="margin:0">Reading Studio · 3 типа заданий TOEFL 2026</h2>
-        <div class="sub">Complete the Words (C-Test), Read in Daily Life и короткие академические тексты. Перевод и разбор доступны после ответа на весь текст.</div>
+        <div class="sub">Ответ на вопрос проверяется сразу. Пропуски в Complete the Words проверяются одним абзацем.</div>
       </div>
       <div class="row" style="margin-bottom:14px">
         ${modes.map(([k, lbl]) => `<button class="sm ${RS.mode === k ? "" : "ghost"}" data-rsmode="${k}">${lbl}</button>`).join("")}
@@ -290,46 +379,115 @@ window.ETS_STUDIOS = (function () {
 
   function wireReading(rerender) {
     const current = ()=>window.ETS_MEGA.reading[RS.mode][RS.idx];
-    const change = index=>{ RS.idx=index; RS.question=0; RS.submitted=null; RS.picked={}; rerender(); };
+    const change = index=>{
+      const item=window.ETS_MEGA.reading[RS.mode][index];
+      logStudio("seen_read_"+RS.mode,item.id);
+      RS.idx=index; RS.question=0; RS.submitted=null; RS.picked={}; rerender();
+    };
     document.querySelectorAll("[data-rsmode]").forEach((b) => {
       b.onclick = () => {
-        RS.mode = b.dataset.rsmode;
-        change(0);
+        const mode=b.dataset.rsmode;
+        const index=unseenStudioIndex("reading",mode);
+        if(index<0){ b.disabled=true; b.title="Свежих текстов больше нет"; return; }
+        RS.mode=mode;
+        change(index);
       };
     });
     const pk = document.getElementById("rsPick");
     if (pk) pk.onchange = () => { change(Number(pk.value)); };
     const rrnd = document.getElementById("rsRand");
-    if (rrnd) rrnd.onclick = () => {
-      const R = window.ETS_MEGA && window.ETS_MEGA.reading;
-      const len = R && R[RS.mode] ? R[RS.mode].length : 0;
-      if (len > 1) { let r = RS.idx; while (r === RS.idx) r = Math.floor(Math.random() * len); change(r); }
-    };
+    if (rrnd){
+      rrnd.textContent="Новое задание";
+      rrnd.onclick=()=>nextUnseen("reading",RS.mode,RS.idx,change,rrnd);
+    }
     const chk = document.getElementById("ctwCheck");
     if (chk) {
-      chk.onclick = () => {
-        let ok = 0, tot = 0;
-        document.querySelectorAll("[data-ctw-ans]").forEach((inp) => {
-          tot++;
-          inp.readOnly = true;
-          const want = inp.dataset.ctwAns.toLowerCase();
-          const got = inp.value.trim().toLowerCase();
-          if (got === want) {
-            ok++;
-            inp.style.borderColor = "var(--ok)";
-            inp.style.background = "rgba(16,185,129,.18)";
-          } else {
-            inp.style.borderColor = "var(--bad)";
-            inp.style.background = "rgba(239,68,68,.16)";
+      const inputs=[...document.querySelectorAll("[data-ctw-ans]")];
+      const res=document.getElementById("ctwRes");
+      const diagBox=document.getElementById("ctwDiag");
+      const clk=document.getElementById("ctwClock");
+      const item=current();
+      const questions=inputs.map(input=>({ans:input.dataset.ctwAns.toLowerCase()}));
+      let ctwStart=0, ctwTimer=null;
+      const startClock=()=>{
+        if(ctwStart || !clk) return;
+        ctwStart=Date.now();
+        const tick=()=>{
+          if(!clk.isConnected || chk.disabled) return;
+          const left=Math.max(0, 90-Math.floor((Date.now()-ctwStart)/1000));
+          clk.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+          clk.className="timer "+(left<=15?"low":"ok");
+          if(left>0) ctwTimer=setTimeout(tick, 500);
+        };
+        tick();
+      };
+      const classifyWord=(full)=>{
+        const w=full.toLowerCase();
+        if(/^(the|they|their|there|these|those|that|this|than|then|when|what|which|where|while|whether|with|within|without|from|into|during|among|through|because|before|between|although|however|therefore|after|under|over|about|could|would|should|might|have|were|been|some|many|each|such|most|more|other|only|also|both)$/.test(w)) return "служебное слово (учи наизусть!)";
+        if(/(tion|sion|ment|ity|ance|ence|ness)$/.test(w)) return "суффикс сущ.";
+        if(/(ly)$/.test(w)) return "наречие -ly";
+        if(/(ing)$/.test(w)) return "форма -ing";
+        if(/(ed)$/.test(w)) return "прошедшее / V3 -ed";
+        if(/(al|ive|ous|ful|able|ible|ic)$/.test(w)) return "суффикс прил.";
+        if(/(s|es)$/.test(w)) return "окончание -s/-es";
+        return "корень / длина ("+w.length+" б.)";
+      };
+      const check=input=>{
+        if(input.readOnly) return;
+        input.readOnly=true;
+        const want=input.dataset.ctwAns.toLowerCase();
+        const got=input.value.trim().toLowerCase();
+        const ok=got===want;
+        input.classList.add(ok?"ctw-ok":"ctw-bad");
+        const hint=document.createElement("small");
+        hint.textContent=ok?" ✓":" → "+want;
+        hint.style.cssText="font-weight:700;margin-left:2px;color:"+(ok?"#4ADE80":"#F87171");
+        input.parentElement.appendChild(hint);
+      };
+      const report=()=>{
+        const picks=inputs.map(input=>input.readOnly?input.value.trim().toLowerCase():undefined);
+        recordPracticeChoices("read_ctw",item,questions,picks);
+        const done=picks.filter(value=>value!==undefined).length;
+        const correct=picks.filter((value,index)=>value===questions[index].ans).length;
+        res.textContent="Верно: "+correct+"/"+inputs.length+" ("+Math.round(correct/Math.max(1,inputs.length)*100)+"%) · проверено "+done+"/"+inputs.length;
+        if(done===inputs.length){
+          chk.disabled=true;
+          clearTimeout(ctwTimer);
+          document.getElementById("ctwReveal").hidden=false;
+          if(diagBox){
+            const misses=inputs.filter(inp=>inp.value.trim().toLowerCase()!==inp.dataset.ctwAns.toLowerCase());
+            diagBox.innerHTML = misses.length
+              ? `<div class="qbox" style="margin:0;border-color:rgba(245,158,11,.45);padding:10px 12px"><b style="color:var(--gold);font-size:13px">🔍 Разбор промахов (${misses.length}):</b><div style="display:grid;gap:4px;margin-top:6px;font-size:13px">${misses.map(inp=>{const pref=inp.dataset.ctwPref||"";const ans=inp.dataset.ctwAns||"";const full=pref+ans;return `<div><b style="color:#fff">${esc(pref)}<span style="color:#4ADE80">${esc(ans)}</span></b> <span class="sub">(${ans.length} б. · ${classifyWord(full)} · твой ввод: ${esc(inp.value.trim()||"—")})</span></div>`;}).join("")}</div></div>`
+              : `<div class="res ok" style="padding:8px 12px"><b>Идеально! ${correct}/${inputs.length} — автопилот работает ✓</b></div>`;
           }
-        });
-        const R = window.ETS_MEGA && window.ETS_MEGA.reading;
-        const ctwIt = R && R.ctw && R.ctw[RS.idx];
-        logStudio("read_ctw",ctwIt?.id || ("ctw-" + RS.idx),{correct:ok,max:tot});
-        chk.disabled = true;
-        document.getElementById("ctwReveal").hidden = false;
-        const r = document.getElementById("ctwRes");
-        if (r) r.innerHTML = `<b style="color:var(--gold)">Результат: ${ETS_CHECK.formatPracticeBand(ok,tot)}</b> <span class="sub">· засчитано ✓</span>`;
+        }
+      };
+      inputs.forEach((input, idx)=>{
+        input.oninput=()=>{
+          startClock();
+          input.value=input.value.replace(/[^A-Za-z']/g,"");
+        };
+        input.onkeydown=event=>{
+          if(input.readOnly) return;
+          if(event.key===" "){
+            event.preventDefault();
+            inputs.slice(idx+1).find(next=>!next.readOnly)?.focus();
+            return;
+          }
+          if(event.key==="Backspace" && !input.value && idx>0){
+            const prev=inputs.slice(0,idx).reverse().find(p=>!p.readOnly);
+            if(prev){ event.preventDefault(); prev.focus(); }
+            return;
+          }
+          if(event.key!=="Enter" || !input.value.trim()) return;
+          event.preventDefault();
+          check(input); report();
+          inputs.slice(idx+1).find(next=>!next.readOnly)?.focus();
+        };
+      });
+      chk.onclick = () => {
+        inputs.forEach(check);
+        report();
       };
     }
     const rev = document.getElementById("ctwReveal");
@@ -347,18 +505,15 @@ window.ETS_STUDIOS = (function () {
     if(advance) advance.onclick = ()=>{
       const item = current();
       if(RS.question < item.questions.length-1) RS.question++;
-      else{
-        RS.submitted = item.id;
-        logStudio("read_"+RS.mode,item.id,{
-          correct:item.questions.filter((q,i)=>q.ans===RS.picked[item.id+"-q"+i]).length,
-          max:item.questions.length,
-        });
-      }
+      else RS.submitted = item.id;
       rerender();
     };
     document.querySelectorAll("[data-rsq]").forEach((b) => {
       b.onclick = () => {
+        if(Number.isInteger(RS.picked[b.dataset.rsq])) return;
         RS.picked[b.dataset.rsq] = Number(b.dataset.rsoi);
+        const item=current();
+        recordPracticeChoices("read_"+RS.mode,item,item.questions,item.questions.map((_,i)=>RS.picked[item.id+"-q"+i]));
         rerender();
       };
     });
@@ -1306,6 +1461,7 @@ window.ETS_STUDIOS = (function () {
       const index=fresh?unseenStudioIndex("reading",mode):0;
       if(index<0) return false;
       if(fresh || RS.mode!==mode) Object.assign(RS,{mode,idx:index,question:0,submitted:null,picked:{},ctwChecked:false});
+      if(fresh) logStudio("seen_read_"+mode,window.ETS_MEGA.reading[mode][index].id);
       return true;
     },
     viewGrammar,

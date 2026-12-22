@@ -1,0 +1,163 @@
+/* Original TOEFL-style drills for the December sprint. */
+(() => {
+  const bank = window.ETS_MEGA;
+  if (!bank) return;
+
+  const question = (q, options, ans, why) => ({q, options, ans, why});
+  const recording = (id, title, script, questions, voice = "en-US") => ({
+    id:"sprint-"+id, title, script, questions, voice
+  });
+  const cloze = (id, title, first, rest) => {
+    let wordIndex = 0;
+    let gaps = 0;
+    const text = rest.replace(/[A-Za-z]+/g, word => {
+      if (wordIndex++ % 2 !== 0 || word.length < 2 || gaps >= 10) return word;
+      gaps++;
+      const midpoint = Math.floor(word.length / 2);
+      return word.slice(0, midpoint)+"{"+word.slice(midpoint)+"}";
+    });
+    return {id:"sprint-"+id,title,text:first+" "+text};
+  };
+
+  bank.reading.ctw.push(
+    cloze("ctw-1","Community archives",
+      "Local archives often rely on donations of personal documents.",
+      "Families sometimes bring boxes containing letters, photographs, and notebooks that have been stored for decades. Each item can help explain how a neighborhood changed over time. Staff record who owned the material and when it was created. They also ask permission before making copies available online. This careful process means that a small collection can take several months to prepare for public use."),
+    cloze("ctw-2","Shaded playgrounds",
+      "The temperature of a playground depends partly on the materials used.",
+      "Dark surfaces usually absorb more energy from sunlight than lighter surfaces do. This difference becomes important on clear summer afternoons, when children may touch equipment that has been exposed for several hours. Some councils install shade above the most frequently used areas. Others plant trees, which take longer to grow but can eventually protect a wider area and provide shelter for birds."),
+    cloze("ctw-3","Shared kitchens",
+      "Shared kitchens give small food businesses access to expensive equipment.",
+      "Instead of buying ovens and refrigerators, owners reserve time in a space managed by another organization. This arrangement reduces the cost of trying a new product. It also requires careful scheduling, especially when several businesses need the same equipment before a holiday. Most kitchens ask users to clean their workstations and label all ingredients before the next group arrives."),
+    cloze("ctw-4","River crossings",
+      "Bridges can change how nearby communities develop.",
+      "Before a permanent crossing is built, people may depend on ferries or long journeys by road. A new bridge can make it easier to reach schools, workplaces, and shops on the opposite bank. However, a crossing may also bring more traffic into streets that were once quiet. Local planners often compare these effects before choosing where the bridge should meet the existing road system."),
+    cloze("ctw-5","Paper records",
+      "Some organizations keep printed records alongside their digital files.",
+      "Printed copies are useful when staff need access during a temporary loss of computer service. The disadvantage is that paper takes up space and can be difficult to update. To reduce confusion, some offices print only files that change infrequently. They mark every copy with a date so that employees know which version they are using when a question arises.")
+  );
+
+  bank.reading.ctw.push(
+    cloze("ctw-6","Street names","Street names can contain clues to the history of a town.",
+      "Early maps often named roads after activities carried out nearby. A street leading to a market might keep its name even after the market moved, while newer roads were sometimes named by local officials. This can make street names valuable evidence for historians. To understand what a name originally meant, researchers compare several maps and check whether the same spelling appeared in documents from the time."),
+    cloze("ctw-7","Repair cafés","Some neighborhoods hold regular events where people can repair household items.",
+      "Volunteers bring simple tools and show visitors how to look for common faults. The idea is to teach basic skills while keeping useful objects out of the rubbish. A broken lamp may require only a new switch, for example. Organizers still turn away items that cannot be repaired safely with the equipment available in a public hall."),
+    cloze("ctw-8","Sound maps","Researchers can collect information about an area by recording its sounds.",
+      "One project asked residents to record short audio clips during their evening walks. The results showed that some streets remained surprisingly quiet even near a busy road. Buildings and changes in elevation appeared to block much of the traffic noise. The team repeated the recordings in different weather to find out whether those quiet locations remained consistent throughout the year."),
+    cloze("ctw-9","Museum furniture","Museums sometimes place simple seats near large paintings.",
+      "Visitors who stop to rest may spend longer looking at a single work. This gives them time to notice details that are easy to miss while moving through a gallery. However, a seat placed too close to a narrow doorway can interrupt the flow of people. Designers therefore observe visitors before deciding how many seats to install and where to place them.")
+  );
+
+  bank.reading.academic.push(
+    {id:"sprint-academic-1",title:"How paperback libraries travelled",text:
+      "Some rural libraries began by lending crates of books to shops and post offices. Instead of building a library in every village, a central organization delivered a small selection of books to each location. Residents could borrow a volume during an ordinary shopping trip. A delivery driver returned every few weeks to collect the old crate and leave a different one. Each village therefore gained access to many more titles than could fit on one shelf. The system had a practical weakness. Drivers often followed the same route and exchanged crates according to a fixed timetable. If a book arrived in a village after the school term ended, it might sit unused until the driver returned. Several libraries addressed this problem by asking local volunteers to request themes before deliveries. The requests helped central librarians plan the contents of each crate. The change preserved the low cost of the original system while making the selection more relevant to readers.",
+      questions:[
+        question("What was the main advantage of exchanging crates?",["A larger selection was available over time","Each village could keep all its books","Drivers could make fewer visits","Books no longer needed to be catalogued"],0,"Rotation increased the number of titles available without increasing the shelf space."),
+        question("Why might a book sit unused?",["It could be too large for the crate","It could be expensive to borrow","It could arrive when local readers did not need it","It could be sold by a shopkeeper"],2,"One example is a book arriving after the school term."),
+        question("The word “relevant” is closest in meaning to",["Recent","Related to readers’ needs","Expensive","Easy to carry"],1,"The selection better matched the themes local people wanted."),
+        question("What did the volunteers change?",["The route between villages","The price of borrowing a book","The information used to select books","The number of crates a driver could carry"],2,"Volunteers supplied requests before the books were chosen."),
+        question("What does the final sentence suggest?",["Popular books required expensive new shelves","The solution improved usefulness without a large new expense","The central library abandoned deliveries","Every village began buying books"],1,"The change preserved the system’s low cost.")
+      ]},
+    {id:"sprint-academic-2",title:"Why market roofs extend beyond the stalls",text:
+      "Many outdoor markets have roofs that extend well beyond the edges of their stalls. At first, the extra space might seem wasteful. The visible purpose of a roof is to cover goods, and the roof could do that without reaching into the walkway. However, shoppers are also affected by heat and rain. An extended roof allows them to inspect goods while standing in a comfortable place. This matters particularly at stalls where a sale takes longer, such as a stall that sells fabric by the metre. Roof design can also influence how visitors move through a market. An uninterrupted strip of shade may encourage people to walk along one row before they turn into another. Yet shade alone does not explain all such patterns. Stall size, entrances, and the locations of popular sellers also influence the route visitors take. To learn the effect of roof design specifically, researchers compared several similar walkways before and after one of the roofs was extended.",
+      questions:[
+        question("What benefit of extended roofs does the author emphasize first?",["Goods can be stacked higher","Shoppers can examine goods under cover","More stalls can fit in the market","Fabric sellers can work without waiting"],1,"The shopper’s standing area is the first additional benefit."),
+        question("Why does the author mention fabric sold by the metre?",["To describe weather damage to a product","To illustrate a sale that may take extra time","To explain a standard unit of measure","To identify the main business at markets"],1,"The fabric stall is an example of a longer transaction."),
+        question("The word “uninterrupted” is closest in meaning to",["Temporary","Crowded","Continuous","Unusually wide"],2,"The strip continues along the row without breaks."),
+        question("What affects the route visitors take besides shade?",["The colour of the roof","The construction material of the stalls","The weather forecast for the following day","The location of popular sellers"],3,"Popular sellers influence routes along with entrances and stall size."),
+        question("Why compare similar walkways before and after a change?",["To isolate one design factor","To determine which market sells the most fabric","To replace observations of visitor routes","To measure the total area of the market"],0,"The comparison looks for effects linked to extending a roof.")
+      ]},
+    {id:"sprint-academic-3",title:"The age of a city tree",text:
+      "The diameter of a tree often provides a rough clue to its age. In the same location, a wide trunk generally belongs to an older tree than a narrow trunk of the same species. But trees in different places can grow at very different rates. A young tree with abundant water and little competition may grow faster than a much older tree planted beside a paved street. For this reason, a simple measurement cannot always tell city officials when a tree was planted. Researchers can sometimes obtain better estimates by examining historic photographs. A single photograph can establish that a tree already existed at a particular date. A series of photographs can be more informative. If an earlier image shows an empty planting site and a later image shows a small tree, the planting probably occurred between the two dates. The method still requires care, since an object similar in appearance could be a different tree planted in the same place after the original was removed.",
+      questions:[
+        question("What main problem is discussed?",["Why cities pave areas near trees","How trunk size can give a misleading age estimate","Why some photographs show only wide trees","How to decide which species grows in a city"],1,"The passage explains the limits of trunk size and offers another source."),
+        question("Why can a young tree have a wider trunk than an older one?",["It may have had more favorable growing conditions","It is necessarily a different species","Its trunk contains more rings","It was photographed in a different season"],0,"Water and competition can change growth rates."),
+        question("What does one dated photograph showing a tree establish?",["The exact planting date","The species’ average rate of growth","That the tree existed by that date","That the tree never grew taller"],2,"The photo is evidence of presence on a particular date."),
+        question("Why is the final warning important?",["Older photographs are always hard to date","Two different trees might occupy that spot over time","Different cities use different planting methods","The trees must have different species"],1,"The last sentence warns about replacement at the same site."),
+        question("Which second source is most directly useful for narrowing down the planting date?",["A list of common urban species","The width of a tree in another city","A photograph showing the empty site at an earlier date","An undated drawing of the planting site"],2,"The empty site and later visible tree bound the likely date.")
+      ]}
+  );
+
+  const repeat = (id, src, scenario, lines) => ({
+    id:"sprint-"+id, src, scenario, lines, official:false,
+    speaker:{voice:"en-US-AriaNeural",name:"Campus staff",role:src,accent:"US"}
+  });
+  bank.speaking_lnr.push(
+    repeat("repeat-1","Community greenhouse","You are helping at a community greenhouse. Listen to the coordinator and repeat each sentence.",[
+      "The greenhouse opens at nine.",
+      "Put the empty pots near the sink.",
+      "Please water the seedlings on the middle shelf.",
+      "You can borrow a pair of gloves from the front desk.",
+      "Leave the wooden crates outside until the delivery driver arrives.",
+      "The plants that need extra shade are marked with a blue label.",
+      "If you are unsure how much water to use, check the instructions posted beside the door."
+    ]),
+    repeat("repeat-2","University radio station","You are training at a university radio station. Listen to the producer and repeat each sentence.",[
+      "The studio is upstairs.",
+      "Keep your phone on silent during the show.",
+      "The spare headphones are in the bottom drawer.",
+      "Please send the recording before you leave this evening.",
+      "The news team will share the studio with us on Thursdays.",
+      "Guests should wait in the hallway until the previous interview has ended.",
+      "If the sound drops suddenly, check whether the cable is connected before adjusting the volume."
+    ]),
+    repeat("repeat-3","Outdoor film screening","You are helping to run an outdoor film screening. Listen to the organizer and repeat each sentence.",[
+      "The screening begins at dusk.",
+      "Please keep this walkway clear.",
+      "Extra blankets are available near the main gate.",
+      "People with reserved seats should use the entrance on the left.",
+      "Put any lost property in the box beneath the ticket table.",
+      "The volunteers who arrive early will help move the chairs into rows.",
+      "If it starts raining before the film ends, direct everyone to the Hall Street entrance."
+    ])
+  );
+
+  bank.listening.talks.push(
+    recording("talk-1", "The afternoon bakery study",
+      "An economist wanted to know whether showing a bakery's daily closing time would reduce the amount of bread left over. In the first week, a sign said that bread was available while supplies lasted. In the second week, it also told customers the exact time at which unsold bread would be discounted. Customers bought more bread late in the day, but some customers who had previously bought bread at full price simply waited for the discount. So lower waste did not necessarily mean higher profit. To separate the effect of the sign from the effect of the discount itself, the researcher suggested a third week with the same discount but no sign. A comparison would only be fair if the bakery made roughly the same number of loaves each week.", [
+        question("What was the economist initially trying to measure?",["Whether the discount could be larger","Whether information could reduce leftovers","Whether customers liked the bread","Whether production costs were rising"],1,"The opening sentence names the closing-time information and leftover bread."),
+        question("What did some regular customers do in the second week?",["They stopped buying bread entirely","They ordered bread at another shop","They bought more bread in the morning","They waited to pay a lower price"],3,"Some of the people who previously paid full price waited for the discount."),
+        question("Why is the third week proposed?",["To test the contribution of the sign","To give employees time to bake more","To shift customers to the morning","To compare two discount amounts"],0,"The price reduction stays the same while the sign is removed."),
+        question("What should stay roughly the same across weeks?",["The number of returning customers","The amount of bread left unsold","The bakery's bread production","The time the first customer arrives"],2,"The final sentence specifies the number of loaves made.")
+      ]),
+    recording("talk-2", "Mapping a city's night sky",
+      "A team studying light pollution asked volunteers to count how many stars they could see near their homes. Early results suggested that one neighborhood had a much darker sky than the rest of the city. But most observations from that neighborhood had been made in winter, when darkness fell before many household lights were switched on. Most of the other neighborhoods were sampled later in the evening. The researchers therefore repeated the survey at the same time after sunset, on clear nights without bright moonlight. The differences between neighborhoods became smaller, though they did not disappear. An advantage of involving volunteers was that the study covered many more locations than the team could have visited. The challenge was making the observations comparable.", [
+        question("What made the early comparison difficult to interpret?",["The workers disagreed on the names of stars","The observations came from different cities","Neighborhoods had been sampled under different conditions","Some volunteers recorded the number of streetlights"],2,"The times and household-light conditions differed."),
+        question("What changed in the second survey?",["People observed after a consistent interval from sunset","The researchers observed only in the brightest neighborhood","Volunteers counted only stars near the moon","Every volunteer used a telescope"],0,"The repeat survey fixed the time after sunset."),
+        question("What happened to the observed differences?",["They became greater","They could no longer be measured","They moved to a different city","They became smaller but remained visible"],3,"The differences did not disappear after conditions were matched."),
+        question("Why did the team involve volunteers?",["To test whether they could recognize planets","To cover more places","To collect notes on household energy bills","To compare winter with summer"],1,"The advantage given is geographic coverage.")
+      ], "en-GB"),
+    recording("talk-3", "An old train timetable",
+      "A historian studying a small town found that a paper timetable listed six trains a day, yet many residents remembered using only one or two. The timetable gave the advertised schedule, but it did not show whether services were regularly cancelled. One possible source of evidence was ticket sales. Those records showed how many tickets were purchased, but tickets were sometimes valid for several days and did not identify the specific train taken. Letters of complaint offered a different clue. Several letters from the same month mentioned repeated cancellations of the first morning train. The historian treated that as evidence of a recurring problem while looking for maintenance records to determine how long it lasted.", [
+        question("What contrast is introduced at the start of the talk?",["Ticket prices changed despite a promise","A printed schedule offered more services than people remembered using","Some trains ran to a different destination","Records gave two names for the same station"],1,"The published six services contrast with residents' use of one or two."),
+        question("Why were ticket sales insufficient?",["Only staff members could buy tickets","The records covered a different town","They did not identify which service passengers used","The tickets listed the wrong departure station"],2,"A ticket could be valid on multiple days and was not tied to a specific train."),
+        question("What did the letters suggest?",["One early service was cancelled repeatedly","The last evening service was overcrowded","Residents wanted cheaper tickets","A new platform had just opened"],0,"Several letters described the first morning train repeatedly being cancelled."),
+        question("Why look at maintenance records next?",["To find who bought the tickets","To estimate how long cancellations lasted","To redesign the printed timetable","To learn how fast the trains travelled"],1,"The historian already had evidence of recurrence and wanted the duration.")
+      ]),
+    recording("talk-4", "Storing seeds for restoration",
+      "When a restoration team collects seeds, it can be tempting to take most of them from the strongest plants. Those plants may produce many seeds, so collection is fast. However, the new population could inherit too little genetic variety if the seeds all come from a few individuals. One project addressed this by collecting a small amount from many plants and keeping samples from different sites in separate envelopes. Later, the researchers discovered that seeds from a hillside tolerated dry soil better in their greenhouse than seeds from the valley. Because the samples had been kept separate, they could trace the difference back to the collection sites. They still needed to test whether the greenhouse result held outdoors.", [
+        question("What drawback of collecting mostly from strong plants is mentioned?",["The resulting population may have too little genetic variation","The seeds may all require more water","The collectors may damage the envelopes","The collection process takes longer"],0,"A few source plants could limit genetic variety."),
+        question("How did the team organize the samples?",["By the original plants' height","By the week they sprouted","By the place where they were collected","By the color of their envelopes"],2,"Samples from different sites were kept separate."),
+        question("What appeared in the greenhouse?",["Valley seeds stopped growing in all soils","Hillside seeds tolerated dry soil better","Plants from both sites needed identical watering","Hillside plants produced fewer seeds than expected"],1,"The comparison concerned how well plants handled dry soil."),
+        question("What has yet to be checked?",["Whether the envelopes can be reused","Whether the hillside was originally wetter","Whether seeds can be collected from strong plants","Whether the same result occurs outdoors"],3,"The final line states the remaining outdoor test.")
+      ], "en-GB")
+  );
+
+  bank.listening.announcements.push(
+    recording("ann-1", "Ceramics workshop materials",
+      "If you signed up for the ceramics workshop, please note that the class still begins at six on Wednesday. The entrance on King Street will be closed that evening, so come in through the courtyard. You do not need to bring clay. The studio will provide it. Please bring a container to carry your finished piece home.", [
+        question("What has changed?",["The start time","The materials offered","The entrance to use","The day of the workshop"],2,"The class stays at six on Wednesday; the entrance changes."),
+        question("What should participants bring?",["A container","Clay","A printed receipt","Tools for cutting"],0,"The studio provides the clay and asks participants for a container.")
+      ]),
+    recording("ann-2", "Campus plant exchange",
+      "Tomorrow's plant exchange will take place inside the student center because rain is expected. Tables will open at noon as advertised. Anyone bringing a plant should attach a label with its name and basic care information. You can attend even if you do not have a plant to exchange. A few seedlings will be available for first-time participants.", [
+        question("Why was the location changed?",["No tables were available","Rain is expected","The plant labels were missing","Too few students signed up"],1,"Expected rain is the reason given for moving indoors."),
+        question("What information should people put on their own plants?",["Their own name and email address","The price they paid","The hours they are available","The plant's name and care instructions"],3,"The announcement asks for the name and basic care details.")
+      ], "en-GB"),
+    recording("ann-3", "Museum audio guide returns",
+      "The museum is changing how visitors return audio guides. From Monday, please drop used guides in the marked box near the exit. The information desk will continue to give guides out as usual. If your guide stops working while you are still visiting, take it back to the desk and ask for a replacement.", [
+        question("What is changing on Monday?",["Where visitors collect guides","How visitors return guides","When the museum closes","Which guides are free"],1,"Only returning a used guide changes."),
+        question("What should a visitor do with a broken guide during a visit?",["Leave it in the marked box and finish the visit","Ask another visitor to exchange guides","Get another one at the information desk","Report it when booking a new visit"],2,"The replacement is available at the desk.")
+      ])
+  );
+})();

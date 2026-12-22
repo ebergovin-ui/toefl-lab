@@ -203,6 +203,7 @@ window.ETS_SYNC = (function () {
       },
       stepsDone: mergedSteps,
       lockedPlans: Object.assign({}, R.lockedPlans || {}, L.lockedPlans || {}),
+      focusOverrides: Object.assign({}, R.focusOverrides || {}, L.focusOverrides || {}),
       mascot: lMt >= rMt ? (L.mascot || R.mascot || "") : (R.mascot || L.mascot || ""),
       mascotUpdatedAt: Math.max(lMt, rMt),
     };

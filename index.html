@@ -373,7 +373,47 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
 @media(max-width:380px){
   nav.tabs button{font-size:11px;padding-inline:1px}
 }
+.mock-reading-pair {display:grid;gap:14px;align-items:start}
+.mock-reading-pair .qbox {margin:0 0 12px}
+.mock-reading-pair fieldset {min-width:0}
+@media (min-width:790px) {.mock-reading-pair{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+[data-mock-input]:focus {outline:2px solid var(--gold);outline-offset:2px}
+/* Точные побуквенные слоты Complete the Words (1-в-1 как на реальном TOEFL iBT 2026) */
+.ctw-wrap{display:inline-flex;align-items:baseline;white-space:nowrap}
+.ctw-pref{font-family:'JetBrains Mono',monospace;font-size:15.5px;font-weight:700;color:#fff;letter-spacing:0.03ch}
+.ctw-in{
+  display:inline-block!important;
+  font-family:'JetBrains Mono',monospace!important;
+  font-size:15.5px!important;
+  line-height:1.45!important;
+  font-weight:700!important;
+  color:var(--gold)!important;
+  letter-spacing:0.35ch!important;
+  width:calc(var(--n, 3) * 1.35ch)!important;
+  min-width:0!important;
+  max-width:calc(var(--n, 3) * 1.35ch + 0.15ch)!important;
+  padding:1px 0 3px 0.08ch!important;
+  margin:0 2px 0 1px!important;
+  border:0!important;
+  border-radius:3px 3px 0 0!important;
+  background-color:rgba(255,208,0,0.06)!important;
+  background-image:repeating-linear-gradient(to right,rgba(255,208,0,0.92) 0,rgba(255,208,0,0.92) 1.05ch,transparent 1.05ch,transparent 1.35ch)!important;
+  background-size:100% 2.5px!important;
+  background-position:0 100%!important;
+  background-repeat:no-repeat!important;
+  box-sizing:content-box!important;
+  text-align:left!important;
+  outline:none;
+}
+.ctw-in:focus{background-color:rgba(255,208,0,0.16)!important}
+.ctw-in.ctw-ok{color:#4ADE80!important;background-color:rgba(16,185,129,0.16)!important;background-image:repeating-linear-gradient(to right,#22C55E 0,#22C55E 1.05ch,transparent 1.05ch,transparent 1.35ch)!important}
+.ctw-in.ctw-bad{color:#F87171!important;background-color:rgba(239,68,68,0.15)!important;background-image:repeating-linear-gradient(to right,#EF4444 0,#EF4444 1.05ch,transparent 1.05ch,transparent 1.35ch)!important}
+.ctw-len{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mut);vertical-align:super;margin-left:1px;opacity:.75;user-select:none}
+.radar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+@media(max-width:720px){.radar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.radar-cell{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.025)}
 </style>
+<link rel="stylesheet" href="TOEFL_TIPS.css">
 </head>
 <body>
 <div class="app-shell">
@@ -382,7 +422,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v4.4</div>
+        <div class="brand-sub">v5.0</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -496,23 +536,26 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261221i"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261221i"></script>
-<script src="TOEFL_MOCK_22.js?v=20261221i"></script>
-<script src="TOEFL_CHECK.js?v=20261221i"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261221i"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261221i"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261221i"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261221i"></script>
-<script src="TOEFL_ANCHORS.js?v=20261221i"></script>
-<script src="TOEFL_PHRASE_CARDS.js?v=20261221i"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261221i"></script>
-<script src="TOEFL_VOCAB.js?v=20261221i"></script>
-<script src="TOEFL_STUDIOS.js?v=20261221i"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261221i"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261221i"></script>
-<script src="TOEFL_MASCOTS.js?v=20261221i"></script>
-<script src="TOEFL_SYNC.js?v=20261221i"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261222e"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261222e"></script>
+<script src="TOEFL_MOCK_22.js?v=20261222e"></script>
+<script src="TOEFL_CHECK.js?v=20261222e"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261222e"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261222e"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261222e"></script>
+<script src="TOEFL_SPRINT_BANK.js?v=20261222e"></script>
+<script src="TOEFL_TIPS.js?v=20261222e"></script>
+<script src="TOEFL_SPEECH_QUEUE.js?v=20261222e"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261222e"></script>
+<script src="TOEFL_ANCHORS.js?v=20261222e"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261222e"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261222e"></script>
+<script src="TOEFL_VOCAB.js?v=20261222e"></script>
+<script src="TOEFL_STUDIOS.js?v=20261222e"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261222e"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261222e"></script>
+<script src="TOEFL_MASCOTS.js?v=20261222e"></script>
+<script src="TOEFL_SYNC.js?v=20261222e"></script>
 <script>
 (function(){
 "use strict";
@@ -616,23 +659,22 @@ function neutralStudyItem(item){
 }
 function adaptiveSet(n){
   const st = tagStats();
-  // жёсткий анти-повтор: пункты, решённые в последние 65 попыток, выпадают из подборки
-  const recentIds = {}, seenIds = {};
-  S.bas.slice(-65).forEach(r=>{ recentIds[r.id]=(recentIds[r.id]||0)+1; });
-  S.bas.forEach(r=>{ seenIds[r.id]=(seenIds[r.id]||0)+1; });
-  const scored = ALL_BAS.filter(b=>neutralStudyItem(b) && !seenIds[b.id]).map(b=>{
+  const seenIds = new Set([...S.bas, ...S.studioLog.filter(r=>r.kind==="seen_bas")].map(r=>r.id));
+  const fingerprint = item=>[item.ctx, item.tpl, ...(item.chunks||[]).slice().sort()].join(" ").toLowerCase().replace(/\s+/g," ").trim();
+  const seenPrompts = new Set(ALL_BAS.filter(item=>seenIds.has(item.id)).map(fingerprint));
+  const scored = ALL_BAS.filter(item=>{
+    const key=fingerprint(item);
+    if(seenIds.has(item.id) || seenPrompts.has(key) || !neutralStudyItem(item)) return false;
+    seenPrompts.add(key);
+    return true;
+  }).map(b=>{
     let s = 0;
     (b.tags||[]).forEach(t=>{ const x = st[t]; if(x) s += (x.err/x.n); });
-    const rec = recentIds[b.id]||0, seen = seenIds[b.id]||0;
-    let score = s*1.2 - rec*2.2 - seen*0.12 + (b.official===false?0.05:0) + Math.random()*0.32;
-    if(!seen) score += 0.8;                       // никогда не решённые — вперёд
-    return {b:b, score:score, seen:seen, fresh:rec===0};
+    return {b,score:s*1.2+(b.official===false?0.05:0)+Math.random()*0.32};
   });
   scored.sort((a,b2)=>b2.score-a.score);
-  const pool = scored.filter(x=>x.fresh);
-  const use = pool.length>=n ? pool : scored;   // если свежих мало — берём лучшие из остальных
   const out=[], usedTag={}, usedTest={};
-  for(const s of use){
+  for(const s of scored){
     if(out.length>=n) break;
     const tags = s.b.tags||[];
     const tid = String(s.b.id||"").split("-")[0];
@@ -641,7 +683,7 @@ function adaptiveSet(n){
     if(out.length>0 && freshTag===0 && !freshTest) continue;
     out.push(s.b); tags.forEach(t=>usedTag[t]=(usedTag[t]||0)+1); usedTest[tid]=(usedTest[tid]||0)+1;
   }
-  for(const s of use){ if(out.length>=n) break; if(out.indexOf(s.b)<0) out.push(s.b); }
+  for(const s of scored){ if(out.length>=n) break; if(out.indexOf(s.b)<0) out.push(s.b); }
   return out.slice(0,n);
 }
 
@@ -651,7 +693,7 @@ const esc = s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").r
 let TAB = "today";
 
 const TABS = [
-  ["today","Сегодня"],["cards","Карточки"],["practice","Практика"],["tests","Пробники"],["analytics","Прогресс"],
+  ["today","Сегодня"],["cards","Карточки"],["tips","Лайфхаки"],["practice","Практика"],["tests","Пробники"],["analytics","Прогресс"],
 ];
 
 function renderTabs(){
@@ -919,7 +961,6 @@ function _wNormKey(s){
 function isWritingDone(tab, item){
   if(!item) return false;
   const arr = (S && Array.isArray(S[tab])) ? S[tab] : [];
-  if(!arr.length) return false;
   const id = item.id || "";
   const subj = _wNormKey(item.subject || "");
   const body = _wNormKey(item.situation || item.question || "");
@@ -938,7 +979,8 @@ function pickFreshWritingIdx(tab, cat, avoidIdx){
   const curCat = cat || "ALL";
   const pool = list.map((x,i)=>({x,i})).filter(o=>neutralStudyItem(o.x) && (curCat==="ALL"||(o.x.cat||(o.x.official?"Официальные ETS":"Базовые"))===curCat));
   if(!pool.length) return -1;
-  let fresh = pool.filter(o=>!isWritingDone(tab, o.x));
+  const exposed = new Set(S.studioLog.filter(row=>row.kind==="seen_"+tab).map(row=>row.id));
+  let fresh = pool.filter(o=>!exposed.has(o.x.id) && !isWritingDone(tab, o.x));
   if(typeof avoidIdx==="number" && fresh.length>1) fresh = fresh.filter(o=>o.i!==avoidIdx);
   if(!fresh.length) return -1;
   let src = fresh;
@@ -988,6 +1030,11 @@ function launchPlanStep(step){
     WD.cat = "ALL";
     const idx = step.fresh ? pickFreshWritingIdx(step.tab, "ALL") : writingDraft(step.tab).idx;
     if(idx<0){ showPracticeExhausted(); return; }
+    if(step.fresh){
+      const item=(step.tab==="email" ? EMAILS : DISCS)[idx];
+      S.studioLog.push({kind:"seen_"+step.tab,id:item.id,ts:Date.now()});
+      save();
+    }
     selectWritingTask(step.tab, idx);
     window.scrollTo(0,0);
     return;
@@ -1008,6 +1055,13 @@ function launchPlanStep(step){
     ETS_STUDIOS.openPlaybook(step.anchorCat || "email", step.anchorMode || "playbook");
     TAB = "phrases"; render(); window.scrollTo(0,0); return;
   }
+  if(step.tab==="tips"){
+    const sec = step.tipsSection || "reading";
+    if(window.ETS_TIPS && ETS_TIPS.openSection) ETS_TIPS.openSection(sec);
+    S.studioLog.push({kind:"tips_"+sec, id:"opened", ts:Date.now(), complete:true});
+    save();
+    TAB = "tips"; render(); window.scrollTo(0,0); return;
+  }
   if(step.tab==="reading"){
     if(ETS_STUDIOS.openReadingMode(step.submode || "daily",true)===false){ showPracticeExhausted(); return; }
     TAB = "reading"; render(); window.scrollTo(0,0); return;
@@ -1025,22 +1079,8 @@ function launchPlanStep(step){
     TAB = "metro"; render(); window.scrollTo(0,0); return;
   }
   if(step.tab==="speaking"){
-    if(step.fresh){
-      const interview = step.submode==="ti";
-      const pool = interview ? TIS : LNRS;
-      const attempts = interview ? S.ti : S.lnr;
-      const seen = new Set(attempts.map(entry=>entry.id));
-      const todayIds = new Set(attempts.filter(entry=>new Date(entry.ts).toDateString()===new Date().toDateString()).map(entry=>entry.id));
-      const prompts=item=>interview?item.questions:item.lines;
-      const used=new Set(pool.filter(item=>seen.has(item.id)).flatMap(item=>prompts(item)||[]).map(_wNormKey));
-      const options = pool.map((item,index)=>({item,index})).filter(({item})=>neutralStudyItem(item));
-      const next = options.find(({item})=>!seen.has(item.id) && !todayIds.has(item.id)
-        && (prompts(item)||[]).every(line=>!used.has(_wNormKey(line))));
-      if(next){
-        if(interview){ WD.idx2=next.index; WD.tiItem=null; }
-        else{ WD.idx=next.index; WD.lnrItem=null; }
-      }else { showPracticeExhausted(); return; }
-    }
+    const kind=step.submode==="ti"?"ti":"lnr";
+    if(!getSpeakingPractice(kind)){ showPracticeExhausted(); return; }
     TAB = "speaking"; render();
     if(step.submode==="ti"){
       setTimeout(()=>{ const tb=$("tiBox"); if(tb) tb.scrollIntoView({behavior:"smooth", block:"start"}); }, 60);
@@ -1223,15 +1263,40 @@ function viewToday(){
   const extraTheory = step.type === "app" ? dayTheoryCard(dow, step.tab==="reading"||step.tab==="listening"?"focusOther":"focusMain") : "";
 
   const remMins = steps.reduce((a,s,i)=>a+(progs[i].done?0:stepMins(s)), 0);
+  const radar = plan.radar || (window.ETS_COURSE && ETS_COURSE.getSkillRadar ? ETS_COURSE.getSkillRadar(date) : null);
+  const curFocusOvr = (window.ETS_COURSE && ETS_COURSE.getFocusOverride) ? ETS_COURSE.getFocusOverride(date) : "auto";
+  const radarHtml = radar ? `<div class="radar-grid">
+    ${["R","L","W","S"].map(k=>{
+      const r=radar.sec[k]; const pctR=Math.round(r.score*100);
+      const isMain=plan.focusMain===k, isSup=plan.focusSupport===k;
+      const col=pctR<45?"#F87171":(pctR<65?"#FBBF24":"#4ADE80");
+      const brd=isMain?"border-color:var(--gold);background:rgba(255,208,0,.08)":(isSup?"border-color:rgba(248,113,113,.55);background:rgba(239,68,68,.07)":"");
+      return `<div class="radar-cell" style="${brd}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+          <b style="font-size:12.5px;color:#fff">${r.name}</b>
+          <b style="font-size:12.5px;color:${col}">${pctR}%</b>
+        </div>
+        <div class="sub" style="font-size:11px;margin-top:2px">${esc(r.weakLabel)}</div>
+        ${isMain?`<div style="font-size:10.5px;color:var(--gold);font-weight:700;margin-top:3px">🎯 Главный фокус</div>`:(isSup?`<div style="font-size:10.5px;color:#FCA5A5;font-weight:700;margin-top:3px">🩹 Авто-добивка</div>`:"")}
+      </div>`;
+    }).join("")}
+  </div>
+  <div class="row" style="gap:5px;margin:4px 0 8px;align-items:center;flex-wrap:wrap">
+    <span class="sub" style="font-size:11.5px">Фокус на сегодня:</span>
+    ${[["auto","🤖 Авто"],["R","📖 Reading"],["L","🎧 Listening"],["W","✍️ Writing"],["S","🎤 Speaking"]].map(([k,lbl])=>
+      `<button type="button" class="sm ${curFocusOvr===k?"":"ghost"}" style="padding:3px 9px;min-height:28px;font-size:11.5px" data-focus-day="${k}">${lbl}</button>`
+    ).join("")}
+  </div>` : "";
   return `<section class="card">
     <div class="row" style="justify-content:space-between;align-items:center">
       <div>
         <h2 style="margin:0">${fmtDate(date)} · ${esc(plan.phase)}</h2>
-        <div class="sub">Выполнено ${doneCount} из ${steps.length} · осталось около ${fmtRem(remMins)}</div>
+        <div class="sub">Выполнено ${doneCount} из ${steps.length} · осталось около ${fmtRem(remMins)} · Грамматика: ${gStat.mastered}/24</div>
       </div>
     </div>
     <div class="bar" style="margin:10px 0 4px"><i style="width:${Math.max(5,pct)}%;background:${pct>=100?"#22C55E":"var(--gold)"}"></i></div>
-    ${plan.overrideNote ? `<div class="note" style="margin:8px 0 4px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,208,0,.38);background:rgba(255,208,0,.08);color:#FDE68A">${esc(plan.overrideNote)}</div>` : ""}
+    ${radarHtml}
+    ${plan.overrideNote ? `<div class="note" style="margin:6px 0 4px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,208,0,.38);background:rgba(255,208,0,.08);color:#FDE68A">${esc(plan.overrideNote)}</div>` : ""}
 
     <div class="qbox-gold" style="margin-top:12px">
       <div class="sub" style="color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.06em">Шаг ${idx+1} из ${steps.length}${curProg.need>1?` · ${curProg.cur}/${curProg.need}`:""}</div>
@@ -1243,11 +1308,13 @@ function viewToday(){
       </div>
     </div>
 
-    <details class="plan-more"><summary>Все задания на сегодня</summary>
+    <details class="plan-more" open><summary>План на сегодня (${steps.length} шагов · ~${fmtRem(steps.reduce((a,s)=>a+stepMins(s),0))})</summary>
       ${queueHtml}${extraBonusHtml}${weakChips}
       ${extraTheory}
     </details>
     <div class="row" style="margin-top:8px">
+      <button class="sm ghost" data-go="tips">⚡ Все лайфхаки TOEFL</button>
+      <button class="sm ghost" data-go="phrases">🏆 Примеры 6.0 и 48 фраз</button>
       <button class="sm ghost" data-go="cards">Повторить фразы</button>
       <button class="sm ghost" data-go="walk">В наушники</button>
     </div>
@@ -1405,6 +1472,7 @@ function viewBas(){
 function basStart(){
   const set = BAS.mode==="adaptive" ? adaptiveSet(10) :
     ALL_BAS.filter(b=> b.id.indexOf(BAS.mode+"-")===0);
+  if(BAS.mode==="adaptive" && !set.length){ showPracticeExhausted(); return; }
   BAS.set = set; BAS.idx=0; BAS.results=[]; BAS.slots=[]; BAS.used=[]; BAS.chunkOrder=[]; BAS.orderFor=null; BAS.lastIdx=-1; render();
 }
 function basRender(){
@@ -1432,6 +1500,11 @@ function basRender(){
   }
   const it=BAS.set[BAS.idx];
   const exam = RUN?.phase==="bas";
+  if(!exam && BAS.mode==="adaptive" && !S.studioLog.some(row=>row.kind==="seen_bas" && row.id===it.id)){
+    S.studioLog.push({kind:"seen_bas",id:it.id,ts:Date.now()});
+    save();
+  }
+  const privateMock = exam && RUN.tid===window.ETS_SURPRISE_MOCK?.id;
   const orderKey = `${BAS.idx}|${it.id}`;
   if(BAS.orderFor !== orderKey || BAS.chunkOrder.length !== (it.chunks||[]).length){
     BAS.chunkOrder = maxScrambleBas(it);
@@ -1449,7 +1522,7 @@ function basRender(){
     }
     return esc(p);
   }).join("");
-  const bank = BAS.chunkOrder.map(i=>`<span class="chunk ${BAS.used.indexOf(i)>=0?"used":""}" data-ch="${i}">${esc(it.chunks[i])}</span>`).join("");
+  const bank = BAS.chunkOrder.map(i=>`<span class="chunk ${BAS.used.indexOf(i)>=0?"used":""}" data-ch="${i}" ${privateMock&& !BAS.used.includes(i)?'draggable="true"':""}>${esc(it.chunks[i])}</span>`).join("");
   // Как на реальном TOEFL: в боевом пробнике (RUN) таймер стартует СРАЗУ при появлении предложения!
   if(RUN && RUN.phase==="bas" && !BAS.t0) BAS.t0=Date.now();
   const el=Math.max(0,(Date.now()-BAS.t0)/1000);
@@ -1457,7 +1530,7 @@ function basRender(){
     ${it.ctx?`<div class="note" style="margin-bottom:6px">${esc(it.ctx)}</div>`:""}
     <div class="qbox"><div style="font-size:19px;line-height:2.1;margin:6px 0">${frame}</div>
       <div class="row" style="justify-content:space-between">
-        <span class="sub">Пункт ${BAS.idx+1} из ${BAS.set.length} · <span id="basTagReveal">тема откроется после ответа</span></span>
+        <span class="sub">${exam?`Question ${BAS.idx+1} of ${BAS.set.length}`:`Пункт ${BAS.idx+1} из ${BAS.set.length} · <span id="basTagReveal">тема откроется после ответа</span>`}</span>
         <span class="timer" id="bastimer">45 с</span>
       </div></div>
     <div class="bank">${bank}</div>
@@ -1474,6 +1547,17 @@ function basRender(){
     if(bb) window.scrollTo({top:Math.max(0, bb.getBoundingClientRect().top+window.scrollY-90), behavior:"auto"});
   }
   box.querySelectorAll(".chunk").forEach(c=>c.onclick=()=>basPick(c.dataset.ch));
+  if(privateMock){
+    box.querySelectorAll(".chunk[draggable]").forEach(c=>c.ondragstart=e=>e.dataTransfer.setData("text/plain",c.dataset.ch));
+    box.querySelectorAll("[data-slot]").forEach(slot=>{
+      slot.ondragover=e=>e.preventDefault();
+      slot.ondrop=e=>{
+        e.preventDefault();
+        const chunk=e.dataTransfer.getData("text/plain");
+        if(/^\d+$/.test(chunk)) basPick(chunk,Number(slot.dataset.slot));
+      };
+    });
+  }
   box.querySelectorAll(".cc").forEach(c=>c.onclick=()=>basBack(c.dataset.back));
   $("basCheck").onclick=()=>basCheck(false);
   $("basSkip").onclick=()=>basCheck(true);
@@ -1490,13 +1574,12 @@ function activeSlot(){
   for(let i=0;i<BAS.slots.length;i++){ if(BAS.slots[i].length < BAS.set[BAS.idx].sizes[i]) return i; }
   return -1;
 }
-function basPick(ci){
+function basPick(ci, target=activeSlot()){
   const it=BAS.set[BAS.idx];
   if(!BAS.t0) BAS.t0=Date.now();
   if(BAS.used.indexOf(+ci)>=0) return;      // блок нельзя использовать дважды
-  const s=activeSlot();
-  if(s<0) return;
-  BAS.slots[s].push({t: it.chunks[ci], i: +ci});
+  if(!BAS.slots[target] || BAS.slots[target].length>=it.sizes[target] || !it.chunks[ci]) return;
+  BAS.slots[target].push({t: it.chunks[ci], i: +ci});
   BAS.used.push(+ci);
   basRender();
 }
@@ -1960,7 +2043,10 @@ function buildWriteResultHtml(tab, it, rawRec, isFresh){
 function renderWriteResultCard(tab, it, rec, isFresh, scroll){
   const res = $("wres");
   if(!res || !rec) return;
-  res.innerHTML = buildWriteResultHtml(tab, it, rec, isFresh);
+  const privateMock = RUN?.tid===window.ETS_SURPRISE_MOCK?.id;
+  res.innerHTML = privateMock
+    ? '<button class="sm" id="axMockNext">Continue</button>'
+    : buildWriteResultHtml(tab, it, rec, isFresh);
   const ra = $("axRetryAi");
   if(ra) ra.onclick = () => { const ws = $("wsave"); if(ws) ws.click(); };
   const oa = $("openAiFromRes"); if(oa) oa.onclick = openAiModal;
@@ -2052,7 +2138,7 @@ function viewWrite(tab){
   return `<div class="card w-studio" ${mode==="exam"?"data-exam":""}>
     <div class="row" style="justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
       <div class="row" style="gap:10px;align-items:center">
-        <h2 style="margin:0;font-size:19px">${tab==="email"?"✉️ Email":"💬 Discussion"}</h2>
+        <h2 style="margin:0;font-size:19px">${tab==="email"?"Write an Email":"Write for an Academic Discussion"}</h2>
         ${WD.locked?"":`<div class="w-seg" role="tablist">
           <button type="button" class="${mode==="learn"?"on":""}" data-wmode="learn" title="Без таймера, спокойное обучение">Учусь · ∞</button>
           <button type="button" class="${mode==="helper"?"on":""}" data-wmode="helper" title="Таймер + подсказки по кнопке">С таймером</button>
@@ -2096,7 +2182,8 @@ function viewWrite(tab){
           const d = mode!=="exam" && sh.steps[2+bi] && sh.steps[2+bi].done;
           return `<li class="${d?"done":""}"><span class="b-dot">${d?"✓":bi+1}</span><span>${formatPrompt(b)}</span></li>`;
         }).join("")}</ul>` : ""}`
-      : `<div style="font-size:15px;color:#F3F4F6;line-height:1.6">${formatPrompt(it.question)}</div>
+      : `${mode==="exam"?'<p class="sub">State your opinion, support it, and add to the discussion in your own words. Aim for at least 100 words.</p>':""}
+         <div style="font-size:15px;color:#F3F4F6;line-height:1.6">${formatPrompt(it.question)}</div>
          ${(it.comments||[]).length?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:7px">
            ${it.comments.map(c=>`<div style="font-size:13.5px;color:#CBD5E1;line-height:1.5">— ${formatPrompt(c)}</div>`).join("")}
          </div>`:""}`}
@@ -2108,7 +2195,7 @@ function viewWrite(tab){
       <div class="w-dots" id="wStepDots" ${mode==="exam"?"hidden":""}>
         ${sh.steps.map((s,si)=>`<button type="button" class="w-dot ${s.done?"done":(si===stepIdx?"cur":"")}" data-wdot="${si}" title="Подсказка: ${esc(s.title)}">${s.done?"✓":""} ${esc(s.title)}</button>`).join("")}
       </div>
-      <span id="wcount" style="font-size:12.5px;font-weight:700;color:${sh.wc>=sh.targetMin&&sh.wc<=sh.targetMax?"#4ADE80":"var(--mut)"}">${sh.wc} слов</span>
+      <span id="wcount" style="font-size:12.5px;font-weight:700;color:${mode!=="exam"&&sh.wc>=sh.targetMin&&sh.wc<=sh.targetMax?"#4ADE80":"var(--mut)"}">${sh.wc} слов</span>
     </div>
 
     <div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-top:12px">
@@ -2118,7 +2205,7 @@ function viewWrite(tab){
       </div>
       <div class="row" style="gap:8px">
         ${!WD.locked && WD.text.trim() ? `<button type="button" class="sm ghost" id="wClearBtn" title="Очистить и начать заново">↺</button>` : ""}
-        <button id="wsave">Оценить</button>
+        <button id="wsave">${RUN?.tid===window.ETS_SURPRISE_MOCK?.id?"Next":"Оценить"}</button>
       </div>
     </div>
 
@@ -2223,8 +2310,6 @@ function playExamPrompt(text, {path, lang = "en-US", signal} = {}){
 }
 
 window.ETS_PLAY_EXAM_PROMPT = playExamPrompt;
-const REC_BLOBS = {};
-const REC_REVIEWED = {};
 
 function studioCardHtml(speaker, studioId, subtitle){
   const sp = speaker || {name:"Dr. Rachel Lin",role:"Native Academic Interviewer",accent:"US · Natural",initials:"RL",hue:"#FFD000"};
@@ -2246,14 +2331,14 @@ function viewSpeaking(){
     <details class="qbox"><summary style="cursor:pointer;font-weight:700;color:var(--gold-matte)">Шпаргалка Speaking (TOEFL 2026) — живой формат</summary>
       <div class="note" style="line-height:1.75;margin-top:10px">
         <b>Listen and Repeat (7 реплик).</b> Прослушай реплику один раз. Запись и отсчёт начнутся автоматически после аудио. Забыл 1–2 слова — не замолкай, договаривай остаток фразы.
-        <br><br><b>Take an Interview (4 вопроса × 45 сек).</b> Без времени на подготовку: <i>прямой ответ в первые 5 секунд → причина → конкретный пример из жизни/учёбы → вывод в 1 фразу</i>. После записи жми <b>«🤖 Оценить (AI)»</b> — нейросеть послушает твоё реальное произношение, паузы, грамматику и содержание.
+        <br><br><b>Take an Interview (4 вопроса × 45 сек).</b> Без времени на подготовку: прямой ответ, причина, один конкретный пример. После сохранения записи можно сразу идти дальше. Проверка продолжается в фоне.
       </div>
     </details>
   </div>
   <div class="grid g2">
     <div class="card"><h2>Listen and Repeat</h2><div id="lnrBox"></div></div>
     <div class="card"><h2>Take an Interview · 45 сек</h2><div id="tiBox"></div></div>
-  </div>`;
+  </div><div class="card"><h2>Записи и проверка</h2><div id="speakingHistory"></div></div>`;
 }
 
 function renderSpeakingAiCard(res){
@@ -2310,29 +2395,143 @@ function showSpeakingReview(out, result, confirm){
   };
 }
 
-async function evaluateOneSpeaking(kind, recId, meta, outEl, reviewed=REC_REVIEWED[recId] || ""){
-  const blob = REC_BLOBS[recId];
-  if(!blob || !outEl) return {completed:false};
-  outEl.innerHTML = '<div class="note">Разбираю запись…</div>';
-  const resp = await ETS_AI.gradeSpeaking({
-    ...meta, kind, audio_b64:await ETS_AI.blobToBase64(blob),
-    mime_type:blob.type || "audio/webm", review_transcript:reviewed,
+
+function getSpeakingPractice(kind){
+  const pool=kind==="lnr"?LNRS:TIS;
+  const seen=new Set([...S[kind],...S.studioLog.filter(row=>row.kind==="seen_"+kind)].map(row=>row.id));
+  if(kind==="ti"){
+    // These older sets were completed before all historical attempts recorded an item ID.
+    seen.add("battle_20261219-i0");
+    seen.add("pt1-i0");
+  }
+  const prompts=item=>kind==="lnr"?item.lines:item.questions;
+  const signature=text=>String(text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  const used=new Set(pool.filter(item=>seen.has(item.id)).flatMap(item=>prompts(item)||[]).map(signature));
+  return pool.find(item=>!seen.has(item.id) && neutralStudyItem(item) && prompts(item)?.length &&
+    (kind!=="ti" || !/\b(?:exam preparation|prepare for (?:difficult |major )?exams|independent study, technology, and exams)\b/i.test([item.scenario,...prompts(item)].join(" "))) &&
+    prompts(item).every(prompt=>!used.has(signature(prompt))));
+}
+
+async function gradeQueuedSpeech(job,index,signal){
+  const blob=job.blobs[index];
+  const response=await ETS_AI.gradeSpeaking({
+    kind:job.kind, scenario:job.scenario,
+    [job.kind==="lnr"?"target_text":"question"]:job.prompts[index],
+    audio_b64:await ETS_AI.blobToBase64(blob), mime_type:blob.type || "audio/webm",
+    review_transcript:job.transcripts[index] || ""
+  },signal);
+  if(response.review) return {review:response.review,score:response.review.score_5};
+  if(response.ai && response.result) return {feedback:response.result,score:response.result.score_5};
+  return {error:response.reason || "Проверка записи недоступна."};
+}
+
+function queuedSpeechStatus(job){
+  const pending=job.answers.filter((answer,i)=>answer===null && job.blobs[i]?.size).length;
+  const scored=job.answers.filter(answer=>Number.isInteger(answer?.score)).length;
+  return pending ? "Проверяется в фоне · "+scored+"/"+job.prompts.length :
+    scored===job.prompts.length ? "Проверка завершена" : "Оценено "+scored+" из "+job.prompts.length+" · остальное можно сверить";
+}
+
+function paintSpeechAnswer(box,job,index){
+  const answer=job.answers[index];
+  box.replaceChildren();
+  if(!answer){ box.textContent="В очереди на проверку."; return; }
+  if(answer.review){
+    showSpeakingReview(box,answer.review,text=>void ETS_SPEECH_QUEUE.retry(job.key,index,text));
+  }else if(answer.feedback){
+    box.innerHTML=renderSpeakingAiCard(answer.feedback);
+  }else {
+    const note=document.createElement("p");
+    note.textContent=answer.error;
+    const retry=document.createElement("button");
+    retry.className="sm ghost";
+    retry.textContent="Проверить ещё раз";
+    retry.onclick=()=>void ETS_SPEECH_QUEUE.retry(job.key,index);
+    box.append(note,retry);
+  }
+}
+
+function drawSpeakingHistory(){
+  const root=$("speakingHistory");
+  if(!root) return;
+  for(const job of ETS_SPEECH_QUEUE.list().reverse()){
+    let row=root.querySelector('[data-queued-job="'+job.key+'"]');
+    if(!row){
+      row=document.createElement("details");
+      row.className="qbox";
+      row.dataset.queuedJob=job.key;
+      row.innerHTML='<summary></summary><div data-speech-detail></div>';
+      const summary=row.querySelector("summary");
+      summary.textContent=job.title;
+      const detail=row.querySelector("[data-speech-detail]");
+      row.ontoggle=()=>{
+        if(!row.open){
+          detail.querySelectorAll("audio").forEach(audio=>URL.revokeObjectURL(audio.src));
+          detail.replaceChildren();
+          return;
+        }
+        const current=ETS_SPEECH_QUEUE.list().find(entry=>entry.key===job.key);
+        for(const [index,prompt] of current.prompts.entries()){
+          if(!current.blobs[index]?.size) continue;
+          const wrapper=document.createElement("div");
+          const label=document.createElement("p");
+          label.textContent=(index+1)+". "+prompt;
+          const audio=document.createElement("audio");
+          audio.controls=true; audio.preload="none"; audio.src=URL.createObjectURL(current.blobs[index]);
+          const download=document.createElement("a");
+          download.href=audio.src; download.download="toefl-"+current.kind+"-"+(index+1)+(current.blobs[index].type.includes("mp4")?".m4a":".webm");
+          download.textContent="Скачать запись";
+          const feedback=document.createElement("div");
+          feedback.dataset.speechAnswer=index;
+          paintSpeechAnswer(feedback,current,index);
+          feedback.lastAnswer=current.answers[index];
+          wrapper.append(label,audio,download,feedback);
+          detail.append(wrapper);
+        }
+      };
+      root.prepend(row);
+    }
+    row.querySelector("summary").textContent=job.title+" · "+queuedSpeechStatus(job);
+  }
+}
+
+function syncQueuedSpeaking(job){
+  if(job.planStep && !ETS_COURSE.loadState().stepsDone[job.planStep]){
+    ETS_COURSE.markStepDone(job.planStep);
+    refreshGuidedBannerInPlace();
+  }
+  const scores=job.answers.map(answer=>Number.isInteger(answer?.score) && answer.score>=0 && answer.score<=5?answer.score:null);
+  const total=scores.every(Number.isInteger)?scores.reduce((sum,score)=>sum+score,0):null;
+  const entries=S[job.kind];
+  const index=entries.findIndex(row=>row.jobKey===job.key);
+  const prev=entries[index];
+  if(!prev || prev.total!==total || JSON.stringify(prev.scores)!==JSON.stringify(scores)){
+    const entry={id:job.itemId,jobKey:job.key,method:"rubric2026",scores,total,ts:job.ts,updatedAt:Date.now()};
+    if(index<0) entries.push(entry); else entries[index]=entry;
+    const day=new Date(job.ts);
+    const date=day.getFullYear()+"-"+String(day.getMonth()+1).padStart(2,"0")+"-"+String(day.getDate()).padStart(2,"0");
+    const logDay=S.days[date] ||= {};
+    logDay[job.kind]=true;
+    if(job.kind==="lnr") logDay.lnrScores=scores;
+    const active=RUN || loadActiveRun();
+    if(active?.speechJobs?.[job.kind]===job.key && active[job.kind]!==total){
+      active[job.kind]=total;
+      if(RUN) saveActiveRun();
+      else localStorage.setItem(RUN_KEY,JSON.stringify(active));
+    }
+    const done=S.days[MOCK_DATE]?.completed;
+    if(done?.speechJobs?.[job.kind]===job.key) done[job.kind]=total;
+    save();
+  }
+  drawSpeakingHistory();
+  const row=document.querySelector('[data-queued-job="'+job.key+'"]');
+  row?.querySelectorAll("[data-speech-answer]").forEach(box=>{
+    const answer=job.answers[Number(box.dataset.speechAnswer)];
+    if(box.lastAnswer!==answer){ paintSpeechAnswer(box,job,Number(box.dataset.speechAnswer)); box.lastAnswer=answer; }
   });
-  if(resp.review){
-    outEl.onRubricScore?.(resp.review.score_5);
-    showSpeakingReview(outEl,resp.review,text=>{
-      REC_REVIEWED[recId]=text;
-      return evaluateOneSpeaking(kind,recId,meta,outEl,text);
-    });
-    return {completed:true};
-  }
-  if(resp.ai && resp.result){
-    outEl.innerHTML = renderSpeakingAiCard(resp.result);
-    outEl.onRubricScore?.(resp.result.score_5);
-    return {completed:true, score:resp.result.score_5};
-  }
-  outEl.innerHTML = `<div class="note">${esc(resp.reason || "Оценка недоступна. Запись можно прослушать.")}</div>`;
-  return {completed:false};
+  document.querySelectorAll('[data-speech-status="'+job.key+'"]').forEach(el=>{el.textContent=queuedSpeechStatus(job);});
+  const report = document.querySelector('[data-speech-summary="'+job.kind+'"]');
+  if(report && RUN?.speechJobs?.[job.kind]===job.key) report.textContent=ETS_CHECK.formatPracticeBand(total,job.kind==="lnr"?35:20);
 }
 let activeSpeaking = null;
 
@@ -2419,221 +2618,164 @@ async function checkSpeakingMic(panelButton, panel){
     panelButton.disabled = false;
   }
 }
-function mountSpeakingSet(box, kind, item, prompts, bank, index){
-  const repeat = kind === "lnr";
-  const options = WD.locked ? "" : `<label>Набор <select data-speaking-set>${bank.map((x,i)=>`<option value="${i}" ${i===WD[index]%bank.length?"selected":""}>№${i+1} · ${esc(x.src)}</option>`).join("")}</select></label>`;
-  box.innerHTML = `${options}
-    <details data-mic-panel><summary>Проверить микрофон</summary>
-      <div class="row"><select aria-label="Микрофон"><option value="">Системный микрофон</option></select>
-        <button type="button" class="sm ghost" data-mic-test>Записать 5 секунд</button>
-        <span data-mic-time></span></div>
-      <p class="sub" data-mic-status aria-live="polite"></p><audio controls hidden></audio>
-    </details>
-    <p data-exam>${esc(item.scenario || "")}</p>
-    <div class="row"><button class="sm" data-speaking-start>Начать запись задания</button>
-      <span class="timer ok" data-speaking-timer></span></div>
-    ${WD.locked?"":`<details><summary>Оценить скачанные записи этого набора</summary>
-      <p class="sub">Выбери тот же набор и все ${prompts.length} записей с исходными именами.</p>
-      <label>Аудиофайлы <input type="file" data-speaking-import accept="audio/*,.webm,.m4a,.wav,.mp3" multiple></label>
-    </details>`}
-    <p class="sub" data-speaking-status aria-live="polite">Каждая реплика звучит один раз. Запись начнётся сразу после аудио.</p>
-    <div data-speaking-review hidden></div>
-    <div class="row" style="margin-top:12px" data-speaking-results hidden>
-      <span class="sub" id="${kind}Ok"></span>
-      <button class="sm" id="${kind}Save" disabled>Оценить и сохранить</button>
-    </div>`;
-  const start = box.querySelector("[data-speaking-start]");
-  const select = box.querySelector("[data-speaking-set]");
-  const status = box.querySelector("[data-speaking-status]");
-  const timer = box.querySelector("[data-speaking-timer]");
-  const review = box.querySelector("[data-speaking-review]");
-  const results = box.querySelector("[data-speaking-results]");
-  const micPanel = box.querySelector("[data-mic-panel]");
-  const micButton = micPanel.querySelector("[data-mic-test]");
-  const isPrivate = WD.locked && RUN?.tid===window.ETS_SURPRISE_MOCK?.id;
-  if(isPrivate && RUN.speakingOpened?.[kind]){
-    start.disabled=true;
-    status.textContent="Этот блок уже звучал. Если запись прервалась, можно продолжить к следующему этапу.";
-    const skip = document.createElement("button");
-    skip.className = "sm ghost";
-    skip.textContent = "Продолжить без балла за этот блок";
-    status.after(skip);
-    skip.onclick=()=>{ WD.lastScore=null; WD.onSave?.(); };
-  }
-  micButton.onclick = ()=>checkSpeakingMic(micButton,micPanel);
-  micPanel.querySelector("select").onchange = e=>localStorage.setItem("toefl_speaking_microphone",e.target.value);
-  if(select) select.onchange = ()=>{
-    WD[index] = Number(select.value);
-    if(repeat) lnrRender(); else tiRender();
-  };
-  const importFiles = box.querySelector("[data-speaking-import]");
-  function showRecordings(){
-      review.innerHTML = `<details><summary>Текст заданий и твои записи</summary>${prompts.map((prompt,i)=>`
-        <div class="audio"><p>${i+1}. ${esc(prompt)}</p><audio controls preload="none" data-speaking-audio="${i}"></audio>
-          <a class="chip" data-speaking-download="${i}">Скачать запись</a><div id="${kind}AiOut${i}"></div></div>`).join("")}</details>`;
-      review.querySelector("details").open = true;
-      review.querySelectorAll("[data-speaking-audio]").forEach(el=>{
-        const i = el.dataset.speakingAudio;
-        const blob = REC_BLOBS[kind+i];
-        el.src = URL.createObjectURL(blob);
-        const link = review.querySelector(`[data-speaking-download="${i}"]`);
-        if(link){ link.href=el.src; link.download=blob.name || `toefl-${kind}-${Number(i)+1}.${blob.type.includes("mp4")?"m4a":"webm"}`; }
-      });
-      review.hidden = results.hidden = false;
-      const advance = $("runSkipStage");
-      if(advance){
-        advance.hidden = false;
-        advance.textContent = repeat ? "К интервью без оценки" : "Завершить без оценки";
-      }
-      box.querySelector("#"+kind+"Save").disabled = false;
-      start.hidden = true;
-      if(importFiles) importFiles.closest("details").hidden = true;
-  }
-  if(importFiles) importFiles.onchange = ()=>{
-    if(activeSpeaking || micButton.disabled) return;
-    const files = new Map([...importFiles.files].map(file=>[file.name.toLowerCase().split(".")[0],file]));
-    const ordered = prompts.map((_,i)=>files.get("toefl-"+kind+"-"+(i+1)));
-    if(ordered.some(file=>!file?.size)){
-      status.textContent=`Нужны исходные файлы toefl-${kind}-1 … toefl-${kind}-${prompts.length}.`;
-      return;
-    }
-    ordered.forEach((file,i)=>{
-      REC_BLOBS[kind+i]=file;
-      delete REC_REVIEWED[kind+i];
-    });
-    status.textContent="Записи загружены. Сверь набор и нажми «Оценить и сохранить».";
-    showRecordings();
-  };
-  start.onclick = async ()=>{
-    if(activeSpeaking || micButton.disabled){ status.textContent="Сначала закончи текущий блок Speaking."; return; }
-    const controller = new AbortController();
-    const {signal} = controller;
-    activeSpeaking = controller;
-    start.disabled = micButton.disabled = true;
-    if(select) select.disabled = true;
-    let stream;
-    try{
-      stream = await speakingMic();
-      if(signal.aborted || !start.isConnected) return;
-      if(isPrivate){ (RUN.speakingOpened ||= {})[kind]=true; saveActiveRun(); }
-      const voice = item.speaker?.voice?.match(/^en-[A-Z]{2}/)?.[0];
-      for(let i=0;i<prompts.length;i++){
-        status.textContent = `Listen · ${i+1}/${prompts.length}`;
-        timer.textContent = "";
-        delete REC_BLOBS[kind+i];
-        delete REC_REVIEWED[kind+i];
-        const path = item.audio?.[i];
-        if(path){
-          try{ await playExamPrompt(prompts[i], {path, signal}); }
-          catch(error){ if(signal.aborted) throw error; await playExamPrompt(prompts[i], {lang:voice, signal}); }
-        }else await playExamPrompt(prompts[i], {lang:voice, signal});
-        if(signal.aborted || !start.isConnected) return;
-        status.textContent = `Speak now · ${i+1}/${prompts.length}`;
-        const seconds = repeat ? (i<3 ? 8 : i<5 ? 10 : 12) : 45;
-        REC_BLOBS[kind+i] = await captureSpeaking(stream, seconds, timer, signal);
-        if(signal.aborted || !start.isConnected) return;
-      }
-      status.textContent = "Запись завершена. Можно сверить ответы.";
-      showRecordings();
-    }catch(error){
-      if(!signal.aborted && isPrivate && RUN.speakingOpened?.[kind]) render();
-      else if(!signal.aborted) status.textContent = stream ? "Не удалось воспроизвести или записать звук. Проверь аудио и запусти набор снова." : "Разреши доступ к микрофону и запусти набор снова.";
-    }finally{
-      stream?.getTracks().forEach(track=>track.stop());
-      if(activeSpeaking === controller) activeSpeaking = null;
-      micButton.disabled = false;
-      start.disabled = isPrivate && !!RUN?.speakingOpened?.[kind];
-      if(select) select.disabled = false;
-    }
-  };
-}
 
-function wireSpeakingGrading(box, kind, item, prompts){
-  const repeat = kind==="lnr";
-  const button = box.querySelector("#"+kind+"Save");
-  const status = box.querySelector("#"+kind+"Ok");
-  const scores = prompts.map(()=>null);
-  let entry;
-  let graded = false;
-  const update = ()=>{
-    const available = scores.filter(Number.isInteger);
-    const earned = available.reduce((sum,score)=>sum+score,0);
-    const total = available.length===prompts.length ? earned : null;
-    status.textContent = total!=null ? `Тренировочная оценка: ${ETS_CHECK.formatPracticeBand(total,prompts.length*5)}` :
-      available.length ? "Часть ответов требует сверки. Итог появится после проверки всего набора." :
-      "Оценка появится после сверки записи или получения результата от модели.";
-    if(entry){
-      entry.scores = scores.slice();
-      entry.total = total;
-      entry.updatedAt = Date.now();
-      const saved = S[kind].findIndex(x=>x.id===entry.id && x.ts===entry.ts);
-      if(saved>=0) S[kind][saved] = entry;
-      else S[kind].push(entry);
-      if(repeat) dayRec().lnrScores = entry.scores;
+function mountSpeakingSet(box, kind, item){
+  if(!item){
+    box.innerHTML='<p class="note">Новые наборы закончились. Открой свежий вариант в <a href="https://toefltestready.org/" target="_blank" rel="noopener">TestReady</a>.</p>';
+    return;
+  }
+  const repeat=kind==="lnr";
+  const prompts=repeat?item.lines:item.questions;
+  const bank=repeat?LNRS:TIS;
+  const mock=WD.locked?RUN:null;
+  const guidedStep=GUIDED_ACTIVE?currentStructuredPlan()?.plan.steps.find(step=>step.k===GUIDED_STEP_KEY):null;
+  const guidedKey=guidedStep?.tab==="speaking" && (guidedStep.submode||"lnr")===kind?guidedStep.k:null;
+  const spHack = mock ? "" : (repeat
+    ? '<details style="margin:6px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,208,0,.32);background:rgba(255,208,0,.05)"><summary style="cursor:pointer;font-weight:700;color:var(--gold);font-size:13px">⚡ Лайфхак Listen & Repeat: Чанкинг 3 блоков</summary><div class="note" style="margin-top:6px;font-size:13px;line-height:1.5;color:var(--ink)">Дели длинную фразу на 3 картинки: <b>[1. Условие/Кто]</b> | <b>[2. Действие]</b> | <b>[3. Где/Когда]</b>. Держи числа и отрицания (do not / won\'t). Забыл 1 слово — <b>НИКОГДА не останавливайся исправлять</b>, договаривай ровно до конца!</div></details>'
+    : '<details style="margin:6px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,208,0,.32);background:rgba(255,208,0,.05)"><summary style="cursor:pointer;font-weight:700;color:var(--gold);font-size:13px">🆘 Аварийный каркас Take an Interview (если в голове пусто — 45 с)</summary><div class="note" style="margin-top:6px;font-size:13px;line-height:1.55;color:var(--ink)"><b>0–5 с:</b> <i>"That\'s a really interesting question, and honestly I\'d go with…"</i><br><b>5–18 с:</b> <i>"The first and biggest reason for me is simply that…"</i><br><b>18–35 с:</b> <i>"As for the second part of your question…" / "Just last month, for example, I had to…"</i><br><b>Если забыл слово:</b> <i>"What I mean is, it\'s the kind of thing that helps you…"</i><br><b>35–45 с:</b> <i>"So overall, that\'s the main reason why I feel this way."</i></div></details>');
+  box.innerHTML=spHack+'<details data-mic-panel><summary>Проверить микрофон</summary><div class="row"><select aria-label="Микрофон"><option value="">Системный микрофон</option></select><button type="button" class="sm ghost" data-mic-test>Записать 5 секунд</button><span data-mic-time></span></div><p class="sub" data-mic-status aria-live="polite"></p><audio controls hidden></audio></details>'+
+    '<p data-exam>'+esc(item.scenario||"")+'</p><div class="row"><button class="sm" data-speaking-start>Начать запись</button><button class="sm" data-speaking-next hidden>Дальше</button><span class="timer ok" data-speaking-timer></span></div>'+
+    (mock?"":'<details><summary>Загрузить сделанные раньше записи</summary><p class="sub">Выбери исходный набор и файлы в порядке реплик. Они попадут в очередь проверки.</p><select aria-label="Исходный набор" data-speaking-import-set>'+bank.map((entry,index)=>'<option value="'+index+'" '+(entry===item?"selected":"")+'>'+esc(entry.src||entry.scenario)+'</option>').join("")+'</select><input type="file" data-speaking-import accept="audio/*,.webm,.m4a,.wav,.mp3" multiple></details>')+
+    '<p class="sub" data-speaking-status aria-live="polite">Запись начнётся сразу после аудио.</p>';
+  const find=selector=>box.querySelector(selector);
+  const start=find("[data-speaking-start]");
+  const next=find("[data-speaking-next]");
+  const status=find("[data-speaking-status]");
+  const timer=find("[data-speaking-timer]");
+  const micPanel=find("[data-mic-panel]");
+  const micButton=find("[data-mic-test]");
+  const files=find("[data-speaking-import]");
+  const blobs=[];
+  let job;
+  let saving=false;
+  const expose=(recorded=item)=>{
+    if(mock){
+      (mock.speakingOpened ||= {})[kind]=true;
+      saveActiveRun();
+    }
+    if(!S.studioLog.some(row=>row.kind==="seen_"+kind && row.id===recorded.id)){
+      S.studioLog.push({kind:"seen_"+kind,id:recorded.id,ts:Date.now()});
       save();
     }
-    return total;
   };
-  button.onclick = async()=>{
-    button.disabled = true;
-    let completed = 0;
-    for(const [i,prompt] of prompts.entries()){
-      const out = box.querySelector("#"+kind+"AiOut"+i);
-      if(!out || !box.isConnected) break;
-      status.textContent = `Оцениваю ${i+1} из ${prompts.length}…`;
-      out.onRubricScore = score=>{
-        scores[i] = Number.isInteger(score) && score>=0 && score<=5 ? score : null;
-        if(graded) update();
-      };
-      try{
-        const meta = {scenario:item.scenario, [repeat?"target_text":"question"]:prompt};
-        const result = await evaluateOneSpeaking(kind,kind+i,meta,out);
-        if(result.completed) completed++;
-      }catch{
-        out.textContent = "В этот раз проверка не ответила. Можно повторить.";
-      }
+  const continuePractice=()=>{
+    if(mock && RUN===mock){
+      mock[kind]=S[kind].find(row=>row.jobKey===job?.key)?.total ?? null;
+      nextPhase(repeat?"ti":"done");
+      return;
     }
-    if(!box.isConnected) return;
-    graded = true;
-    if(completed){
-      if(!entry){
-        entry = {id:item.id,scores:[],total:null,method:"rubric2026",auto:true,ts:Date.now()};
+    if(guidedKey){ launchNextAutopilotStep(); return; }
+    if(repeat && $("tiBox")){ $("tiBox").scrollIntoView({behavior:"smooth"}); return; }
+    TAB="today"; render(); window.scrollTo(0,0);
+  };
+  const ready=()=>{
+    next.hidden=false;
+    next.textContent=mock?(repeat?"К интервью":"К итогам"):guidedKey?"Дальше по плану":"Дальше";
+    next.onclick=continuePractice;
+    start.hidden=true;
+  };
+  const finish=async(recorded=item)=>{
+    if(saving) return;
+    saving=true;
+    status.textContent="Сохраняю записи…";
+    try{
+      const recordedPrompts=repeat?recorded.lines:recorded.questions;
+      job=await ETS_SPEECH_QUEUE.enqueue({
+        kind,itemId:recorded.id, title:(repeat?"Listen and Repeat":"Take an Interview")+" · "+(recorded.src||recorded.scenario||""),
+        scenario:recorded.scenario,prompts:recordedPrompts,blobs:blobs.slice(),
+        planStep:recorded===item && recordedPrompts.every((_,index)=>blobs[index]?.size)?guidedKey:null
+      });
+      if(mock && RUN===mock){ (mock.speechJobs ||= {})[kind]=job.key; saveActiveRun(); }
+      if(box.isConnected){
+        status.dataset.speechStatus=job.key;
+        status.textContent="Запись сохранена. Проверяется в фоне.";
+        if(files) files.closest("details").hidden=true;
+        ready();
       }
-      dayRec()[kind]=true;
-      update();
-      refreshGuidedBannerInPlace();
-    }else status.textContent = "Проверка недоступна. Записи готовы к прослушиванию.";
-    button.disabled = false;
-    button.textContent = "Повторить проверку";
-    let advance = box.querySelector("[data-speaking-next]");
-    if(!advance){
-      advance = document.createElement("button");
-      advance.className = "sm";
-      advance.dataset.speakingNext = "";
-      status.parentElement.appendChild(advance);
+    }catch(error){
+      status.textContent="Записи пока не удалось сохранить. Повтори сохранение, не закрывая этот экран.";
+      start.hidden=false;
+      start.textContent="Повторить сохранение";
+      start.onclick=()=>finish(recorded);
+    }finally{
+      saving=false;
+      start.disabled=false;
     }
-    advance.textContent = WD.onSave ? (repeat?"К интервью":"К итогам") : "Дальше";
-    advance.onclick = ()=>{
-      WD.lastScore=update();
-      if(WD.onSave){ const next=WD.onSave; WD.onSave=null; next(); }
-      else if(repeat && $("tiBox")) $("tiBox").scrollIntoView({behavior:"smooth"});
-      else if(window.ETS_LAUNCH_NEXT) window.ETS_LAUNCH_NEXT();
-    };
+  };
+  micButton.onclick=()=>checkSpeakingMic(micButton,micPanel);
+  micPanel.querySelector("select").onchange=e=>localStorage.setItem("toefl_speaking_microphone",e.target.value);
+  const existing=mock?.speechJobs?.[kind];
+  if(existing){
+    job={key:existing};
+    status.dataset.speechStatus=existing;
+    const record=ETS_SPEECH_QUEUE.list().find(row=>row.key===existing);
+    status.textContent=record?queuedSpeechStatus(record):"Запись сохранена для проверки.";
+    ready();
+  }else if(mock?.speakingOpened?.[kind] && mock.tid===window.ETS_SURPRISE_MOCK?.id){
+    status.textContent="Этот блок уже звучал. Можно продолжить с другим заданием.";
+    ready();
+  }
+  if(files) files.onchange=async()=>{
+    if(activeSpeaking || saving || job) return;
+    const selected=[...files.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+    const recorded=bank[Number(find("[data-speaking-import-set]").value)];
+    const count=(repeat?recorded.lines:recorded.questions).length;
+    if(selected.length!==count || selected.some(file=>!file.size)){
+      status.textContent="Нужно выбрать "+count+" записей.";
+      return;
+    }
+    expose(recorded); blobs.splice(0,blobs.length,...selected);
+    await finish(recorded);
+  };
+  start.onclick=async()=>{
+    if(activeSpeaking || micButton.disabled || saving || job) return;
+    const controller=new AbortController();
+    const {signal}=controller;
+    activeSpeaking=controller;
+    start.disabled=micButton.disabled=true;
+    let stream;
+    try{
+      stream=await speakingMic();
+      if(signal.aborted || !box.isConnected) return;
+      expose();
+      const lang=item.speaker?.voice?.match(/^en-[A-Z]{2}/)?.[0];
+      for(const [index,prompt] of prompts.entries()){
+        status.textContent="Listen · "+(index+1)+"/"+prompts.length;
+        timer.textContent="";
+        const path=item.audio?.[index];
+        if(path){
+          try{ await playExamPrompt(prompt,{path,signal}); }
+          catch(error){ if(signal.aborted) throw error; await playExamPrompt(prompt,{lang,signal}); }
+        }else await playExamPrompt(prompt,{lang,signal});
+        if(signal.aborted || !box.isConnected) break;
+        status.textContent="Speak now · "+(index+1)+"/"+prompts.length;
+        const seconds=repeat?(index<3?8:index<5?10:12):45;
+        const blob=await captureSpeaking(stream,seconds,timer,signal);
+        if(blob.size) blobs[index]=blob;
+        if(signal.aborted || !box.isConnected) break;
+      }
+      if(blobs.some(blob=>blob?.size)) await finish();
+      else if(!signal.aborted) status.textContent="Микрофон не сохранил звук. Проверь запись и попробуй снова.";
+    }catch(error){
+      if(blobs.some(blob=>blob?.size)) await finish();
+      else if(!signal.aborted) status.textContent=stream?"Не удалось воспроизвести или записать звук.":"Разреши доступ к микрофону и повтори.";
+    }finally{
+      stream?.getTracks().forEach(track=>track.stop());
+      if(activeSpeaking===controller) activeSpeaking=null;
+      micButton.disabled=false;
+      if(!job) start.disabled=false;
+    }
   };
 }
 
 function lnrRender(){
-  const box=$("lnrBox"); if(!box) return;
-  const item=WD.lnrItem || LNRS[WD.idx%LNRS.length] || LNRS[0];
-  mountSpeakingSet(box,"lnr",item,item.lines,LNRS,"idx");
-  wireSpeakingGrading(box,"lnr",item,item.lines);
+  const box=$("lnrBox");
+  if(box) mountSpeakingSet(box,"lnr",WD.lnrItem || getSpeakingPractice("lnr"));
 }
 
 function tiRender(){
-  const box=$("tiBox"); if(!box) return;
-  const item=WD.tiItem || TIS[WD.idx2%TIS.length] || TIS[0];
-  mountSpeakingSet(box,"ti",item,item.questions,TIS,"idx2");
-  wireSpeakingGrading(box,"ti",item,item.questions);
+  const box=$("tiBox");
+  if(box) mountSpeakingSet(box,"ti",WD.tiItem || getSpeakingPractice("ti"));
 }
 /* ---------- Калибровка ---------- */
 function viewCalib(){
@@ -2658,11 +2800,18 @@ function viewCalib(){
 function practiceScoreRows(){
   let log=[];
   try{ log=JSON.parse(localStorage.getItem(KEY) || "{}").studioLog || []; }catch(e){}
-  return [["Reading","read_"],["Listening","list_"]].map(([name,prefix])=>{
-    const last=log.filter(x=>x.kind?.startsWith(prefix) && Number.isInteger(x.correct) && x.max>0)
-      .sort((a,b)=>b.ts-a.ts)[0];
-    return `<div class="kv"><span>${name} · последний набор</span><b>${last?ETS_CHECK.formatPracticeBand(last.correct,last.max):"—"}</b></div>`;
-  }).join("");
+  const names={read_ctw:"Complete the Words",read_daily:"Read in Daily Life",read_academic:"Academic Passages",
+    list_choose:"Choose a Response",list_conversations:"Conversations",list_announcements:"Announcements",list_talks:"Academic Talks"};
+  const rows=Object.entries(names).map(([kind,name])=>{
+    const recent=log.filter(row=>row.kind===kind && Number.isInteger(row.correct) && row.max>0)
+      .sort((a,b)=>b.ts-a.ts).slice(0,8);
+    const total=recent.reduce((sum,row)=>sum+row.max,0);
+    const correct=recent.reduce((sum,row)=>sum+row.correct,0);
+    return {name,total,correct};
+  }).sort((a,b)=>(a.total?a.correct/a.total:2)-(b.total?b.correct/b.total:2));
+  return `<h3>Reading и Listening по типам</h3><p class="note">Последние восемь упражнений каждого типа, включая ответы в незавершённых наборах. Слабые типы сверху.</p>${
+    rows.map(({name,total,correct})=>`<div class="kv"><span>${name}</span><b>${total?`${correct}/${total} · ошибок ${total-correct}`:"—"}</b></div>`).join("")
+  }`;
 }
 
 function viewAnalytics(){
@@ -2812,35 +2961,100 @@ function objectiveSeconds(){
   return Math.max(0, Math.ceil((o.deadline-Date.now())/1000));
 }
 
+const MOCK_MODULES = {
+  r:[{groups:[0,1,3,5,7], minutes:21}, {groups:[2,4,6,8], minutes:9}],
+  l:[{groups:[0,1,2,3,4,5,6,7,15,16,19,23], minutes:18},
+     {groups:[8,9,10,11,12,13,14,17,18,20,21,22,24,25], minutes:11}]
+};
+
+function objectiveModule(phase, index){
+  return MOCK_MODULES[phase].find(module=>module.groups.includes(index));
+}
+
+function freshObjective(phase, index=0){
+  const module = objectiveModule(phase,index);
+  return {layout:2,index,question:0,answers:{},played:[],deadline:Date.now()+module.minutes*60000};
+}
+
+function migrateObjective(t, phase, old){
+  const objective = {...freshObjective(phase,old.index), answers:{...old.answers},played:old.played||[]};
+  if(phase==="r"){
+    t.reading.forEach((group,index)=>{
+      const previous = old.answers[index];
+      if(!group.legacy || !previous) return;
+      objective.answers[index] = {};
+      group.questions.forEach((question,slot)=>{
+        const oldSlot = group.legacy.findIndex(({word})=>word.toLowerCase()===question.word.toLowerCase());
+        const value = previous[oldSlot];
+        if(!value) return;
+        const {word,keep} = group.legacy[oldSlot];
+        const typedWord = word.slice(0,keep)+value;
+        const prefixLength = question.word.length-question.answer.length;
+        if(typedWord.slice(0,prefixLength).toLowerCase() === question.word.slice(0,prefixLength).toLowerCase()){
+          objective.answers[index][slot] = typedWord.slice(prefixLength,question.word.length);
+        }
+      });
+    });
+    for(const [group,slot] of [[7,2],[8,4]]){
+      if(!objective.answers[group]) continue;
+      objective.answers[group] = {...objective.answers[group]};
+      delete objective.answers[group][slot];
+    }
+  }
+  return objective;
+}
+
+function objectivePosition(groups,o,phase){
+  const modules = MOCK_MODULES[phase];
+  const module = objectiveModule(phase,o.index);
+  const group = groups[o.index];
+  const item = module.groups.indexOf(o.index);
+  const counts = module.groups.map(index=>groups[index].questions.length);
+  const inline = Array.isArray(group.fragments);
+  const first = 1+counts.slice(0,item).reduce((a,b)=>a+b,0)+(inline?0:o.question);
+  return {module,item,group,inline,number:modules.indexOf(module)+1,
+    first,last:first+(inline?group.questions.length-1:0),
+    total:counts.reduce((a,b)=>a+b,0),
+    atStart:item===0 && o.question===0,
+    atEnd:item===counts.length-1 && (inline || o.question===group.questions.length-1)};
+}
+
 function renderObjective(t){
   const listen = RUN.phase==="l";
   const o = RUN.objective;
   const groups = listen ? t.listening : t.reading;
-  const group = groups[o.index];
+  const p = objectivePosition(groups,o,RUN.phase);
+  const {group,inline} = p;
   const unlocked = !listen || o.played.includes(o.index);
-  const pos = o.index + 1;
+  const progress = inline ? `Questions ${p.first}–${p.last} of ${p.total}` : `Question ${p.first} of ${p.total}`;
+  const answer = o.answers[o.index]?.[o.question];
+  const q = group.questions[o.question];
+  let blank=0;
+  const paragraph = inline ? group.fragments.map(part=>{
+    if(typeof part==="string") return esc(part);
+    const slot=blank++;
+    const length=group.questions[slot].answer.length;
+    return `<span class="ctw-wrap"><span class="ctw-pref">${esc(part.prefix)}</span><input class="ctw-in" data-mock-input="${slot}" aria-label="Missing letters for question ${p.first+slot} (${length} letters)" style="--n:${length}" value="${esc(o.answers[o.index]?.[slot]??"")}" maxlength="${length}" size="${length}" autocomplete="off" autocapitalize="off" spellcheck="false"></span>`;
+  }).join("") : esc(group.passage??"").replace(/ ?\[([A-D])\]/g,(_,letter)=>
+    q.sentence ? ` <button type="button" class="sm ghost" data-mock-position="${letter}" aria-pressed="${q.options[answer]===letter}">${letter}</button>` : "");
   return `<section class="card" data-exam>
     <div class="row" style="justify-content:space-between">
-      <h2>${listen?"Listening":"Reading"} · ${pos}/${groups.length}</h2>
+      <h2>${listen?"Listening":"Reading"} · Module ${p.number}</h2>
       <span class="timer ok" id="mockClock"></span>
     </div>
-    <p class="sub">${esc(group.kind)}</p>
-    ${listen ? `<button id="mockPlay" ${unlocked?"disabled":""}>▶ Прослушать один раз</button>
-      <p id="mockAudioStatus" class="note" aria-live="polite">${unlocked?"Запись прослушана.":"Вопросы появятся после аудио."}</p>`
-      : `<p class="qbox" style="white-space:pre-line">${esc(group.passage)}</p>`}
-    ${unlocked ? group.questions.map((q,i)=>{
-      const answer = o.answers[o.index]?.[i];
-      const heading = esc(q.prompt);
-      if(typeof q.answer==="string"){
-        return `<label class="qbox" style="display:block">${i+1}. ${heading}
-          <input data-mock-input="${i}" value="${esc(answer??"")}" autocomplete="off" spellcheck="false"></label>`;
-      }
-      return `<fieldset class="qbox"><legend>${heading}</legend>
-        ${q.options.map((option,j)=>`<label style="display:block;margin:4px 0"><input type="radio" name="mock-${i}" data-mock-option="${i}" value="${j}" ${answer===j?"checked":""}> ${esc(option)}</label>`).join("")}</fieldset>`;
-    }).join("") : ""}
+    <p class="sub">${esc(group.kind)} · ${progress}</p>
+    ${inline?`<p>Fill in the missing letters in the paragraph.</p>`:""}
+    ${listen && !unlocked ? `<button id="mockPlay">▶ Play audio</button>
+      <p id="mockAudioStatus" class="note" aria-live="polite"></p>` : ""}
+    <div class="${!listen&&!inline?"mock-reading-pair":""}">
+      ${listen?"":`<p class="qbox" style="white-space:pre-line;line-height:2">${paragraph}</p>`}
+      ${unlocked&&!inline?`<fieldset class="qbox"><legend>${esc(q.prompt)}</legend>
+        ${q.sentence?`<p class="note">${esc(q.sentence)}</p>`:""}
+        ${q.options.map((option,j)=>`<label style="display:block;margin:4px 0"><input type="radio" name="mock-answer" data-mock-option value="${j}" ${answer===j?"checked":""}> ${esc(option)}</label>`).join("")}</fieldset>`:""}
+    </div>
     <div class="row">
-      ${!listen && o.index>0 ? `<button class="sm ghost" id="mockPrev">Назад</button>` : ""}
-      <button class="sm" id="mockNext" ${unlocked?"":"disabled"}>${pos===groups.length?"Сдать секцию":"Следующий блок"}</button>
+      ${!listen && !p.atStart ? `<button class="sm ghost" id="mockPrev">Back</button>` : ""}
+      <button class="sm" id="mockNext" ${unlocked?"":"disabled"}>${p.atEnd?(p.number===1?"Finish Module 1":"Finish Section"):"Next"}</button>
     </div>
   </section>`;
 }
@@ -2849,8 +3063,17 @@ function wireObjective(t){
   const listen=RUN.phase==="l";
   const o=RUN.objective;
   const groups=listen?t.listening:t.reading;
+  const p=objectivePosition(groups,o,RUN.phase);
   const clock=$("mockClock");
+  const answerSeconds=30;
+  const beginAnswer=()=>Date.now()+answerSeconds*1000;
   const finish=()=>{
+    if(p.number===1){
+      const next=MOCK_MODULES[RUN.phase][1];
+      Object.assign(o,{index:next.groups[0],question:0,questionDeadline:null,deadline:Date.now()+next.minutes*60000});
+      saveActiveRun(); render(); window.scrollTo(0,0);
+      return;
+    }
     const section=RUN.phase;
     const result=objectiveResult(groups,o.answers);
     RUN[section]=result;
@@ -2862,21 +3085,56 @@ function wireObjective(t){
   const tick=()=>{
     if(!clock.isConnected) return;
     const left=objectiveSeconds();
-    clock.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
-    if(!left) finish();
-    else objectiveTimer=setTimeout(tick,250);
+    const waiting=listen && !o.played.includes(o.index);
+    const answerLeft=listen && !waiting ? Math.max(0,Math.ceil((o.questionDeadline-Date.now())/1000)) : left;
+    clock.textContent=waiting?"":Math.floor(answerLeft/60)+":"+String(answerLeft%60).padStart(2,"0");
+    if(!left){ finish(); return; }
+    if(!answerLeft){ forward(); return; }
+    objectiveTimer=setTimeout(tick,250);
   };
   const store=(i,value)=>{
     (o.answers[o.index] ||= {})[i]=value;
     saveActiveRun();
   };
-  document.querySelectorAll("[data-mock-input]").forEach(el=>el.oninput=()=>store(el.dataset.mockInput,el.value));
-  document.querySelectorAll("[data-mock-option]").forEach(el=>el.onchange=()=>store(el.dataset.mockOption,Number(el.value)));
-  if($("mockPrev")) $("mockPrev").onclick=()=>{o.index--; saveActiveRun(); render(); window.scrollTo(0,0);};
-  $("mockNext").onclick=()=>{
-    if(o.index===groups.length-1) finish();
-    else {o.index++; saveActiveRun(); render(); window.scrollTo(0,0);}
+  const move=(index,question)=>{
+    Object.assign(o,{index,question,questionDeadline:listen&&o.played.includes(index)?beginAnswer():null});
+    saveActiveRun(); render(); window.scrollTo(0,0);
   };
+  const mockInputs=[...document.querySelectorAll("[data-mock-input]")];
+  mockInputs.forEach((el, idx)=>{
+    el.oninput=()=>{
+      el.value=el.value.replace(/[^a-z]/gi,"");
+      store(el.dataset.mockInput,el.value);
+    };
+    el.onkeydown=e=>{
+      if(e.key===" " || e.key==="Enter"){
+        e.preventDefault();
+        if(mockInputs[idx+1]) mockInputs[idx+1].focus();
+      } else if(e.key==="Backspace" && !el.value && idx>0){
+        e.preventDefault();
+        mockInputs[idx-1].focus();
+      }
+    };
+  });
+  document.querySelectorAll("[data-mock-option]").forEach(el=>el.onchange=()=>store(o.question,Number(el.value)));
+  document.querySelectorAll("[data-mock-position]").forEach(el=>el.onclick=()=>{
+    store(o.question,p.group.questions[o.question].options.indexOf(el.dataset.mockPosition));
+    render();
+  });
+  if($("mockPrev")) $("mockPrev").onclick=()=>{
+    if(o.question>0){ move(o.index,o.question-1); return; }
+    const prev=p.module.groups[p.item-1];
+    move(prev,groups[prev].fragments?0:groups[prev].questions.length-1);
+  };
+  const forward=()=>{
+    if(p.atEnd){
+      if(!listen && p.number===1 && !window.confirm("Finish Module 1? You will not be able to return to it.")) return;
+      finish();
+    }
+    else if(!p.inline && o.question<p.group.questions.length-1) move(o.index,o.question+1);
+    else move(p.module.groups[p.item+1],0);
+  };
+  $("mockNext").onclick=forward;
   const play=$("mockPlay");
   if(play) play.onclick=async()=>{
     if(play.disabled) return;
@@ -2888,8 +3146,6 @@ function wireObjective(t){
     const index=o.index;
     const scripts=groups[index].script;
     let completed=0;
-    o.played.push(index);
-    saveActiveRun();
     try{
       status.textContent="Идёт воспроизведение…";
       for(const [i,line] of scripts.entries()){
@@ -2898,19 +3154,21 @@ function wireObjective(t){
         catch(error){ if(signal.aborted) throw error; await playExamPrompt(line,{lang:i%2?"en-GB":"en-US",signal}); }
         completed++;
       }
+      o.played.push(index);
+      o.questionDeadline=beginAnswer();
       saveActiveRun();
       render();
     }catch(error){
       if(signal.aborted) return;
-      if(completed){ saveActiveRun(); render(); }
-      else {
-        o.played.pop();
-        saveActiveRun();
-        status.textContent="Аудио не запустилось. Проверь звук и попробуй снова.";
-        play.disabled=false;
-      }
+      status.textContent=completed?"Аудио прервалось. Проверь звук и запусти запись заново.":"Аудио не запустилось. Проверь звук и попробуй снова.";
+      play.disabled=false;
     }finally{ if(objectiveAudio===controller) objectiveAudio=null; }
   };
+  if(listen && o.played.includes(o.index) && !o.questionDeadline){
+    o.questionDeadline=beginAnswer();
+    saveActiveRun();
+  }
+  if(play) play.click();
   tick();
 }
 function saveActiveRun(){
@@ -3045,17 +3303,17 @@ function viewTests(){
                       else { RUN.discRaw=WD.lastScore; nextPhase("lnr"); } };
     }
     const stageLbl = RUN.phase==="email" ? "Этап 2 из 5 · Write an Email (письмо, 7:00)" : "Этап 3 из 5 · Academic Discussion (пост на форум, 10:00)";
-    const stageBanner = `<div class="note" style="margin:-4px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid var(--gold-border);background:rgba(255,208,0,.08);color:#FDE68A"><b>${stageLbl}</b> — после оценки оставайся на экране сколько нужно, переход дальше только по кнопке.</div>`;
+    const stageBanner = t.privateMock?"":`<div class="note" style="margin:-4px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid var(--gold-border);background:rgba(255,208,0,.08);color:#FDE68A"><b>${stageLbl}</b> — после оценки оставайся на экране сколько нужно, переход дальше только по кнопке.</div>`;
     const swapBanner = swapped ? `<div class="note" style="margin:-4px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid rgba(34,197,94,.45);background:rgba(16,185,129,.1);color:#86EFAC">🆕 Исходное задание ты уже писал — автоматически подставлена <b>новая тема</b> без повторов!</div>` : "";
     return head + stageBanner + swapBanner + viewWrite(RUN.phase);
   }
   if(RUN.phase==="lnr"){
-    WD.locked=true; WD.lnrItem=t.lnr; WD.t0=RUN.t0;
+    WD.locked=true; WD.lnrItem=Object.assign({id:t.id+"-l0",src:t.label},t.lnr); WD.t0=RUN.t0;
     WD.onSave=()=>{ RUN.lnr=WD.lastScore; nextPhase("ti"); };
     return head + `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">Этап 4 из 5 · Listen and Repeat</h2><button class="sm ghost" id="runSkipStage" hidden>К Take an Interview →</button></div><div id="lnrBox"></div></div>`;
   }
   if(RUN.phase==="ti"){
-    WD.locked=true; WD.tiItem=t.ti; WD.t0=RUN.t0;
+    WD.locked=true; WD.tiItem=Object.assign({id:t.id+"-i0",src:t.label},t.ti); WD.t0=RUN.t0;
     WD.onSave=()=>{ RUN.ti=WD.lastScore; delete RUN._tiDone; nextPhase("done"); };
     const doneBar = RUN._tiDone
       ? `<div class="qbox" style="margin-bottom:10px;border:1.5px solid #22C55E;background:rgba(16,185,129,.14);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
@@ -3080,6 +3338,13 @@ function viewRunSummary(t){
     ${result.mistakes.length ? `<details><summary>Разобрать ошибки</summary><ol>${result.mistakes.map(x=>
       `<li>${esc(x.prompt)}<br>Ответ: ${esc(x.given??"пропущено")} · Ключ: ${esc(x.answer)}</li>`).join("")}</ol></details>`:""}
     </div>` : "";
+  const writingReview = (kind,label)=>{
+    const entry = (S[kind]||[]).findLast(item=>item.id===t.id+"-"+kind);
+    if(!entry) return "";
+    return `<details><summary>${label}</summary>
+      <div class="w-annot">${renderAnnotatedText(entry.text||"", entry.errList||[], entry.upgrades||[], entry.bulletCheck||[])}</div>
+      ${entry.nextStep?`<p class="note">${esc(entry.nextStep)}</p>`:""}</details>`;
+  };
   return `<div class="card">
     <h2>Итоги: ${esc(t.label)}</h2>
     <div class="grid g2">
@@ -3089,10 +3354,11 @@ function viewRunSummary(t){
         ${row("Write an Email",score(RUN.emailRaw,5))}
         ${row("Academic Discussion",score(RUN.discRaw,5))}
         ${row("Writing · тренировочный итог",total([RUN.basOk,RUN.emailRaw,RUN.discRaw],20))}
+        ${t.privateMock?writingReview("email","Разбор письма")+writingReview("disc","Разбор дискуссии"):""}
         </div>
       <div class="qbox"><div class="t" style="font-weight:700;margin-bottom:6px">Speaking</div>
-        ${row("Listen and Repeat", score(RUN.lnr,35))}
-        ${row("Take an Interview", score(RUN.ti,20))}
+        ${row("Listen and Repeat", `<span data-speech-summary="lnr">${score(RUN.lnr,35)}</span>`)}
+        ${row("Take an Interview", `<span data-speech-summary="ti">${score(RUN.ti,20)}</span>`)}
         ${row("Speaking · тренировочный итог",total([RUN.lnr,RUN.ti],55))}
         </div>
     </div>
@@ -3129,10 +3395,10 @@ function nextPhase(p){
   delete RUN.writingDraft;
   RUN._initedPhase="";
   RUN.t0=Date.now();
-  if(p==="r" || p==="l") RUN.objective={index:0,answers:{},played:[],deadline:RUN.t0+(p==="r"?30:29)*60000};
+  if(p==="r" || p==="l") RUN.objective=freshObjective(p);
   if(p==="done" && RUN.tid===window.ETS_SURPRISE_MOCK?.id){
-    const {r,l,basOk,basSec,emailRaw,discRaw,lnr,ti,tid,phase}=RUN;
-    S.days[MOCK_DATE]={...mockDayRecord(),completed:{r,l,basOk,basSec,emailRaw,discRaw,lnr,ti,tid,phase}};
+    const {r,l,basOk,basSec,emailRaw,discRaw,lnr,ti,tid,phase,speechJobs}=RUN;
+    S.days[MOCK_DATE]={...mockDayRecord(),completed:{r,l,basOk,basSec,emailRaw,discRaw,lnr,ti,tid,phase,speechJobs}};
     S.studioLog.push({kind:"mock_full",id:tid,ts:Date.now()});
     save();
   }
@@ -3141,6 +3407,10 @@ function nextPhase(p){
 }
 function resumeTest(saved){
   RUN=saved; RUN._initedPhase=""; TAB="tests";
+  if(RUN.objective && (RUN.phase==="r" || RUN.phase==="l") && !RUN.objective.layout){
+    RUN.objective=migrateObjective(D.tests.find(t=>t.id===RUN.tid),RUN.phase,RUN.objective);
+    saveActiveRun();
+  }
   if(RUN.phase==="bas"){
     BAS.set=D.tests.find(t=>t.id===RUN.tid).bas.slice();
     BAS.results=RUN.basProgress||[];
@@ -3195,6 +3465,10 @@ function render(){
   const v=$("view");
   const gbar = guidedBannerHtml();
   if(TAB==="today") v.innerHTML=viewToday();
+  else if(TAB==="tips"){
+    v.innerHTML=window.ETS_TIPS.view();
+    window.ETS_TIPS.wire(v);
+  }
   else if(TAB==="cards"){
     const cards=S.phraseCards || (S.phraseCards={});
     v.innerHTML=ETS_PHRASE_CARDS.view(cards);
@@ -3205,7 +3479,7 @@ function render(){
   else if(TAB==="tests"){ v.innerHTML=viewTests(); wireTests(); }
   else if(TAB==="bas"){ v.innerHTML=viewBas(); basRender(); }
   else if(TAB==="email"||TAB==="disc"){ WD.tab=TAB; WD.item=null; WD.locked=false; WD.onSave=null; WD.drafts=WD.drafts||{}; const state=writingDraft(TAB); WD.idx=state.idx; WD.text=state.draft.text; WD.t0=state.draft.t0; WD.noHints=!!(WD.drafts[TAB]&&WD.drafts[TAB].noHints); v.innerHTML=viewWrite(TAB); wireWrite(); }
-  else if(TAB==="speaking"){ WD.locked=false; WD.onSave=null; WD.lnrItem=null; WD.tiItem=null; v.innerHTML=viewSpeaking(); lnrRender(); tiRender(); }
+  else if(TAB==="speaking"){ WD.locked=false; WD.onSave=null; WD.lnrItem=null; WD.tiItem=null; v.innerHTML=viewSpeaking(); lnrRender(); tiRender(); drawSpeakingHistory(); }
   else if(TAB==="calib"){ v.innerHTML=viewCalib(); wireCalib(); }
   else if(TAB==="analytics"){ v.innerHTML='<div class="row" style="margin-bottom:12px"><button class="sm" data-go="calib">Добавить внешний замер</button></div>'+viewAnalytics(); wireAnalytics(); }
   else if(TAB==="course"){ v.innerHTML=ETS_COURSE.viewCourse(); ETS_COURSE.wireCourse(t=>{ TAB=t; render(); window.scrollTo(0,0); }, render); }
@@ -3232,6 +3506,12 @@ function render(){
   });
   v.querySelectorAll("[data-today-unit]").forEach(b=>b.onclick=()=>{
     if(window.ETS_COURSE){ ETS_COURSE.openUnitLesson(b.dataset.todayUnit); TAB="course"; render(); window.scrollTo(0,0); }
+  });
+  v.querySelectorAll("[data-focus-day]").forEach(b=>b.onclick=()=>{
+    if(window.ETS_COURSE && ETS_COURSE.setFocusOverride){
+      ETS_COURSE.setFocusOverride(today(), b.dataset.focusDay);
+      render();
+    }
   });
   const rts=$("resetTodaySteps");
   if(rts) rts.onclick=()=>{ S.days[today()]={}; save(); render(); };
@@ -4025,7 +4305,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261221i";
+const APP_VERSION = "20261222e";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{
@@ -4082,6 +4362,7 @@ setTimeout(checkAppUpdate, 2500);
 setInterval(checkAppUpdate, 45000);
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible"){ syncDailyOverrides(); checkAppUpdate(); } });
 render();
+window.ETS_SPEECH_QUEUE.start(gradeQueuedSpeech,syncQueuedSpeaking).catch(error=>console.warn("Speaking storage:",error));
 })();
 </script>
 </body>

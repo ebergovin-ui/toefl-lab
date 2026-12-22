@@ -13,17 +13,31 @@
   const audio = (kind, script, ...questions) => ({kind, script:[script].flat(), questions});
   const cloze = source => {
     const questions = [];
+    const legacy = [];
     const passage = source.replace(/\[([a-z]+):(\d+)\]/gi, (_, word, keep) => {
-      const prefix = word.slice(0, +keep);
-      questions.push({prompt:"Complete the word: " + prefix + "…", answer:word.slice(+keep)});
-      return prefix + "▁".repeat(word.length - keep) + " [" + questions.length + "]";
+      legacy.push({word, keep:Number(keep)});
+      return word;
     });
-    return {kind:"Complete the Words", passage, questions};
+    const firstEnd = passage.indexOf(".") + 1;
+    const tokens = [...passage.slice(firstEnd).matchAll(/[a-z]+/gi)];
+    let end = 0;
+    const fragments = [];
+    for(const match of tokens.filter((_, i)=>i%2===0).slice(0,10)){
+      const word = match[0];
+      const keep = Math.floor(word.length/2);
+      const offset = firstEnd + match.index;
+      const prefix = word.slice(0,keep);
+      fragments.push(passage.slice(end,offset), {prefix});
+      questions.push({prompt:"Complete the word: " + prefix + "…", answer:word.slice(keep), word});
+      end = offset + word.length;
+    }
+    fragments.push(passage.slice(end));
+    return {kind:"Complete the Words", fragments, questions, legacy};
   };
   const reading = [
-    cloze("Public gardens are often designed for people as well as plants. A path may [appear:3] to take a direct route, but a [gentle:3] curve can make visitors slow down. Benches are [placed:3] near shade so that people can rest [during:3] the hottest hours. Some gardens also [provide:3] small signs that [identify:4] unfamiliar species. These choices can [encourage:4] visitors to pay [attention:4] to details they might [otherwise:4] miss. Over time, the layout can [influence:3] how a neighborhood uses the space."),
+    cloze("Public gardens are often designed for people as well as plants. The main path may [appear:3] to take the most direct route, but gentle curves can make visitors slow down. Benches are [placed:3] near shade so that people can rest [during:3] the hottest hours. Some gardens also [provide:3] small signs that [identify:4] unfamiliar species. These choices can [encourage:4] visitors to pay [attention:4] to details they might [otherwise:4] miss. Over time, the layout can [influence:3] how a neighborhood uses the space."),
     cloze("For centuries, sailors needed a way to keep fresh water on long voyages. Wooden barrels were [common:3], but their contents could become [unsafe:3] if the barrels were poorly [sealed:3]. Some crews [collected:4] rain when weather conditions [allowed:3] them to do so. Others stopped at islands to [replace:3] supplies before [continuing:4] their journeys. Although modern ships use different [methods:3], careful planning remains [essential:3] because the demand for water is [constant:4]."),
-    cloze("A museum label can [change:3] the way visitors interpret an object. A short description may [mention:3] who made it and when, while a longer one can [explain:3] how it was used. Curators sometimes [include:3] several viewpoints when evidence is [limited:3]. The goal is to [offer:2] context without [overwhelming:4] visitors with details. Labels are often [revised:3] when new research [reveals:3] information that was [previously:4] unavailable."),
+    cloze("A museum label can [change:3] the way visitors interpret an object. Each short description may [mention:3] who made it and when, while a longer one can [explain:3] how it was used. Curators sometimes [include:3] several viewpoints when evidence is [limited:3]. The goal is to [offer:2] context without [overwhelming:4] visitors with details. Labels are often [revised:3] when new research [reveals:3] information that was [previously:4] unavailable."),
     text("NOTICE FROM THE GARDEN OFFICE\nTools may be borrowed from the shed on weekdays between 9 a.m. and 4 p.m. Bring your member card. Returns after 4 p.m. go in the covered rack outside the office. Please wipe soil from the tools before returning them.",
       q("What does a borrower need to bring?", "A member card", "A receipt", "A padlock", "A copy of the notice"),
       q("What is the rack for?", "Returning tools after the shed closes", "Leaving cards for the office", "Collecting tools before nine", "Keeping spare soil dry")),
@@ -41,15 +55,15 @@
     text("In some coastal wetlands, sunlight can evaporate water from shallow pools faster than rain replaces it. As water leaves, dissolved salts remain, so the pools grow saltier. A plant that thrives at the pool's edge may struggle only a few meters away if the ground there is lower and remains wet for longer. Its roots are exposed to salt for a greater part of the day. Researchers once mapped such variation by collecting soil from a regular grid. The maps were useful, but sampling only at fixed points often missed very narrow changes. More recently, teams have combined field samples with photographs taken repeatedly from above. The images do not show salt directly. They help researchers identify differences in surface moisture and plant cover that can guide further sampling. A spring photograph alone can be misleading: after several weeks without rain, the same patch of ground may look quite different. For that reason, recent projects compare photographs from multiple seasons before drawing conclusions about the boundaries between plant communities.",
       q("What happens as water evaporates from a shallow pool?", "Salt becomes more concentrated", "The remaining water becomes colder", "New salt dissolves from nearby roots", "The soil loses all of its moisture"),
       q("Why might low-lying ground be difficult for a nearby species?", "Its roots may be exposed to salt for longer", "It is always drier than higher ground", "It gets more sunlight in the spring", "Its soil contains no useful minerals"),
-      q("What problem did regular-grid sampling have?", "It could miss small zones of change", "It depended too much on photographs", "It could only be used during rainy periods", "It did not provide soil samples"),
+      q("The word “variation” in the passage is closest in meaning to", "Differences", "Movement", "Growth", "Damage"),
       q("What is the role of the photographs?", "They help decide where to collect more samples", "They provide a direct measurement of salt", "They replace measurements taken on the ground", "They reveal the age of plants"),
       q("Why compare photographs from different seasons?", "A single image may reflect temporary conditions", "Different plants disappear permanently each season", "Older pictures are always more accurate", "Cameras cannot capture plants during dry weather")),
-    text("Before the nineteenth century, many urban shops advertised their businesses with pictures displayed above their doors. A sign shaped like a key might identify a metalworker, while a painted animal might mark an inn. Such signs made shops easy to recognize even for people who could not read. As cities grew, however, signs acquired another role: they helped customers explain where a shop was. Someone could direct a visitor to a bakery two doors beyond a familiar sign. The introduction of numbered addresses made this task simpler, yet picture signs did not immediately disappear. Owners valued them because customers associated the images with particular services or locations. Surviving signs are now an important resource for historians, but interpreting them requires caution. A shop sign may have been moved, repainted, or handed down when a business changed owners. Historians therefore compare the objects with property records and old advertisements. If the sources agree, they can draw more confident conclusions about what a sign once meant and where it was displayed.",
+    text("Before the nineteenth century, many urban shops advertised their businesses with pictures displayed above their doors. A sign shaped like a key might identify a metalworker, while a painted animal might mark an inn. Such signs made shops easy to recognize even for people who could not read. As cities grew, however, signs acquired another role: they helped customers explain where a shop was. Someone could direct a visitor to a bakery two doors beyond a familiar sign. The introduction of numbered addresses made this task simpler, yet picture signs did not immediately disappear. Owners valued them because customers associated the images with particular services or locations.\n\nSurviving signs are now an important resource for historians, but interpreting them requires caution. [A] A shop sign may have been moved, repainted, or handed down when a business changed owners. [B] Historians therefore compare the objects with property records and old advertisements. [C] If the sources agree, they can draw more confident conclusions about what a sign once meant and where it was displayed. [D]",
       q("Why were picture signs useful to some customers?", "They could recognize a shop without reading its name", "They showed the exact price of each service", "They listed every nearby street", "They explained how a product was made"),
       q("What additional function did signs acquire as cities grew?", "They served as reference points for directions", "They became a legal replacement for shop licenses", "They indicated each shop's opening hours", "They were used to number houses"),
       q("Why did owners keep some signs after addresses were introduced?", "Customers already associated the signs with their businesses", "The city banned shops from removing signs", "Numbered addresses were understandable only to visitors", "Painted signs were cheaper than building repairs"),
       q("Why does the author mention that signs may have been repainted?", "To illustrate why their present appearance can be misleading", "To explain why the colors lasted for so long", "To show that historians prefer painted signs", "To suggest that signs were usually made from paper"),
-      q("What method helps historians interpret surviving signs?", "Comparing the physical signs with other records", "Ranking signs by the quality of their paint", "Checking only the oldest available map", "Assuming that each image always had the same meaning")),
+      {prompt:"Where would the following sentence best fit in the passage?", sentence:"As a result, its current location or appearance may tell only part of its story.", options:["A","B","C","D"], answer:1}),
   ];
   const choices = [
     ["Do you happen to know when the next bus leaves?", "There's one in about ten minutes.", "The seats were comfortable.", "I left my jacket on it.", "It goes past the lake."],
@@ -130,26 +144,27 @@
       q("Why use the same microphone heights?", "To make surveys easier to compare", "To prevent birds from singing repeatedly", "To eliminate every echo", "To measure the exact number of trees")),
   );
 
-  const sentence = (n, ctx, words, tags) => {
-    const expected = words.split("|");
+  const sentence = (n, ctx, words, tags, distractor) => {
+    const parts = words.split("|");
+    const expected = parts.slice(1);
     return {
       id:id+"-bas-"+n, test:"Контрольный вариант", n, ctx,
-      tpl:"{"+expected.length+"}"+([2,7].includes(n) ? "?" : "."),
-      chunks:expected.slice(2).reverse().concat(expected.slice(0,2).reverse()),
-      sizes:[expected.length], expected:[expected], tags,
+      tpl:parts[0]+" "+expected.map(()=>"{1}").join(" ")+([2,7].includes(n) ? "?" : "."),
+      chunks:distractor ? [...expected,distractor] : expected.slice(),
+      sizes:expected.map(()=>1), expected:expected.map(chunk=>[chunk]), tags,
     };
   };
   const bas = [
-    sentence(1,"Why are you bringing a second umbrella?","In case|one of|our guests|forgets|to bring|one",["условное"]),
-    sentence(2,"Is the exhibition open on bank holidays?","Could|you tell me|whether|the exhibition|opens|on bank holidays",["косвенный вопрос"]),
-    sentence(3,"Who repaired the wooden bench?","It|was repaired|by|a volunteer|from the neighborhood",["пассив"]),
-    sentence(4,"Why was the stop crowded this morning?","Several passengers|had been waiting|for nearly|an hour|when|the bus arrived",["прошедшее время"]),
-    sentence(5,"Which entries will the museum display?","The winners|whose|work is selected|will receive|a letter|next week",["относительное придаточное"]),
-    sentence(6,"Are you going to buy another suitcase?","I would|rather borrow|one|than pay for|a new one",["герундий / инфинитив"]),
-    sentence(7,"You said the painting is difficult to find.","Where in|the gallery|did|you say|the painting|was",["косвенный вопрос"]),
-    sentence(8,"Will the entrance be ready by noon?","It|should have been|cleared|by now|but a delivery|was delayed",["модальный глагол"]),
-    sentence(9,"How can we make the book exchange more convenient?","Unless|it rains|we could|put a second table|just outside|the entrance",["условное"]),
-    sentence(10,"Why did the group choose the afternoon session?","None of|the morning times|was convenient|for anyone|in the group",["согласование"]),
+    sentence(1,"Why are you bringing a second umbrella?","I'm bringing it|in case|one of|our guests|forgets|to bring|one",["условное"],"forget"),
+    sentence(2,"Is the exhibition open on bank holidays?","Could you tell me|whether|the exhibition|opens|on bank holidays",["косвенный вопрос"],"does open"),
+    sentence(3,"Who repaired the wooden bench?","It|was repaired|by|a volunteer|from the neighborhood",["пассив"],"has repaired"),
+    sentence(4,"Why was the stop crowded this morning?","Several passengers|had been waiting|for nearly|an hour|when|the bus arrived",["прошедшее время"],"the bus arrives"),
+    sentence(5,"How will the museum notify people whose entries are selected?","The winners|whose|work is selected|will receive|a letter|next week",["относительное придаточное"],"who"),
+    sentence(6,"Are you going to buy another suitcase?","I would|rather borrow|one|than pay for|a new one",["герундий / инфинитив"],"rather borrowing"),
+    sentence(7,"You said the painting is difficult to find.","Where in|the gallery|did|you say|the painting|was",["косвенный вопрос"],"did you said"),
+    sentence(8,"Will the entrance be ready by noon?","It|should have been|cleared|by now|but a delivery|was delayed",["модальный глагол"],"should have be"),
+    sentence(9,"How can we make the book exchange more convenient?","Unless|it rains,|we could|put a second table|just outside|the entrance",["условное"],"it will rain,"),
+    sentence(10,"Why did the group choose the afternoon session?","None of|the morning times|was convenient|for anyone|in the group",["согласование"],"were convenience"),
   ];
   const form = {
     id, label:"Новый контрольный пробник · 22 декабря", privateMock:true,
