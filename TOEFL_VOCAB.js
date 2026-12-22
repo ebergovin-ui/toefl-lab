@@ -989,7 +989,7 @@ window.ETS_VOCAB = (function () {
 
         ${!list.length
           ? `<div class="qbox" style="text-align:center;padding:24px">
-               <div style="font-size:15px;font-weight:600;color:#fff">${all.length ? "По этому фильтру слов нет" : "Твой словарь пока пуст"}</div>
+               <div style="font-size:15px;font-weight:600;color:var(--ink)">${all.length ? "По этому фильтру слов нет" : "Твой словарь пока пуст"}</div>
                <div class="sub" style="margin-top:4px">${all.length ? "Сбрось поиск или выбери «Все»." : "Выделяй незнакомые слова в Reading, субтитрах Walk Mode или письмах — и повторяй их по системе интервального повторения."}</div>
              </div>`
           : `<div style="display:grid;gap:7px">
@@ -1004,13 +1004,13 @@ window.ETS_VOCAB = (function () {
                      </div>
                    </div>`;
                  }
-                 return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.02)">
+                 return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--surface-sub)">
                    <div style="min-width:0;flex:1">
                      <div class="row" style="gap:8px;align-items:baseline">
                        <button type="button" class="sm ghost" style="padding:2px 7px;min-height:28px" data-vspeak="${esc(x.id)}" title="Озвучить">🔊</button>
-                       <b style="font-size:15px;color:#fff">${esc(x.en)}</b>
+                       <b style="font-size:15px;color:var(--ink)">${esc(x.en)}</b>
                        ${x.ipa ? `<span class="sub" style="font-size:12px">${esc(x.ipa)}</span>` : ""}
-                       <span style="color:var(--gold);font-size:14px">— ${esc(x.ru)}</span>
+                       <span style="color:var(--gold);font-size:14px;font-weight:600">— ${esc(x.ru)}</span>
                      </div>
                      ${x.ctx ? `<div class="sub" style="margin-top:4px;font-style:italic">«${esc(x.ctx)}»</div>` : ""}
                    </div>
@@ -1018,14 +1018,14 @@ window.ETS_VOCAB = (function () {
                      ${dotsHtml(x.box)}
                      ${dueLabel(x, now)}
                      <button type="button" class="sm ghost" style="padding:3px 8px;min-height:28px" data-vedit="${esc(x.id)}" title="Изменить">✎</button>
-                     <button type="button" class="sm ghost" style="padding:3px 8px;min-height:28px;color:#F87171" data-vdel="${esc(x.id)}" title="Удалить">✕</button>
+                     <button type="button" class="sm ghost" style="padding:3px 8px;min-height:28px;color:var(--bad-ink)" data-vdel="${esc(x.id)}" title="Удалить">✕</button>
                    </div>
                  </div>`;
                }).join("")}
              </div>`}`;
     } else if (!all.length) {
       body = `<div class="qbox" style="text-align:center;padding:26px">
-        <div style="font-size:15px;font-weight:700;color:#fff">Сначала добавь хотя бы 1–3 слова в словарь</div>
+        <div style="font-size:15px;font-weight:700;color:var(--ink)">Сначала добавь хотя бы 1–3 слова в словарь</div>
         <div class="sub" style="margin-top:6px">В Reading или субтитрах Walk Mode нажми на любое английское слово — или добавь вручную во вкладке «Список».</div>
         <button type="button" class="sm" style="margin-top:12px" data-vsub="list">← Перейти к списку</button>
       </div>`;
@@ -1036,8 +1036,8 @@ window.ETS_VOCAB = (function () {
           ? window.ETS_NEXT_ACTION.renderCard("vocab", "", "ещё круг слов", "vBigNext")
           : "";
         const vocBand = VS.sessionTotal && window.ETS_CHECK ? ETS_CHECK.practiceBand(VS.sessionOk, VS.sessionTotal) : null;
-        body = `<div class="qbox" style="text-align:center;padding:26px;border:1.5px solid rgba(34,197,94,.5);background:rgba(16,185,129,.1)">
-          <div class="big" style="color:#4ADE80">${VS.sessionTotal ? (vocBand !== null ? `${vocBand.toFixed(1)} / 6 (${VS.sessionOk}/${VS.sessionTotal} ✓)` : `${VS.sessionOk} / ${VS.sessionTotal} ✓`) : "На сегодня всё повторено ✓"}</div>
+        body = `<div class="qbox" style="text-align:center;padding:26px;border:1.5px solid var(--ok-border);background:var(--ok-bg)">
+          <div class="big" style="color:var(--ok-ink)">${VS.sessionTotal ? (vocBand !== null ? `${vocBand.toFixed(1)} / 6 (${VS.sessionOk}/${VS.sessionTotal} ✓)` : `${VS.sessionOk} / ${VS.sessionTotal} ✓`) : "На сегодня всё повторено ✓"}</div>
           <div class="note" style="margin-top:6px">${VS.sessionTotal ? "Отличная работа! Интервалы повторения обновлены и синхронизированы." : "Все твои слова запланированы на следующие дни. Можешь прогнать все слова для закрепления или идти дальше по плану!"}</div>
           <div class="row" style="justify-content:center;margin-top:14px">
             <button type="button" class="sm ghost" id="vDrillAll">↻ Повторить все слова (${Math.min(15, all.length)})</button>
@@ -1063,7 +1063,7 @@ window.ETS_VOCAB = (function () {
             <span class="sub">Карточка ${VS.idx + 1} из ${VS.queue.length}</span>
             ${dotsHtml(cur.box)}
           </div>
-          <div style="font-size:28px;font-weight:800;color:#fff;margin-bottom:6px">${esc(cur.en)}</div>
+          <div style="font-size:28px;font-weight:800;color:var(--ink);margin-bottom:6px">${esc(cur.en)}</div>
           <div class="row" style="justify-content:center;gap:8px;margin-bottom:12px">
             ${cur.pos ? `<span class="pill" style="font-size:11px">${esc(cur.pos)}</span>` : ""}
             ${cur.ipa ? `<span class="sub">${esc(cur.ipa)}</span>` : ""}
@@ -1075,14 +1075,14 @@ window.ETS_VOCAB = (function () {
                  <button type="button" id="vCardFlip">Показать перевод</button>
                  <button type="button" class="sm ghost" id="vDrillSkip">${isLastCard ? "Пропустить →" : "Следующее слово →"}</button>
                </div>`
-            : `<div style="padding:14px 18px;border-radius:12px;background:rgba(255,208,0,.1);border:1px solid var(--gold-border);margin:0 auto 16px;max-width:460px">
+            : `<div style="padding:14px 18px;border-radius:12px;background:var(--gold-soft);border:1px solid var(--gold-border);margin:0 auto 16px;max-width:460px">
                  <div style="font-size:21px;font-weight:700;color:var(--gold)">${esc(cur.ru)}</div>
                </div>
                ${!VS.answered
                  ? `<div class="row" style="justify-content:center;gap:8px">
-                      <button type="button" class="sm ghost" style="border-color:rgba(239,68,68,.55);color:#F87171" data-vgrade="again">Не помню (5 мин)</button>
-                      <button type="button" class="sm ghost" style="border-color:var(--gold-border);color:var(--gold)" data-vgrade="hard">Трудно (12 ч)</button>
-                      <button type="button" class="sm" style="background:#22C55E;color:#08120B;font-weight:700" data-vgrade="good">Знаю (+${INTERVALS_DAYS[Math.min(5, (cur.box || 0) + 1)]} д)</button>
+                      <button type="button" class="sm ghost" style="border-color:var(--bad-border);color:var(--bad-ink)" data-vgrade="again">Не помню (5 мин)</button>
+                      <button type="button" class="sm ghost" style="border-color:var(--warn-border);color:var(--warn-ink)" data-vgrade="hard">Трудно (12 ч)</button>
+                      <button type="button" class="sm" style="background:var(--ok);color:#fff;font-weight:700" data-vgrade="good">Знаю (+${INTERVALS_DAYS[Math.min(5, (cur.box || 0) + 1)]} д)</button>
                     </div>`
                  : `${gradeMeta ? `<div class="res ${gradeMeta.cls}" style="max-width:460px;margin:0 auto 12px">${esc(gradeMeta.txt)}</div>` : ""}
                     <button type="button" id="vDrillNext" class="big-next-btn ${isLastCard ? "done-step" : ""}" style="max-width:460px;margin:0 auto">${cardNextLabel}</button>`}`}
@@ -1098,7 +1098,7 @@ window.ETS_VOCAB = (function () {
             ${dotsHtml(cur.box)}
           </div>
           <div class="row" style="gap:10px;align-items:center;margin-bottom:6px">
-            <span style="font-size:24px;font-weight:800;color:#fff">${esc(cur.en)}</span>
+            <span style="font-size:24px;font-weight:800;color:var(--ink)">${esc(cur.en)}</span>
             <button type="button" class="sm ghost" id="vCardSpeak">🔊</button>
           </div>
           ${cur.ctx ? `<div class="sub" style="font-style:italic;margin-bottom:14px">«${esc(cur.ctx)}»</div>` : ""}
@@ -1106,8 +1106,8 @@ window.ETS_VOCAB = (function () {
             ${VS.quizOpts.map((o, oi) => {
               let st = "text-align:left;";
               if (VS.answered) {
-                if (o.ok) st += "border-color:var(--ok);background:rgba(16,185,129,.18);color:#fff;";
-                else if (VS.answered.picked === oi) st += "border-color:var(--bad);background:rgba(239,68,68,.16);color:#F87171;";
+                if (o.ok) st += "border-color:var(--ok);background:var(--ok-bg);color:var(--ok-ink);font-weight:600;";
+                else if (VS.answered.picked === oi) st += "border-color:var(--bad);background:var(--bad-bg);color:var(--bad-ink);";
               }
               return `<button type="button" class="ghost" style="${st}" data-vqopt="${oi}" ${VS.answered ? "disabled" : ""}><b>${String.fromCharCode(65 + oi)}.</b> ${esc(o.ru)}</button>`;
             }).join("")}

@@ -1335,7 +1335,7 @@ window.ETS_COURSE = (function () {
             .map((ex) => {
               const en = Array.isArray(ex) ? ex[0] : ex;
               const ru = Array.isArray(ex) ? ex[1] : "";
-              return `<div class="kv"><span><button class="sm ghost" style="padding:2px 7px;margin-right:6px" data-cusay="${esc(en)}">▶︎</button><b style="color:#fff">${esc(en)}</b></span>${ru ? `<span class="sub" style="text-align:right">${esc(ru)}</span>` : ""}</div>`;
+              return `<div class="kv"><span><button class="sm ghost" style="padding:2px 7px;margin-right:6px" data-cusay="${esc(en)}">▶︎</button><b style="color:var(--ink)">${esc(en)}</b></span>${ru ? `<span class="sub" style="text-align:right">${esc(ru)}</span>` : ""}</div>`;
             })
             .join("")
         : "";
@@ -1348,7 +1348,7 @@ window.ETS_COURSE = (function () {
           ${rule ? `<div style="margin:6px 0"><code>${esc(rule.formula || "")}</code></div>` : ""}
           <p style="margin:8px 0;color:var(--ink);line-height:1.65">${esc((rule && (rule.meaning || rule.why)) || "")}</p>
           ${rule && rule.signals ? `<div class="note"><b>Маркеры:</b> <i>${esc(rule.signals)}</i></div>` : ""}
-          ${rule && rule.trap ? `<div class="note" style="margin-top:8px;color:#FBBF24"><b>⚠ Главная ловушка TOEFL:</b> ${esc(rule.trap)}</div>` : ""}
+          ${rule && rule.trap ? `<div class="note" style="margin-top:8px;color:var(--warn-ink)"><b>⚠ Главная ловушка TOEFL:</b> ${esc(rule.trap)}</div>` : ""}
         </div>
         ${
           rule && Array.isArray(rule.guide) && rule.guide.length
@@ -1360,7 +1360,7 @@ window.ETS_COURSE = (function () {
                       <div style="display:grid;gap:6px">
                         ${(sec.rows || [])
                           .map(
-                            ([k, v]) => `<div style="font-size:13.5px;line-height:1.55"><b style="color:#fff">${esc(k)}:</b> <span style="color:var(--ink)">${esc(v)}</span></div>`
+                            ([k, v]) => `<div style="font-size:13.5px;line-height:1.55"><b style="color:var(--ink)">${esc(k)}:</b> <span style="color:var(--ink-soft)">${esc(v)}</span></div>`
                           )
                           .join("")}
                       </div>
@@ -1413,9 +1413,9 @@ window.ETS_COURSE = (function () {
               const style =
                 UI.drillAns !== null
                   ? isCorrect
-                    ? "border-color:var(--ok);background:rgba(16,185,129,.18);color:#fff"
+                    ? "border-color:var(--ok);background:var(--ok-bg);color:var(--ok-ink);font-weight:600"
                     : isPicked
-                    ? "border-color:var(--bad);background:rgba(239,68,68,.16);color:#F87171"
+                    ? "border-color:var(--bad);background:var(--bad-bg);color:var(--bad-ink)"
                     : ""
                   : "";
               return `<button class="ghost" style="text-align:left;${style}" data-cuopt="${origIdx}" ${UI.drillAns !== null ? "disabled" : ""}><b>${String.fromCharCode(65 + dispIdx)}.</b> ${esc(item.options[origIdx])}</button>`;
@@ -1453,7 +1453,7 @@ window.ETS_COURSE = (function () {
           ${levelBadge}
         </div>
         <div class="bar" style="margin-bottom:14px"><i style="width:${Math.round(((UI.drillIdx + (UI.drillAns !== null ? 1 : 0)) / drills.length) * 100)}%;background:var(--gold)"></i></div>
-        <div class="qbox" style="font-size:16.5px;color:#fff;line-height:1.6">${esc(item.q)}</div>
+        <div class="qbox" style="font-size:16.5px;color:var(--ink);line-height:1.6">${esc(item.q)}</div>
         ${inputUi}
         ${feedbackHtml}
       </div>`;
@@ -1526,7 +1526,7 @@ window.ETS_COURSE = (function () {
         </div>
         <span class="pill p-acc">${UI.retIdx + 1} / ${UI.retQueue.length}</span>
       </div>
-      <div class="qbox" style="font-size:16.5px;color:#fff">${esc(item.q)}</div>
+      <div class="qbox" style="font-size:16.5px;color:var(--ink)">${esc(item.q)}</div>
       <div class="row" style="margin:12px 0;align-items:stretch">
         <input type="text" id="cuRetInput" autocomplete="off" spellcheck="false"
           placeholder="Напечатай ответ по памяти…"
@@ -1610,7 +1610,7 @@ window.ETS_COURSE = (function () {
         <span class="pill p-acc">Вопрос ${UI.diagIdx + 1} / ${qs.length}</span>
       </div>
       <div class="bar" style="margin-bottom:14px"><i style="width:${Math.round(((UI.diagIdx + (UI.diagPicked !== null ? 1 : 0)) / qs.length) * 100)}%;background:var(--gold)"></i></div>
-      <div class="qbox" style="font-size:17px;color:#fff">${esc(q.q)}</div>
+      <div class="qbox" style="font-size:17px;color:var(--ink)">${esc(q.q)}</div>
       <div class="metro-options">
         ${perm
           .map((origIdx, dispIdx) => {
@@ -1619,9 +1619,9 @@ window.ETS_COURSE = (function () {
             const style =
               UI.diagPicked !== null
                 ? isCorrect
-                  ? "border-color:var(--ok);background:rgba(16,185,129,.18);color:#fff"
+                  ? "border-color:var(--ok);background:var(--ok-bg);color:var(--ok-ink);font-weight:600"
                   : isPicked
-                  ? "border-color:var(--bad);background:rgba(239,68,68,.16);color:#F87171"
+                  ? "border-color:var(--bad);background:var(--bad-bg);color:var(--bad-ink)"
                   : ""
                 : "";
             return `<button class="ghost" style="text-align:left;${style}" data-diagopt="${origIdx}" ${UI.diagPicked !== null ? "disabled" : ""}><b>${String.fromCharCode(65 + dispIdx)}.</b> ${esc(q.options[origIdx])}</button>`;

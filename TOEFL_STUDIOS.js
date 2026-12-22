@@ -116,7 +116,7 @@ window.ETS_STUDIOS = (function () {
     window.ETS_REFRESH_BANNER?.();
     if(saved.length===questions.length) window.ETS_ON_SCORE_UPDATED?.();
   }
-  const LS = { mode: "choose", idx: 0, attempt: null };
+  const LS = { mode: "choose", idx: 0, attempt: null, hideTime: false };
   function unseenStudioIndex(type, mode, current=-1){
     const bank = window.ETS_MEGA?.[type]?.[mode] || [];
     let log=[];
@@ -138,6 +138,30 @@ window.ETS_STUDIOS = (function () {
     button.insertAdjacentHTML("afterend",' <a href="https://toefltestready.org/" target="_blank" rel="noopener">TOEFL TestReady</a>');
   }
 
+  /* Чистая карточка спикера в стиле TOEFL iBT 2026 + englishexam.net */
+  function speakerCardHtml(mode, isPlaying, compact) {
+    const meta = {
+      choose: { icon: "🎧", role: "Campus Speaker", sub: "Choose the best response" },
+      announcements: { icon: "📢", role: "Campus Radio", sub: "University Announcement" },
+      conversations: { icon: "🗣️", role: "Two Speakers", sub: "Campus Conversation" },
+      talks: { icon: "🎓", role: "Professor", sub: "Academic Micro-Lecture" },
+    }[mode] || { icon: "🎧", role: "Speaker", sub: "TOEFL Listening" };
+    return `<div class="ets-speaker-box ${compact ? "compact" : ""} ${isPlaying ? "playing" : ""}">
+      <div style="font-size:${compact ? "42px" : "52px"};line-height:1">${meta.icon}</div>
+      <div style="font-weight:800;font-size:14px;color:var(--ink)">${meta.role}</div>
+      <div style="font-size:11.5px;color:var(--mut)">${meta.sub}</div>
+      ${isPlaying ? `<div class="ets-playing-badge"><span class="ets-playing-dot"></span>Playing</div>` : ""}
+    </div>`;
+  }
+
+  function progressDotsHtml(total, currentIdx, doneCount) {
+    const n = Math.min(12, Math.max(1, total));
+    return `<div class="ets-dots">${Array.from({ length: n }, (_, i) => {
+      const cls = i < doneCount ? "done" : (i === currentIdx ? "cur" : "");
+      return `<span class="ets-dot ${cls}"></span>`;
+    }).join("")}</div>`;
+  }
+
   function viewListening() {
     const bank = window.ETS_MEGA?.listening;
     if (!bank) return '<div class="card">Банк Listening не загружен.</div>';
@@ -150,8 +174,15 @@ window.ETS_STUDIOS = (function () {
     const run = LS.attempt;
     const q = questions[run.answers.length];
     const answers = q?.options.map((answer,i)=>{
-      const style=run.selected===null?"":i===q.ans?"border-color:var(--ok);background:rgba(16,185,129,.16)":i===run.selected?"border-color:var(--bad);background:rgba(239,68,68,.15)":"";
-      return `<button class="ghost" style="${style}" data-listening-choice="${i}" ${run.selected===null?"":"disabled"}>${String.fromCharCode(65+i)}. ${esc(answer)}</button>`;
+      const isOk = run.selected !== null && i === q.ans;
+      const isBad = run.selected !== null && i === run.selected && i !== q.ans;
+      const isDim = run.selected !== null && !isOk && !isBad;
+      const cls = isOk ? "ok" : (isBad ? "bad" : (isDim ? "dim" : ""));
+      const badge = isOk ? "✓" : (isBad ? "✕" : String.fromCharCode(65+i));
+      return `<button type="button" class="ets-opt ${cls}" data-listening-choice="${i}" ${run.selected===null?"":"disabled"}>
+        <span class="ets-radio">${badge}</span>
+        <span style="flex:1">${esc(answer)}</span>
+      </button>`;
     }).join("");
     const transcript = short ? item.prompt : item.turns ? item.turns.map(turn=>turn.text).join("\n") : item.script;
     const LIST_HACKS = {
@@ -167,39 +198,86 @@ window.ETS_STUDIOS = (function () {
     };
     const nFields = NOTE_FIELDS[LS.mode] || null;
     if (!LS.notes || LS.notesId !== item.id) { LS.notes = {}; LS.notesId = item.id; }
-    const notePadHtml = (nFields && run.stage !== "done") ? `<div class="qbox" style="margin:10px 0;padding:10px 12px;border-color:rgba(255,208,0,.32);background:rgba(255,208,0,.04)">
-      <div class="sub" style="color:var(--gold);font-weight:700;margin-bottom:6px">📝 Блокнот заметок (как маркерная доска на TOEFL — пиши 2–3 слова, не фразы!):</div>
+    const notePadHtml = (nFields && run.stage !== "done") ? `<div class="qbox" style="margin:12px 0 0;padding:10px 12px;border-color:var(--gold-border);background:var(--gold-soft)">
+      <div class="sub" style="color:var(--gold);font-weight:700;margin-bottom:6px">📝 Блокнот заметок (как маркерная доска на TOEFL — пиши 2–3 слова):</div>
       <div class="grid g2" style="gap:6px">
-        ${nFields.map(([fk, ph]) => `<input type="text" data-lsnote="${fk}" value="${esc(LS.notes[fk] || "")}" placeholder="${esc(ph)}" autocomplete="off" style="padding:6px 9px;font-size:13px;background:#121318;border:1px solid var(--line);border-radius:8px;color:#fff">`).join("")}
+        ${nFields.map(([fk, ph]) => `<input type="text" data-lsnote="${fk}" value="${esc(LS.notes[fk] || "")}" placeholder="${esc(ph)}" autocomplete="off" style="padding:7px 9px;font-size:13px;background:var(--bg-card);border:1px solid var(--line-strong);border-radius:8px;color:var(--ink)">`).join("")}
       </div>
     </div>` : "";
-    const highlightSignals = (txt) => wrapEn(txt).replace(/\b(however|therefore|instead|actually|due to|because of|for example|for instance|moved to|rescheduled|required to|no longer|as a result|although|nevertheless|except)\b/gi, (m) => `<mark style="background:rgba(255,208,0,.25);color:#FEF08A;padding:0 3px;border-radius:4px;font-weight:700">${m}</mark>`);
+    const highlightSignals = (txt) => wrapEn(txt).replace(/\b(however|therefore|instead|actually|due to|because of|for example|for instance|moved to|rescheduled|required to|no longer|as a result|although|nevertheless|except)\b/gi, (m) => `<mark style="background:var(--warn-bg);color:var(--warn-ink);padding:0 4px;border-radius:4px;font-weight:700">${m}</mark>`);
+    const qLabel = run.stage === "questions"
+      ? `Question ${run.answers.length + 1} of ${questions.length}`
+      : (run.stage === "done" ? `Completed · ${questions.length}/${questions.length}` : `${questions.length} ${questions.length === 1 ? "question" : "questions"}`);
+    const gateText = {
+      choose: "Listen to the prompt to see the response choices.",
+      announcements: "Listen to the announcement to see the questions.",
+      conversations: "Listen to the conversation to see the questions.",
+      talks: "Listen to the academic talk to see the questions.",
+    }[LS.mode] || "Listen to the audio to see the questions.";
 
     return `<div class="card">
-      <h2>Listening · Практика по типам заданий</h2>
-      <div class="row">${Object.entries(modes).map(([mode,label])=>`<button class="sm ${LS.mode===mode?"":"ghost"}" data-lsmode="${mode}">${label}</button>`).join("")}</div>
-      <details style="margin:10px 0 4px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,208,0,.32);background:rgba(255,208,0,.06)">
+      <div class="ets-bar">
+        <div class="ets-bar-left">
+          <span class="ets-bar-sec">Listening · ${esc(modes[LS.mode])}</span>
+          <span class="ets-bar-q">${qLabel}</span>
+        </div>
+        <div class="ets-bar-right">
+          ${run.stage === "questions" ? `<span class="ets-bar-clock ${LS.hideTime ? "hidden-time" : ""}" id="lsQClock">${LS.hideTime ? "Hidden" : "0:30"}</span>
+            <button type="button" class="ets-bar-btn" id="lsHideTime">${LS.hideTime ? "Show Time" : "Hide Time"}</button>
+            <button type="button" class="ets-bar-btn primary" id="lsBarNext" ${run.selected===null?"disabled":""}>${run.answers.length+1===questions.length?"Finish":"Next →"}</button>` : ""}
+        </div>
+      </div>
+
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;gap:8px">
+        <div class="row" style="gap:6px">${Object.entries(modes).map(([mode,label])=>`<button class="sm ${LS.mode===mode?"":"ghost"}" data-lsmode="${mode}">${label}</button>`).join("")}</div>
+        <select id="lsPickItem" aria-label="Запись" style="width:auto;min-width:130px">${list.map((_,i)=>`<option value="${i}" ${i===LS.idx?"selected":""}>Запись ${i+1} из ${list.length}</option>`).join("")}</select>
+      </div>
+
+      <details style="margin:0 0 12px;padding:8px 12px;border-radius:10px;border:1px solid var(--gold-border);background:var(--gold-soft)">
         <summary style="cursor:pointer;font-weight:700;color:var(--gold);font-size:13px">⚡ Лайфхак этого задания (${esc(modes[LS.mode])})</summary>
         <div class="note" style="margin-top:6px;color:var(--ink);font-size:13px;line-height:1.55">${esc(LIST_HACKS[LS.mode] || "")}</div>
       </details>
-      <div class="row" style="margin:10px 0">
-        <select id="lsPickItem" aria-label="Запись">${list.map((_,i)=>`<option value="${i}" ${i===LS.idx?"selected":""}>Запись ${i+1}</option>`).join("")}</select>
-      </div>
-      ${run.stage==="ready" ? '<button id="lsExamPlay">▶︎ Слушать (1 раз, как на TOEFL)</button><p class="sub">Аудио прозвучит один раз. Фиксируй короткие слова в блокноте ниже — вопросы появятся сразу после записи.</p>' : ""}
-      ${run.stage==="playing" ? '<p role="status" style="color:var(--gold);font-weight:700">🎧 Listening… фиксируй ключевые слова в блокноте ниже</p>' : ""}
-      ${run.error ? '<p role="status">Звук недоступен. Проверь голос английского в настройках устройства.</p>' : ""}
-      ${notePadHtml}
-      ${run.stage==="questions" ? `<div class="qbox"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><span>${run.answers.length+1} / ${questions.length}</span><span class="timer ok" id="lsQClock" style="font-size:13px;padding:3px 9px">0:30</span></div>
-        ${q.q ? `<p>${esc(q.q)}</p>` : ""}<div class="metro-options">${answers}</div>
-        ${choiceFeedback(q,run.selected)}
-        <button id="lsExamNext" ${run.selected===null?"disabled":""}>${run.answers.length+1===questions.length?"Итог":"Следующий вопрос"}</button></div>` : ""}
-      ${run.stage==="done" ? (() => {
+
+      ${run.stage === "ready" || run.stage === "playing" ? `
+        <div class="ets-listen-gate">
+          ${speakerCardHtml(LS.mode, run.stage === "playing", false)}
+          ${run.stage === "ready"
+            ? `<button id="lsExamPlay" style="padding:10px 22px">▶︎ Play Audio (1 раз, как на TOEFL)</button>
+               <div class="sub">${gateText}</div>`
+            : `<div role="status" style="color:var(--gold);font-weight:700">🎧 ${gateText}</div>`}
+          ${run.error ? '<p role="status" style="color:var(--bad-ink);margin:0">Звук недоступен. Проверь голос английского в настройках устройства.</p>' : ""}
+        </div>
+        ${notePadHtml}
+      ` : ""}
+
+      ${run.stage === "questions" ? `
+        <div class="ets-split">
+          <div>
+            ${speakerCardHtml(LS.mode, false, true)}
+            ${notePadHtml}
+          </div>
+          <div class="ets-qpanel">
+            <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span class="sub" style="font-weight:700">Question ${run.answers.length+1} / ${questions.length}</span>
+              ${progressDotsHtml(questions.length, run.answers.length, run.answers.length)}
+            </div>
+            ${q.q ? `<div style="font-size:15.5px;font-weight:600;color:var(--ink);margin-bottom:12px;line-height:1.5">${esc(q.q)}</div>` : `<div style="font-size:15px;font-weight:600;color:var(--ink);margin-bottom:12px">Choose the best response:</div>`}
+            <div class="metro-options" style="margin:0 0 12px">${answers}</div>
+            ${choiceFeedback(q, run.selected)}
+            <div class="row" style="justify-content:flex-end;margin-top:12px">
+              <button id="lsExamNext" ${run.selected===null?"disabled":""}>${run.answers.length+1===questions.length?"Показать итог →":"Next →"}</button>
+            </div>
+          </div>
+        </div>
+      ` : ""}
+
+      ${run.stage === "done" ? (() => {
         const lCorr = questions.filter((x,i)=>x.ans===run.answers[i]).length;
         const lBand = ETS_CHECK.practiceBand(lCorr, questions.length);
         const secCard = window.ETS_SECTION_SCORE_CARD ? window.ETS_SECTION_SCORE_CARD("L", lBand, `${lCorr} из ${questions.length}`) : `<b>${ETS_CHECK.formatPracticeBand(lCorr, questions.length)}</b>`;
         return `<div class="qbox">${secCard}
-        ${questions.map((x,i)=>`<p>${i+1}. ${esc(x.options[x.ans])}. ${esc(x.why||"")}</p>`).join("")}
-        <details open><summary>Расшифровка (триггеры — золотым, сложные слова — красным/жёлтым)</summary>${window.ETS_VOCAB && ETS_VOCAB.legendHtml ? ETS_VOCAB.legendHtml() : ""}<div style="white-space:pre-wrap;margin-top:6px;line-height:1.75">${highlightSignals(transcript)}</div></details>
+        ${questions.map((x,i)=>`<p style="margin:6px 0;color:var(--ink)"><b>${i+1}.</b> ${esc(x.options[x.ans])}. <span class="sub">${esc(x.why||"")}</span></p>`).join("")}
+        <details open style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">📄 Расшифровка (триггеры подсвечены, клик по слову → Словарь)</summary>${window.ETS_VOCAB && ETS_VOCAB.legendHtml ? ETS_VOCAB.legendHtml() : ""}<div style="white-space:pre-wrap;margin-top:6px;line-height:1.8;color:var(--ink)">${highlightSignals(transcript)}</div></details>
         ${window.ETS_NEXT_ACTION ? window.ETS_NEXT_ACTION.renderCard("listening", LS.mode, LS.mode==="talks"?"следующая лекция":(LS.mode==="announcements"?"следующее объявление":"следующая запись"), "lsBigNext") : '<button id="lsBigNext" class="big-next-btn" style="margin-top:12px">▶︎ Продолжить дальше →</button>'}</div>`;
       })() : ""}
     </div>`;
@@ -223,14 +301,17 @@ window.ETS_STUDIOS = (function () {
       button.onclick = ()=>{
         const mode=button.dataset.lsmode;
         const index=unseenStudioIndex("listening",mode);
-        if(index<0){ button.disabled=true; button.title="Свежих записей больше нет"; return; }
-        LS.mode=mode; reset(index);
+        LS.mode=mode;
+        reset(index >= 0 ? index : 0);
       };
     });
-    document.getElementById("lsPickItem").onchange = e=>reset(Number(e.target.value));
+    const pick = document.getElementById("lsPickItem");
+    if(pick) pick.onchange = e=>reset(Number(e.target.value));
     document.querySelectorAll("[data-lsnote]").forEach(inp=>{
       inp.oninput = ()=>{ LS.notes = LS.notes || {}; LS.notes[inp.dataset.lsnote] = inp.value; };
     });
+    const hideBtn = document.getElementById("lsHideTime");
+    if(hideBtn) hideBtn.onclick = () => { LS.hideTime = !LS.hideTime; rerender(); };
     const play = document.getElementById("lsExamPlay");
     if(play) play.onclick = async ()=>{
       run.controller = new AbortController();
@@ -250,6 +331,7 @@ window.ETS_STUDIOS = (function () {
         }
         if(signal.aborted) return;
         run.stage = "questions";
+        run.qStartedAt = Date.now();
         logStudio("seen_list_"+mode,item.id);
       }catch{
         run.stage = "ready";
@@ -265,22 +347,31 @@ window.ETS_STUDIOS = (function () {
         rerender();
       };
     });
-    const next = document.getElementById("lsExamNext");
-    if(next) next.onclick = ()=>{
+    const doNext = () => {
+      if(run.selected===null) return;
       run.answers.push(run.selected);
       run.selected = null;
       run.qStartedAt = Date.now();
       if(run.answers.length === (item.questions?.length || 1)) run.stage = "done";
       rerender();
     };
+    const next = document.getElementById("lsExamNext");
+    if(next) next.onclick = doNext;
+    const barNext = document.getElementById("lsBarNext");
+    if(barNext) barNext.onclick = doNext;
     const lsClk = document.getElementById("lsQClock");
     if(lsClk && run.stage === "questions"){
       if(!run.qStartedAt) run.qStartedAt = Date.now();
       const tickLs = () => {
         if(!lsClk.isConnected || run.selected !== null || run.stage !== "questions") return;
         const left = Math.max(0, 30 - Math.floor((Date.now() - run.qStartedAt) / 1000));
-        lsClk.textContent = left > 0 ? "0:" + String(left).padStart(2, "0") : "0:00 — выбирай!";
-        lsClk.className = "timer " + (left <= 8 ? "low" : "ok");
+        if(LS.hideTime){
+          lsClk.textContent = "Hidden";
+          lsClk.className = "ets-bar-clock hidden-time";
+        } else {
+          lsClk.textContent = left > 0 ? "0:" + String(left).padStart(2, "0") : "0:00";
+          lsClk.className = "ets-bar-clock" + (left <= 8 ? " low" : "");
+        }
         if(left > 0) setTimeout(tickLs, 400);
       };
       tickLs();
@@ -297,123 +388,170 @@ window.ETS_STUDIOS = (function () {
   /* =========================================================================
      2. READING STUDIO (Complete the Words C-Test + Daily Life + Academic)
      ========================================================================= */
-  const RS = { question:0, submitted:null, mode: "ctw", idx: 0, picked: {}, ctwChecked: false, showVocab: true, startedAt: 0, timerFor: "" };
+  const RS = { question:0, submitted:null, mode: "ctw", idx: 0, picked: {}, ctwChecked: false, showVocab: true, hideTime: false, startedAt: 0, timerFor: "" };
+
+  function detectDailyBadge(it) {
+    const t = ((it.title || "") + " " + String(it.text || "").slice(0, 140)).toLowerCase();
+    if (/subject:|dear |from:|to:/.test(t) || /email|mail/.test(t)) return "EMAIL";
+    if (/schedule|timetable|hours|monday|friday|a\.m\.|p\.m\./.test(t)) return "SCHEDULE";
+    if (/notice|closed|maintenance|parking|library|campus|policy|reminder/.test(t)) return "CAMPUS NOTICE";
+    if (/menu|café|cafe|price|\$|ticket|event|festival|workshop/.test(t)) return "FLYER / INFO";
+    return "DAILY LIFE TEXT";
+  }
 
   function viewReading() {
     const R = window.ETS_MEGA && window.ETS_MEGA.reading;
     if (!R) return `<div class="card">Банк Reading не загружен.</div>`;
     const modes = [
-      ["ctw", `Complete the Words · C-Test (${R.ctw.length})`],
+      ["ctw", `Complete the Words (${R.ctw.length})`],
       ["daily", `Read in Daily Life (${R.daily.length})`],
       ["academic", `Academic Passages (${R.academic.length})`],
     ];
     const READ_HACKS = {
-      ctw: "1) СЧИТАЙ ШТРИХИ (_) — каждый штрих = ровно 1 буква! Вписать больше нельзя (как на реальном TOEFL). 2) 1-я целая фраза задаёт ТЕМУ и ВРЕМЯ. 3) Топ служебных слов: th[ey/at/is/eir/ere], wh[en/ich/ere/ether], be[cause/fore/tween], ho[wever], wi[th/thout]. 4) Часть речи по соседям: the/a + сущ. (-tion/-ment/-ity), глагол + наречие (-ly), have/be + V3 (-ed).",
+      ctw: "1) КАЖДАЯ ЯЧЕЙКА (_) = ровно 1 буква (как на реальном TOEFL 2026 и englishexam.net). Курсор сам прыгает в следующую букву! 2) 1-я целая фраза задаёт ТЕМУ и ВРЕМЯ. 3) Топ служебных слов: th[ey/at/is/eir/ere], wh[en/ich/ere/ether], be[cause/fore/tween], ho[wever], wi[th/thout]. 4) Часть речи по соседям: the/a + сущ. (-tion/-ment/-ity), глагол + наречие (-ly), have/be + V3 (-ed).",
       daily: "Читай ВОПРОС раньше текста! Правильный ответ почти всегда перефразирует текст другими словами (одинаковые слова — часто ловушка). Лови ограничители: NOT, ONLY, UNLESS, BY, STARTING.",
       academic: "1) Для main idea — 1-я и последняя фразы. 2) Для «Why does the author mention X?» — смотри предложение СРАЗУ ПЕРЕД примером. 3) Для inference — сохраняй осторожность (may/likely = да, always/only = ловушка)."
     };
-    const readHackBox = `<details style="margin-bottom:10px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,208,0,.32);background:rgba(255,208,0,.06)">
-      <summary style="cursor:pointer;font-weight:700;color:var(--gold);font-size:13px">⚡ Лайфхак автопилота (${RS.mode==="ctw"?"Complete the Words · по числу букв":RS.mode==="daily"?"Read in Daily Life":"Academic Passage"})</summary>
+    const readHackBox = `<details style="margin-bottom:12px;padding:8px 12px;border-radius:10px;border:1px solid var(--gold-border);background:var(--gold-soft)">
+      <summary style="cursor:pointer;font-weight:700;color:var(--gold);font-size:13px">⚡ Лайфхак автопилота (${RS.mode==="ctw"?"Complete the Words · побуквенно":RS.mode==="daily"?"Read in Daily Life":"Academic Passage"})</summary>
       <div class="note" style="margin-top:6px;color:var(--ink);font-size:13px;line-height:1.55">${esc(READ_HACKS[RS.mode] || "")}</div>
     </details>`;
+    let etsBarHtml = "";
     let body = "";
     if (RS.mode === "ctw") {
       const it = R.ctw[RS.idx % R.ctw.length];
       let bi = 0;
       const htmlText = String(it.text || "").replace(/([A-Za-z']*)\{([^}]+)\}|([^{}]+)/g, (m, pref, ans, plain) => {
         if (ans !== undefined) {
-          const id = `ctw_${bi++}`;
+          const wIdx = bi++;
           const len = ans.length;
-          return `<span class="ctw-wrap"><span class="ctw-pref">${esc(pref)}</span><input type="text" class="ctw-in" data-ctw-ans="${esc(ans)}" data-ctw-pref="${esc(pref)}" id="${id}" maxlength="${len}" size="${len}" style="--n:${len}" title="Ровно ${len} недостающих букв" aria-label="${esc(pref)} + ${len} букв" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><sup class="ctw-len">${len}</sup></span>`;
+          const cells = Array.from({ length: len }, (_, ci) =>
+            `<input type="text" class="ctw-ch" data-cw="${wIdx}" data-ci="${ci}" maxlength="2" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="${esc(pref)} буква ${ci+1} из ${len}">`
+          ).join("");
+          return `<span class="ctw-word" data-ctw-word="${wIdx}" data-ctw-ans="${esc(ans)}" data-ctw-pref="${esc(pref)}"><span class="ctw-pref">${esc(pref)}</span>${cells}</span>`;
         }
         return esc(plain);
       });
+      etsBarHtml = `<div class="ets-bar">
+        <div class="ets-bar-left">
+          <span class="ets-bar-sec">Reading · Complete the Words</span>
+          <span class="ets-bar-q">${bi} blanks</span>
+        </div>
+        <div class="ets-bar-right">
+          <span class="ets-bar-clock ${RS.hideTime ? "hidden-time" : ""}" id="ctwClock">${RS.hideTime ? "Hidden" : "1:30"}</span>
+          <button type="button" class="ets-bar-btn" id="rsHideTime">${RS.hideTime ? "Show Time" : "Hide Time"}</button>
+          <button type="button" class="ets-bar-btn primary" id="ctwBarSubmit">Submit</button>
+        </div>
+      </div>`;
       body = `
         ${readHackBox}
         <div class="row" style="justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
           <div class="row">
             <select id="rsPick" style="width:auto">${R.ctw.map((x, i) => `<option value="${i}" ${i === RS.idx % R.ctw.length ? "selected" : ""}>${i + 1}. ${esc(x.title)}</option>`).join("")}</select>
-            <button class="sm ghost" id="rsRand">🎲 Случайный</button>
+            <button class="sm ghost" id="rsRand">Новое задание</button>
           </div>
-          <div class="row" style="gap:6px">
-            <span class="pill p-acc">Штрих = 1 буква · точная длина (как на TOEFL)</span>
-            <span class="timer ok" id="ctwClock" style="font-size:13px;padding:3px 9px">1:30</span>
-          </div>
+          <span class="sub">Печатай по буквам — курсор сам переходит · <b>Backspace</b> назад · <b>Пробел/Tab</b> к следующему слову</span>
         </div>
-        <p class="sub">Каждый золотой штрих — ровно 1 буква (число букв сверху). <b>Tab / Пробел</b> — к следующему слову, <b>Enter</b> — проверить текущее слово.</p>
-        <div class="qbox" style="font-size:16px;line-height:2.25">${htmlText}</div>
-        <div class="row" style="flex-wrap:wrap;gap:8px">
-          <button class="sm" id="ctwCheck">Проверить все пропуски</button>
+        <p style="margin:0 0 10px;font-size:14px;color:var(--mut)">Fill in the missing letters in the paragraph.</p>
+        <div class="ctw-passage">${htmlText}</div>
+        <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:12px">
+          <button class="sm" id="ctwCheck">Submit / Проверить все пропуски</button>
           <button class="sm ghost" id="ctwReveal" hidden>Показать правильные окончания</button>
-          <span class="sub" id="ctwRes"></span>
+          <span class="sub" id="ctwRes" style="font-weight:700;color:var(--ink)"></span>
         </div>
-        <div id="ctwDiag" style="margin-top:10px"></div>`;
+        <div id="ctwDiag" style="margin-top:12px"></div>`;
     } else {
       const list = R[RS.mode];
       const it = list[RS.idx % list.length];
       const limitSec = RS.mode === "daily" ? 120 : 330;
       const showHl = RS.submitted === it.id || RS.showVocab;
       const initMm = Math.floor(limitSec / 60) + ":" + String(limitSec % 60).padStart(2, "0");
+      const answeredCount = it.questions.filter((_, i) => Number.isInteger(RS.picked[it.id + "-q" + i])).length;
+      const curQAnswered = Number.isInteger(RS.picked[it.id + "-q" + RS.question]);
+      etsBarHtml = `<div class="ets-bar">
+        <div class="ets-bar-left">
+          <span class="ets-bar-sec">Reading · ${RS.mode === "daily" ? "Read in Daily Life" : "Academic Passage"}</span>
+          <span class="ets-bar-q">${RS.submitted === it.id ? `Review · ${it.questions.length}/${it.questions.length}` : `Question ${RS.question + 1} of ${it.questions.length}`}</span>
+        </div>
+        <div class="ets-bar-right">
+          <span class="ets-bar-clock ${RS.hideTime ? "hidden-time" : ""}" id="rsClock">${RS.hideTime ? "Hidden" : initMm}</span>
+          <button type="button" class="ets-bar-btn" id="rsHideTime">${RS.hideTime ? "Show Time" : "Hide Time"}</button>
+          ${RS.submitted !== it.id ? `
+            <button type="button" class="ets-bar-btn" id="rsBarBack" ${RS.question===0?"disabled":""}>← Back</button>
+            <button type="button" class="ets-bar-btn primary" id="rsBarNext" ${curQAnswered?"":"disabled"}>${RS.question===it.questions.length-1?"Finish":"Next →"}</button>
+          ` : ""}
+        </div>
+      </div>`;
+
+      const docBadge = RS.mode === "daily" ? detectDailyBadge(it) : "ACADEMIC PASSAGE";
+      const renderQuestionCard = (q, qi) => {
+        const qk = it.id + "-q" + qi;
+        const pk = RS.picked[qk];
+        const reviewed = RS.submitted === it.id || Number.isInteger(pk);
+        return `<div class="ets-qpanel" style="margin-bottom:12px" ${reviewed?"":"data-exam"}>
+          <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+            <span class="sub" style="font-weight:700">Question ${qi + 1} / ${it.questions.length}</span>
+            ${progressDotsHtml(it.questions.length, qi, answeredCount)}
+          </div>
+          <div style="font-weight:600;font-size:15.5px;color:var(--ink);margin-bottom:12px;line-height:1.5">${qi + 1}. ${reviewed ? wrapEn(q.q) : esc(q.q)}</div>
+          <div class="metro-options" style="margin:0 0 10px">
+            ${q.options.map((o, oi) => {
+              const isOk = reviewed && oi === q.ans;
+              const isBad = reviewed && oi === pk && oi !== q.ans;
+              const isDim = reviewed && !isOk && !isBad;
+              const cls = isOk ? "ok" : (isBad ? "bad" : (isDim ? "dim" : (oi === pk ? "picked" : "")));
+              const radio = isOk ? "✓" : (isBad ? "✕" : String.fromCharCode(65 + oi));
+              return `<button type="button" class="ets-opt ${cls}" data-rsq="${qk}" data-rsoi="${oi}" ${reviewed ? "disabled" : ""}>
+                <span class="ets-radio">${radio}</span>
+                <span style="flex:1">${esc(o)}</span>
+              </button>`;
+            }).join("")}
+          </div>
+          ${reviewed ? choiceFeedback(q, pk) : ""}
+          ${RS.submitted !== it.id ? `<div class="row" style="justify-content:space-between;margin-top:12px">
+            <button type="button" class="sm ghost" id="rsBack" ${RS.question===0?"disabled":""}>← Back</button>
+            <button type="button" class="sm" id="rsAdvance" ${Number.isInteger(pk)?"":"disabled"}>${RS.question===it.questions.length-1?"Показать итог →":"Next →"}</button>
+          </div>` : ""}
+        </div>`;
+      };
+
+      const rightCol = RS.submitted === it.id
+        ? (() => {
+            const rCorr = it.questions.filter((q,i)=>q.ans===RS.picked[it.id+"-q"+i]).length;
+            const rBand = ETS_CHECK.practiceBand(rCorr, it.questions.length);
+            const secCard = window.ETS_SECTION_SCORE_CARD ? window.ETS_SECTION_SCORE_CARD("R", rBand, `${rCorr} из ${it.questions.length}`) : `<b style="font-size:16px">Результат: ${ETS_CHECK.formatPracticeBand(rCorr,it.questions.length)}</b>`;
+            return `<div class="qbox" style="margin-bottom:12px;border-color:var(--ok-border)">
+              ${secCard}
+              ${window.ETS_NEXT_ACTION ? window.ETS_NEXT_ACTION.renderCard("reading", RS.mode, RS.mode==="academic"?"следующий академический текст":"следующий текст", "rsBigNext") : '<button id="rsBigNext" class="big-next-btn" style="margin-top:10px">▶︎ Продолжить дальше →</button>'}
+            </div>` + it.questions.map((q, qi) => renderQuestionCard(q, qi)).join("");
+          })()
+        : renderQuestionCard(it.questions[RS.question], RS.question);
+
       body = `
         ${readHackBox}
-        <div class="row" style="justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
           <div class="row">
             <select id="rsPick" style="width:auto">${list.map((x, i) => `<option value="${i}" ${i === RS.idx % list.length ? "selected" : ""}>${i + 1}. ${esc(x.title)}</option>`).join("")}</select>
-            <button class="sm ghost" id="rsRand">🎲 Случайный</button>
+            <button class="sm ghost" id="rsRand">Новое задание</button>
           </div>
-          <div class="row" style="gap:6px;align-items:center">
-            <button type="button" class="sm ${RS.showVocab ? "" : "ghost"}" id="rsToggleVocab" title="Подсвечивать сложные слова TOEFL (красным C1 / жёлтым B2 / зелёным в словаре)">${RS.showVocab ? "🎨 Подсветка слов: ВКЛ" : "🎨 Подсветка: выкл (экзамен)"}</button>
-            <span class="timer ok" id="rsClock" style="font-size:13px;padding:3px 9px">${initMm}</span>
-          </div>
+          <button type="button" class="sm ${RS.showVocab ? "" : "ghost"}" id="rsToggleVocab" title="Подсвечивать сложные слова TOEFL">${RS.showVocab ? "🎨 Подсветка слов: ВКЛ" : "🎨 Режим экзамена (без подсветки)"}</button>
         </div>
-        ${RS.submitted===it.id ? (() => {
-          const rCorr = it.questions.filter((q,i)=>q.ans===RS.picked[it.id+"-q"+i]).length;
-          const rBand = ETS_CHECK.practiceBand(rCorr, it.questions.length);
-          const secCard = window.ETS_SECTION_SCORE_CARD ? window.ETS_SECTION_SCORE_CARD("R", rBand, `${rCorr} из ${it.questions.length}`) : `<b style="font-size:16px">Результат: ${ETS_CHECK.formatPracticeBand(rCorr,it.questions.length)}</b>`;
-          return `<div class="qbox" style="margin-bottom:12px;border-color:rgba(34,197,94,.45)">
-            ${secCard}
-            ${window.ETS_NEXT_ACTION ? window.ETS_NEXT_ACTION.renderCard("reading", RS.mode, RS.mode==="academic"?"следующий академический текст":"следующий текст", "rsBigNext") : '<button id="rsBigNext" class="big-next-btn" style="margin-top:10px">▶︎ Продолжить дальше →</button>'}
-          </div>`;
-        })() : ""}
         ${showHl && window.ETS_VOCAB && ETS_VOCAB.legendHtml ? ETS_VOCAB.legendHtml() : ""}
-        <div class="qbox" ${showHl ? "" : "data-exam"} style="white-space:pre-wrap;line-height:1.85;color:var(--ink);font-size:15px">${showHl ? wrapEn(it.text) : esc(it.text)}</div>
-        ${it.questions
-          .map((q, qi) => {
-            if(RS.submitted!==it.id && qi!==RS.question) return "";
-            const qk = it.id + "-q" + qi;
-            const pk = RS.picked[qk];
-            const reviewed = RS.submitted===it.id || Number.isInteger(pk);
-            return `<div class="qbox" ${reviewed?"":"data-exam"}>
-              <div style="font-weight:600;margin-bottom:8px">${qi + 1}. ${reviewed ? wrapEn(q.q) : esc(q.q)}</div>
-              <div class="metro-options">
-                ${q.options
-                  .map((o, oi) => {
-                    const style =
-                      reviewed
-                        ? oi === q.ans
-                          ? "border-color:var(--ok);background:rgba(16,185,129,.16);color:#fff"
-                          : oi === pk
-                          ? "border-color:var(--bad);background:rgba(239,68,68,.15);color:#F87171"
-                          : ""
-                        : oi===pk ? "border-color:var(--gold)" : "";
-                    return `<button class="ghost" style="text-align:left;${style}" data-rsq="${qk}" data-rsoi="${oi}" ${reviewed ? "disabled" : ""}><b>${String.fromCharCode(65 + oi)}.</b> ${esc(o)}</button>`;
-                  })
-                  .join("")}
-              </div>
-              ${reviewed ? choiceFeedback(q,pk) : ""}
-            </div>`;
-          })
-          .join("")}
-          ${RS.submitted!==it.id ? `<div class="row"><button id="rsBack" ${RS.question===0?"disabled":""}>Back</button>
-            <button id="rsAdvance" ${Number.isInteger(RS.picked[it.id+"-q"+RS.question])?"":"disabled"}>${RS.question===it.questions.length-1?"Итог":"Следующий вопрос"}</button></div>` : ""}`;
+        <div class="ets-split">
+          <div class="ets-doc" ${showHl ? "" : "data-exam"}>
+            <div class="ets-doc-head">
+              <span class="ets-doc-badge">${docBadge}</span>
+              <span class="sub" style="font-weight:600">${esc(it.title || "")}</span>
+            </div>
+            <div style="white-space:pre-wrap">${showHl ? wrapEn(it.text) : esc(it.text)}</div>
+          </div>
+          <div>${rightCol}</div>
+        </div>`;
     }
 
     return `<div class="card">
-      <div style="margin-bottom:12px">
-        <h2 style="margin:0">Reading Studio · 3 типа заданий TOEFL 2026</h2>
-        <div class="sub">Ответ на вопрос проверяется сразу. Пропуски в Complete the Words проверяются одним абзацем.</div>
-      </div>
-      <div class="row" style="margin-bottom:14px">
+      ${etsBarHtml}
+      <div class="row" style="margin-bottom:12px;gap:6px">
         ${modes.map(([k, lbl]) => `<button class="sm ${RS.mode === k ? "" : "ghost"}" data-rsmode="${k}">${lbl}</button>`).join("")}
       </div>
       ${body}
@@ -432,9 +570,8 @@ window.ETS_STUDIOS = (function () {
       b.onclick = () => {
         const mode=b.dataset.rsmode;
         const index=unseenStudioIndex("reading",mode);
-        if(index<0){ b.disabled=true; b.title="Свежих текстов больше нет"; return; }
         RS.mode=mode;
-        change(index);
+        change(index >= 0 ? index : 0);
       };
     });
     const pk = document.getElementById("rsPick");
@@ -446,6 +583,19 @@ window.ETS_STUDIOS = (function () {
     }
     const tv = document.getElementById("rsToggleVocab");
     if (tv) tv.onclick = () => { RS.showVocab = !RS.showVocab; rerender(); };
+    const ht = document.getElementById("rsHideTime");
+    if (ht) ht.onclick = () => {
+      RS.hideTime = !RS.hideTime;
+      const clk = document.getElementById("ctwClock") || document.getElementById("rsClock");
+      if (clk && RS.mode === "ctw") {
+        // Не сбрасываем набранные буквы в C-Test при скрытии таймера!
+        ht.textContent = RS.hideTime ? "Show Time" : "Hide Time";
+        if (RS.hideTime) { clk.textContent = "Hidden"; clk.className = "ets-bar-clock hidden-time"; }
+        else { clk.className = "ets-bar-clock"; }
+      } else {
+        rerender();
+      }
+    };
     const rsClk = document.getElementById("rsClock");
     if (rsClk && RS.mode !== "ctw") {
       const itNow = current();
@@ -455,35 +605,50 @@ window.ETS_STUDIOS = (function () {
       const tickRs = () => {
         if (!rsClk.isConnected || RS.submitted === itNow?.id) return;
         const left = Math.max(0, limitSec - Math.floor((Date.now() - RS.startedAt) / 1000));
-        rsClk.textContent = left > 0 ? Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") : "0:00 — темп!";
-        rsClk.className = "timer " + (left <= 45 ? "low" : "ok");
+        if (RS.hideTime) {
+          rsClk.textContent = "Hidden";
+          rsClk.className = "ets-bar-clock hidden-time";
+        } else {
+          rsClk.textContent = left > 0 ? Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") : "0:00";
+          rsClk.className = "ets-bar-clock" + (left <= 45 ? " low" : "");
+        }
         if (left > 0) setTimeout(tickRs, 500);
       };
       tickRs();
     }
     const chk = document.getElementById("ctwCheck");
+    const barSub = document.getElementById("ctwBarSubmit");
     if (chk) {
-      const inputs=[...document.querySelectorAll("[data-ctw-ans]")];
-      const res=document.getElementById("ctwRes");
-      const diagBox=document.getElementById("ctwDiag");
-      const clk=document.getElementById("ctwClock");
-      const item=current();
-      const questions=inputs.map(input=>({ans:input.dataset.ctwAns.toLowerCase()}));
-      let ctwStart=0, ctwTimer=null;
-      const startClock=()=>{
-        if(ctwStart || !clk) return;
-        ctwStart=Date.now();
-        const tick=()=>{
-          if(!clk.isConnected || chk.disabled) return;
-          const left=Math.max(0, 90-Math.floor((Date.now()-ctwStart)/1000));
-          clk.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
-          clk.className="timer "+(left<=15?"low":"ok");
-          if(left>0) ctwTimer=setTimeout(tick, 500);
+      const words = [...document.querySelectorAll("[data-ctw-word]")];
+      const allCells = [...document.querySelectorAll(".ctw-ch")];
+      const cellsOf = (wEl) => [...wEl.querySelectorAll(".ctw-ch")];
+      const wordVal = (wEl) => cellsOf(wEl).map(c => c.value).join("").trim().toLowerCase();
+      const isWordLocked = (wEl) => wEl.dataset.locked === "1";
+      const res = document.getElementById("ctwRes");
+      const diagBox = document.getElementById("ctwDiag");
+      const clk = document.getElementById("ctwClock");
+      const item = current();
+      const questions = words.map(wEl => ({ ans: wEl.dataset.ctwAns.toLowerCase() }));
+      let ctwStart = 0, ctwTimer = null;
+      const startClock = () => {
+        if (ctwStart || !clk) return;
+        ctwStart = Date.now();
+        const tick = () => {
+          if (!clk.isConnected || chk.disabled) return;
+          const left = Math.max(0, 90 - Math.floor((Date.now() - ctwStart) / 1000));
+          if (RS.hideTime) {
+            clk.textContent = "Hidden";
+            clk.className = "ets-bar-clock hidden-time";
+          } else {
+            clk.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+            clk.className = "ets-bar-clock" + (left <= 15 ? " low" : "");
+          }
+          if (left > 0) ctwTimer = setTimeout(tick, 500);
         };
         tick();
       };
-      const classifyWord=(full)=>{
-        const w=full.toLowerCase();
+      const classifyWord = (full) => {
+        const w = full.toLowerCase();
         if(/^(the|they|their|there|these|those|that|this|than|then|when|what|which|where|while|whether|with|within|without|from|into|during|among|through|because|before|between|although|however|therefore|after|under|over|about|could|would|should|might|have|were|been|some|many|each|such|most|more|other|only|also|both)$/.test(w)) return "служебное слово (учи наизусть!)";
         if(/(tion|sion|ment|ity|ance|ence|ness)$/.test(w)) return "суффикс сущ.";
         if(/(ly)$/.test(w)) return "наречие -ly";
@@ -493,108 +658,161 @@ window.ETS_STUDIOS = (function () {
         if(/(s|es)$/.test(w)) return "окончание -s/-es";
         return "корень / длина ("+w.length+" б.)";
       };
-      const check=input=>{
-        if(input.readOnly) return;
-        input.readOnly=true;
-        const want=input.dataset.ctwAns.toLowerCase();
-        const got=input.value.trim().toLowerCase();
-        const ok=got===want;
-        input.classList.add(ok?"ctw-ok":"ctw-bad");
-        const hint=document.createElement("small");
-        hint.textContent=ok?" ✓":" → "+want;
-        hint.style.cssText="font-weight:700;margin-left:2px;color:"+(ok?"#4ADE80":"#F87171");
-        input.parentElement.appendChild(hint);
+      const checkWord = (wEl) => {
+        if (isWordLocked(wEl)) return;
+        wEl.dataset.locked = "1";
+        const want = wEl.dataset.ctwAns.toLowerCase();
+        const cells = cellsOf(wEl);
+        const got = cells.map(c => c.value).join("").trim().toLowerCase();
+        const ok = got === want;
+        cells.forEach((c, i) => {
+          c.readOnly = true;
+          c.disabled = true;
+          const chOk = (c.value || "").toLowerCase() === (want[i] || "");
+          c.classList.add(ok || chOk ? "ok" : "bad");
+        });
+        if (!ok) {
+          const fix = document.createElement("span");
+          fix.className = "ctw-fix";
+          fix.textContent = want;
+          wEl.appendChild(fix);
+        }
       };
-      const report=()=>{
-        const picks=inputs.map(input=>input.readOnly?input.value.trim().toLowerCase():undefined);
-        recordPracticeChoices("read_ctw",item,questions,picks);
-        const done=picks.filter(value=>value!==undefined).length;
-        const correct=picks.filter((value,index)=>value===questions[index].ans).length;
-        const ctwBand = window.ETS_CHECK ? ETS_CHECK.practiceBand(correct, inputs.length) : null;
-        res.textContent = (ctwBand !== null ? `TOEFL: ${ctwBand.toFixed(1)} / 6 · ` : "") + "Верно: "+correct+"/"+inputs.length+" ("+Math.round(correct/Math.max(1,inputs.length)*100)+"%) · проверено "+done+"/"+inputs.length;
-        if(done===inputs.length){
-          chk.disabled=true;
-          chk.hidden=true;
+      const report = () => {
+        const picks = words.map(wEl => isWordLocked(wEl) ? wordVal(wEl) : undefined);
+        recordPracticeChoices("read_ctw", item, questions, picks);
+        const done = picks.filter(v => v !== undefined).length;
+        const correct = picks.filter((v, i) => v === questions[i].ans).length;
+        const ctwBand = window.ETS_CHECK ? ETS_CHECK.practiceBand(correct, words.length) : null;
+        res.textContent = (ctwBand !== null ? `TOEFL: ${ctwBand.toFixed(1)} / 6 · ` : "") + `${correct} / ${words.length} correct (${Math.round(correct / Math.max(1, words.length) * 100)}%)`;
+        if (done === words.length) {
+          chk.disabled = true;
+          chk.hidden = true;
+          if (barSub) { barSub.disabled = true; barSub.textContent = `${correct}/${words.length} ✓`; }
           clearTimeout(ctwTimer);
-          document.getElementById("ctwReveal").hidden=false;
-          if(diagBox){
-            const pctNow = Math.round((correct / Math.max(1, inputs.length)) * 100);
+          document.getElementById("ctwReveal").hidden = false;
+          if (diagBox) {
+            const pctNow = Math.round((correct / Math.max(1, words.length)) * 100);
             const routerBox = pctNow >= 60
-              ? `<div class="res ok" style="padding:7px 11px;margin-bottom:8px;font-size:12.5px"><b>✓ Адаптивный роутер TOEFL 2026 (${pctNow}% ≥ 60%):</b> ты попадаешь в <b>Hard Module 2</b> (открыт потолок до <b>6.0 / 6</b>)!</div>`
-              : `<div class="res bad" style="padding:7px 11px;margin-bottom:8px;font-size:12.5px"><b>⚠ Адаптивный роутер TOEFL 2026 (${pctNow}% &lt; 60%):</b> ниже 60% экзамен кидает в Easy Module 2 (потолок ~<b>4.0 / 6</b>). Цель — стабильно <b>7–8 из 10</b>!</div>`;
-            const secCard = window.ETS_SECTION_SCORE_CARD ? window.ETS_SECTION_SCORE_CARD("R", ctwBand, `${correct} из ${inputs.length} пропусков`) : "";
-            const misses=inputs.filter(inp=>inp.value.trim().toLowerCase()!==inp.dataset.ctwAns.toLowerCase());
+              ? `<div class="res ok" style="padding:8px 12px;margin-bottom:8px;font-size:12.5px"><b>✓ Адаптивный роутер TOEFL 2026 (${pctNow}% ≥ 60%):</b> попадаешь в <b>Hard Module 2</b> (открыт потолок до <b>6.0 / 6</b>)!</div>`
+              : `<div class="res bad" style="padding:8px 12px;margin-bottom:8px;font-size:12.5px"><b>⚠ Адаптивный роутер TOEFL 2026 (${pctNow}% &lt; 60%):</b> ниже 60% экзамен кидает в Easy Module 2 (потолок ~<b>4.0 / 6</b>). Цель — стабильно <b>7–8 из 10</b>!</div>`;
+            const secCard = window.ETS_SECTION_SCORE_CARD ? window.ETS_SECTION_SCORE_CARD("R", ctwBand, `${correct} из ${words.length} пропусков`) : "";
+            const misses = words.filter(wEl => wordVal(wEl) !== wEl.dataset.ctwAns.toLowerCase());
             const missHtml = misses.length
-              ? `<div class="qbox" style="margin:0 0 8px;border-color:rgba(245,158,11,.45);padding:10px 12px"><b style="color:var(--gold);font-size:13px">🔍 Разбор промахов (${misses.length}):</b><div style="display:grid;gap:4px;margin-top:6px;font-size:13px">${misses.map(inp=>{const pref=inp.dataset.ctwPref||"";const ans=inp.dataset.ctwAns||"";const full=pref+ans;return `<div><b style="color:#fff">${esc(pref)}<span style="color:#4ADE80">${esc(ans)}</span></b> <span class="sub">(${ans.length} б. · ${classifyWord(full)} · твой ввод: ${esc(inp.value.trim()||"—")})</span></div>`;}).join("")}</div></div>`
-              : `<div class="res ok" style="padding:8px 12px;margin-bottom:8px"><b>Идеально! ${correct}/${inputs.length} — автопилот работает ✓</b></div>`;
-            // Карточка Complete Passage как на englishexam.net (все 10 восстановленных слов подсвечены + кликабельны в Словарь!)
+              ? `<div class="qbox" style="margin:0 0 8px;border-color:var(--warn-border);padding:10px 12px"><b style="color:var(--gold);font-size:13px">🔍 Разбор промахов (${misses.length}):</b><div style="display:grid;gap:4px;margin-top:6px;font-size:13px">${misses.map(wEl=>{const pref=wEl.dataset.ctwPref||"";const ans=wEl.dataset.ctwAns||"";const full=pref+ans;return `<div><b style="color:var(--ink)">${esc(pref)}<span style="color:var(--ok-ink)">${esc(ans)}</span></b> <span class="sub">(${ans.length} б. · ${classifyWord(full)} · твой ввод: ${esc(wordVal(wEl)||"—")})</span></div>`;}).join("")}</div></div>`
+              : `<div class="res ok" style="padding:8px 12px;margin-bottom:8px"><b>Идеально! ${correct}/${words.length} — автопилот работает ✓</b></div>`;
             const fullPassageHtml = String(item.text || "").replace(/([A-Za-z']*)\{([^}]+)\}|([^{}]+)/g, (m, pref, ans, plain) => {
-              if (ans !== undefined) {
-                const full = pref + ans;
-                return `<span style="background:rgba(59,130,246,.22);border-bottom:1.5px solid #60A5FA;padding:0 3px;border-radius:4px;font-weight:700">${wrapEn(full)}</span>`;
-              }
+              if (ans !== undefined) return `<span class="ctw-hl">${wrapEn(pref + ans)}</span>`;
               return wrapEn(plain);
             });
-            const passageCard = `<details class="qbox" style="margin:0 0 8px;padding:10px 12px"><summary style="cursor:pointer;font-weight:700;color:#93C5FD;font-size:13px">📄 Полный восстановленный текст (Complete Passage — клик по слову → Словарь)</summary><div style="margin-top:8px;line-height:1.8;font-size:14px;color:var(--ink)">${fullPassageHtml}</div></details>`;
+            const passageCard = `<div class="ctw-complete-card"><div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:6px">Complete Passage (клик по слову → Словарь)</div><div style="line-height:1.8;font-size:14.5px;color:var(--ink)">${fullPassageHtml}</div></div>`;
             const nextCard = window.ETS_NEXT_ACTION
               ? window.ETS_NEXT_ACTION.renderCard("reading", "ctw", "следующий текст C-Test", "ctwBigNext")
               : `<button id="ctwBigNext" class="big-next-btn" style="margin-top:10px">▶︎ Продолжить дальше →</button>`;
             diagBox.innerHTML = secCard + routerBox + missHtml + passageCard + nextCard;
-            if(window.ETS_NEXT_ACTION){
+            if (window.ETS_NEXT_ACTION) {
               window.ETS_NEXT_ACTION.wire("ctwBigNext", "reading", "ctw", (btn)=>nextUnseen("reading","ctw",RS.idx,change,btn));
             } else {
-              const b=document.getElementById("ctwBigNext");
-              if(b) b.onclick=()=>nextUnseen("reading","ctw",RS.idx,change,b);
+              const b = document.getElementById("ctwBigNext");
+              if (b) b.onclick = () => nextUnseen("reading","ctw",RS.idx,change,b);
             }
           }
         }
       };
-      inputs.forEach((input, idx)=>{
-        input.oninput=()=>{
+
+      // Побуквенный ввод с автопереходом и шагом назад по Backspace 1-в-1 как на englishexam.net / TOEFL 2026
+      allCells.forEach((cell, globalIdx) => {
+        const wIdx = Number(cell.dataset.cw);
+        const wEl = words[wIdx];
+        const wCells = cellsOf(wEl);
+        const cIdx = Number(cell.dataset.ci);
+        cell.onfocus = () => { try { cell.select(); } catch(e) {} };
+        cell.oninput = () => {
           startClock();
-          input.value=input.value.replace(/[^A-Za-z']/g,"");
+          const clean = cell.value.replace(/[^A-Za-z']/g, "");
+          if (!clean) { cell.value = ""; return; }
+          // Распределяем все набранные/вставленные буквы по ячейкам слова (корректно работает и при сверхбыстром наборе!)
+          for (let k = 0; k < clean.length && cIdx + k < wCells.length; k++) {
+            wCells[cIdx + k].value = clean[k];
+          }
+          const nextCi = cIdx + clean.length;
+          if (nextCi < wCells.length) {
+            wCells[nextCi].focus();
+          } else {
+            const nxtWord = words.slice(wIdx + 1).find(w => !isWordLocked(w));
+            if (nxtWord) cellsOf(nxtWord)[0]?.focus();
+          }
         };
-        input.onkeydown=event=>{
-          if(input.readOnly) return;
-          if(event.key===" "){
-            event.preventDefault();
-            inputs.slice(idx+1).find(next=>!next.readOnly)?.focus();
+        cell.onkeydown = (e) => {
+          if (cell.readOnly) return;
+          cell.dataset.prevVal = cell.value;
+          if (e.key === "Backspace") {
+            if (!cell.value && globalIdx > 0) {
+              e.preventDefault();
+              const prev = allCells.slice(0, globalIdx).reverse().find(c => !c.readOnly);
+              if (prev) { prev.value = ""; prev.focus(); }
+            }
             return;
           }
-          if(event.key==="Backspace" && !input.value && idx>0){
-            const prev=inputs.slice(0,idx).reverse().find(p=>!p.readOnly);
-            if(prev){ event.preventDefault(); prev.focus(); }
+          if (e.key === "ArrowLeft" && globalIdx > 0) {
+            e.preventDefault();
+            allCells.slice(0, globalIdx).reverse().find(c => !c.readOnly)?.focus();
             return;
           }
-          if(event.key!=="Enter" || !input.value.trim()) return;
-          event.preventDefault();
-          check(input); report();
-          inputs.slice(idx+1).find(next=>!next.readOnly)?.focus();
+          if (e.key === "ArrowRight" && globalIdx + 1 < allCells.length) {
+            e.preventDefault();
+            allCells.slice(globalIdx + 1).find(c => !c.readOnly)?.focus();
+            return;
+          }
+          if (e.key === " ") {
+            e.preventDefault();
+            const nxtWord = words.slice(wIdx + 1).find(w => !isWordLocked(w));
+            if (nxtWord) cellsOf(nxtWord)[0]?.focus();
+            return;
+          }
+          if (e.key === "Enter") {
+            e.preventDefault();
+            if (wordVal(wEl)) {
+              checkWord(wEl); report();
+              const nxtWord = words.slice(wIdx + 1).find(w => !isWordLocked(w));
+              if (nxtWord) cellsOf(nxtWord)[0]?.focus();
+            }
+          }
         };
       });
-      chk.onclick = () => {
-        inputs.forEach(check);
+
+      const submitAll = () => {
+        words.forEach(checkWord);
         report();
       };
+      chk.onclick = submitAll;
+      if (barSub) barSub.onclick = submitAll;
     }
     const rev = document.getElementById("ctwReveal");
     if (rev) {
       rev.onclick = () => {
-        document.querySelectorAll("[data-ctw-ans]").forEach((inp) => {
-          inp.value = inp.dataset.ctwAns;
-          inp.style.borderColor = "var(--gold)";
+        document.querySelectorAll("[data-ctw-word]").forEach((wEl) => {
+          const ans = wEl.dataset.ctwAns || "";
+          [...wEl.querySelectorAll(".ctw-ch")].forEach((c, i) => {
+            c.value = ans[i] || "";
+            c.classList.remove("bad");
+            c.classList.add("ok");
+          });
         });
       };
     }
-    const back = document.getElementById("rsBack");
-    if(back) back.onclick = ()=>{ RS.question--; rerender(); };
-    const advance = document.getElementById("rsAdvance");
-    if(advance) advance.onclick = ()=>{
+    const goBack = () => { if (RS.question > 0) { RS.question--; rerender(); } };
+    const goNext = () => {
       const item = current();
-      if(RS.question < item.questions.length-1) RS.question++;
+      if (!Number.isInteger(RS.picked[item.id + "-q" + RS.question])) return;
+      if (RS.question < item.questions.length - 1) RS.question++;
       else { RS.submitted = item.id; window.scrollTo(0, 0); }
       rerender();
     };
+    const back = document.getElementById("rsBack"); if (back) back.onclick = goBack;
+    const barBack = document.getElementById("rsBarBack"); if (barBack) barBack.onclick = goBack;
+    const advance = document.getElementById("rsAdvance"); if (advance) advance.onclick = goNext;
+    const barNext = document.getElementById("rsBarNext"); if (barNext) barNext.onclick = goNext;
     const rsNext = document.getElementById("rsBigNext");
     if(rsNext){
       if(window.ETS_NEXT_ACTION){
@@ -651,18 +869,18 @@ window.ETS_STUDIOS = (function () {
           <div style="margin:6px 0"><code>${esc(t.formula)}</code></div>
           <div class="note" style="color:var(--ink)">${esc(t.meaning)}</div>
           <div class="note" style="margin-top:4px"><b>Маркеры:</b> <i>${esc(t.signals)}</i></div>
-          <div class="note" style="margin-top:4px;color:#FBBF24"><b>⚠ Ловушка TOEFL:</b> ${esc(t.trap)}</div>
+          <div class="note" style="margin-top:4px;color:var(--warn-ink)"><b>⚠ Ловушка TOEFL:</b> ${esc(t.trap)}</div>
           ${
             Array.isArray(t.guide) && t.guide.length
               ? `<div style="display:grid;gap:8px;margin:10px 0">
                   ${t.guide
                     .map(
-                      (sec) => `<div style="background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:10px 12px">
+                      (sec) => `<div style="background:var(--surface-sub);border:1px solid var(--line);border-radius:10px;padding:10px 12px">
                         <div style="font-weight:700;color:var(--gold);margin-bottom:6px;font-size:13.5px">${esc(sec.title)}</div>
                         <div style="display:grid;gap:5px">
                           ${(sec.rows || [])
                             .map(
-                              ([k, v]) => `<div style="font-size:13px;line-height:1.5"><b style="color:#fff">${esc(k)}:</b> <span style="color:var(--ink)">${esc(v)}</span></div>`
+                              ([k, v]) => `<div style="font-size:13px;line-height:1.5"><b style="color:var(--ink)">${esc(k)}:</b> <span style="color:var(--ink-soft)">${esc(v)}</span></div>`
                             )
                             .join("")}
                         </div>
@@ -699,15 +917,15 @@ window.ETS_STUDIOS = (function () {
                             const st =
                               pk != null
                                 ? isOk
-                                  ? "border-color:var(--ok);background:rgba(16,185,129,.2);color:#fff"
+                                  ? "border-color:var(--ok);background:var(--ok-bg);color:var(--ok-ink);font-weight:600"
                                   : pk === opt
-                                  ? "border-color:var(--bad);color:#F87171"
+                                  ? "border-color:var(--bad);background:var(--bad-bg);color:var(--bad-ink)"
                                   : ""
                                 : "";
                             return `<button class="sm ghost" style="${st}" data-gq="${qk}" data-gval="${esc(opt)}" ${pk != null ? "disabled" : ""}>${esc(opt)}</button>`;
                           })
                           .join("")}
-                        ${pk != null ? `<span class="sub" style="color:${pk === okAns ? "#34D399" : "#F87171"}">${pk === okAns ? "✓ " : "✗ "}${esc(why)}</span>` : ""}
+                        ${pk != null ? `<span class="sub" style="color:${pk === okAns ? "var(--ok-ink)" : "var(--bad-ink)"}">${pk === okAns ? "✓ " : "✗ "}${esc(why)}</span>` : ""}
                         </div>
                       </div>`;
                     })
@@ -728,18 +946,18 @@ window.ETS_STUDIOS = (function () {
           </div>
           <div style="margin:6px 0"><code>${esc(c.formula)}</code></div>
           <div class="note" style="color:var(--ink)">${esc(c.why)}</div>
-          <div class="note" style="margin-top:6px;color:#FBBF24">${esc(c.trap)}</div>
+          <div class="note" style="margin-top:6px;color:var(--warn-ink)">${esc(c.trap)}</div>
           ${
             Array.isArray(c.guide) && c.guide.length
               ? `<div style="display:grid;gap:8px;margin:10px 0">
                   ${c.guide
                     .map(
-                      (sec) => `<div style="background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:10px 12px">
+                      (sec) => `<div style="background:var(--surface-sub);border:1px solid var(--line);border-radius:10px;padding:10px 12px">
                         <div style="font-weight:700;color:var(--gold);margin-bottom:6px;font-size:13.5px">${esc(sec.title)}</div>
                         <div style="display:grid;gap:5px">
                           ${(sec.rows || [])
                             .map(
-                              ([k, v]) => `<div style="font-size:13px;line-height:1.5"><b style="color:#fff">${esc(k)}:</b> <span style="color:var(--ink)">${esc(v)}</span></div>`
+                              ([k, v]) => `<div style="font-size:13px;line-height:1.5"><b style="color:var(--ink)">${esc(k)}:</b> <span style="color:var(--ink-soft)">${esc(v)}</span></div>`
                             )
                             .join("")}
                         </div>
@@ -848,8 +1066,8 @@ window.ETS_STUDIOS = (function () {
     if (!pb) return `<p class="note">Гайд с примерами загружается…</p>`;
     const renderParts = (parts) => (parts || []).map(([kind, txt]) => {
       const safe = esc(txt).replace(/\n/g, "<br>");
-      if (kind === "a") return `<span style="background:rgba(255,208,0,.16);color:#FDE68A;border-bottom:1.5px solid rgba(255,208,0,.55);padding:1px 3px;border-radius:4px;font-weight:600">${safe}</span>`;
-      if (kind === "d") return `<span style="background:rgba(34,197,94,.16);color:#86EFAC;border-bottom:1.5px solid rgba(34,197,94,.5);padding:1px 3px;border-radius:4px">${safe}</span>`;
+      if (kind === "a") return `<span style="background:var(--warn-bg);color:var(--warn-ink);border-bottom:1.5px solid var(--warn-border);padding:1px 3px;border-radius:4px;font-weight:600">${safe}</span>`;
+      if (kind === "d") return `<span style="background:var(--ok-bg);color:var(--ok-ink);border-bottom:1.5px solid var(--ok-border);padding:1px 3px;border-radius:4px">${safe}</span>`;
       return safe;
     }).join("");
     const plainOf = (parts) => (parts || []).map(([, txt]) => txt).join("").replace(/\s+/g, " ").trim();
@@ -863,23 +1081,23 @@ window.ETS_STUDIOS = (function () {
       </div>
       <div class="grid g2" style="margin-bottom:14px">
         <div class="qbox" style="margin:0">
-          <div style="font-weight:700;color:#4ADE80;margin-bottom:8px">⚡ Лайфхаки экономии времени и +1.0 балла</div>
+          <div style="font-weight:700;color:var(--ok-ink);margin-bottom:8px">⚡ Лайфхаки экономии времени и +1.0 балла</div>
           <div style="display:grid;gap:8px">
-            ${(pb.hacks || []).map(([k, v]) => `<div style="font-size:13px;line-height:1.5"><b style="color:#fff">${esc(k)}:</b> <span style="color:var(--ink)">${esc(v)}</span></div>`).join("")}
+            ${(pb.hacks || []).map(([k, v]) => `<div style="font-size:13px;line-height:1.5"><b style="color:var(--ink)">${esc(k)}:</b> <span style="color:var(--ink-soft)">${esc(v)}</span></div>`).join("")}
           </div>
         </div>
-        <div class="qbox" style="margin:0;border-color:rgba(239,68,68,.4)">
-          <div style="font-weight:700;color:#F87171;margin-bottom:8px">❌ Что НЕ делать (частые потери балла)</div>
+        <div class="qbox" style="margin:0;border-color:var(--bad-border)">
+          <div style="font-weight:700;color:var(--bad-ink);margin-bottom:8px">❌ Что НЕ делать (частые потери балла)</div>
           <ul style="margin:0;padding-left:18px;display:grid;gap:7px;font-size:13px;line-height:1.5;color:var(--ink)">
             ${(pb.donts || []).map((x) => `<li>${esc(x)}</li>`).join("")}
           </ul>
         </div>
       </div>
       <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
-        <h3 style="margin:0;color:#fff">🏆 Эталонные примеры уровня 6.0 (${(pb.samples || []).length} шт.)</h3>
+        <h3 style="margin:0;color:var(--ink)">🏆 Эталонные примеры уровня 6.0 (${(pb.samples || []).length} шт.)</h3>
         <div class="row" style="gap:8px;font-size:12px">
-          <span style="background:rgba(255,208,0,.16);color:#FDE68A;padding:2px 7px;border-radius:6px">Золотой = фраза-якорь (экономит время)</span>
-          <span style="background:rgba(34,197,94,.16);color:#86EFAC;padding:2px 7px;border-radius:6px">Зелёный = конкретика (+балл)</span>
+          <span style="background:var(--warn-bg);color:var(--warn-ink);padding:2px 7px;border-radius:6px;font-weight:600">Янтарный = фраза-якорь (экономит время)</span>
+          <span style="background:var(--ok-bg);color:var(--ok-ink);padding:2px 7px;border-radius:6px;font-weight:600">Зелёный = конкретика (+балл)</span>
         </div>
       </div>
       <div style="display:grid;gap:12px">
@@ -894,14 +1112,14 @@ window.ETS_STUDIOS = (function () {
               </div>
             </div>
             <div class="sub" style="margin-bottom:8px">${esc(sp.prompt)}</div>
-            <div style="background:#121318;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.68;color:#E5E7EB">${renderParts(sp.parts)}</div>
-            <div class="note" style="margin-top:8px;color:#86EFAC"><b>Почему это 6.0:</b> ${esc(sp.why6)}</div>
+            <div style="background:var(--bg-card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.68;color:var(--ink)">${renderParts(sp.parts)}</div>
+            <div class="note" style="margin-top:8px;color:var(--ok-ink)"><b>Почему это 6.0:</b> ${esc(sp.why6)}</div>
           </div>`;
         }).join("")}
       </div>
-      <div class="qbox" style="margin-top:14px;border:1.5px solid rgba(34,197,94,.55);background:rgba(16,185,129,.1);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-        <div><b style="color:#86EFAC">Разобрал примеры и тайминг?</b><div class="sub">Следующий шаг — вбить фразы-якоря в память в тренажёре (Уровень 1 → Уровень 2)!</div></div>
-        <button class="sm" style="background:#22C55E;color:#052e16;font-weight:800" data-pbdone="${esc(key)}">✓ Прочитал примеры → Заучивать фразы →</button>
+      <div class="qbox" style="margin-top:14px;border:1.5px solid var(--ok-border);background:var(--ok-bg);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div><b style="color:var(--ok-ink)">Разобрал примеры и тайминг?</b><div class="sub">Следующий шаг — вбить фразы-якоря в память в тренажёре (Уровень 1 → Уровень 2)!</div></div>
+        <button class="sm" style="background:var(--ok);color:#fff;font-weight:800" data-pbdone="${esc(key)}">✓ Прочитал примеры → Заучивать фразы →</button>
       </div>`;
   }
 
@@ -969,9 +1187,9 @@ window.ETS_STUDIOS = (function () {
             <span class="pill ${streak >= 2 ? "p-ok" : ""}">${streak >= 2 ? "Выучена ✓" : `Серия: ${streak}/2`}</span>
           </div>
         </div>
-        <div style="font-size:17px;font-weight:700;color:#fff;margin-bottom:6px">${esc(item.ru)}</div>
+        <div style="font-size:17px;font-weight:700;color:var(--ink);margin-bottom:6px">${esc(item.ru)}</div>
         <div class="sub" style="margin-bottom:10px">${esc(item.tip)}</div>
-        ${PS.drillLvl === 1 ? `<div class="note" style="font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--gold);background:#141519;padding:10px 12px;border-radius:10px;margin-bottom:10px">${esc(item.gap)}</div>` : `<div class="sub" style="color:#FBBF24;margin-bottom:8px">Напечатай всю фразу целиком по памяти (запятые и регистр не важны${/\[Name\]/.test(item.en) ? "; вместо [Name] можно написать name" : ""}):</div>`}
+        ${PS.drillLvl === 1 ? `<div class="note" style="font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--gold);background:var(--surface-sub);border:1px solid var(--line);padding:10px 12px;border-radius:10px;margin-bottom:10px">${esc(item.gap)}</div>` : `<div class="sub" style="color:var(--warn-ink);margin-bottom:8px">Напечатай всю фразу целиком по памяти (запятые и регистр не важны${/\[Name\]/.test(item.en) ? "; вместо [Name] можно написать name" : ""}):</div>`}
         <div class="row" style="align-items:stretch">
           <input type="text" id="anInput" autocomplete="off" spellcheck="false"
             placeholder="${PS.drillLvl === 1 ? "Напечатай всю фразу, заполнив пропуски…" : "Печатай фразу по-английски…"}"
@@ -985,7 +1203,7 @@ window.ETS_STUDIOS = (function () {
         </div>
         ${answered ? `<div class="res ${PS.drillAns.ok ? "ok" : "bad"}" style="margin-top:12px">
           <b>${PS.drillAns.ok ? "Отлично! Впечатывается в пальцы ✓" : "Почти! Вот точная фраза:"}</b>
-          <div style="margin-top:6px;font-family:'JetBrains Mono',monospace;color:#fff;font-size:14.5px">${esc(item.en)}</div>
+          <div style="margin-top:6px;font-family:'JetBrains Mono',monospace;color:var(--ink);font-size:14.5px">${esc(item.en)}</div>
         </div>
         <button id="anNext" style="margin-top:10px">${PS.drillIdx + 1 >= PS.drillQueue.length ? "Итоги круга →" : "Следующая фраза →"}</button>` : ""}
       </div>`;
@@ -994,15 +1212,15 @@ window.ETS_STUDIOS = (function () {
     return header + `<div class="grid g2">${catList.map((it) => {
       const streak = Number(pm[it.id] || 0);
       const done = streak >= 2;
-      return `<div class="qbox" style="margin:0;display:flex;flex-direction:column;gap:6px;${done ? "border:1.5px solid #22C55E;background:rgba(16,185,129,.14)" : ""}">
+      return `<div class="qbox" style="margin:0;display:flex;flex-direction:column;gap:6px;${done ? "border:1.5px solid var(--ok-border);background:var(--ok-bg)" : ""}">
         <div class="row" style="justify-content:space-between;align-items:center">
-          <span class="sub" style="color:${done ? "#86EFAC" : "var(--gold)"};font-weight:700">${done ? "✓ " : ""}${esc(it.role)}</span>
+          <span class="sub" style="color:${done ? "var(--ok-ink)" : "var(--gold)"};font-weight:700">${done ? "✓ " : ""}${esc(it.role)}</span>
           <div class="row" style="gap:5px">
             <span class="pill p-acc">+${it.words} слов</span>
             ${done ? `<span class="pill p-ok">Выучена</span>` : ""}
           </div>
         </div>
-        <div style="font-size:14.5px;font-weight:700;color:#fff;line-height:1.45">${esc(it.en)}</div>
+        <div style="font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.45">${esc(it.en)}</div>
         <div class="sub">${esc(it.ru)}</div>
         <div class="sub" style="font-size:11.5px;opacity:.85">${esc(it.tip)}</div>
         <div class="row" style="margin-top:4px;gap:6px">
@@ -1417,7 +1635,7 @@ window.ETS_STUDIOS = (function () {
               ${[0.9, 1.0, 1.15].map(r => `<button type="button" class="sm ${WS.rate === r ? "" : "ghost"}" style="padding:2px 8px;min-height:26px;font-size:11.5px" data-walkrate="${r}">${r}×</button>`).join("")}
             </div>
           </div>
-          <h3 id="walkTitle" style="margin:8px 0 4px;font-size:18px;color:#fff">${esc(walkTitle(ep))}</h3>
+          <h3 id="walkTitle" style="margin:8px 0 4px;font-size:18px;color:var(--ink)">${esc(walkTitle(ep))}</h3>
           ${ep.desc ? `<div class="sub" style="margin-bottom:10px">${esc(ep.desc)}</div>` : ""}
           <div id="walkNowCue" class="wsub-now" style="font-size:17px;line-height:1.6;margin:8px 0">
             ${caption ? (caption.pause ? `<span style="color:var(--gold);font-style:italic">⏸ Пауза — ответь в уме или повтори фразу вслух…</span>` : (caption.isRussian ? esc(caption.text) : wrapEn(caption.text))) : `<span class="sub">Нажми «▶︎ Слушать» — можно свернуть или заблокировать телефон, следующий свежий эпизод включится сам!</span>`}

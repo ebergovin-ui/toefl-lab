@@ -615,9 +615,9 @@ window.ETS_CHECK = (function(){
 
   function bandColor(band) {
     if (!Number.isFinite(band)) return "var(--mut)";
-    if (band >= 4.0) return "#4ADE80";
-    if (band >= 3.0) return "#FBBF24";
-    return "#F87171";
+    if (band >= 4.0) return "var(--ok-ink)";
+    if (band >= 3.0) return "var(--warn-ink)";
+    return "var(--bad-ink)";
   }
 
   function formatPracticeBand(earned, possible) {
