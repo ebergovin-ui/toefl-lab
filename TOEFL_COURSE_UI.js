@@ -725,8 +725,11 @@ window.ETS_COURSE = (function () {
       const vals = [];
       for (const row of (rows || []).slice().sort((a, b) => (b.ts || 0) - (a.ts || 0))) {
         if (!upto(row.ts)) continue;
-        if (Number.isFinite(row.band) && row.band > 0) vals.push(row.band / 6);
-        else if (Number.isFinite(row.raw5) && row.raw5 > 0) vals.push(row.raw5 / 5);
+        // Игнорируем короткие тестовые прогоны (< 35 слов), чтобы не завышать честную оценку Writing
+        if (Number(row.words || 0) > 0 && Number(row.words) < 35) continue;
+        if (Number.isFinite(row.raw5) && row.raw5 >= 0) vals.push(row.raw5 / 5);
+        else if (Number.isFinite(row.band) && row.band > 0) vals.push(row.band / 6);
+        else if (Number(row.words || 0) >= 35) vals.push(Number(row.words) >= 100 ? 0.50 : 0.44);
         if (vals.length >= 3) break;
       }
       return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : fallback;
@@ -756,8 +759,11 @@ window.ETS_COURSE = (function () {
     const wRatio = 0.35 * basAcc + 0.30 * emailAcc + 0.35 * discAcc;
     const sRatio = 0.50 * lnrAcc + 0.50 * tiAcc;
 
-    const rBand = toBand(rRatio);
-    const lBand = toBand(lRatio);
+    let rBand = toBand(rRatio);
+    let lBand = toBand(lRatio);
+    // Правило адаптивного роутера TOEFL iBT 2026: при < 60% в ключевом блоке Модуля 1 экзамен переводит в Easy Module 2 (потолок ~4.0)
+    if (ctw < 0.60) rBand = Math.min(rBand, 4.0);
+    if (Math.min(talks, ann) < 0.55) lBand = Math.min(lBand, 4.0);
     const wBand = toBand(wRatio);
     const sBand = toBand(sRatio);
     const overall = Math.round((rBand + lBand + wBand + sBand) / 2) / 2;
@@ -877,19 +883,118 @@ window.ETS_COURSE = (function () {
       d: "Добиваем последний юнит матрицы (Despite vs Although, However) — и 24/24 закрыты!"
     }] : [];
 
-    // Определяем Главный фокус дня + Авто-добивку самого слабого места (чистый автомат, без ручных переключений)
+    // Определяем Главный фокус дня + Авто-добивку (начиная с 23.12 — режим Deep Focus 4 ч + ЕЖЕДНЕВНЫЙ Speaking!)
     const dayOffset = Math.max(0, Math.round((Date.parse(day) - Date.parse("2026-12-22")) / 86400000));
+    if (day >= "2026-12-23") {
+      // Ротация Deep-Focus тем: 23.12 Writing -> 24.12 Reading -> 25.12 Listening -> 26.12 Speaking+Writing (27.12 Пробник)
+      const deepRot = ["W", "R", "L", "S"];
+      let main = deepRot[(dayOffset - 1) % 4];
+      // После 26.12 автоприоритет самой слабой секции в нечётные дни
+      if (dayOffset >= 5 && sorted[0].band < 4.0 && dayOffset % 2 === 1) main = sorted[0].key;
+      const support = main === "S" ? (sorted.find((x) => x.key !== "S") || sorted[0]).key : "S";
+
+      const deepSteps = [];
+      if (main === "W") {
+        deepSteps.push(
+          step("deep-bas", "bas", "W", 90, "🎯 Deep Drill · Build a Sentence (50 заданий · до идеала 5.0+)",
+            "Глубокий блок 1.5 ч: программа сама ищет самые слабые теги (условные, модальные, герундий, относительные, косвенные вопросы) и генерирует новые задания с дистракторами до выхода на ≥ 85%!",
+            { k: "bas", need: 50 }, { basDeep: true }),
+          step("deep-em", "email", "W", 30, "✍️ Боевой Writing · 2 письма Email (по 7:00 + 1 мин вычитка + AI)",
+            "2 свежих письма в боевом таймере: все 3 пункта с конкретикой + обязательная 1 минута на чистку опечаток (believe, would, depends on, ?).",
+            { k: "email", at: 2 }, { fresh: true }),
+          step("deep-dc", "disc", "W", 35, "✍️ Боевой Writing · 2 поста Academic Discussion (по 10:00 + AI)",
+            "2 свежих поста по 120–145 слов: тезис → имя студента → конкретный пример → оговорка → 1.5 мин вычитка опечаток.",
+            { k: "disc", at: 2 }, { fresh: true })
+        );
+      } else if (main === "R") {
+        deepSteps.push(
+          step("deep-ctw", "reading", "R", 85, "🎯 Deep Drill · Complete the Words C-Test (8 текстов · цель ≥ 75% → Hard Module 2!)",
+            "Глубокий блок: 80 пропусков в формате побуквенных слотов TOEFL 2026. Порог роутера 60%+ открывает Hard Module 2 и баллы до 6.0!",
+            { k: "read_ctw", need: 8 }, { submode: "ctw" }),
+          step("deep-acad", "reading", "R", 55, "📖 Academic Passages (4 текста в таймере 5:30 + красные C1 в Словарь)",
+            "4 академических текста подряд на темп и точность перефразов; все незнакомые красные C1-слова в 1 клик отправляй в Словарь.",
+            { k: "read_academic", need: 4 }, { submode: "academic" })
+        );
+      } else if (main === "L") {
+        deepSteps.push(
+          step("deep-talks", "listening", "L", 85, "🎧 Deep Drill · Academic Talks (6 лекций · 4 поля заметок → цель ≥ 75%!)",
+            "6 мини-лекций в формате экзамена (сначала слушай с блокнотом [Тема | Причина | Пример | However], потом вопросы и разбор золотых триггеров).",
+            { k: "list_talks", need: 6 }, { submode: "talks" }),
+          step("deep-ann", "listening", "L", 40, "📢 Announcements (4 объявления · схема 4 колонок «Было → Стало»)",
+            "Доводим объявления до стабильных 5.0/6: фиксируй смену времени/места, исключения (remains unaffected / exempt) и обязательное действие.",
+            { k: "list_announcements", need: 4 }, { submode: "announcements" })
+        );
+      } else {
+        // S Deep Focus: максимальный упор на речь + быстрый дожим Writing
+        deepSteps.push(
+          step("deep-fillers", "phrases", "S", 20, "⚡ Тренажёр филлеров и связок Speaking (16+ фраз без пауз)",
+            "Вбиваем в речевой автомат естественные филлеры носителей (Off the top of my head / Come to think of it / To put it another way).",
+            { k: "anchors_speaking", need: 16 }, { anchorCat: "speaking", anchorMode: "drill1" }),
+          step("deep-lnr-big", "speaking", "S", 35, "🎤 Deep Drill · Listen & Repeat (3 свежих сета = 21 фраза · чанкинг + shadowing)",
+            "Субвокальный shadowing + разбивка длинных фраз на 3 блока. Автооценка Whisper 0–6 сразу покажет выпавшие слова.",
+            { k: "lnr", need: 3, distinct: true }, { submode: "lnr", fresh: true }),
+          step("deep-ti-big", "speaking", "S", 40, "🎤 Deep Drill · Take an Interview (3 сета × 45 с · разгон темпа 90 → 125+ сл/мин)",
+            "Используй живой телесуфлёр фаз 0–5–18–35–45 с и филлеры: ноль пауз > 2 с, закрывай обе части вопроса!",
+            { k: "ti", need: 3 }, { submode: "ti", fresh: true }),
+          step("deep-w-combo", "bas", "W", 45, "🎯 Дожим Writing · Build a Sentence (30 заданий по слабым тегам)",
+            "30 целевых заданий по самым слабым конструкциям Writing до выхода на 5.0+.",
+            { k: "bas", need: 30 }, { basDeep: true })
+        );
+      }
+
+      // ОБЯЗАТЕЛЬНЫЙ ЕЖЕДНЕВНЫЙ БЛОК SPEAKING (когда главный фокус дня — W, R или L)
+      if (main !== "S") {
+        deepSteps.push(
+          step("daily-fillers", "phrases", "S", 15, "⚡ Ежедневные филлеры Speaking (12+ фраз — чтобы никогда не молчать)",
+            "Прогони естественные филлеры в тренажёре и вслух — они поднимают темп речи с 90 до 125+ сл/мин!",
+            { k: "anchors_speaking", need: 12 }, { anchorCat: "speaking", anchorMode: "drill1" }),
+          step("daily-lnr", "speaking", "S", 20, "🎤 Ежедневный Speaking · Listen & Repeat (2 сета = 14 фраз)",
+            "Каждый день тренируем слуховую память: субвокальный shadowing + 3 смысловых чанка без остановок.",
+            { k: "lnr", need: 2, distinct: true }, { submode: "lnr", fresh: true }),
+          step("daily-ti", "speaking", "S", 25, "🎤 Ежедневный Speaking · Take an Interview (2 сета × 45 с + телесуфлёр филлеров)",
+            "2 полных интервью с живым индикатором фаз 0–5–18–35–45 с и автооценкой Qwen 0–6.",
+            { k: "ti", need: 2 }, { submode: "ti", fresh: true })
+        );
+      }
+
+      // Дорога (наушники) + Словарь
+      deepSteps.push(
+        step("daily-walk", "walk", "L", 12, "🎧 В пути · 2 свежих студийных эпизода (носители + анализ)",
+          "Слушай в дороге/наушниках: 0% повторов, живые акценты US/UK/CA/AU, вопросы с паузами и чанкинг LNR.",
+          { k: "walk", need: 2 })
+      );
+      const labNow = readLabSafe();
+      const vocabItems = (Array.isArray(labNow.vocab) ? labNow.vocab : []).filter((x) => x && x.en && !x.deleted);
+      if (vocabItems.length > 0) {
+        deepSteps.push(
+          step("daily-vocab", "vocab", "V", 8, `🔖 Повтор личного Словаря (${Math.min(8, vocabItems.length)} слов)`,
+            "Быстрый круг карточек/написания по твоим сложным словам TOEFL.",
+            { k: "vocab", need: Math.min(8, vocabItems.length) })
+        );
+      }
+
+      const savedExtras = (ST.extraRounds && Array.isArray(ST.extraRounds[day])) ? ST.extraRounds[day] : [];
+      savedExtras.forEach((rd) => {
+        if (rd && Array.isArray(rd.steps)) rd.steps.forEach((stItem) => deepSteps.push(stItem));
+      });
+      const namesDeep = { R: "Reading", L: "Listening", W: "Writing", S: "Speaking + Writing" };
+      const deepTitle = main === "S" ? "🔥 Deep Focus: Speaking + Writing" : `🔥 Deep Focus: ${namesDeep[main]} + ежедневный Speaking`;
+      const whyDeep = `Режим Deep Focus (~4 ч): один глубокий прорыв по ${namesDeep[main]} (${radar.sec[main].band.toFixed(1)}/6 · слабое: ${radar.sec[main].weakLabel}) + обязательный ежедневный Speaking (${radar.sec.S.band.toFixed(1)}/6) + наушники «В пути».`;
+      return plan(deepTitle, whyDeep, [...deepSteps, ...grammarTail], {
+        focusMain: main,
+        focusSupport: support,
+        radar,
+        deepMode: true,
+        extraRoundCount: savedExtras.length,
+      });
+    }
+
     let main, support;
     if (day === "2026-12-22") {
       // 22.12: Reading + добивка Listening/Repeat
       main = "R";
       support = "L";
-    } else if (day === "2026-12-23") {
-      // 23.12: Боевой Writing (таймеры 7:00 / 10:00 + BaS 10) + добивка самого слабого (Speaking/C-Test) + финал грамматики
-      main = "W";
-      support = (sorted.find((x) => x.key !== "W") || sorted[0]).key;
     } else {
-      // Автоматическая ротация R → W → S → L с приоритетом на самые слабые секции
       const rot = ["R", "W", "S", "L"];
       const baseMain = rot[dayOffset % 4];
       main = (sorted[0].score < 0.42 && dayOffset % 2 === 1) ? sorted[0].key : baseMain;

@@ -83,23 +83,24 @@
         },
         {
           title: "Take an Interview",
-          key: "Аварийный каркас 0–5–18–35–45 с (даже если в голове пусто — говоришь ровно 42 с!).",
+          key: "Филлеры без тишины + каркас 0–5–18–35–45 с + правило «Никаких рестартов» (цель: 115–135 сл/мин!).",
           steps: [
-            "0–5 с (БЕЗ ПАУЗЫ!): сразу включи старт-подушку («That's a really interesting question, and honestly I'd say...») — даёт 2 секунды на мысль без «эээ».",
-            "5–18 с: прямой ответ + ОДНА простая причина («The main reason for me is simply that...»). Слушай ОБЕ части вопроса!",
-            "18–35 с: АВАРИЙНЫЙ ПРИМЕР! Держи 3 дежурных истории про себя (подготовка к экзамену / командный проект / спорт) — 90% вопросов интервью закрываются ими. Если вопроса про 2 части — скажи «As for the second part...».",
-            "35–45 с: увидел 6 секунд на таймере — спокойно ставь точку («So overall, that's why I feel this way.»)."
+            "0–5 с (БЕЗ ПАУЗЫ!): сразу включи естественный филлер-подушку («Off the top of my head, I'd say…» / «That's a great question, honestly I'd go with…») — покупает 2 секунды без мёртвой тишины.",
+            "5–18 с: прямой ответ + 1 простая причина («The way I see it, the main reason is simply that…»). НЕ перезапускай предложение из-за мелкой оговорки — AI сильнее штрафует остановки, чем 1 артикль!",
+            "18–35 с: живая микроистория + филлеры-расширители («A good case in point is when…» / «Actually, come to think of it…» / «As for the second part of your question…» — не забывай 2-ю половину!).",
+            "35–45 с + ТЕХНИКА 3-2-1: тренируй один и тот же ответ за 45 с → 35 с → 25 с (разгоняет темп с 90 до 125+ сл/мин!). На 40-й секунде спокойная точка: «At the end of the day, that's why I feel this way.»"
           ],
           phrases: [
-            ["0–5 с · Подушка (купить 2 сек)", "That's a really interesting question, and honestly I'd go with…", "Снимает ступор в первую секунду."],
-            ["Если не знаешь, что ответить!", "I haven't thought about that much before, to be honest, but off the top of my head I'd say…", "Звучит максимально по-носительски и спасает на странных темах!"],
-            ["5–18 с · Главная причина", "The first and biggest reason for me is simply that…", "Структурирует ответ без сложной лексики."],
-            ["18–35 с · Переход ко 2-й части", "As for the second part of your question, I'd say that…", "Закрывает главную ловушку 2-частных вопросов TOEFL 2026!"],
-            ["18–35 с · Быстрый пример", "Just last month, for example, I had to… and as a result…", "Автоматически запускает живую микроисторию на 15 секунд."],
-            ["Если забыл слово в середине", "What I mean is, it's the kind of thing that helps you…", "Обходишь забытое слово без паузы и мычания!"],
-            ["35–45 с · Безопасный финал", "So overall, that's the main reason why I feel this way.", "Ровная концовка без обрыва на полуслове."]
+            ["0–5 с · Филлер-старт", "Off the top of my head, I'd probably go with…", "Звучит на 100% как носитель и снимает ступор с первой секунды."],
+            ["0–5 с · Подушка #2", "The way I see it, the biggest advantage here is that…", "Живее, чем шаблонное «In my opinion»."],
+            ["Если сложный/странный вопрос", "I haven't thought about that much before, to be honest, but…", "Спасает на неожиданных вопросах интервью."],
+            ["18–35 с · Разворот / дотянуть", "Actually, come to think of it, on top of that…", "Если мысль кончилась на 22-й секунде — мгновенно открывает 2-й аргумент!"],
+            ["18–35 с · 2-я часть вопроса", "As for the second part of your question, I'd say that…", "Закрывает главную ловушку 2-частных вопросов TOEFL 2026!"],
+            ["18–35 с · Живой пример", "A good case in point is when I had to… / Just last month, for example…", "Автоматически запускает конкретную историю на 15 секунд."],
+            ["Забыл слово? Обход без паузы!", "To put it another way, what I mean is it helps you…", "Обходит забытое слово без мычания и остановки."],
+            ["35–45 с · Взрослая точка", "At the end of the day, that's the main reason why I feel this way.", "Ровный финал на 40-й секунде без обрыва."]
           ],
-          check: "Заполнил 38–44 секунды? Закрыл ОБЕ части вопроса? Если дошёл только до 20-й секунды — сразу добавляй «Another thing that matters to me is...»."
+          check: "Цель темпа: 90–110 слов за 45 с (115–135 сл/мин), ноль пауз дольше 2 секунд, закрыты ОБЕ части вопроса!"
         }
       ]
     },

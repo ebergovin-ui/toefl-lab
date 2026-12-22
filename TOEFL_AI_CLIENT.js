@@ -304,6 +304,32 @@ Return ONLY valid JSON:
     return { ok: false, options: [] };
   }
 
+  async function generateBasItems(tag, count, avoid) {
+    const cfg = loadCfg();
+    const base = cfg.serverUrl.replace(/\/$/, "");
+    try {
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 55000);
+      const r = await fetch(base + "/api/generate-bas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          tag: tag || "условное",
+          count: count || 6,
+          avoid: avoid || [],
+          gemini_api_key: cfg.geminiKey || "",
+        }),
+      });
+      clearTimeout(tm);
+      if (r.ok) {
+        const d = await r.json();
+        if (d.ok && Array.isArray(d.items) && d.items.length) return d.items;
+      }
+    } catch (e) {}
+    return [];
+  }
+
   return {
     loadCfg,
     saveCfg,
@@ -313,6 +339,7 @@ Return ONLY valid JSON:
     gradeWriting,
     gradeSpeaking,
     getWriteHint,
+    generateBasItems,
     blobToBase64,
     buildAntigravityPrompt,
   };

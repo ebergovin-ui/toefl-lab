@@ -518,15 +518,28 @@ window.ETS_STUDIOS = (function () {
           clearTimeout(ctwTimer);
           document.getElementById("ctwReveal").hidden=false;
           if(diagBox){
+            const pctNow = Math.round((correct / Math.max(1, inputs.length)) * 100);
+            const routerBox = pctNow >= 60
+              ? `<div class="res ok" style="padding:7px 11px;margin-bottom:8px;font-size:12.5px"><b>✓ Адаптивный роутер TOEFL 2026 (${pctNow}% ≥ 60%):</b> ты попадаешь в <b>Hard Module 2</b> (открыт потолок до <b>6.0 / 6</b>)!</div>`
+              : `<div class="res bad" style="padding:7px 11px;margin-bottom:8px;font-size:12.5px"><b>⚠ Адаптивный роутер TOEFL 2026 (${pctNow}% &lt; 60%):</b> ниже 60% экзамен кидает в Easy Module 2 (потолок ~<b>4.0 / 6</b>). Цель — стабильно <b>7–8 из 10</b>!</div>`;
             const secCard = window.ETS_SECTION_SCORE_CARD ? window.ETS_SECTION_SCORE_CARD("R", ctwBand, `${correct} из ${inputs.length} пропусков`) : "";
             const misses=inputs.filter(inp=>inp.value.trim().toLowerCase()!==inp.dataset.ctwAns.toLowerCase());
             const missHtml = misses.length
-              ? `<div class="qbox" style="margin:0;border-color:rgba(245,158,11,.45);padding:10px 12px"><b style="color:var(--gold);font-size:13px">🔍 Разбор промахов (${misses.length}):</b><div style="display:grid;gap:4px;margin-top:6px;font-size:13px">${misses.map(inp=>{const pref=inp.dataset.ctwPref||"";const ans=inp.dataset.ctwAns||"";const full=pref+ans;return `<div><b style="color:#fff">${esc(pref)}<span style="color:#4ADE80">${esc(ans)}</span></b> <span class="sub">(${ans.length} б. · ${classifyWord(full)} · твой ввод: ${esc(inp.value.trim()||"—")})</span></div>`;}).join("")}</div></div>`
-              : `<div class="res ok" style="padding:8px 12px"><b>Идеально! ${correct}/${inputs.length} — автопилот работает ✓</b></div>`;
+              ? `<div class="qbox" style="margin:0 0 8px;border-color:rgba(245,158,11,.45);padding:10px 12px"><b style="color:var(--gold);font-size:13px">🔍 Разбор промахов (${misses.length}):</b><div style="display:grid;gap:4px;margin-top:6px;font-size:13px">${misses.map(inp=>{const pref=inp.dataset.ctwPref||"";const ans=inp.dataset.ctwAns||"";const full=pref+ans;return `<div><b style="color:#fff">${esc(pref)}<span style="color:#4ADE80">${esc(ans)}</span></b> <span class="sub">(${ans.length} б. · ${classifyWord(full)} · твой ввод: ${esc(inp.value.trim()||"—")})</span></div>`;}).join("")}</div></div>`
+              : `<div class="res ok" style="padding:8px 12px;margin-bottom:8px"><b>Идеально! ${correct}/${inputs.length} — автопилот работает ✓</b></div>`;
+            // Карточка Complete Passage как на englishexam.net (все 10 восстановленных слов подсвечены + кликабельны в Словарь!)
+            const fullPassageHtml = String(item.text || "").replace(/([A-Za-z']*)\{([^}]+)\}|([^{}]+)/g, (m, pref, ans, plain) => {
+              if (ans !== undefined) {
+                const full = pref + ans;
+                return `<span style="background:rgba(59,130,246,.22);border-bottom:1.5px solid #60A5FA;padding:0 3px;border-radius:4px;font-weight:700">${wrapEn(full)}</span>`;
+              }
+              return wrapEn(plain);
+            });
+            const passageCard = `<details class="qbox" style="margin:0 0 8px;padding:10px 12px"><summary style="cursor:pointer;font-weight:700;color:#93C5FD;font-size:13px">📄 Полный восстановленный текст (Complete Passage — клик по слову → Словарь)</summary><div style="margin-top:8px;line-height:1.8;font-size:14px;color:var(--ink)">${fullPassageHtml}</div></details>`;
             const nextCard = window.ETS_NEXT_ACTION
               ? window.ETS_NEXT_ACTION.renderCard("reading", "ctw", "следующий текст C-Test", "ctwBigNext")
               : `<button id="ctwBigNext" class="big-next-btn" style="margin-top:10px">▶︎ Продолжить дальше →</button>`;
-            diagBox.innerHTML = secCard + missHtml + nextCard;
+            diagBox.innerHTML = secCard + routerBox + missHtml + passageCard + nextCard;
             if(window.ETS_NEXT_ACTION){
               window.ETS_NEXT_ACTION.wire("ctwBigNext", "reading", "ctw", (btn)=>nextUnseen("reading","ctw",RS.idx,change,btn));
             } else {
