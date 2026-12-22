@@ -583,15 +583,34 @@ window.ETS_CHECK = (function(){
     if (!Number.isFinite(earned) || !Number.isFinite(possible) ||
         possible <= 0 || earned < 0 || earned > possible) return null;
     if (earned === 0) return 0;
-    return Math.max(1, Math.round(12 * earned / possible) / 2);
+    return Math.min(6, Math.max(0.5, Math.round(12 * earned / possible) / 2));
+  }
+
+  function ratioToBand(ratio) {
+    if (!Number.isFinite(ratio)) return null;
+    const clamped = Math.max(0, Math.min(1, ratio));
+    if (clamped <= 0) return 0;
+    return Math.min(6, Math.max(0.5, Math.round(12 * clamped) / 2));
+  }
+
+  function formatBand(band) {
+    if (!Number.isFinite(band)) return "—";
+    return `${band.toFixed(1)} / 6`;
+  }
+
+  function bandColor(band) {
+    if (!Number.isFinite(band)) return "var(--mut)";
+    if (band >= 4.0) return "#4ADE80";
+    if (band >= 3.0) return "#FBBF24";
+    return "#F87171";
   }
 
   function formatPracticeBand(earned, possible) {
     const band = practiceBand(earned, possible);
-    return band === null ? "—" : `${band.toLocaleString("ru-RU")} / 6`;
+    return band === null ? "—" : `${band.toFixed(1)} / 6`;
   }
 
-  return {practiceBand, formatPracticeBand, checkWriting, checkSpeaking, analyseAudio, compareTranscript, basBand, lnrBand, tiBand,
+  return {practiceBand, ratioToBand, formatBand, bandColor, formatPracticeBand, checkWriting, checkSpeaking, analyseAudio, compareTranscript, basBand, lnrBand, tiBand,
     writingBand, speakingBand, overallBand, analyseText, bulletCoverage, round5, words, sentences,
     scoreLnrLine, scoreTiAnswer, CONNECTORS, RULES};
 })();

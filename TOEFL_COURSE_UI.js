@@ -746,15 +746,37 @@ window.ETS_COURSE = (function () {
     const lnrAcc = avgScoresRatio(lab.lnr, 5, 0.55);
     const tiAcc = avgScoresRatio(lab.ti, 5, 0.50);
 
+    const toBand = (ratio) => {
+      if (window.ETS_CHECK && ETS_CHECK.ratioToBand) return ETS_CHECK.ratioToBand(ratio);
+      const c = Math.max(0, Math.min(1, Number(ratio) || 0));
+      return c <= 0 ? 0 : Math.min(6, Math.max(0.5, Math.round(12 * c) / 2));
+    };
+    const rRatio = 0.40 * ctw + 0.35 * academic + 0.25 * daily;
+    const lRatio = 0.35 * talks + 0.25 * ann + 0.20 * conv + 0.20 * choose;
+    const wRatio = 0.35 * basAcc + 0.30 * emailAcc + 0.35 * discAcc;
+    const sRatio = 0.50 * lnrAcc + 0.50 * tiAcc;
+
+    const rBand = toBand(rRatio);
+    const lBand = toBand(lRatio);
+    const wBand = toBand(wRatio);
+    const sBand = toBand(sRatio);
+    const overall = Math.round((rBand + lBand + wBand + sBand) / 2) / 2;
+
     const sub = { ctw, daily, academic, talks, ann, conv, choose, basAcc, emailAcc, discAcc, lnrAcc, tiAcc };
+    const subBand = {
+      ctw: toBand(ctw), daily: toBand(daily), academic: toBand(academic),
+      talks: toBand(talks), ann: toBand(ann), conv: toBand(conv), choose: toBand(choose),
+      bas: toBand(basAcc), email: toBand(emailAcc), disc: toBand(discAcc),
+      lnr: toBand(lnrAcc), ti: toBand(tiAcc),
+    };
     const sec = {
-      R: { key: "R", name: "Reading", score: Math.min(ctw, academic), avg: (ctw + academic) / 2, weakLabel: ctw <= academic ? `C-Test ${Math.round(ctw * 100)}%` : `Academic ${Math.round(academic * 100)}%` },
-      L: { key: "L", name: "Listening", score: Math.min(talks, ann), avg: (talks + ann + conv) / 3, weakLabel: talks <= ann ? `Talks ${Math.round(talks * 100)}%` : `Announcements ${Math.round(ann * 100)}%` },
-      W: { key: "W", name: "Writing", score: Math.min(basAcc, discAcc, emailAcc), avg: (basAcc + emailAcc + discAcc) / 3, weakLabel: basAcc <= discAcc ? `BaS ${Math.round(basAcc * 100)}%` : `Discussion ~${(discAcc * 6).toFixed(1)}` },
-      S: { key: "S", name: "Speaking", score: Math.min(lnrAcc, tiAcc), avg: (lnrAcc + tiAcc) / 2, weakLabel: lnrAcc <= tiAcc ? `Repeat ${Math.round(lnrAcc * 100)}%` : `Interview ${Math.round(tiAcc * 100)}%` },
+      R: { key: "R", name: "Reading", score: Math.min(ctw, academic), avg: rRatio, band: rBand, weakLabel: ctw <= academic ? `C-Test ${subBand.ctw.toFixed(1)}/6` : `Academic ${subBand.academic.toFixed(1)}/6` },
+      L: { key: "L", name: "Listening", score: Math.min(talks, ann), avg: lRatio, band: lBand, weakLabel: talks <= ann ? `Talks ${subBand.talks.toFixed(1)}/6` : `Announcements ${subBand.ann.toFixed(1)}/6` },
+      W: { key: "W", name: "Writing", score: Math.min(basAcc, discAcc, emailAcc), avg: wRatio, band: wBand, weakLabel: basAcc <= discAcc ? `BaS ${subBand.bas.toFixed(1)}/6` : `Discussion ${subBand.disc.toFixed(1)}/6` },
+      S: { key: "S", name: "Speaking", score: Math.min(lnrAcc, tiAcc), avg: sRatio, band: sBand, weakLabel: lnrAcc <= tiAcc ? `Repeat ${subBand.lnr.toFixed(1)}/6` : `Interview ${subBand.ti.toFixed(1)}/6` },
     };
     const sorted = Object.values(sec).sort((a, b) => a.score - b.score);
-    return { sec, sub, sorted };
+    return { sec, sub, subBand, sorted, overall, bands: { R: rBand, L: lBand, W: wBand, S: sBand, overall } };
   }
 
   function getFocusOverride(isoDate) {
@@ -1877,6 +1899,7 @@ window.ETS_COURSE = (function () {
     setLiveOverrides,
     getLiveOverrides: () => LIVE_OVERRIDES,
     getSkillRadar: computeSkillRadar,
+    getLiveBands: (day) => computeSkillRadar(day || isoOfTs(Date.now())).bands,
     getFocusOverride,
     setFocusOverride,
     previewExtraRound,

@@ -442,7 +442,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v5.5</div>
+        <div class="brand-sub">v5.6</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -556,27 +556,27 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261222j"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261222j"></script>
-<script src="TOEFL_MOCK_22.js?v=20261222j"></script>
-<script src="TOEFL_CHECK.js?v=20261222j"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261222j"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261222j"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261222j"></script>
-<script src="TOEFL_SPRINT_BANK.js?v=20261222j"></script>
-<script src="TOEFL_TIPS.js?v=20261222j"></script>
-<script src="TOEFL_SPEECH_QUEUE.js?v=20261222j"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261222j"></script>
-<script src="TOEFL_ANCHORS.js?v=20261222j"></script>
-<script src="TOEFL_PHRASE_CARDS.js?v=20261222j"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261222j"></script>
-<script src="TOEFL_VOCAB.js?v=20261222j"></script>
-<script src="TOEFL_WALK_BANK.js?v=20261222j"></script>
-<script src="TOEFL_STUDIOS.js?v=20261222j"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261222j"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261222j"></script>
-<script src="TOEFL_MASCOTS.js?v=20261222j"></script>
-<script src="TOEFL_SYNC.js?v=20261222j"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261222k"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261222k"></script>
+<script src="TOEFL_MOCK_22.js?v=20261222k"></script>
+<script src="TOEFL_CHECK.js?v=20261222k"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261222k"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261222k"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261222k"></script>
+<script src="TOEFL_SPRINT_BANK.js?v=20261222k"></script>
+<script src="TOEFL_TIPS.js?v=20261222k"></script>
+<script src="TOEFL_SPEECH_QUEUE.js?v=20261222k"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261222k"></script>
+<script src="TOEFL_ANCHORS.js?v=20261222k"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261222k"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261222k"></script>
+<script src="TOEFL_VOCAB.js?v=20261222k"></script>
+<script src="TOEFL_WALK_BANK.js?v=20261222k"></script>
+<script src="TOEFL_STUDIOS.js?v=20261222k"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261222k"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261222k"></script>
+<script src="TOEFL_MASCOTS.js?v=20261222k"></script>
+<script src="TOEFL_SYNC.js?v=20261222k"></script>
 <script>
 (function(){
 "use strict";
@@ -747,13 +747,67 @@ function viewPracticeHub(){
   </section>`;
 }
 
-function topbar(){
-  const days = Math.max(0, Math.ceil((TEST_DATE-new Date())/86400000));
-  $("days").textContent = days;
+function liveSectionBands(){
+  if(window.ETS_COURSE && ETS_COURSE.getLiveBands){
+    const lb = ETS_COURSE.getLiveBands(today());
+    if(lb && Number.isFinite(lb.overall)) return lb;
+  }
   const b = currentBands();
-  const ov = overallOf(b);
-  $("ovtop").textContent = ov==null ? "—" : String(ov).replace(".0","");
-  $("hd").textContent = "Home Edition · ориентир 9 января · срок SFU 31 января";
+  return {R:b.R, L:b.L, W:b.W, S:b.S, overall:overallOf(b)};
+}
+function recordLiveBandsSnapshot(){
+  try{
+    const lb = liveSectionBands();
+    const d = today();
+    const rec = S.days[d] ||= {};
+    const prev = rec.liveBands;
+    if(!prev || prev.R!==lb.R || prev.L!==lb.L || prev.W!==lb.W || prev.S!==lb.S || prev.overall!==lb.overall){
+      rec.liveBands = {R:lb.R, L:lb.L, W:lb.W, S:lb.S, overall:lb.overall, ts:Date.now()};
+      save();
+    }
+    topbar();
+  }catch(e){}
+}
+window.ETS_ON_SCORE_UPDATED = recordLiveBandsSnapshot;
+window.ETS_SECTION_SCORE_CARD = function(secKey, taskBand, rawLabel){
+  const names = {R:"Reading", L:"Listening", W:"Writing", S:"Speaking"};
+  const lb = liveSectionBands();
+  const secBand = lb[secKey];
+  const ov = lb.overall;
+  const colOf = (b)=> (window.ETS_CHECK && ETS_CHECK.bandColor) ? ETS_CHECK.bandColor(b) : (b>=4?"#4ADE80":(b>=3?"#FBBF24":"#F87171"));
+  const fmtB = (b)=> Number.isFinite(b) ? `${b.toFixed(1)} / 6` : "—";
+  const tCol = colOf(taskBand);
+  const sCol = colOf(secBand);
+  const oCol = colOf(ov);
+  const sfuOk = Number.isFinite(secBand) && secBand >= 4.0;
+  return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0 0 10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,208,0,.38);background:rgba(255,208,0,.06)">
+    <div>
+      <div class="sub" style="font-size:11px">Оценка упражнения</div>
+      <div style="font-size:21px;font-weight:900;color:${tCol};line-height:1.15">${fmtB(taskBand)}</div>
+      ${rawLabel?`<div class="sub" style="font-size:11px">${esc(rawLabel)}</div>`:""}
+    </div>
+    <div>
+      <div class="sub" style="font-size:11px">Весь раздел ${names[secKey]||secKey}</div>
+      <div style="font-size:21px;font-weight:900;color:${sCol};line-height:1.15">${fmtB(secBand)}</div>
+      <div class="sub" style="font-size:11px;color:${sfuOk?"#86EFAC":"var(--mut)"}">${sfuOk?"✓ порог SFU (≥ 4.0)":"цель SFU: ≥ 4.0"}</div>
+    </div>
+    <div>
+      <div class="sub" style="font-size:11px">Общий TOEFL (живой)</div>
+      <div style="font-size:21px;font-weight:900;color:${oCol};line-height:1.15">${fmtB(ov)}</div>
+      <div class="sub" style="font-size:11px">цель SFU: 4.5 / 6</div>
+    </div>
+  </div>`;
+};
+
+function topbar(){
+  const days = Math.max(0, Math.ceil((new Date(2027,0,15)-new Date())/86400000));
+  $("days").textContent = days;
+  const lb = liveSectionBands();
+  const ov = lb.overall;
+  const ovEl = $("ovtop");
+  ovEl.textContent = Number.isFinite(ov) ? ov.toFixed(1) : "—";
+  ovEl.title = `Живой расчёт по упражнениям: R ${lb.R.toFixed(1)} · L ${lb.L.toFixed(1)} · W ${lb.W.toFixed(1)} · S ${lb.S.toFixed(1)} (цель 4.5)`;
+  $("hd").textContent = "Home Edition · цель 15–16 янв · срок SFU 31 янв";
 }
 
 /* ---------- фазы подготовки: план 13.12.2026 → 09.01.2027 ---------- */
@@ -1317,21 +1371,28 @@ function viewToday(){
     : "";
 
   const radar = plan.radar || (window.ETS_COURSE && ETS_COURSE.getSkillRadar ? ETS_COURSE.getSkillRadar(date) : null);
-  const radarHtml = radar ? `<div class="radar-grid">
+  const radarHtml = radar ? `<div style="margin-top:10px">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span class="sub" style="font-weight:700;color:#fff">Живая оценка TOEFL (0–6)</span>
+      <span class="pill ${radar.overall>=4.5?"p-ok":"p-acc"}" style="font-weight:800">Overall ${radar.overall.toFixed(1)} / 6 · цель 4.5</span>
+    </div>
+    <div class="radar-grid">
     ${["R","L","W","S"].map(k=>{
-      const r=radar.sec[k]; const pctR=Math.round(r.score*100);
+      const r=radar.sec[k]; const bnd = Number.isFinite(r.band) ? r.band : 0;
       const isMain=plan.focusMain===k, isSup=plan.focusSupport===k;
-      const col=pctR<45?"#F87171":(pctR<65?"#FBBF24":"#4ADE80");
+      const col=bnd<3.0?"#F87171":(bnd<4.0?"#FBBF24":"#4ADE80");
       const brd=isMain?"border-color:var(--gold);background:rgba(255,208,0,.08)":(isSup?"border-color:rgba(248,113,113,.55);background:rgba(239,68,68,.07)":"");
       return `<div class="radar-cell" style="${brd}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
           <b style="font-size:12.5px;color:#fff">${r.name}</b>
-          <b style="font-size:12.5px;color:${col}">${pctR}%</b>
+          <b style="font-size:14px;color:${col}">${bnd.toFixed(1)} / 6</b>
         </div>
-        <div class="sub" style="font-size:11px;margin-top:2px">${esc(r.weakLabel)}</div>
+        <div class="bar" style="margin:5px 0 3px;height:5px"><i style="width:${Math.round((bnd/6)*100)}%;background:${col}"></i></div>
+        <div class="sub" style="font-size:11px">Слабое: ${esc(r.weakLabel)}</div>
         ${isMain?`<div style="font-size:10.5px;color:var(--gold);font-weight:700;margin-top:3px">🎯 Главный фокус</div>`:(isSup?`<div style="font-size:10.5px;color:#FCA5A5;font-weight:700;margin-top:3px">🩹 Добивка</div>`:"")}
       </div>`;
     }).join("")}
+    </div>
   </div>` : "";
   const extraPreview = (window.ETS_COURSE && ETS_COURSE.previewExtraRound) ? ETS_COURSE.previewExtraRound(date) : null;
 
@@ -1535,7 +1596,7 @@ function basStart(){
   const set = BAS.mode==="adaptive" ? adaptiveSet(10) :
     ALL_BAS.filter(b=> b.id.indexOf(BAS.mode+"-")===0);
   if(BAS.mode==="adaptive" && !set.length){ showPracticeExhausted(); return; }
-  BAS.set = set; BAS.idx=0; BAS.results=[]; BAS.slots=[]; BAS.used=[]; BAS.chunkOrder=[]; BAS.orderFor=null; BAS.lastIdx=-1; render();
+  BAS.set = set; BAS.idx=0; BAS.results=[]; BAS.slots=[]; BAS.used=[]; BAS.chunkOrder=[]; BAS.orderFor=null; BAS.lastIdx=-1; BAS.loggedSet=false; render();
 }
 function basRender(){
   const box=$("basBody"); if(!box) return;
@@ -1547,9 +1608,15 @@ function basRender(){
     const avg=secs.length? Math.round(secs.reduce((a,b)=>a+b,0)/secs.length):0;
     const bad={}; BAS.results.forEach(r=>{ if(!r.ok) (r.tags||[]).forEach(t=>bad[t]=(bad[t]||0)+1); });
     const badList=Object.keys(bad).map(k=>`${k} (${bad[k]})`).join(", ");
-    box.innerHTML=`<div class="qbox"><div class="big">${ETS_CHECK.formatPracticeBand(ok,BAS.results.length)}</div>
-      <div class="sub">среднее время на пункт: ${avg} с (потолок 45)</div>
-      ${badList?`<div class="note" style="margin-top:8px">Ошибки по типам: <b>${esc(badList)}</b> — их и подтянет адаптивная подборка.</div>`:""}</div>
+    const basBand = ETS_CHECK.practiceBand(ok, BAS.results.length);
+    if(!BAS.loggedSet){
+      BAS.loggedSet = true;
+      S.studioLog.push({kind:"write_bas", id:"bas_"+Date.now(), correct:ok, max:BAS.results.length, band6:basBand, ts:Date.now(), complete:true});
+      save();
+      recordLiveBandsSnapshot();
+    }
+    box.innerHTML=`<div class="qbox">${window.ETS_SECTION_SCORE_CARD("W", basBand, `${ok} из ${BAS.results.length} · ср. ${avg} с/пункт`)}
+      ${badList?`<div class="note" style="margin-top:4px">Ошибки по типам: <b>${esc(badList)}</b> — их и подтянет адаптивная подборка.</div>`:""}</div>
       ${window.ETS_NEXT_ACTION.renderCard("bas", "", "ещё 10 заданий", "basNextPlan")}
       <div class="row" style="margin-top:8px"><button class="sm ghost" id="basAgain">Ещё 10 / другой набор</button></div>`;
     window.ETS_NEXT_ACTION.wire("basNextPlan", "bas", "", basStart);
@@ -1964,15 +2031,17 @@ function enrichWriteRec(tab, it, rec){
   const bulletCheck = (rep.bullets || []).map(b=>({requirement:b.text||"", status:b.covered?"done":"missing", note:b.covered?"найдено по ключевым словам":"пункт не раскрыт — допиши 1 фразу!"}));
   const upgrades = buildOfflineUpgrades(tab, it, rep, rec.text);
   return Object.assign({}, rec, {
-    band: null,
+    band: Number.isFinite(rep.band) ? rep.band : null,
     words: rep.words,
     errors: rep.errors.length,
     errList,
     bulletCheck,
     upgrades,
-    verdict: "Офлайн-разбор подсвечивает возможные правки. Для оценки перепроверь через AI.",
+    verdict: Number.isFinite(rep.band)
+      ? `Предварительная оценка ${rep.band.toFixed(1)} / 6 (офлайн). Для глубокого разбора нажми «Перепроверить через AI».`
+      : "Офлайн-разбор подсвечивает возможные правки. Для оценки перепроверь через AI.",
     nextStep: (rep.notes && rep.notes[0]) || rec.nextStep || "",
-    checkVer: "20261217h"
+    checkVer: "20261222k"
   });
 }
 
@@ -1989,7 +2058,8 @@ function latestSavedForPrompt(tab, id){
 function buildWriteResultHtml(tab, it, rawRec, isFresh){
   const rec = enrichWriteRec(tab, it, rawRec) || rawRec;
   const raw = Number.isInteger(rec.raw5) ? rec.raw5 : null;
-  const tier = bandTier(raw);
+  const wBand = raw !== null ? ETS_CHECK.practiceBand(raw, 5) : (Number.isFinite(rec.band) ? rec.band : (rec.text && it ? ETS_CHECK.checkWriting(rec.text, it, tab).band : null));
+  const tier = bandTier(wBand);
   const isAi = !!rec.ai;
   const errList = Array.isArray(rec.errList) ? rec.errList : [];
   const upgrades = Array.isArray(rec.upgrades) ? rec.upgrades : [];
@@ -2011,23 +2081,24 @@ function buildWriteResultHtml(tab, it, rawRec, isFresh){
 
   const heroHtml = `<div class="w-hero ${tier.cls}${isFresh ? " gold-flash" : ""}" id="wHeroCard">
     <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:220px">
-      <div class="w-score-badge">${ETS_CHECK.formatPracticeBand(raw,5)}</div>
+      <div class="w-score-badge">${ETS_CHECK.formatBand(wBand)}</div>
       <div style="min-width:0">
         <div class="row" style="gap:6px;margin-bottom:4px">
-          <b style="font-size:16px;color:#fff">${esc(raw==null?"Разбор без балла":tier.lbl)}</b>
-          <span class="sub">· отдельное задание</span>
+          <b style="font-size:16px;color:#fff">${esc(wBand==null?"Разбор без балла":tier.lbl)}</b>
+          <span class="sub">· шкала TOEFL 0–6</span>
         </div>
-        <div style="font-size:13.5px;color:#E5E7EB;line-height:1.45">${esc(rec.verdict || (isAi ? "Проверка нейросетью завершена." : "Автоматические подсказки. Оценка по рубрике доступна после проверки AI."))}</div>
+        <div style="font-size:13.5px;color:#E5E7EB;line-height:1.45">${esc(rec.verdict || (isAi ? "Проверка нейросетью завершена." : "Предварительная оценка (офлайн). Нажми «Перепроверить через AI» для глубокого разбора."))}</div>
         <div class="sub" style="margin-top:4px">${rec.words||0} слов · ${rec.errors||errList.length} правок · ${esc(fmtShortDt(rec.ts))}</div>
       </div>
     </div>
     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
       ${isAi
-        ? `<span class="pill p-ok" style="font-weight:700">🤖 Тренировочная проверка</span>`
-        : `<span class="pill p-warn" style="font-weight:700;background:rgba(245,158,11,.22);color:#FBBF24;border:1px solid rgba(245,158,11,.6)">Офлайн-разбор</span>
+        ? `<span class="pill p-ok" style="font-weight:700">🤖 AI-оценка ETS</span>`
+        : `<span class="pill p-warn" style="font-weight:700;background:rgba(245,158,11,.22);color:#FBBF24;border:1px solid rgba(245,158,11,.6)">Офлайн-оценка</span>
            <button type="button" class="sm" id="axRetryAi">↻ Перепроверить через AI</button>`}
     </div>
-  </div>`;
+  </div>
+  ${window.ETS_SECTION_SCORE_CARD("W", wBand, (tab==="email"?"Email":"Discussion") + (raw!==null?` · сырой ${raw}/5`:" · офлайн"))}`;
 
   const easyHtml = easyWins.length ? `<div class="qbox-gold" style="margin-bottom:12px">
     <b style="color:var(--gold);font-size:13.5px">Что улучшить в ответе</b>
@@ -2490,7 +2561,13 @@ function queuedSpeechStatus(job){
   if(pending) return `🤖 Проверяется автоматически: ${scored}/${job.prompts.length}…`;
   if(scored===job.prompts.length){
     const sum=job.answers.reduce((a,x)=>a+(x?.score||0),0);
-    return `✓ Проверено: ${sum}/${maxTotal} (${Math.round(sum/Math.max(1,maxTotal)*100)}%)`;
+    const b6=ETS_CHECK.practiceBand(sum, maxTotal);
+    return `✓ TOEFL: ${b6!==null?b6.toFixed(1):"?"} / 6 (${sum}/${maxTotal})`;
+  }
+  if(scored > 0){
+    const sum=job.answers.reduce((a,x)=>a+(Number.isInteger(x?.score)?x.score:0),0);
+    const b6=ETS_CHECK.practiceBand(sum, scored*5);
+    return `Оценено ${scored}/${job.prompts.length} · ~${b6!==null?b6.toFixed(1):"?"} / 6`;
   }
   return `Оценено ${scored} из ${job.prompts.length}`;
 }
@@ -2549,17 +2626,22 @@ function summarizeSpeechJob(job, scores){
   const validScores = scores.filter(Number.isInteger);
   const maxTotal = (job.prompts?.length || scores.length) * 5;
   const sum = validScores.length === scores.length ? validScores.reduce((a,b)=>a+b,0) : null;
+  const partSum = validScores.length ? validScores.reduce((a,b)=>a+b,0) : null;
+  const band6 = sum !== null
+    ? ETS_CHECK.practiceBand(sum, maxTotal)
+    : (partSum !== null ? ETS_CHECK.practiceBand(partSum, validScores.length * 5) : null);
   const pct = sum !== null ? Math.round((sum / Math.max(1, maxTotal)) * 100) : null;
   const kindRu = job.kind === "lnr" ? "Listen and Repeat" : "Take an Interview";
-  let spokenRu = sum !== null
-    ? `${kindRu} проверен: ${sum} из ${maxTotal}, это ${pct} процентов.`
+  const liveS = liveSectionBands().S;
+  let spokenRu = band6 !== null
+    ? `${kindRu} проверен: оценка ${band6.toFixed(1)} из шести. Текущий балл раздела Speaking: ${liveS.toFixed(1)} из шести.`
     : `${kindRu} обработан.`;
   if(job.kind === "lnr" && uniqMissed.length){
     spokenRu += ` Выпали слова: ${uniqMissed.slice(0, 4).join(", ")}.`;
   } else if(mainTip){
     spokenRu += ` Главный совет: ${mainTip}`;
   }
-  return { avgWpm, missedTop: uniqMissed, mainVerdict, mainTip, pct, spokenRu };
+  return { avgWpm, missedTop: uniqMissed, mainVerdict, mainTip, pct, band6, spokenRu };
 }
 
 const SEEN_PENDING_SPEECH = new Set();
@@ -2581,11 +2663,13 @@ function renderSpeechToast(mode, job, summary, scores){
       <div style="font-size:13px;font-weight:700;color:var(--gold)">🤖 Проверяю Speaking автоматически…</div>
       <span class="pill p-acc">осталось ${stats.pendingItems}</span>
     </div>
-    <div class="sub" style="margin-top:4px">Whisper + Qwen оценивают записи в фоне — результат сразу попадёт в статистику и озвучится.</div>`;
+    <div class="sub" style="margin-top:4px">Whisper + Qwen оценивают записи в фоне — балл 0–6 сразу попадёт в статистику и озвучится.</div>`;
     return;
   }
   const maxTotal = (job.prompts?.length || scores.length) * 5;
   const sum = scores.reduce((a,b)=>a+(b||0),0);
+  const b6 = Number.isFinite(summary.band6) ? summary.band6 : ETS_CHECK.practiceBand(sum, maxTotal);
+  const lb = liveSectionBands();
   const muted = localStorage.getItem("toefl_mute_speech_announce") === "1";
   const detailLine = job.kind === "lnr"
     ? (summary.missedTop.length ? `Пропущено: ${summary.missedTop.slice(0,6).join(", ")}` : "Почти без пропусков слов ✓")
@@ -2594,7 +2678,8 @@ function renderSpeechToast(mode, job, summary, scores){
   el.innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px">
     <div>
       <div style="font-size:12px;font-weight:800;color:#4ADE80;text-transform:uppercase;letter-spacing:.04em">✓ ${job.kind==="lnr"?"Listen & Repeat":"Take an Interview"} проверен</div>
-      <div style="font-size:20px;font-weight:900;color:#fff;margin-top:2px">${sum} / ${maxTotal} <span style="font-size:14px;color:#86EFAC">(${summary.pct ?? 0}%)</span>${summary.avgWpm?` <span class="sub">· ${summary.avgWpm} сл/мин</span>`:""}</div>
+      <div style="font-size:21px;font-weight:900;color:#fff;margin-top:2px">${b6!==null?`${b6.toFixed(1)} / 6`:`${sum}/${maxTotal}`} <span style="font-size:13px;color:#86EFAC">(${sum}/${maxTotal})</span>${summary.avgWpm?` <span class="sub">· ${summary.avgWpm} сл/мин</span>`:""}</div>
+      <div class="sub" style="color:var(--gold);margin-top:2px">Весь раздел Speaking: <b>${lb.S.toFixed(1)} / 6</b> · Overall: <b>${lb.overall.toFixed(1)} / 6</b></div>
     </div>
     <button type="button" class="sm ghost" id="spToastClose" style="padding:2px 8px;min-height:26px">✕</button>
   </div>
@@ -2710,8 +2795,8 @@ function syncQueuedSpeaking(job){
   const entries=S[job.kind];
   const index=entries.findIndex(row=>row.jobKey===job.key);
   const prev=entries[index];
-  if(!prev || prev.total!==total || JSON.stringify(prev.scores)!==JSON.stringify(scores) || JSON.stringify(prev.summary)!==JSON.stringify(summary)){
-    const entry={id:job.itemId,jobKey:job.key,method:"rubric2026",scores,total,summary,ts:job.ts,updatedAt:Date.now()};
+  if(!prev || prev.total!==total || prev.band6!==summary.band6 || JSON.stringify(prev.scores)!==JSON.stringify(scores) || JSON.stringify(prev.summary)!==JSON.stringify(summary)){
+    const entry={id:job.itemId,jobKey:job.key,method:"rubric2026",scores,total,band6:summary.band6,summary,ts:job.ts,updatedAt:Date.now()};
     if(index<0) entries.push(entry); else entries[index]=entry;
     const day=new Date(job.ts);
     const date=day.getFullYear()+"-"+String(day.getMonth()+1).padStart(2,"0")+"-"+String(day.getDate()).padStart(2,"0");
@@ -2727,6 +2812,7 @@ function syncQueuedSpeaking(job){
     const done=S.days[MOCK_DATE]?.completed;
     if(done?.speechJobs?.[job.kind]===job.key) done[job.kind]=total;
     save();
+    recordLiveBandsSnapshot();
     if(TAB==="analytics") render();
   }
   drawSpeakingHistory();
@@ -3039,18 +3125,72 @@ function practiceScoreRows(){
       .sort((a,b)=>b.ts-a.ts).slice(0,8);
     const total=recent.reduce((sum,row)=>sum+row.max,0);
     const correct=recent.reduce((sum,row)=>sum+row.correct,0);
-    const pct=total?Math.round((correct/total)*100):null;
-    return {name,total,correct,pct,n:recent.length};
-  }).sort((a,b)=>(a.pct??200)-(b.pct??200));
-  return `<h3 style="margin-top:14px">Reading и Listening по типам (слабые сверху)</h3>
-    <div style="display:grid;gap:8px;margin-top:8px">${rows.map(({name,total,correct,pct,n})=>{
-      const col = pct==null ? "var(--mut)" : (pct<50?"#F87171":(pct<75?"#FBBF24":"#4ADE80"));
-      return `<div style="display:grid;grid-template-columns:minmax(150px,1.2fr) 1fr auto;gap:10px;align-items:center">
+    const band = total ? ETS_CHECK.practiceBand(correct, total) : null;
+    return {name,total,correct,band,n:recent.length};
+  }).sort((a,b)=>(a.band??99)-(b.band??99));
+  return `<h3 style="margin-top:14px">Reading и Listening по типам · шкала TOEFL 0–6 (слабые сверху)</h3>
+    <div style="display:grid;gap:8px;margin-top:8px">${rows.map(({name,total,correct,band,n})=>{
+      const col = ETS_CHECK.bandColor(band);
+      const wPct = band==null ? 0 : Math.round((band/6)*100);
+      return `<div style="display:grid;grid-template-columns:minmax(150px,1.25fr) 1fr auto;gap:10px;align-items:center">
         <span style="font-size:13px">${name}${n?` <span class="sub">(${n})</span>`:""}</span>
-        <div class="bar"><i style="width:${pct??0}%;background:${col}"></i></div>
-        <b style="font-size:13px;color:${col};min-width:86px;text-align:right">${total?`${correct}/${total} (${pct}%)`:"—"}</b>
+        <div class="bar"><i style="width:${wPct}%;background:${col}"></i></div>
+        <b style="font-size:13px;color:${col};min-width:112px;text-align:right">${total?`${band.toFixed(1)} / 6 <span class="sub" style="font-weight:400">(${correct}/${total})</span>`:"—"}</b>
       </div>`;
     }).join("")}</div>`;
+}
+
+function recentExercisesFeed(){
+  const fmtDt = (ts) => {
+    if(!ts) return "";
+    const d = new Date(ts);
+    return String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  };
+  const kindMeta = {
+    read_ctw: ["R", "C-Test"], read_daily: ["R", "Daily Life"], read_academic: ["R", "Academic Reading"],
+    list_choose: ["L", "Choose Response"], list_announcements: ["L", "Announcement"], list_conversations: ["L", "Conversation"], list_talks: ["L", "Academic Talk"],
+    write_bas: ["W", "Build a Sentence"],
+  };
+  const feed = [];
+  let log = [];
+  try{ log = JSON.parse(localStorage.getItem(KEY) || "{}").studioLog || []; }catch(e){}
+  log.forEach(r => {
+    const m = kindMeta[r.kind];
+    if(!m || !Number.isInteger(r.correct) || !(r.max > 0)) return;
+    const b6 = Number.isFinite(r.band6) ? r.band6 : ETS_CHECK.practiceBand(r.correct, r.max);
+    feed.push({ts: r.ts || 0, sec: m[0], label: m[1], detail: `${r.correct}/${r.max}`, band: b6});
+  });
+  (S.email || []).forEach(r => {
+    const b6 = Number.isInteger(r.raw5) ? ETS_CHECK.practiceBand(r.raw5, 5) : (Number.isFinite(r.band) ? r.band : null);
+    if(b6 !== null) feed.push({ts: r.ts || 0, sec: "W", label: "Write an Email", detail: `${r.words||0} сл.`, band: b6});
+  });
+  (S.disc || []).forEach(r => {
+    const b6 = Number.isInteger(r.raw5) ? ETS_CHECK.practiceBand(r.raw5, 5) : (Number.isFinite(r.band) ? r.band : null);
+    if(b6 !== null) feed.push({ts: r.ts || 0, sec: "W", label: "Academic Discussion", detail: `${r.words||0} сл.`, band: b6});
+  });
+  (S.lnr || []).forEach(r => {
+    const sc = Array.isArray(r.scores) ? r.scores.filter(Number.isInteger) : [];
+    const b6 = Number.isFinite(r.band6) ? r.band6 : (Number.isInteger(r.total) ? ETS_CHECK.practiceBand(r.total, 35) : (sc.length ? ETS_CHECK.practiceBand(sc.reduce((a,b)=>a+b,0), sc.length*5) : null));
+    if(b6 !== null) feed.push({ts: r.ts || 0, sec: "S", label: "Listen & Repeat", detail: Number.isInteger(r.total)?`${r.total}/35`:`${sc.length} фраз`, band: b6});
+  });
+  (S.ti || []).forEach(r => {
+    const sc = Array.isArray(r.scores) ? r.scores.filter(Number.isInteger) : [];
+    const b6 = Number.isFinite(r.band6) ? r.band6 : (Number.isInteger(r.total) ? ETS_CHECK.practiceBand(r.total, 20) : (sc.length ? ETS_CHECK.practiceBand(sc.reduce((a,b)=>a+b,0), sc.length*5) : null));
+    if(b6 !== null) feed.push({ts: r.ts || 0, sec: "S", label: "Take an Interview", detail: Number.isInteger(r.total)?`${r.total}/20`:`${sc.length} отв.`, band: b6});
+  });
+  feed.sort((a,b) => b.ts - a.ts);
+  const top = feed.slice(0, 14);
+  if(!top.length) return "";
+  return `<div class="card">
+    <h2 style="margin:0 0 8px">📋 Последние оценки по упражнениям (шкала TOEFL 0–6)</h2>
+    <div style="display:grid;gap:6px">${top.map(it => {
+      const col = ETS_CHECK.bandColor(it.band);
+      return `<div class="kv" style="padding:5px 0;border-bottom:1px dashed var(--line)">
+        <span><span class="pill" style="font-size:10.5px;margin-right:6px">${it.sec}</span><b>${esc(it.label)}</b> <span class="sub">· ${esc(it.detail)} · ${fmtDt(it.ts)}</span></span>
+        <b style="color:${col};font-size:14px">${it.band.toFixed(1)} / 6</b>
+      </div>`;
+    }).join("")}</div>
+  </div>`;
 }
 
 function speakingStatsCard(){
@@ -3068,11 +3208,11 @@ function speakingStatsCard(){
         const valid = sc.filter(Number.isInteger);
         const sum = Number.isInteger(row.total) ? row.total : (valid.length ? valid.reduce((a,b)=>a+b,0) : null);
         const den = Number.isInteger(row.total) ? maxTotal : (valid.length * 5);
-        const pct = (sum !== null && den > 0) ? Math.round((sum / den) * 100) : null;
-        const col = pct==null ? "var(--mut)" : (pct<55?"#F87171":(pct<75?"#FBBF24":"#4ADE80"));
-        const scoreLabel = Number.isInteger(row.total)
-          ? `${row.total}/${maxTotal} (${pct}%)`
-          : (valid.length ? `${sum}/${den} (оцен. ${valid.length}/${sc.length||1})` : "⏳ ожидает проверки");
+        const band = Number.isFinite(row.band6) ? row.band6 : ((sum !== null && den > 0) ? ETS_CHECK.practiceBand(sum, den) : null);
+        const col = ETS_CHECK.bandColor(band);
+        const scoreLabel = band !== null
+          ? `${band.toFixed(1)} / 6 (${sum}/${den}${Number.isInteger(row.total)?"":`, оцен. ${valid.length}/${sc.length||1}`})`
+          : "⏳ ожидает проверки";
         const detail = row.summary?.missedTop?.length
           ? `Пропуски: ${row.summary.missedTop.slice(0,5).join(", ")}`
           : (row.summary?.mainTip || row.summary?.mainVerdict || "");
@@ -3081,15 +3221,16 @@ function speakingStatsCard(){
             <span class="sub">${fmtDt(row.ts)} · <b>${esc(row.id||"сет")}</b>${row.summary?.avgWpm?` · ${row.summary.avgWpm} сл/мин`:""}</span>
             <b style="color:${col}">${scoreLabel}</b>
           </div>
-          ${sc.length?`<div class="sub" style="margin-top:3px">По пунктам: ${sc.map(v=>Number.isInteger(v)?v:"·").join(" / ")}</div>`:""}
+          ${sc.length?`<div class="sub" style="margin-top:3px">По пунктам (0–5): ${sc.map(v=>Number.isInteger(v)?v:"·").join(" / ")}</div>`:""}
           ${detail?`<div class="sub" style="margin-top:3px;color:var(--ink)">${esc(detail)}</div>`:""}
         </div>`;
       }).join("")}</div></div>`;
   };
   const pend = window.ETS_SPEECH_QUEUE ? ETS_SPEECH_QUEUE.getPendingStats() : {pendingItems:0};
+  const lb = liveSectionBands();
   return `<div class="card">
     <div class="row" style="justify-content:space-between;align-items:center">
-      <h2 style="margin:0">🎤 Speaking: авто-проверка и динамика</h2>
+      <h2 style="margin:0">🎤 Speaking: <span style="color:${ETS_CHECK.bandColor(lb.S)}">${lb.S.toFixed(1)} / 6</span></h2>
       ${pend.pendingItems ? `<span class="pill p-acc">🤖 В проверке: ${pend.pendingItems}</span>` : `<span class="pill p-ok">✓ Автопроверка активна</span>`}
     </div>
     ${renderList("Listen and Repeat (макс. 35)", S.lnr, 35)}
@@ -3104,52 +3245,70 @@ function viewAnalytics(){
   const gStat = window.ETS_COURSE ? ETS_COURSE.summaryStats() : {mastered:0,total:24,perfect:0,retained:0};
   const radar = (window.ETS_COURSE && ETS_COURSE.getSkillRadar) ? ETS_COURSE.getSkillRadar(today()) : null;
   const radarCard = radar ? `<div class="card">
-    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
-      <h2 style="margin:0">Живой радар по всем 4 секциям</h2>
-      <span class="pill p-acc">Грамматика: ${gStat.mastered}/${gStat.total} (идеал ${gStat.perfect})</span>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+      <div>
+        <h2 style="margin:0">Живая оценка TOEFL 2026 (шкала 0–6)</h2>
+        <div class="sub">Пересчитывается автоматически после каждого упражнения · цель SFU: 4.5 overall (каждая секция ≥ 4.0)</div>
+      </div>
+      <div class="row" style="gap:6px">
+        <span class="pill ${radar.overall>=4.5?"p-ok":"p-acc"}" style="font-size:13px;font-weight:800">Overall: ${radar.overall.toFixed(1)} / 6</span>
+        <span class="pill p-ok">Грамматика: ${gStat.mastered}/${gStat.total}</span>
+      </div>
     </div>
     <div class="radar-grid">${["R","L","W","S"].map(k=>{
-      const r=radar.sec[k]; const pctR=Math.round(r.score*100);
-      const col=pctR<45?"#F87171":(pctR<65?"#FBBF24":"#4ADE80");
+      const r=radar.sec[k]; const bnd = Number.isFinite(r.band) ? r.band : 0;
+      const col=ETS_CHECK.bandColor(bnd);
+      const wPct=Math.round((bnd/6)*100);
       return `<div class="radar-cell">
-        <div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#fff">${r.name}</b><b style="color:${col}">${pctR}%</b></div>
-        <div class="bar" style="margin:6px 0 4px"><i style="width:${pctR}%;background:${col}"></i></div>
-        <div class="sub" style="font-size:11.5px">Слабое место: ${esc(r.weakLabel)}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#fff">${r.name}</b><b style="font-size:15px;color:${col}">${bnd.toFixed(1)} / 6</b></div>
+        <div class="bar" style="margin:6px 0 4px"><i style="width:${wPct}%;background:${col}"></i></div>
+        <div class="sub" style="font-size:11.5px">${bnd>=4.0?"✓ порог SFU · ":""}Слабое: ${esc(r.weakLabel)}</div>
       </div>`;
     }).join("")}</div>
   </div>` : "";
-  const latestScored = (arr, key) => (arr || []).slice().reverse().find(x => x && Number.isInteger(x[key]));
-  const days={};
-  S.bas.forEach(r=>{ const d=new Date(r.ts).toISOString().slice(0,10); days[d]=(days[d]||0)+(r.ok?1:0); });
-  const dkeys=Object.keys(days).sort();
-  const maxn=Math.max(1, ...dkeys.map(k=>S.bas.filter(r=>new Date(r.ts).toISOString().slice(0,10)===k).length));
-  const W=520,H=170,pl=26,pb=22,pt=10,pr=8;
-  const xs=dkeys.map((k,i)=> pl + (dkeys.length===1?0:i*(W-pl-pr)/(dkeys.length-1)));
-  const ys=n=> pt + (1-n/maxn)*(H-pt-pb);
-  let svg="";
-  for(let i=0;i<=maxn;i++){ const y=ys(i); svg+=`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="var(--line)"/><text x="${pl-5}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--mut)">${i}</text>`; }
-  let path="";
-  dkeys.forEach((k,i)=>{ path += (i?"L":"M")+xs[i]+","+ys(days[k]); });
-  svg += `<path d="${path}" fill="none" stroke="var(--w)" stroke-width="2.5"/>`;
-  dkeys.forEach((k,i)=>{ svg+=`<circle cx="${xs[i]}" cy="${ys(days[k])}" r="3" fill="var(--w)"><title>${fmtDate(k)}: ${days[k]} верно</title></circle>`+
-    `<text x="${xs[i]}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--mut)">${fmtDate(k)}</text>`; });
+  const latestBandOf = (arr, key, max) => {
+    const rev = (arr || []).slice().reverse();
+    for(const x of rev){
+      if(!x) continue;
+      if(Number.isFinite(x.band6)) return x.band6;
+      if(Number.isInteger(x[key])) return ETS_CHECK.practiceBand(x[key], max);
+      if(Number.isFinite(x.band)) return x.band;
+    }
+    return null;
+  };
+  const daySnaps = Object.entries(S.days || {})
+    .filter(([,v]) => v && v.liveBands && Number.isFinite(v.liveBands.overall))
+    .sort((a,b) => b[0].localeCompare(a[0]))
+    .slice(0, 10);
+  const historyCard = daySnaps.length ? `<div class="card">
+    <h2 style="margin:0 0 8px">📈 Динамика разделов по дням (0–6)</h2>
+    <div style="display:grid;gap:6px">${daySnaps.map(([d, v]) => {
+      const lb = v.liveBands;
+      return `<div class="kv" style="font-size:13px">
+        <span><b>${fmtDate(d)}</b> · R ${lb.R.toFixed(1)} · L ${lb.L.toFixed(1)} · W ${lb.W.toFixed(1)} · S ${lb.S.toFixed(1)}</span>
+        <b style="color:${ETS_CHECK.bandColor(lb.overall)}">Overall ${lb.overall.toFixed(1)} / 6</b>
+      </div>`;
+    }).join("")}</div>
+  </div>` : "";
   return `${radarCard}
   ${speakingStatsCard()}
-  <div class="card"><h2>Reading, Listening и Writing · последние оценки</h2>
+  <div class="card"><h2>Оценки по разделам и подтипам (0–6)</h2>
     ${[
-      ["Email (AI)",S.email,"raw5",5],["Academic Discussion (AI)",S.disc,"raw5",5],
+      ["Email",S.email,"raw5",5],["Academic Discussion",S.disc,"raw5",5],
       ["Listen and Repeat",S.lnr,"total",35],["Take an Interview",S.ti,"total",20]
     ].map(([label,entries,key,max])=>{
-      const last=latestScored(entries, key);
-      return `<div class="kv"><span>${label}</span><b>${last?ETS_CHECK.formatPracticeBand(last[key],max):"—"}</b></div>`;
+      const b6=latestBandOf(entries, key, max);
+      return `<div class="kv"><span>${label}</span><b style="color:${ETS_CHECK.bandColor(b6)}">${ETS_CHECK.formatBand(b6)}</b></div>`;
     }).join("")}
     ${practiceScoreRows()}
   </div>
+  ${recentExercisesFeed()}
+  ${historyCard}
   <div class="grid g2">
-    <div class="card"><h2>Внешние замеры по секциям</h2>${bandPanel()}
-      <hr class="sep"><div class="kv"><span>Общий (среднее 4 секций)</span><span><b>${overallOf(b)==null?"—":`${overallOf(b).toLocaleString("ru-RU")} / 6`}</b></span></div>
+    <div class="card"><h2>Внешние пробники (базовая точка)</h2>${bandPanel()}
+      <hr class="sep"><div class="kv"><span>Общий (внешний замер)</span><span><b>${overallOf(b)==null?"—":`${overallOf(b).toFixed(1)} / 6`}</b></span></div>
     </div>
-    <div class="card"><h2>Build a Sentence: ошибки по типам</h2>
+    <div class="card"><h2>Build a Sentence: точность по типам (0–6)</h2>
       ${tags.length?`<div class="heat">${tags.map(t=>{ const x=st[t]; const pct=Math.round(x.err/x.n*100);
         const col = pct>=50?"var(--bad)":(pct>=25?"var(--warn)":"var(--ok)");
         return `<div class="heatrow"><span>${esc(t)}</span><span class="sub">${ETS_CHECK.formatPracticeBand(x.n-x.err,x.n)}</span>
@@ -4052,7 +4211,7 @@ function wireWrite(){
 
     let words = wCount(), errCount = 0;
     let verdict = "", nextStep = "", errList = [], upgrades = [], bulletCheck = [];
-    let axes = null, raw5 = null, provider = "", modelRewrite = "", reason = "", checkVer = "20261217h";
+    let axes = null, raw5 = null, bandVal = null, provider = "", modelRewrite = "", reason = "", checkVer = "20261222k";
 
     if(aiResp.ai && aiResp.result){
       const r = aiResp.result;
@@ -4065,17 +4224,21 @@ function wireWrite(){
       bulletCheck = (r.bullet_check || []).slice(0, 6);
       axes = r.axes || null;
       raw5 = Number.isInteger(r.raw_5) && r.raw_5>=0 && r.raw_5<=5 ? r.raw_5 : null;
+      bandVal = raw5 !== null ? ETS_CHECK.practiceBand(raw5, 5) : ETS_CHECK.checkWriting(answer, it, tab).band;
       provider = r.provider || "Тренировочная проверка AI";
       modelRewrite = r.model_rewrite || "";
     } else {
       const rep = ETS_CHECK.checkWriting(answer,it,tab);
       words = rep.words; errCount = rep.errors.length;
+      bandVal = Number.isFinite(rep.band) ? rep.band : null;
       reason = aiResp.reason || "";
       errList = (rep.errors || []).slice(0, 18).map(e=>({original:e.quote||"", fix:e.fix||"", reason:e.msg||""}));
       bulletCheck = (rep.bullets || []).map(b=>({requirement:b.text||"", status:b.covered?"done":"missing", note:b.covered?"найдено по ключевым словам":"пункт не раскрыт — допиши 1 фразу!"}));
       upgrades = buildOfflineUpgrades(tab,it,rep,answer);
       if(rep.notes && rep.notes.length) nextStep = rep.notes[0];
-      verdict = "Офлайн-разбор подсвечивает возможные правки. Для оценки перепроверь через AI.";
+      verdict = bandVal !== null
+        ? `Предварительная оценка ${bandVal.toFixed(1)} / 6 (офлайн). Для глубокого разбора нажми «Перепроверить через AI».`
+        : "Офлайн-разбор подсвечивает возможные правки. Для оценки перепроверь через AI.";
     }
 
     // Автоматически сохраняем и засчитываем работу сразу после проверки (дедуп повторного клика за 60 сек)
@@ -4085,7 +4248,7 @@ function wireWrite(){
       to: it.to || "",
       subject: it.subject || it.question || "",
       text: answer,
-      band: null,
+      band: bandVal,
       errors: errCount,
       words: words,
       verdict: verdict,
@@ -4114,8 +4277,8 @@ function wireWrite(){
     const rec = dayRec();
     if(WD.tab==="email") rec.email = true; else rec.disc = true;
     save();
-    WD.lastScore = raw5;
-    topbar();
+    WD.lastScore = bandVal;
+    recordLiveBandsSnapshot();
 
     // Показываем яркую карточку оценки + правки прямо в тексте и плавно прокручиваем к ней
     renderWriteResultCard(WD.tab, it, entry, true, true);
@@ -4605,7 +4768,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261222j";
+const APP_VERSION = "20261222k";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{

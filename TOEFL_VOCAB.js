@@ -1035,8 +1035,9 @@ window.ETS_VOCAB = (function () {
         const nextActionHtml = window.ETS_NEXT_ACTION
           ? window.ETS_NEXT_ACTION.renderCard("vocab", "", "ещё круг слов", "vBigNext")
           : "";
+        const vocBand = VS.sessionTotal && window.ETS_CHECK ? ETS_CHECK.practiceBand(VS.sessionOk, VS.sessionTotal) : null;
         body = `<div class="qbox" style="text-align:center;padding:26px;border:1.5px solid rgba(34,197,94,.5);background:rgba(16,185,129,.1)">
-          <div class="big" style="color:#4ADE80">${VS.sessionTotal ? `${VS.sessionOk} / ${VS.sessionTotal} ✓` : "На сегодня всё повторено ✓"}</div>
+          <div class="big" style="color:#4ADE80">${VS.sessionTotal ? (vocBand !== null ? `${vocBand.toFixed(1)} / 6 (${VS.sessionOk}/${VS.sessionTotal} ✓)` : `${VS.sessionOk} / ${VS.sessionTotal} ✓`) : "На сегодня всё повторено ✓"}</div>
           <div class="note" style="margin-top:6px">${VS.sessionTotal ? "Отличная работа! Интервалы повторения обновлены и синхронизированы." : "Все твои слова запланированы на следующие дни. Можешь прогнать все слова для закрепления или идти дальше по плану!"}</div>
           <div class="row" style="justify-content:center;margin-top:14px">
             <button type="button" class="sm ghost" id="vDrillAll">↻ Повторить все слова (${Math.min(15, all.length)})</button>

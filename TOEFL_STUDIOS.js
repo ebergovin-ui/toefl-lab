@@ -108,9 +108,13 @@ window.ETS_STUDIOS = (function () {
     const merged=new Map((previous?.items||[]).map(answer=>[answer.index,answer]));
     items.forEach(answer=>{ if(!merged.has(answer.index)) merged.set(answer.index,answer); });
     const saved=[...merged.values()];
-    logStudio(kind,item.id,{correct:saved.filter(answer=>answer.ok).length,max:saved.length,
+    const corr=saved.filter(answer=>answer.ok).length;
+    const mx=saved.length;
+    const b6=window.ETS_CHECK && ETS_CHECK.practiceBand ? ETS_CHECK.practiceBand(corr, mx) : null;
+    logStudio(kind,item.id,{correct:corr,max:mx,band6:b6,
       complete:saved.length===questions.length,items:saved});
     window.ETS_REFRESH_BANNER?.();
+    if(saved.length===questions.length) window.ETS_ON_SCORE_UPDATED?.();
   }
   const LS = { mode: "choose", idx: 0, attempt: null };
   function unseenStudioIndex(type, mode, current=-1){
@@ -189,10 +193,15 @@ window.ETS_STUDIOS = (function () {
         ${q.q ? `<p>${esc(q.q)}</p>` : ""}<div class="metro-options">${answers}</div>
         ${choiceFeedback(q,run.selected)}
         <button id="lsExamNext" ${run.selected===null?"disabled":""}>${run.answers.length+1===questions.length?"Итог":"Следующий вопрос"}</button></div>` : ""}
-      ${run.stage==="done" ? `<div class="qbox"><b>${ETS_CHECK.formatPracticeBand(questions.filter((x,i)=>x.ans===run.answers[i]).length,questions.length)}</b>
+      ${run.stage==="done" ? (() => {
+        const lCorr = questions.filter((x,i)=>x.ans===run.answers[i]).length;
+        const lBand = ETS_CHECK.practiceBand(lCorr, questions.length);
+        const secCard = window.ETS_SECTION_SCORE_CARD ? window.ETS_SECTION_SCORE_CARD("L", lBand, `${lCorr} из ${questions.length}`) : `<b>${ETS_CHECK.formatPracticeBand(lCorr, questions.length)}</b>`;
+        return `<div class="qbox">${secCard}
         ${questions.map((x,i)=>`<p>${i+1}. ${esc(x.options[x.ans])}. ${esc(x.why||"")}</p>`).join("")}
         <details open><summary>Расшифровка (триггеры — золотым, сложные слова — красным/жёлтым)</summary>${window.ETS_VOCAB && ETS_VOCAB.legendHtml ? ETS_VOCAB.legendHtml() : ""}<div style="white-space:pre-wrap;margin-top:6px;line-height:1.75">${highlightSignals(transcript)}</div></details>
-        ${window.ETS_NEXT_ACTION ? window.ETS_NEXT_ACTION.renderCard("listening", LS.mode, LS.mode==="talks"?"следующая лекция":(LS.mode==="announcements"?"следующее объявление":"следующая запись"), "lsBigNext") : '<button id="lsBigNext" class="big-next-btn" style="margin-top:12px">▶︎ Продолжить дальше →</button>'}</div>` : ""}
+        ${window.ETS_NEXT_ACTION ? window.ETS_NEXT_ACTION.renderCard("listening", LS.mode, LS.mode==="talks"?"следующая лекция":(LS.mode==="announcements"?"следующее объявление":"следующая запись"), "lsBigNext") : '<button id="lsBigNext" class="big-next-btn" style="margin-top:12px">▶︎ Продолжить дальше →</button>'}</div>`;
+      })() : ""}
     </div>`;
   }
 
@@ -357,10 +366,15 @@ window.ETS_STUDIOS = (function () {
             <span class="timer ok" id="rsClock" style="font-size:13px;padding:3px 9px">${initMm}</span>
           </div>
         </div>
-        ${RS.submitted===it.id ? `<div class="qbox" style="margin-bottom:12px;border-color:rgba(34,197,94,.45)">
-          <b style="font-size:16px">Результат: ${ETS_CHECK.formatPracticeBand(it.questions.filter((q,i)=>q.ans===RS.picked[it.id+"-q"+i]).length,it.questions.length)}</b>
-          ${window.ETS_NEXT_ACTION ? window.ETS_NEXT_ACTION.renderCard("reading", RS.mode, RS.mode==="academic"?"следующий академический текст":"следующий текст", "rsBigNext") : '<button id="rsBigNext" class="big-next-btn" style="margin-top:10px">▶︎ Продолжить дальше →</button>'}
-        </div>` : ""}
+        ${RS.submitted===it.id ? (() => {
+          const rCorr = it.questions.filter((q,i)=>q.ans===RS.picked[it.id+"-q"+i]).length;
+          const rBand = ETS_CHECK.practiceBand(rCorr, it.questions.length);
+          const secCard = window.ETS_SECTION_SCORE_CARD ? window.ETS_SECTION_SCORE_CARD("R", rBand, `${rCorr} из ${it.questions.length}`) : `<b style="font-size:16px">Результат: ${ETS_CHECK.formatPracticeBand(rCorr,it.questions.length)}</b>`;
+          return `<div class="qbox" style="margin-bottom:12px;border-color:rgba(34,197,94,.45)">
+            ${secCard}
+            ${window.ETS_NEXT_ACTION ? window.ETS_NEXT_ACTION.renderCard("reading", RS.mode, RS.mode==="academic"?"следующий академический текст":"следующий текст", "rsBigNext") : '<button id="rsBigNext" class="big-next-btn" style="margin-top:10px">▶︎ Продолжить дальше →</button>'}
+          </div>`;
+        })() : ""}
         ${showHl && window.ETS_VOCAB && ETS_VOCAB.legendHtml ? ETS_VOCAB.legendHtml() : ""}
         <div class="qbox" ${showHl ? "" : "data-exam"} style="white-space:pre-wrap;line-height:1.85;color:var(--ink);font-size:15px">${showHl ? wrapEn(it.text) : esc(it.text)}</div>
         ${it.questions
@@ -496,13 +510,15 @@ window.ETS_STUDIOS = (function () {
         recordPracticeChoices("read_ctw",item,questions,picks);
         const done=picks.filter(value=>value!==undefined).length;
         const correct=picks.filter((value,index)=>value===questions[index].ans).length;
-        res.textContent="Верно: "+correct+"/"+inputs.length+" ("+Math.round(correct/Math.max(1,inputs.length)*100)+"%) · проверено "+done+"/"+inputs.length;
+        const ctwBand = window.ETS_CHECK ? ETS_CHECK.practiceBand(correct, inputs.length) : null;
+        res.textContent = (ctwBand !== null ? `TOEFL: ${ctwBand.toFixed(1)} / 6 · ` : "") + "Верно: "+correct+"/"+inputs.length+" ("+Math.round(correct/Math.max(1,inputs.length)*100)+"%) · проверено "+done+"/"+inputs.length;
         if(done===inputs.length){
           chk.disabled=true;
           chk.hidden=true;
           clearTimeout(ctwTimer);
           document.getElementById("ctwReveal").hidden=false;
           if(diagBox){
+            const secCard = window.ETS_SECTION_SCORE_CARD ? window.ETS_SECTION_SCORE_CARD("R", ctwBand, `${correct} из ${inputs.length} пропусков`) : "";
             const misses=inputs.filter(inp=>inp.value.trim().toLowerCase()!==inp.dataset.ctwAns.toLowerCase());
             const missHtml = misses.length
               ? `<div class="qbox" style="margin:0;border-color:rgba(245,158,11,.45);padding:10px 12px"><b style="color:var(--gold);font-size:13px">🔍 Разбор промахов (${misses.length}):</b><div style="display:grid;gap:4px;margin-top:6px;font-size:13px">${misses.map(inp=>{const pref=inp.dataset.ctwPref||"";const ans=inp.dataset.ctwAns||"";const full=pref+ans;return `<div><b style="color:#fff">${esc(pref)}<span style="color:#4ADE80">${esc(ans)}</span></b> <span class="sub">(${ans.length} б. · ${classifyWord(full)} · твой ввод: ${esc(inp.value.trim()||"—")})</span></div>`;}).join("")}</div></div>`
@@ -510,7 +526,7 @@ window.ETS_STUDIOS = (function () {
             const nextCard = window.ETS_NEXT_ACTION
               ? window.ETS_NEXT_ACTION.renderCard("reading", "ctw", "следующий текст C-Test", "ctwBigNext")
               : `<button id="ctwBigNext" class="big-next-btn" style="margin-top:10px">▶︎ Продолжить дальше →</button>`;
-            diagBox.innerHTML = missHtml + nextCard;
+            diagBox.innerHTML = secCard + missHtml + nextCard;
             if(window.ETS_NEXT_ACTION){
               window.ETS_NEXT_ACTION.wire("ctwBigNext", "reading", "ctw", (btn)=>nextUnseen("reading","ctw",RS.idx,change,btn));
             } else {
