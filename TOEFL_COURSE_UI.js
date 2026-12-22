@@ -410,7 +410,9 @@ window.ETS_COURSE = (function () {
       }
       else if (g.k === "ti") cur = onDay(lab.ti).length;
       else if (g.k === "vocab") {
-        cur = (Array.isArray(lab.vocab) ? lab.vocab : []).filter((x) => x && !x.deleted && isoOfTs(x.updatedAt || x.ts) === day).length;
+        const revCnt = onDay(lab.studioLog).filter((x) => x.kind === "vocab_rev" && x.complete !== false).length;
+        const addCnt = (Array.isArray(lab.vocab) ? lab.vocab : []).filter((x) => x && !x.deleted && isoOfTs(x.ts) === day).length;
+        cur = revCnt + addCnt;
       }
       else if (g.k.startsWith("anchors_")) {
         const cat = g.k.slice(8); // email | disc | speaking | all
@@ -952,7 +954,11 @@ window.ETS_COURSE = (function () {
     if (kind === "bas") return onDay(lab.bas).length;
     if (kind === "lnr") return new Set(onDay(lab.lnr).map((x) => x.id || x.ts)).size;
     if (kind === "ti") return onDay(lab.ti).length;
-    if (kind === "vocab") return (Array.isArray(lab.vocab) ? lab.vocab : []).filter((x) => x && !x.deleted && isoOfTs(x.updatedAt || x.ts) === day).length;
+    if (kind === "vocab") {
+      const revCnt = onDay(lab.studioLog).filter((x) => x.kind === "vocab_rev" && x.complete !== false).length;
+      const addCnt = (Array.isArray(lab.vocab) ? lab.vocab : []).filter((x) => x && !x.deleted && isoOfTs(x.ts) === day).length;
+      return revCnt + addCnt;
+    }
     return new Set(onDay(lab.studioLog).filter((x) => x.kind === kind && x.complete !== false).map((x) => x.id)).size;
   }
 

@@ -80,7 +80,8 @@ window.ETS_PHRASE_CARDS = (() => {
         : `<div class="phrase-study"><h2>${session.done.size?"Подборка пройдена":"На сегодня всё"}</h2>
           ${session.done.size?`<p class="sub">Повторено фраз: ${session.done.size}. Трудные вернутся раньше.</p>`:""}
           <button type="button" class="ghost" id="phraseMore">${session.reviewing?"Ещё один круг":"Продолжить повторение"}</button>
-        </div>`}
+        </div>
+        ${window.ETS_NEXT_ACTION ? window.ETS_NEXT_ACTION.renderCard("cards", "", "ещё круг фраз", "phraseBigNext") : ""}`}
     </section>`;
   }
 
@@ -95,6 +96,13 @@ window.ETS_PHRASE_CARDS = (() => {
       if(!session.queue.length) schedule(progress,true);
       rerender();
     };
+    if(pick("phraseBigNext") && window.ETS_NEXT_ACTION){
+      window.ETS_NEXT_ACTION.wire("phraseBigNext","cards","",()=>{
+        schedule(progress);
+        if(!session.queue.length) schedule(progress,true);
+        rerender();
+      });
+    }
     if(pick("phraseReveal")) pick("phraseReveal").onclick=()=>{
       session.shown=true; rerender(); pick("phraseAgain")?.focus({preventScroll:true});
     };

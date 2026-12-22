@@ -473,6 +473,17 @@ window.ETS_VOCAB = (function () {
     it.updatedAt = now;
     raw[idx] = it;
     writeVocabRaw(raw);
+    // Фиксируем каждый повтор слова в studioLog (для точного delta-счётчика в плане дня и Доп-раунде!)
+    try {
+      const lab = JSON.parse(localStorage.getItem(LAB_KEY) || "{}");
+      lab.studioLog = Array.isArray(lab.studioLog) ? lab.studioLog : [];
+      lab.studioLog.push({ kind: "vocab_rev", id: it.id + "_" + now, wordId: it.id, rating, ts: now, complete: true });
+      lab.studioLog = lab.studioLog.slice(-500);
+      localStorage.setItem(LAB_KEY, JSON.stringify(lab));
+    } catch (e) {}
+    if (window.ETS_REFRESH_BANNER) {
+      try { window.ETS_REFRESH_BANNER(); } catch (e) {}
+    }
   }
 
   /* ---------------- Кэш и быстрый перевод (CORS) ---------------- */
@@ -1021,15 +1032,31 @@ window.ETS_VOCAB = (function () {
     } else {
       const cur = currentDrillItem();
       if (!cur) {
+        const nextActionHtml = window.ETS_NEXT_ACTION
+          ? window.ETS_NEXT_ACTION.renderCard("vocab", "", "ещё круг слов", "vBigNext")
+          : "";
         body = `<div class="qbox" style="text-align:center;padding:26px;border:1.5px solid rgba(34,197,94,.5);background:rgba(16,185,129,.1)">
           <div class="big" style="color:#4ADE80">${VS.sessionTotal ? `${VS.sessionOk} / ${VS.sessionTotal} ✓` : "На сегодня всё повторено ✓"}</div>
-          <div class="note" style="margin-top:6px">${VS.sessionTotal ? "Отличная работа! Интервалы повторения обновлены и синхронизированы." : "Все твои слова запланированы на следующие дни. Можешь прогнать все слова для закрепления!"}</div>
+          <div class="note" style="margin-top:6px">${VS.sessionTotal ? "Отличная работа! Интервалы повторения обновлены и синхронизированы." : "Все твои слова запланированы на следующие дни. Можешь прогнать все слова для закрепления или идти дальше по плану!"}</div>
           <div class="row" style="justify-content:center;margin-top:14px">
-            <button type="button" id="vDrillAll">▶︎ Повторить все слова (${Math.min(15, all.length)})</button>
+            <button type="button" class="sm ghost" id="vDrillAll">↻ Повторить все слова (${Math.min(15, all.length)})</button>
             <button type="button" class="sm ghost" data-vsub="list">← К списку</button>
           </div>
-        </div>`;
+        </div>
+        ${nextActionHtml}`;
       } else if (VS.sub === "cards") {
+        const nextWordNum = VS.idx + 2;
+        const isLastCard = VS.idx + 1 >= VS.queue.length;
+        const cardNextLabel = isLastCard
+          ? `✓ Завершить повторение (${VS.queue.length}/${VS.queue.length}) →`
+          : `▶︎ Следующее слово (${nextWordNum} из ${VS.queue.length}) →`;
+        const gradeMeta = VS.answered && VS.answered.grade
+          ? {
+              again: { cls: "bad", txt: "Записали: вернётся через 5 мин для закрепления" },
+              hard: { cls: "ok", txt: "Засчитано: Трудно · следующий повтор через 12 ч" },
+              good: { cls: "ok", txt: `Засчитано: Знаю ✓ · следующий повтор через ${INTERVALS_DAYS[Math.min(5, Number(cur.box) || 1)]} д` },
+            }[VS.answered.grade]
+          : null;
         body = `<div class="qbox" style="text-align:center;padding:26px 18px">
           <div class="row" style="justify-content:space-between;margin-bottom:14px">
             <span class="sub">Карточка ${VS.idx + 1} из ${VS.queue.length}</span>
@@ -1043,17 +1070,27 @@ window.ETS_VOCAB = (function () {
           </div>
           ${cur.ctx ? `<div class="note" style="font-style:italic;max-width:540px;margin:0 auto 18px">«${esc(cur.ctx)}»</div>` : ""}
           ${!VS.flipped
-            ? `<button type="button" id="vCardFlip">Показать перевод</button>`
+            ? `<div class="row" style="justify-content:center;gap:8px">
+                 <button type="button" id="vCardFlip">Показать перевод</button>
+                 <button type="button" class="sm ghost" id="vDrillSkip">${isLastCard ? "Пропустить →" : "Следующее слово →"}</button>
+               </div>`
             : `<div style="padding:14px 18px;border-radius:12px;background:rgba(255,208,0,.1);border:1px solid var(--gold-border);margin:0 auto 16px;max-width:460px">
                  <div style="font-size:21px;font-weight:700;color:var(--gold)">${esc(cur.ru)}</div>
                </div>
-               <div class="row" style="justify-content:center;gap:8px">
-                 <button type="button" class="sm ghost" style="border-color:rgba(239,68,68,.55);color:#F87171" data-vgrade="again">Не помню (5 мин)</button>
-                 <button type="button" class="sm ghost" style="border-color:var(--gold-border);color:var(--gold)" data-vgrade="hard">Трудно (12 ч)</button>
-                 <button type="button" class="sm" style="background:#22C55E;color:#08120B;font-weight:700" data-vgrade="good">Знаю (+${INTERVALS_DAYS[Math.min(5, (cur.box || 0) + 1)]} д)</button>
-               </div>`}
+               ${!VS.answered
+                 ? `<div class="row" style="justify-content:center;gap:8px">
+                      <button type="button" class="sm ghost" style="border-color:rgba(239,68,68,.55);color:#F87171" data-vgrade="again">Не помню (5 мин)</button>
+                      <button type="button" class="sm ghost" style="border-color:var(--gold-border);color:var(--gold)" data-vgrade="hard">Трудно (12 ч)</button>
+                      <button type="button" class="sm" style="background:#22C55E;color:#08120B;font-weight:700" data-vgrade="good">Знаю (+${INTERVALS_DAYS[Math.min(5, (cur.box || 0) + 1)]} д)</button>
+                    </div>`
+                 : `${gradeMeta ? `<div class="res ${gradeMeta.cls}" style="max-width:460px;margin:0 auto 12px">${esc(gradeMeta.txt)}</div>` : ""}
+                    <button type="button" id="vDrillNext" class="big-next-btn ${isLastCard ? "done-step" : ""}" style="max-width:460px;margin:0 auto">${cardNextLabel}</button>`}`}
         </div>`;
       } else if (VS.sub === "quiz") {
+        const isLastQ = VS.idx + 1 >= VS.queue.length;
+        const nextQLabel = isLastQ
+          ? `✓ Завершить повторение (${VS.queue.length}/${VS.queue.length}) →`
+          : `▶︎ Следующее слово (${VS.idx + 2} из ${VS.queue.length}) →`;
         body = `<div class="qbox" style="padding:22px 18px">
           <div class="row" style="justify-content:space-between;margin-bottom:10px">
             <span class="sub">Вопрос ${VS.idx + 1} из ${VS.queue.length}</span>
@@ -1074,9 +1111,13 @@ window.ETS_VOCAB = (function () {
               return `<button type="button" class="ghost" style="${st}" data-vqopt="${oi}" ${VS.answered ? "disabled" : ""}><b>${String.fromCharCode(65 + oi)}.</b> ${esc(o.ru)}</button>`;
             }).join("")}
           </div>
-          ${VS.answered ? `<button type="button" id="vDrillNext" style="margin-top:10px">${VS.idx + 1 === VS.queue.length ? "Итоги →" : "Дальше →"}</button>` : ""}
+          ${VS.answered ? `<button type="button" id="vDrillNext" class="big-next-btn ${isLastQ ? "done-step" : ""}" style="margin-top:12px">${nextQLabel}</button>` : ""}
         </div>`;
       } else if (VS.sub === "type") {
+        const isLastT = VS.idx + 1 >= VS.queue.length;
+        const nextTLabel = isLastT
+          ? `✓ Завершить повторение (${VS.queue.length}/${VS.queue.length}) →`
+          : `▶︎ Следующее слово (${VS.idx + 2} из ${VS.queue.length}) →`;
         const maskedCtx = cur.ctx ? cur.ctx.replace(new RegExp(cur.en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"), "_____") : "";
         const hint = cur.en.length > 2 ? cur.en[0] + "·".repeat(Math.min(8, cur.en.length - 1)) : cur.en[0] + "·";
         body = `<div class="qbox" style="padding:22px 18px">
@@ -1095,7 +1136,7 @@ window.ETS_VOCAB = (function () {
               <b>${VS.answered.ok ? "Верно ✓" : "Правильно: " + esc(cur.en)}</b>
               <button type="button" class="sm ghost" id="vCardSpeak" style="margin-left:8px">🔊</button>
             </div>
-            <button type="button" id="vDrillNext" style="margin-top:10px">${VS.idx + 1 === VS.queue.length ? "Итоги →" : "Дальше →"}</button>` : ""}
+            <button type="button" id="vDrillNext" class="big-next-btn ${isLastT ? "done-step" : ""}" style="margin-top:12px">${nextTLabel}</button>` : ""}
         </div>`;
       }
     }
@@ -1202,16 +1243,25 @@ window.ETS_VOCAB = (function () {
     if (cs) cs.onclick = () => { const cur = currentDrillItem(); if (cur) speakWord(cur.en, cur.audio); };
     const fl = document.getElementById("vCardFlip");
     if (fl) fl.onclick = () => { VS.flipped = true; rerender(); };
+    const advanceWord = () => {
+      VS.idx++;
+      VS.flipped = false;
+      VS.answered = null;
+      prepQuizOpts();
+      rerender();
+    };
+    const sk = document.getElementById("vDrillSkip");
+    if (sk) sk.onclick = advanceWord;
     document.querySelectorAll("[data-vgrade]").forEach((b) => {
       b.onclick = () => {
+        if (VS.answered) return;
         const cur = currentDrillItem();
         if (!cur) return;
         const g = b.dataset.vgrade;
         gradeWord(cur.id, g);
         VS.sessionTotal++;
         if (g !== "again") VS.sessionOk++;
-        VS.idx++;
-        VS.flipped = false;
+        VS.answered = { ok: g !== "again", grade: g };
         rerender();
       };
     });
@@ -1252,18 +1302,36 @@ window.ETS_VOCAB = (function () {
       ti.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); checkType(); } };
     }
     const dn = document.getElementById("vDrillNext");
-    if (dn) dn.onclick = () => {
-      VS.idx++;
-      VS.answered = null;
-      prepQuizOpts();
-      rerender();
-    };
+    if (dn) {
+      dn.onclick = advanceWord;
+      // Сразу переводим фокус на кнопку «Следующее слово», чтобы работал Enter на клавиатуре
+      setTimeout(() => { try { dn.focus({ preventScroll: true }); } catch (e) {} }, 20);
+    }
+    const vbn = document.getElementById("vBigNext");
+    if (vbn && window.ETS_NEXT_ACTION) {
+      window.ETS_NEXT_ACTION.wire("vBigNext", "vocab", "", () => {
+        startDrill(VS.sub === "list" ? "cards" : VS.sub, true);
+        rerender();
+      });
+    }
+  }
+
+  function openReview(mode) {
+    const all = activeItems();
+    if (!all.length) {
+      VS.sub = "list";
+      return;
+    }
+    const m = mode || (VS.sub === "list" ? "cards" : VS.sub);
+    const hasDue = all.some((x) => isDue(x, Date.now()));
+    startDrill(m, !hasDue);
   }
 
   return {
     init,
     viewVocab,
     wireVocab,
+    openReview,
     wrapWords,
     classifyWordDifficulty,
     legendHtml,
