@@ -277,6 +277,7 @@
       ${sections.map((section) => `<section data-tips-panel="${section.id}" ${section.id === initialSection ? "" : "hidden"} aria-label="${section.title}">
         ${section.tasks.map(renderTask).join("")}
       </section>`).join("")}
+      ${window.ETS_NEXT_ACTION ? window.ETS_NEXT_ACTION.renderCard("tips", initialSection, "следующее задание", "tipsBigNext") : ""}
       <footer class="tips-sources">
         <a href="https://www.ets.org/toefl/test-takers/ibt/about/content.html?version=after-jan-2026" target="_blank" rel="noopener">Формат ETS</a>
         <a href="https://www.ets.org/pdfs/toefl/toefl-ibt-teachers-resources-practice-test-1.pdf" target="_blank" rel="noopener">Примеры заданий ETS</a>
@@ -312,6 +313,18 @@
         button.parentElement.querySelector("[data-tips-answer]").hidden = active;
       });
     });
+    const bigNext = root.querySelector("#tipsBigNext");
+    if (bigNext) {
+      bigNext.addEventListener("click", () => {
+        try {
+          const lab = JSON.parse(localStorage.getItem("toefl_lab_v1") || "{}");
+          lab.studioLog = Array.isArray(lab.studioLog) ? lab.studioLog : [];
+          lab.studioLog.push({ kind: "tips_" + initialSection, id: "opened", ts: Date.now(), complete: true });
+          localStorage.setItem("toefl_lab_v1", JSON.stringify(lab));
+        } catch (e) {}
+        if (window.ETS_LAUNCH_NEXT) window.ETS_LAUNCH_NEXT();
+      });
+    }
   }
 
   window.ETS_TIPS = {view, wire, openSection};

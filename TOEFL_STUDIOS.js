@@ -192,7 +192,7 @@ window.ETS_STUDIOS = (function () {
       ${run.stage==="done" ? `<div class="qbox"><b>${ETS_CHECK.formatPracticeBand(questions.filter((x,i)=>x.ans===run.answers[i]).length,questions.length)}</b>
         ${questions.map((x,i)=>`<p>${i+1}. ${esc(x.options[x.ans])}. ${esc(x.why||"")}</p>`).join("")}
         <details open><summary>Расшифровка (сигналы-триггеры подсвечены золотым)</summary><div style="white-space:pre-wrap;margin-top:6px;line-height:1.65">${highlightSignals(transcript)}</div></details>
-        <button id="lsNextRecording" class="sm" style="margin-top:10px">Следующая запись →</button></div>` : ""}
+        ${window.ETS_NEXT_ACTION ? window.ETS_NEXT_ACTION.renderCard("listening", LS.mode, LS.mode==="talks"?"следующая лекция":(LS.mode==="announcements"?"следующее объявление":"следующая запись"), "lsBigNext") : '<button id="lsBigNext" class="big-next-btn" style="margin-top:12px">▶︎ Продолжить дальше →</button>'}</div>` : ""}
     </div>`;
   }
 
@@ -208,6 +208,7 @@ window.ETS_STUDIOS = (function () {
       LS.idx = index;
       LS.attempt = null;
       rerender();
+      window.scrollTo(0, 0);
     };
     document.querySelectorAll("[data-lsmode]").forEach(button=>{
       button.onclick = ()=>{
@@ -262,8 +263,14 @@ window.ETS_STUDIOS = (function () {
       if(run.answers.length === (item.questions?.length || 1)) run.stage = "done";
       rerender();
     };
-    const nextItem = document.getElementById("lsNextRecording");
-    if(nextItem) nextItem.onclick = ()=>nextUnseen("listening",LS.mode,LS.idx,reset,nextItem);
+    const nextItem = document.getElementById("lsBigNext");
+    if(nextItem){
+      if(window.ETS_NEXT_ACTION){
+        window.ETS_NEXT_ACTION.wire("lsBigNext", "listening", LS.mode, (btn)=>nextUnseen("listening",LS.mode,LS.idx,reset,btn));
+      } else {
+        nextItem.onclick = ()=>nextUnseen("listening",LS.mode,LS.idx,reset,nextItem);
+      }
+    }
   }
   /* =========================================================================
      2. READING STUDIO (Complete the Words C-Test + Daily Life + Academic)
@@ -331,7 +338,10 @@ window.ETS_STUDIOS = (function () {
           </div>
           <span class="pill p-acc">${RS.mode === "daily" ? "Read in Daily Life" : "Академический пассаж"}</span>
         </div>
-        ${RS.submitted===it.id ? `<p><b>Результат: ${ETS_CHECK.formatPracticeBand(it.questions.filter((q,i)=>q.ans===RS.picked[it.id+"-q"+i]).length,it.questions.length)}</b></p>` : ""}
+        ${RS.submitted===it.id ? `<div class="qbox" style="margin-bottom:12px;border-color:rgba(34,197,94,.45)">
+          <b style="font-size:16px">Результат: ${ETS_CHECK.formatPracticeBand(it.questions.filter((q,i)=>q.ans===RS.picked[it.id+"-q"+i]).length,it.questions.length)}</b>
+          ${window.ETS_NEXT_ACTION ? window.ETS_NEXT_ACTION.renderCard("reading", RS.mode, RS.mode==="academic"?"следующий академический текст":"следующий текст", "rsBigNext") : '<button id="rsBigNext" class="big-next-btn" style="margin-top:10px">▶︎ Продолжить дальше →</button>'}
+        </div>` : ""}
 
         <div class="qbox" ${RS.submitted!==it.id?"data-exam":""} style="white-space:pre-wrap;line-height:1.75;color:var(--ink);font-size:15px">${RS.submitted===it.id ? wrapEn(it.text) : esc(it.text)}</div>
         ${it.questions
@@ -383,6 +393,7 @@ window.ETS_STUDIOS = (function () {
       const item=window.ETS_MEGA.reading[RS.mode][index];
       logStudio("seen_read_"+RS.mode,item.id);
       RS.idx=index; RS.question=0; RS.submitted=null; RS.picked={}; rerender();
+      window.scrollTo(0, 0);
     };
     document.querySelectorAll("[data-rsmode]").forEach((b) => {
       b.onclick = () => {
@@ -452,13 +463,24 @@ window.ETS_STUDIOS = (function () {
         res.textContent="Верно: "+correct+"/"+inputs.length+" ("+Math.round(correct/Math.max(1,inputs.length)*100)+"%) · проверено "+done+"/"+inputs.length;
         if(done===inputs.length){
           chk.disabled=true;
+          chk.hidden=true;
           clearTimeout(ctwTimer);
           document.getElementById("ctwReveal").hidden=false;
           if(diagBox){
             const misses=inputs.filter(inp=>inp.value.trim().toLowerCase()!==inp.dataset.ctwAns.toLowerCase());
-            diagBox.innerHTML = misses.length
+            const missHtml = misses.length
               ? `<div class="qbox" style="margin:0;border-color:rgba(245,158,11,.45);padding:10px 12px"><b style="color:var(--gold);font-size:13px">🔍 Разбор промахов (${misses.length}):</b><div style="display:grid;gap:4px;margin-top:6px;font-size:13px">${misses.map(inp=>{const pref=inp.dataset.ctwPref||"";const ans=inp.dataset.ctwAns||"";const full=pref+ans;return `<div><b style="color:#fff">${esc(pref)}<span style="color:#4ADE80">${esc(ans)}</span></b> <span class="sub">(${ans.length} б. · ${classifyWord(full)} · твой ввод: ${esc(inp.value.trim()||"—")})</span></div>`;}).join("")}</div></div>`
               : `<div class="res ok" style="padding:8px 12px"><b>Идеально! ${correct}/${inputs.length} — автопилот работает ✓</b></div>`;
+            const nextCard = window.ETS_NEXT_ACTION
+              ? window.ETS_NEXT_ACTION.renderCard("reading", "ctw", "следующий текст C-Test", "ctwBigNext")
+              : `<button id="ctwBigNext" class="big-next-btn" style="margin-top:10px">▶︎ Продолжить дальше →</button>`;
+            diagBox.innerHTML = missHtml + nextCard;
+            if(window.ETS_NEXT_ACTION){
+              window.ETS_NEXT_ACTION.wire("ctwBigNext", "reading", "ctw", (btn)=>nextUnseen("reading","ctw",RS.idx,change,btn));
+            } else {
+              const b=document.getElementById("ctwBigNext");
+              if(b) b.onclick=()=>nextUnseen("reading","ctw",RS.idx,change,b);
+            }
           }
         }
       };
@@ -505,9 +527,17 @@ window.ETS_STUDIOS = (function () {
     if(advance) advance.onclick = ()=>{
       const item = current();
       if(RS.question < item.questions.length-1) RS.question++;
-      else RS.submitted = item.id;
+      else { RS.submitted = item.id; window.scrollTo(0, 0); }
       rerender();
     };
+    const rsNext = document.getElementById("rsBigNext");
+    if(rsNext){
+      if(window.ETS_NEXT_ACTION){
+        window.ETS_NEXT_ACTION.wire("rsBigNext", "reading", RS.mode, (btn)=>nextUnseen("reading",RS.mode,RS.idx,change,btn));
+      } else {
+        rsNext.onclick = ()=>nextUnseen("reading",RS.mode,RS.idx,change,rsNext);
+      }
+    }
     document.querySelectorAll("[data-rsq]").forEach((b) => {
       b.onclick = () => {
         if(Number.isInteger(RS.picked[b.dataset.rsq])) return;
@@ -857,10 +887,10 @@ window.ETS_STUDIOS = (function () {
         return header + `<div class="res ok" style="border:1.5px solid #22C55E">
           <b style="color:#4ADE80;font-size:16px">Круг пройден! ✓</b>
           <div class="sub" style="margin-top:4px">Выучено в этом блоке: ${catDone} / ${catList.length}. Две верные попытки подряд переводят фразу в зелёную «Выучена ✓».</div>
+          ${window.ETS_NEXT_ACTION ? window.ETS_NEXT_ACTION.renderCard("phrases", "", "ещё круг фраз", "anNextPlan") : ""}
           <div class="row" style="margin-top:10px">
-            <button class="sm" data-adrill="${PS.drillLvl}">Пройти ещё раз</button>
-            <button class="sm ghost" data-adrill="${PS.drillLvl === 1 ? 2 : 1}">Переключить на Уровень ${PS.drillLvl === 1 ? "2 (с нуля)" : "1 (пропуски)"}</button>
-            <button class="sm ghost" data-amode="cards">К списку карточек</button>
+            <button class="sm ghost" data-adrill="${PS.drillLvl}">Пройти ещё раз</button>
+            <button class="sm ghost" data-adrill="${PS.drillLvl === 1 ? 2 : 1}">Уровень ${PS.drillLvl === 1 ? "2 (с нуля)" : "1 (пропуски)"}</button>
           </div>
         </div>`;
       }
@@ -1032,6 +1062,14 @@ window.ETS_STUDIOS = (function () {
     };
     const anext = document.getElementById("anNext");
     if (anext) anext.onclick = () => { PS.drillAns = null; PS.drillIdx++; rerender(); };
+    const anNextPlan = document.getElementById("anNextPlan");
+    if (anNextPlan) {
+      if (window.ETS_NEXT_ACTION) {
+        window.ETS_NEXT_ACTION.wire("anNextPlan", "phrases", "", () => { startAnchorDrill(PS.anchorCat, PS.drillLvl); rerender(); });
+      } else {
+        anNextPlan.onclick = () => window.ETS_LAUNCH_NEXT && window.ETS_LAUNCH_NEXT();
+      }
+    }
 
     const cat = document.getElementById("psCat");
     if (cat) cat.onchange = () => { PS.cat = cat.value; rerender(); };

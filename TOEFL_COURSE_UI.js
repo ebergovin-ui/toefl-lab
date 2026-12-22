@@ -58,7 +58,7 @@ window.ETS_COURSE = (function () {
         diag,
         stepsDone,
         lockedPlans: Object.assign({}, p.lockedPlans || {}),
-        focusOverrides: Object.assign({}, p.focusOverrides || {}),
+        focusOverrides: {},
         mascot: p.mascot || "",
         mascotUpdatedAt: Number(p.mascotUpdatedAt || 0),
       };
@@ -850,14 +850,10 @@ window.ETS_COURSE = (function () {
       d: "Добиваем последний юнит матрицы (Despite vs Although, However) — и 24/24 закрыты!"
     }] : [];
 
-    // Определяем Главный фокус дня + Авто-добивку самого слабого места
-    const manual = getFocusOverride(day);
+    // Определяем Главный фокус дня + Авто-добивку самого слабого места (чистый автомат, без ручных переключений)
     const dayOffset = Math.max(0, Math.round((Date.parse(day) - Date.parse("2026-12-22")) / 86400000));
     let main, support;
-    if (manual && manual !== "auto" && ["R", "L", "W", "S"].includes(manual)) {
-      main = manual;
-      support = (sorted.find((x) => x.key !== main) || sorted[0]).key;
-    } else if (day === "2026-12-22") {
+    if (day === "2026-12-22") {
       // Сегодняшний фокус ровно по запросу + реальным цифрам пробника 22.12: Reading + добивка Listening/Repeat
       main = "R";
       support = "L";
@@ -1258,13 +1254,14 @@ window.ETS_COURSE = (function () {
             : `Не страшно — именно так мы убираем угадывание. Пройдено уникальных: <b>${st.seenCount} / ${poolLen}</b>. На следующую попытку система подберёт <b>10 других вопросов</b>!`
         }</div>
       </div>
-      <div class="row" style="margin-top:14px">
-        ${passed ? `<button id="cuNextPlan">▶︎ Следующее задание по плану →</button>` : ""}
+      ${passed ? `<div class="big-next-wrap done-step" style="margin-top:14px">
+        <div class="big-next-sub">✓ Тема «${esc(name)}» закрыта!</div>
+        <button id="cuNextPlan" class="big-next-btn done-step">▶︎ Продолжить дальше по плану →</button>
+      </div>` : ""}
+      <div class="row" style="margin-top:12px">
         <button id="cuMoreNew" ${passed ? 'class="sm ghost"' : ""}>🎲 Ещё 10 новых вопросов${unseenLeft > 0 ? ` (осталось ${unseenLeft})` : " (новый круг)"}</button>
         ${!passed ? `<button class="sm ghost" id="cuRetryUnit">Перечитать правило</button>` : ""}
-        ${nextTodo ? `<button ${passed ? "" : 'class="sm ghost"'} id="cuGoNextUnit" data-uid="${esc(nextTodo)}">▶︎ Следующий юнит: ${esc(C.unit_names[nextTodo])}</button>` : ""}
         <button class="sm ghost" id="cuBackMatrix2">Матрица всех 24 юнитов</button>
-        <button class="sm ghost" data-go="today">← В «Сегодня»</button>
       </div>
     </div>`;
   }

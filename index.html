@@ -412,6 +412,16 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
 .radar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
 @media(max-width:720px){.radar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .radar-cell{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.025)}
+/* Единая большая кнопка «Продолжить дальше» после каждого завершённого задания */
+.big-next-wrap{margin-top:14px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--gold-border);background:linear-gradient(135deg,rgba(255,208,0,.13),rgba(20,22,28,.94))}
+.big-next-wrap.done-step{border-color:#22C55E;background:linear-gradient(135deg,rgba(34,197,94,.2),rgba(14,24,18,.95))}
+.big-next-sub{font-size:13px;font-weight:700;color:var(--gold);margin-bottom:10px}
+.big-next-wrap.done-step .big-next-sub{color:#86EFAC}
+.big-next-btn{width:100%!important;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px!important;min-height:52px!important;font-size:15.5px!important;font-weight:800!important;border-radius:12px!important;background:var(--gold)!important;color:#141517!important;border:0!important;cursor:pointer;box-shadow:0 8px 24px rgba(255,208,0,.24);transition:transform .15s ease,filter .15s ease}
+.big-next-btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.big-next-btn.done-step{background:#22C55E!important;color:#052e16!important;box-shadow:0 8px 24px rgba(34,197,94,.28)}
+.plan-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:11px;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.plan-row:hover{border-color:var(--gold-border)!important;background:rgba(255,255,255,.05)!important}
 </style>
 <link rel="stylesheet" href="TOEFL_TIPS.css">
 </head>
@@ -422,7 +432,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v5.0</div>
+        <div class="brand-sub">v5.1</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -536,26 +546,26 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261222e"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261222e"></script>
-<script src="TOEFL_MOCK_22.js?v=20261222e"></script>
-<script src="TOEFL_CHECK.js?v=20261222e"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261222e"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261222e"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261222e"></script>
-<script src="TOEFL_SPRINT_BANK.js?v=20261222e"></script>
-<script src="TOEFL_TIPS.js?v=20261222e"></script>
-<script src="TOEFL_SPEECH_QUEUE.js?v=20261222e"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261222e"></script>
-<script src="TOEFL_ANCHORS.js?v=20261222e"></script>
-<script src="TOEFL_PHRASE_CARDS.js?v=20261222e"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261222e"></script>
-<script src="TOEFL_VOCAB.js?v=20261222e"></script>
-<script src="TOEFL_STUDIOS.js?v=20261222e"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261222e"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261222e"></script>
-<script src="TOEFL_MASCOTS.js?v=20261222e"></script>
-<script src="TOEFL_SYNC.js?v=20261222e"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261222f"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261222f"></script>
+<script src="TOEFL_MOCK_22.js?v=20261222f"></script>
+<script src="TOEFL_CHECK.js?v=20261222f"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261222f"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261222f"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261222f"></script>
+<script src="TOEFL_SPRINT_BANK.js?v=20261222f"></script>
+<script src="TOEFL_TIPS.js?v=20261222f"></script>
+<script src="TOEFL_SPEECH_QUEUE.js?v=20261222f"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261222f"></script>
+<script src="TOEFL_ANCHORS.js?v=20261222f"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261222f"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261222f"></script>
+<script src="TOEFL_VOCAB.js?v=20261222f"></script>
+<script src="TOEFL_STUDIOS.js?v=20261222f"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261222f"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261222f"></script>
+<script src="TOEFL_MASCOTS.js?v=20261222f"></script>
+<script src="TOEFL_SYNC.js?v=20261222f"></script>
 <script>
 (function(){
 "use strict";
@@ -1106,6 +1116,63 @@ function launchNextAutopilotStep(){
 }
 window.ETS_LAUNCH_NEXT = launchNextAutopilotStep;
 
+/* Единый контроллер большой кнопки «Продолжить дальше» для всех вкладок */
+function findPlanStepFor(tab, submode){
+  const cur = currentStructuredPlan();
+  if(!cur) return null;
+  const steps = cur.plan.steps || [];
+  const same = (s) => s.tab === tab
+    && (!submode || !s.submode || s.submode === submode)
+    && (tab !== "tips" || !submode || s.tipsSection === submode);
+  let step = GUIDED_STEP_KEY ? steps.find(s => s.k === GUIDED_STEP_KEY && same(s)) : null;
+  if(!step) step = steps.find(s => same(s) && !stepProg(s, cur.date).done) || steps.find(same);
+  if(!step) return null;
+  return { cur, step, idx: steps.indexOf(step), total: steps.length, prog: stepProg(step, cur.date) };
+}
+function describeNextAction(tab, submode, moreNoun){
+  const m = findPlanStepFor(tab, submode);
+  if(m && !m.prog.done && m.prog.need > 1){
+    const nextNum = Math.min(m.prog.need, m.prog.cur + 1);
+    return {
+      mode: "more",
+      doneStep: false,
+      cur: m.prog.cur,
+      need: m.prog.need,
+      statusText: `Выполнено ${m.prog.cur} из ${m.prog.need} · Шаг ${m.idx + 1} из ${m.total}`,
+      buttonLabel: `▶︎ Продолжить дальше: ${moreNoun || "следующее задание"} (${nextNum} из ${m.prog.need}) →`
+    };
+  }
+  const skipKey = (tab === "tips" && m) ? m.step.k : undefined;
+  const nxt = getNextPendingStep(skipKey);
+  const statusText = (tab === "tips")
+    ? "✓ Лайфхаки готовы — переходим к практике!"
+    : (m ? `✓ Шаг ${m.idx + 1} из ${m.total} закрыт (${m.prog.need}/${m.prog.need})!` : "✓ Задание выполнено!");
+  const buttonLabel = nxt
+    ? `▶︎ Продолжить дальше: ${stepShortTitle(nxt.step)} →`
+    : "✓ Все задания на сегодня выполнены! → В «Сегодня»";
+  return { mode: "next_step", doneStep: true, statusText, buttonLabel, nextStep: nxt ? nxt.step : null };
+}
+window.ETS_NEXT_ACTION = {
+  describe: describeNextAction,
+  renderCard(tab, submode, moreNoun, btnId){
+    const info = describeNextAction(tab, submode, moreNoun);
+    const cls = info.doneStep ? "done-step" : "";
+    return `<div class="big-next-wrap ${cls}">
+      <div class="big-next-sub">${esc(info.statusText)}</div>
+      <button type="button" id="${esc(btnId || "bigNextActionBtn")}" class="big-next-btn ${cls}">${esc(info.buttonLabel)}</button>
+    </div>`;
+  },
+  wire(btnId, tab, submode, onMore){
+    const btn = document.getElementById(btnId || "bigNextActionBtn");
+    if(!btn) return;
+    btn.onclick = () => {
+      const info = describeNextAction(tab, submode);
+      if(info.mode === "more" && typeof onMore === "function"){ onMore(btn); return; }
+      launchNextAutopilotStep();
+    };
+  }
+};
+
 function guidedBannerHtml(){
   if(!GUIDED_ACTIVE || TAB==="today") return "";
   const cur = currentStructuredPlan();
@@ -1118,29 +1185,22 @@ function guidedBannerHtml(){
   const prog = stepProg(step, cur.date);
   if(prog.done){
     const nxt = getNextPendingStep(step.k);
-    const nextLbl = nxt ? `▶︎ Следующее: ${esc(stepShortTitle(nxt.step).slice(0,38))} →` : "✓ Все шаги дня закрыты → Итоги";
-    return `<div id="guidedBannerWrap"><div class="qbox" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;border:1.5px solid #22C55E;background:rgba(16,185,129,.16)">
+    const nextLbl = nxt ? `▶︎ Продолжить дальше: ${esc(stepShortTitle(nxt.step).slice(0,40))} →` : "✓ Все шаги дня закрыты → «Сегодня»";
+    return `<div id="guidedBannerWrap"><div class="qbox" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;border:1.5px solid #22C55E;background:rgba(16,185,129,.16)">
       <div>
-        <span class="pill p-ok">✓ ЗАСЧИТАНО · ШАГ ${idx+1} ИЗ ${steps.length}</span>
+        <span class="pill p-ok">✓ ШАГ ${idx+1} ИЗ ${steps.length} ЗАКРЫТ</span>
         <b style="margin-left:8px;color:#86EFAC">${esc(stepShortTitle(step))} (${prog.need}/${prog.need})</b>
       </div>
-      <div class="row">
-        <button class="sm" id="guidedDoneNext" data-auto="1" style="background:#22C55E;color:#08120B;font-weight:700">${nextLbl}</button>
-        <button class="sm ghost" id="guidedBackToday">← В «Сегодня»</button>
-      </div>
+      <button class="sm" id="guidedDoneNext" data-auto="1" style="background:#22C55E;color:#052e16;font-weight:800">${nextLbl}</button>
     </div></div>`;
   }
   const progBadge = (step.goal || prog.need > 1) ? `<span class="pill" style="margin-left:6px;background:rgba(245,196,81,.16);color:var(--gold);border:1px solid var(--gold-border)">${prog.cur}/${prog.need}</span>` : "";
-  return `<div id="guidedBannerWrap"><div class="qbox-gold" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+  return `<div id="guidedBannerWrap"><div class="qbox-gold" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding:10px 14px">
     <div>
-      <span class="pill p-acc">ДЕНЬ ${cur.plan.day} · ШАГ ${idx+1} ИЗ ${steps.length}</span>${progBadge}
-      <b style="margin-left:8px;color:#fff">${esc(step.t)}</b>
-      <div class="sub" style="margin-top:3px">${esc(step.type==="external-mock" ? "Сохрани четыре секционных балла, чтобы засчитать пробник." : cur.plan.phase)}</div>
+      <span class="pill p-acc">ШАГ ${idx+1} ИЗ ${steps.length}</span>${progBadge}
+      <b style="margin-left:8px;color:#fff">${esc(stepShortTitle(step))}</b>
     </div>
-    <div class="row">
-      ${step.type==="external-mock" || step.goal?.k==="mock_full" ? "" : `<button class="sm ghost" id="guidedDoneNext" data-csk="${esc(step.k)}">${idx+1===steps.length?"✓ Засчитать и закрыть день":"✓ Засчитать → Следующее"}</button>`}
-      <button class="sm ghost" id="guidedBackToday">← В «Сегодня»</button>
-    </div>
+    <button class="sm ghost" id="guidedBackToday">← План дня</button>
   </div></div>`;
 }
 
@@ -1188,19 +1248,16 @@ function viewToday(){
         ? "border:1px solid rgba(34,197,94,.45);background:rgba(16,185,129,.11)"
         : (isCur ? "border:1.5px solid var(--gold);background:rgba(245,196,81,.09)" : "border:1px solid var(--line);background:rgba(255,255,255,.02)");
       const badge = isDone
-        ? `<span class="pill p-ok" style="font-size:11px">${uSt && uSt.perfect ? "10/10 ✓" : (p.need>1 && p.cur<p.need ? `${p.cur}/${p.need} · ≥90% ✓` : (p.need>1 ? `${p.need}/${p.need} ✓` : "Засчитано ✓"))}</span>`
+        ? `<span class="pill p-ok" style="font-size:11px">${uSt && uSt.perfect ? "10/10 ✓" : (p.need>1 && p.cur<p.need ? `${p.cur}/${p.need} · ≥90% ✓` : (p.need>1 ? `${p.need}/${p.need} ✓` : "Готово ✓"))}</span>`
         : `<span class="pill" style="font-size:11px;${isCur?"background:rgba(245,196,81,.18);color:var(--gold);border:1px solid var(--gold-border)":"opacity:.75"}">${p.cur}/${p.need}</span>`;
-      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:11px;${rowStyle}">
+      return `<div class="plan-row" data-open-step="${i}" style="${rowStyle}" title="Нажми, чтобы открыть этот шаг">
         <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1">
           <span style="font-weight:800;font-size:13px;width:18px;text-align:center;color:${isDone?"#4ADE80":(isCur?"var(--gold)":"var(--mut)")}">${isDone?"✓":(isCur?"▶":"○")}</span>
           <div style="min-width:0">
             <div style="font-size:13.5px;font-weight:${isCur?700:500};color:${isDone?"#BBF7D0":(isCur?"#fff":"var(--ink)")}">${i+1}. ${esc(s.t)}</div>
           </div>
         </div>
-        <div class="row" style="gap:6px;flex-shrink:0">
-          ${badge}
-          <button class="sm ${isCur?"":"ghost"}" style="padding:4px 10px;font-size:12px" data-open-step="${i}">${isCur?"Начать →":(isDone?"Ещё раз":"Открыть")}</button>
-        </div>
+        <div style="flex-shrink:0">${badge}</div>
       </div>`;
     }).join("")}
   </div>`;
@@ -1259,12 +1316,8 @@ function viewToday(){
 
   const step = steps[idx];
   const curProg = progs[idx];
-  const dow = new Date(date + "T12:00:00").getDay();
-  const extraTheory = step.type === "app" ? dayTheoryCard(dow, step.tab==="reading"||step.tab==="listening"?"focusOther":"focusMain") : "";
-
   const remMins = steps.reduce((a,s,i)=>a+(progs[i].done?0:stepMins(s)), 0);
   const radar = plan.radar || (window.ETS_COURSE && ETS_COURSE.getSkillRadar ? ETS_COURSE.getSkillRadar(date) : null);
-  const curFocusOvr = (window.ETS_COURSE && ETS_COURSE.getFocusOverride) ? ETS_COURSE.getFocusOverride(date) : "auto";
   const radarHtml = radar ? `<div class="radar-grid">
     ${["R","L","W","S"].map(k=>{
       const r=radar.sec[k]; const pctR=Math.round(r.score*100);
@@ -1277,46 +1330,32 @@ function viewToday(){
           <b style="font-size:12.5px;color:${col}">${pctR}%</b>
         </div>
         <div class="sub" style="font-size:11px;margin-top:2px">${esc(r.weakLabel)}</div>
-        ${isMain?`<div style="font-size:10.5px;color:var(--gold);font-weight:700;margin-top:3px">🎯 Главный фокус</div>`:(isSup?`<div style="font-size:10.5px;color:#FCA5A5;font-weight:700;margin-top:3px">🩹 Авто-добивка</div>`:"")}
+        ${isMain?`<div style="font-size:10.5px;color:var(--gold);font-weight:700;margin-top:3px">🎯 Главный фокус</div>`:(isSup?`<div style="font-size:10.5px;color:#FCA5A5;font-weight:700;margin-top:3px">🩹 Добивка</div>`:"")}
       </div>`;
     }).join("")}
-  </div>
-  <div class="row" style="gap:5px;margin:4px 0 8px;align-items:center;flex-wrap:wrap">
-    <span class="sub" style="font-size:11.5px">Фокус на сегодня:</span>
-    ${[["auto","🤖 Авто"],["R","📖 Reading"],["L","🎧 Listening"],["W","✍️ Writing"],["S","🎤 Speaking"]].map(([k,lbl])=>
-      `<button type="button" class="sm ${curFocusOvr===k?"":"ghost"}" style="padding:3px 9px;min-height:28px;font-size:11.5px" data-focus-day="${k}">${lbl}</button>`
-    ).join("")}
   </div>` : "";
+  const needsManualCheck = !step.goal && step.type !== "unit" && step.type !== "review" && step.type !== "diag" && step.type !== "external-mock";
   return `<section class="card">
     <div class="row" style="justify-content:space-between;align-items:center">
       <div>
         <h2 style="margin:0">${fmtDate(date)} · ${esc(plan.phase)}</h2>
-        <div class="sub">Выполнено ${doneCount} из ${steps.length} · осталось около ${fmtRem(remMins)} · Грамматика: ${gStat.mastered}/24</div>
+        <div class="sub">Выполнено ${doneCount} из ${steps.length} · осталось ~${fmtRem(remMins)} · Грамматика: ${gStat.mastered}/24</div>
       </div>
     </div>
-    <div class="bar" style="margin:10px 0 4px"><i style="width:${Math.max(5,pct)}%;background:${pct>=100?"#22C55E":"var(--gold)"}"></i></div>
+    <div class="bar" style="margin:10px 0 6px"><i style="width:${Math.max(5,pct)}%;background:${pct>=100?"#22C55E":"var(--gold)"}"></i></div>
     ${radarHtml}
-    ${plan.overrideNote ? `<div class="note" style="margin:6px 0 4px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,208,0,.38);background:rgba(255,208,0,.08);color:#FDE68A">${esc(plan.overrideNote)}</div>` : ""}
 
     <div class="qbox-gold" style="margin-top:12px">
-      <div class="sub" style="color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.06em">Шаг ${idx+1} из ${steps.length}${curProg.need>1?` · ${curProg.cur}/${curProg.need}`:""}</div>
+      <div class="sub" style="color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.06em">Сейчас · Шаг ${idx+1} из ${steps.length}${curProg.need>1?` (${curProg.cur}/${curProg.need})`:""}</div>
       <h3 style="margin:5px 0 8px;font-size:18px">${esc(step.t)}</h3>
       <p style="margin:0 0 14px;color:var(--ink)">${esc(step.d)}</p>
-      <div class="row">
-        <button id="startGuidedStep">▶︎ Продолжить: ${esc(stepShortTitle(step).slice(0,44))} →</button>
-        ${step.type==="external-mock" || step.goal?.k==="mock_full" ? "" : `<button class="sm ghost" id="finishTodayStep" data-step="${esc(step.k)}">Отметить вручную ✓</button>`}
-      </div>
+      <button id="startGuidedStep" class="big-next-btn">▶︎ Продолжить дальше: ${esc(stepShortTitle(step))} →</button>
+      ${needsManualCheck ? `<div style="margin-top:8px;text-align:right"><button class="sm ghost" id="finishTodayStep" data-step="${esc(step.k)}">Отметить выполненным ✓</button></div>` : ""}
     </div>
 
-    <details class="plan-more" open><summary>План на сегодня (${steps.length} шагов · ~${fmtRem(steps.reduce((a,s)=>a+stepMins(s),0))})</summary>
-      ${queueHtml}${extraBonusHtml}${weakChips}
-      ${extraTheory}
-    </details>
-    <div class="row" style="margin-top:8px">
-      <button class="sm ghost" data-go="tips">⚡ Все лайфхаки TOEFL</button>
-      <button class="sm ghost" data-go="phrases">🏆 Примеры 6.0 и 48 фраз</button>
-      <button class="sm ghost" data-go="cards">Повторить фразы</button>
-      <button class="sm ghost" data-go="walk">В наушники</button>
+    <div style="margin-top:14px">
+      <div class="sub" style="font-weight:700;margin-bottom:4px">Маршрут на сегодня (${doneCount}/${steps.length} · ~${fmtRem(steps.reduce((a,s)=>a+stepMins(s),0))})</div>
+      ${queueHtml}${extraBonusHtml}
     </div>
   </section>`;
 }
@@ -1485,16 +1524,12 @@ function basRender(){
     const avg=secs.length? Math.round(secs.reduce((a,b)=>a+b,0)/secs.length):0;
     const bad={}; BAS.results.forEach(r=>{ if(!r.ok) (r.tags||[]).forEach(t=>bad[t]=(bad[t]||0)+1); });
     const badList=Object.keys(bad).map(k=>`${k} (${bad[k]})`).join(", ");
-    const nxt = getNextPendingStep();
-    const nextLbl = nxt ? `▶︎ Следующее по плану: ${esc(stepShortTitle(nxt.step).slice(0,38))} →` : "✓ Все шаги дня закрыты → «Сегодня»";
     box.innerHTML=`<div class="qbox"><div class="big">${ETS_CHECK.formatPracticeBand(ok,BAS.results.length)}</div>
       <div class="sub">среднее время на пункт: ${avg} с (потолок 45)</div>
       ${badList?`<div class="note" style="margin-top:8px">Ошибки по типам: <b>${esc(badList)}</b> — их и подтянет адаптивная подборка.</div>`:""}</div>
-      <div class="row" style="margin-top:10px">
-        <button id="basNextPlan">${nextLbl}</button>
-        <button class="sm ghost" id="basAgain">Ещё 10 / другой набор</button>
-      </div>`;
-    $("basNextPlan").onclick=launchNextAutopilotStep;
+      ${window.ETS_NEXT_ACTION.renderCard("bas", "", "ещё 10 заданий", "basNextPlan")}
+      <div class="row" style="margin-top:8px"><button class="sm ghost" id="basAgain">Ещё 10 / другой набор</button></div>`;
+    window.ETS_NEXT_ACTION.wire("basNextPlan", "bas", "", basStart);
     $("basAgain").onclick=basStart;
     return;
   }
@@ -1999,18 +2034,18 @@ function buildWriteResultHtml(tab, it, rawRec, isFresh){
   </div>` : "";
 
   const nxt = getNextPendingStep();
-  const nextLbl = nxt ? `▶︎ Следующее задание: ${esc(stepShortTitle(nxt.step).slice(0,40))} →` : "✓ Все шаги дня закрыты → В «Сегодня»";
+  const nextLbl = nxt ? `▶︎ Продолжить дальше: ${esc(stepShortTitle(nxt.step))} →` : "✓ Все задания на сегодня выполнены! → В «Сегодня»";
   const footerHtml = (WD.locked && WD.onSave)
-    ? `<div class="qbox" style="margin-top:12px;border:1.5px solid rgba(34,197,94,.65);background:rgba(16,185,129,.14);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-        <span style="color:#86EFAC;font-weight:700;font-size:13.5px">✓ Результат сохранён${raw==null?"":` · ${ETS_CHECK.formatPracticeBand(raw,5)}`}.</span>
-        <button id="axMockNext" style="background:#22C55E;color:#052e16;font-weight:800">▶︎ Прочитал разбор → Следующий этап теста →</button>
+    ? `<div class="big-next-wrap done-step">
+        <div class="big-next-sub">✓ Результат сохранён${raw==null?"":` · ${ETS_CHECK.formatPracticeBand(raw,5)}`}.</div>
+        <button id="axMockNext" class="big-next-btn done-step">▶︎ Прочитал разбор → Следующий этап теста →</button>
       </div>`
-    : `<div class="qbox" style="margin-top:12px;border:1.5px solid rgba(34,197,94,.55);background:rgba(16,185,129,.12)">
-        <div style="color:#86EFAC;font-weight:700;font-size:13.5px">✓ Сохранено в историю${raw==null?"":` · ${ETS_CHECK.formatPracticeBand(raw,5)}`} · ${rec.words||0} сл.</div>
+    : `<div class="big-next-wrap done-step">
+        <div class="big-next-sub">✓ Сохранено в историю${raw==null?"":` · ${ETS_CHECK.formatPracticeBand(raw,5)}`} · ${rec.words||0} сл.</div>
+        <button id="axNextPlan" class="big-next-btn done-step">${nextLbl}</button>
         <div class="row" style="margin-top:10px;gap:8px">
-          <button id="axNextPlan">${nextLbl}</button>
-          <button type="button" class="sm ghost" id="axAnotherTopic">🎲 Другая новая тема</button>
-          <button type="button" class="sm ghost" id="axRewriteSame">✎ Улучшить это же ${tab==="email"?"письмо":"эссе"}</button>
+          <button type="button" class="sm ghost" id="axAnotherTopic">🎲 Другая тема</button>
+          <button type="button" class="sm ghost" id="axRewriteSame">✎ Улучшить этот текст</button>
         </div>
       </div>`;
 
@@ -2670,8 +2705,21 @@ function mountSpeakingSet(box, kind, item){
   };
   const ready=()=>{
     next.hidden=false;
-    next.textContent=mock?(repeat?"К интервью":"К итогам"):guidedKey?"Дальше по плану":"Дальше";
-    next.onclick=continuePractice;
+    if(mock){
+      next.textContent=repeat?"К интервью":"К итогам";
+      next.onclick=continuePractice;
+    } else {
+      const info = describeNextAction("speaking", kind, "следующий сет");
+      next.className = "big-next-btn " + (info.doneStep ? "done-step" : "");
+      next.textContent = info.buttonLabel;
+      next.onclick = () => {
+        if(info.mode === "more"){
+          const fresh = getSpeakingPractice(kind);
+          if(fresh){ mountSpeakingSet(box, kind, fresh); return; }
+        }
+        launchNextAutopilotStep();
+      };
+    }
     start.hidden=true;
   };
   const finish=async(recorded=item)=>{
@@ -3507,12 +3555,6 @@ function render(){
   v.querySelectorAll("[data-today-unit]").forEach(b=>b.onclick=()=>{
     if(window.ETS_COURSE){ ETS_COURSE.openUnitLesson(b.dataset.todayUnit); TAB="course"; render(); window.scrollTo(0,0); }
   });
-  v.querySelectorAll("[data-focus-day]").forEach(b=>b.onclick=()=>{
-    if(window.ETS_COURSE && ETS_COURSE.setFocusOverride){
-      ETS_COURSE.setFocusOverride(today(), b.dataset.focusDay);
-      render();
-    }
-  });
   const rts=$("resetTodaySteps");
   if(rts) rts.onclick=()=>{ S.days[today()]={}; save(); render(); };
   const rme=$("randMixEmail");
@@ -4014,8 +4056,8 @@ function viewMetro(){
 
     ${!card ? `
       ${isDone ? `<div class="res ok" style="margin-bottom:12px"><b>Серия из ${metroQueue.length} вопросов завершена!</b><div class="sub">Статистика по темам обновлена ниже — алгоритм подстроил следующие рекомендации.</div></div>` : ""}
+      ${isDone ? window.ETS_NEXT_ACTION.renderCard("metro", "", "ещё 8 вопросов", "metroNextPlan") : ""}
       <div class="row" style="margin:12px 0">
-        ${isDone ? (()=>{ const nxt=getNextPendingStep(); return `<button id="metroNextPlan">${nxt?`▶︎ Следующее по плану: ${esc(stepShortTitle(nxt.step).slice(0,36))} →`:"✓ Все шаги дня закрыты → «Сегодня»"}</button>`; })() : ""}
         <button id="metroStart" class="${isDone?"sm ghost":""}">${metroQueue.length?"Ещё 8 адаптивных вопросов":"▶︎ Начать 8 адаптивных вопросов"}</button>
         ${metroTopicFilter!=="ALL"?`<button class="sm ghost" id="metroClearFilter">Сбросить фильтр темы (${esc(metroTopicFilter)})</button>`:""}
       </div>
@@ -4058,8 +4100,10 @@ function viewMetro(){
 }
 
 function wireMetro(){
-  const mnp=$("metroNextPlan");
-  if(mnp) mnp.onclick=launchNextAutopilotStep;
+  if($("metroNextPlan")) window.ETS_NEXT_ACTION.wire("metroNextPlan", "metro", "", ()=>{
+    metroQueue = buildAdaptiveMetroQueue(metroTopicFilter);
+    metroIndex=0; metroAnswer=null; render(); window.scrollTo(0,0);
+  });
   const start=$("metroStart");
   if(start) start.onclick=()=>{
     metroQueue = buildAdaptiveMetroQueue(metroTopicFilter);
@@ -4305,7 +4349,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261222e";
+const APP_VERSION = "20261222f";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{
