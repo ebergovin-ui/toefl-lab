@@ -1133,8 +1133,13 @@ window.ETS_STUDIOS = (function () {
   }
 
   /* =========================================================================
-     5. WALK MODE («🎧 В наушники» — руки свободны по дороге в школу)
+     5. WALK MODE («🎧 В пути» — студийные носители US/UK/CA/AU, активный разбор и анти-повтор)
      ========================================================================= */
+  const LEGACY_WALK_IDS = new Set(["walk_dlg_lab", "walk_dlg_bakery", "walk_phrases_email", "walk_phrases_speak", "walk_lecture_memory"]);
+  function getWalkEpisodes() {
+    const bank = Array.isArray(window.ETS_WALK_BANK) && window.ETS_WALK_BANK.length ? window.ETS_WALK_BANK : [];
+    return bank.length ? bank : WALK_EPISODES;
+  }
   const WALK_EPISODES = [
     {
       id: "walk_dlg_lab",
@@ -1265,8 +1270,8 @@ window.ETS_STUDIOS = (function () {
   ];
 
   const WS = {
-    id: "", playing: false, position: 0, duration: 0, activeCue: -1,
-    cues: [], transcriptOpen: false, loadError: "",
+    id: "", cat: "all", rate: 1.0, playing: false, position: 0, duration: 0, activeCue: -1,
+    cues: [], transcriptOpen: false, loadError: "", justFinished: false,
   };
   const WALK_KEY = "toefl_walk_completed_v1";
   const nativeWalk = window.AndroidLab && typeof window.AndroidLab.walkingState === "function"
@@ -1281,19 +1286,34 @@ window.ETS_STUDIOS = (function () {
   let nativeStartTimer = null;
   let nativeObserved = new Set();
 
+  /* Анти-повтор синхронизирован между ПК и Pixel через studioLog (kind === 'walk') + localStorage! */
   function walkCompleted() {
+    const out = new Set();
     try {
-      return new Set(JSON.parse(nativeWalk ? nativeWalk.walkingCompleted()
-        : localStorage.getItem(WALK_KEY) || "[]"));
-    } catch (_) { return new Set(); }
+      const loc = JSON.parse(nativeWalk ? nativeWalk.walkingCompleted() : localStorage.getItem(WALK_KEY) || "[]");
+      (Array.isArray(loc) ? loc : []).forEach(id => out.add(String(id)));
+    } catch (_) {}
+    try {
+      const lab = JSON.parse(localStorage.getItem("toefl_lab_v1") || "{}");
+      (Array.isArray(lab.studioLog) ? lab.studioLog : []).forEach(r => {
+        if (r && r.kind === "walk" && r.id) out.add(String(r.id));
+      });
+    } catch (_) {}
+    return out;
+  }
+
+  function filteredWalkEpisodes() {
+    const all = getWalkEpisodes();
+    return WS.cat === "all" ? all : all.filter(ep => ep.cat === WS.cat);
   }
 
   function nextWalk(after = "") {
     const done = walkCompleted();
-    const index = WALK_EPISODES.findIndex(ep => ep.id === after);
-    const ordered = index < 0 ? WALK_EPISODES
-      : [...WALK_EPISODES.slice(index + 1), ...WALK_EPISODES.slice(0, index)];
-    return ordered.find(ep => !done.has(ep.id));
+    const list = filteredWalkEpisodes();
+    const index = list.findIndex(ep => ep.id === after);
+    const ordered = index < 0 ? list
+      : [...list.slice(index + 1), ...list.slice(0, index)];
+    return ordered.find(ep => !done.has(ep.id)) || getWalkEpisodes().find(ep => !done.has(ep.id) && ep.id !== after);
   }
 
   function fmtSec(sec) {
@@ -1313,7 +1333,7 @@ window.ETS_STUDIOS = (function () {
       const parts = seg.text.match(/[^.!?]+[.!?]*\s*/g) || [seg.text];
       for (const part of parts) {
         const text = part.trim();
-        if (text) cues.push({ text, pause: false, weight: text.length / ((isRussian ? 13.6 : 15) * rate) + 0.25 });
+        if (text) cues.push({ text, pause: false, isRussian, weight: text.length / ((isRussian ? 13.6 : 15) * rate) + 0.25 });
       }
     }
     const pauseTotal = cues.reduce((sum, cue) => sum + (cue.pause ? cue.weight : 0), 0);
@@ -1332,38 +1352,70 @@ window.ETS_STUDIOS = (function () {
   }
 
   function viewWalk() {
+    const all = getWalkEpisodes();
     const done = walkCompleted();
-    const ep = WALK_EPISODES.find(x => x.id === WS.id) || nextWalk();
-    const replay = WALK_EPISODES.filter(x => done.has(x.id));
+    const doneInBank = all.filter(x => done.has(x.id)).length;
+    const ep = all.find(x => x.id === WS.id) || nextWalk();
+    const replay = all.filter(x => done.has(x.id));
     const caption = WS.cues[WS.activeCue];
+    const cats = [
+      ["all", `Все новые (${all.length - doneInBank})`],
+      ["talk", "🎓 Лекции"],
+      ["ann", "📢 Объявления"],
+      ["conv", "🗣️ Диалоги"],
+      ["lnr", "🎤 Чанкинг LNR"],
+    ];
     return `<section class="card" id="walkPlayer">
-      <div class="row" style="justify-content:space-between;gap:8px">
-        <h2 style="margin:0">В наушники</h2>
-        <span class="sub" id="walkCount">${done.size} / ${WALK_EPISODES.length}</span>
-      </div>
-      <h3 id="walkTitle" style="margin:16px 0 0">${ep ? esc(walkTitle(ep)) : "Все тексты прослушаны"}</h3>
-      <div id="walkNowCue" style="min-height:68px;margin:14px 0;font-size:18px;line-height:1.55">
-        ${caption ? (caption.pause ? "Пауза" : wrapEn(caption.text)) : ""}
-      </div>
-      <progress id="walkProgress" max="${WS.duration || 1}" value="${WS.position}" style="width:100%;height:5px"></progress>
-      <div class="row" style="justify-content:space-between;margin:9px 0 14px">
-        <div class="row">
-          <button id="walkPlayBtn" ${ep ? "" : "disabled"}>${WS.playing ? "Пауза" : WS.id ? "Продолжить" : "Слушать"}</button>
-          <button class="sm ghost" id="walkNext" ${ep && nextWalk(ep.id) ? "" : "disabled"}>Дальше</button>
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+        <div>
+          <h2 style="margin:0">🎧 В пути · Живые носители TOEFL</h2>
+          <div class="sub">Студийные голоса US / UK / CA / AU + активные вопросы с паузой + разбор слов C1. Прослушанные не повторяются!</div>
         </div>
-        <span class="sub" id="walkTime">${fmtSec(WS.position)} / ${fmtSec(WS.duration)}</span>
+        <span class="pill p-acc" id="walkCount">${doneInBank} / ${all.length} пройдено</span>
       </div>
-      <div id="walkError" class="sub" ${WS.loadError ? "" : "hidden"}>${esc(WS.loadError)}</div>
-      ${ep ? `<details id="walkTranscript" ${WS.transcriptOpen ? "open" : ""}>
-        <summary>Текст</summary>
-        <div id="walkSubList" style="display:grid;gap:4px;margin-top:6px">
-        ${WS.cues.filter(c => !c.pause).map(c =>
-          `<div data-walkseek="${c.start}" style="padding:4px 0;cursor:pointer">${wrapEn(c.text)}</div>`).join("")}
+      <div class="row" style="gap:6px;margin-bottom:12px">
+        ${cats.map(([k, lbl]) => `<button type="button" class="sm ${WS.cat === k ? "" : "ghost"}" data-walkcat="${k}">${lbl}</button>`).join("")}
+      </div>
+      ${ep ? `
+        <div class="qbox-gold" style="margin:0 0 12px">
+          <div class="row" style="justify-content:space-between;align-items:center;gap:8px">
+            <div class="row" style="gap:6px">
+              ${ep.catLabel ? `<span class="pill p-acc">${esc(ep.catLabel)}</span>` : ""}
+              ${ep.accent ? `<span class="pill" style="font-size:11px">${esc(ep.accent)}</span>` : ""}
+              ${ep.duration ? `<span class="sub">${esc(ep.duration)}</span>` : ""}
+            </div>
+            <div class="row" style="gap:4px">
+              ${[0.9, 1.0, 1.15].map(r => `<button type="button" class="sm ${WS.rate === r ? "" : "ghost"}" style="padding:2px 8px;min-height:26px;font-size:11.5px" data-walkrate="${r}">${r}×</button>`).join("")}
+            </div>
+          </div>
+          <h3 id="walkTitle" style="margin:8px 0 4px;font-size:18px;color:#fff">${esc(walkTitle(ep))}</h3>
+          ${ep.desc ? `<div class="sub" style="margin-bottom:10px">${esc(ep.desc)}</div>` : ""}
+          <div id="walkNowCue" class="wsub-now" style="font-size:17px;line-height:1.6;margin:8px 0">
+            ${caption ? (caption.pause ? `<span style="color:var(--gold);font-style:italic">⏸ Пауза — ответь в уме или повтори фразу вслух…</span>` : (caption.isRussian ? esc(caption.text) : wrapEn(caption.text))) : `<span class="sub">Нажми «▶︎ Слушать» — можно свернуть или заблокировать телефон, следующий свежий эпизод включится сам!</span>`}
+          </div>
+          <progress id="walkProgress" max="${WS.duration || 1}" value="${WS.position}" style="width:100%;height:6px"></progress>
+          <div class="row" style="justify-content:space-between;align-items:center;margin-top:10px">
+            <div class="row" style="gap:8px">
+              <button id="walkPlayBtn">${WS.playing ? "⏸ Пауза" : WS.id ? "▶︎ Продолжить" : "▶︎ Слушать"}</button>
+              <button class="sm ghost" id="walkNext" ${nextWalk(ep.id) ? "" : "disabled"}>Следующий новый ⏭</button>
+            </div>
+            <span class="sub" id="walkTime">${fmtSec(WS.position)} / ${fmtSec(WS.duration)}</span>
+          </div>
         </div>
-      </details>` : ""}
-      ${replay.length ? `<details style="margin-top:10px"><summary>Прослушанные</summary>
-        <div class="row" style="margin-top:8px">${replay.map(x =>
-          `<button class="sm ghost" data-walkreplay="${x.id}">${esc(walkTitle(x))}</button>`).join("")}</div></details>` : ""}
+        <div id="walkError" class="sub" style="color:#F87171;margin-bottom:8px" ${WS.loadError ? "" : "hidden"}>${esc(WS.loadError)}</div>
+        <details id="walkTranscript" ${WS.transcriptOpen ? "open" : ""}>
+          <summary style="cursor:pointer;font-weight:700;color:var(--gold)">📜 Текст и сложные слова (клик по слову → в Словарь)</summary>
+          ${window.ETS_VOCAB && ETS_VOCAB.legendHtml ? ETS_VOCAB.legendHtml() : ""}
+          <div id="walkSubList" class="wsub-list" style="margin-top:6px">
+          ${(WS.cues.length ? WS.cues : buildWalkCues(ep, 0)).filter(c => !c.pause).map(c =>
+            `<div data-walkseek="${c.start}" style="padding:6px 8px;border-radius:8px;cursor:pointer;border-bottom:1px dashed var(--line);${c.isRussian ? "color:var(--mut);font-size:12.5px" : "font-size:14px;color:var(--ink)"}">${c.isRussian ? esc(c.text) : wrapEn(c.text)}</div>`).join("")}
+          </div>
+        </details>
+      ` : `<div class="res ok" style="padding:16px"><b>✓ Все ${all.length} студийных эпизодов прослушаны!</b><div class="sub" style="margin-top:4px">Можешь переслушать любой на скорости 1.15× ниже или перейти к плану.</div></div>`}
+      ${WS.justFinished && window.ETS_NEXT_ACTION ? window.ETS_NEXT_ACTION.renderCard("walk", "", "следующий эпизод", "walkBigNext") : ""}
+      ${replay.length ? `<details style="margin-top:12px"><summary class="sub" style="cursor:pointer">✓ Прослушанные эпизоды (${replay.length}) — больше не повторяются автоматически</summary>
+        <div class="row" style="margin-top:8px;gap:6px">${replay.map(x =>
+          `<button class="sm ghost" data-walkreplay="${x.id}">✓ ${esc(walkTitle(x))}</button>`).join("")}</div></details>` : ""}
     </section>`;
   }
 
@@ -1373,14 +1425,14 @@ window.ETS_STUDIOS = (function () {
     if (box && cue !== WS.activeCue) {
       WS.activeCue = cue;
       const row = WS.cues[cue];
-      box.innerHTML = row ? (row.pause ? "Пауза" : wrapEn(row.text)) : "";
+      box.innerHTML = row ? (row.pause ? `<span style="color:var(--gold);font-style:italic">⏸ Пауза — ответь в уме или повтори фразу вслух…</span>` : (row.isRussian ? esc(row.text) : wrapEn(row.text))) : "";
     }
     const progress = document.getElementById("walkProgress");
     if (progress) {
       progress.max = WS.duration || 1;
       progress.value = WS.position;
       document.getElementById("walkTime").textContent = fmtSec(WS.position) + " / " + fmtSec(WS.duration);
-      document.getElementById("walkPlayBtn").textContent = WS.playing ? "Пауза" : WS.id ? "Продолжить" : "Слушать";
+      document.getElementById("walkPlayBtn").textContent = WS.playing ? "⏸ Пауза" : WS.id ? "▶︎ Продолжить" : "▶︎ Слушать";
     }
   }
 
@@ -1398,6 +1450,7 @@ window.ETS_STUDIOS = (function () {
   }
 
   function walkFinished(id) {
+    WS.justFinished = true;
     notifyWalkCompleted(id);
     const done = walkCompleted();
     done.add(id);
@@ -1405,14 +1458,15 @@ window.ETS_STUDIOS = (function () {
   }
 
   function notifyWalkCompleted(id) {
-    logStudio("walk", id);
+    logStudio("walk", id, { complete: true });
     if (window.ETS_REFRESH_BANNER) window.ETS_REFRESH_BANNER();
   }
 
   function playWalk(ep, rerender) {
     if (!ep) return;
     selectWalk(ep);
-    if (nativeWalk) {
+    // Нативный плеер Android APK используем только для старых 5 встроенных ID; новые 20 студийных MP3 играют напрямую через Audio + MediaSession!
+    if (nativeWalk && LEGACY_WALK_IDS.has(ep.id)) {
       nativeWalk.walkingPlay(ep.id);
       clearTimeout(nativeStartTimer);
       nativeStartTimer = setTimeout(() => readNativeWalk(rerender), 450);
@@ -1421,6 +1475,7 @@ window.ETS_STUDIOS = (function () {
     }
     if (WALK_AUDIO) WALK_AUDIO.pause();
     const audio = new Audio("audio/walk/" + encodeURIComponent(ep.id) + ".mp3");
+    audio.playbackRate = WS.rate || 1.0;
     WALK_AUDIO = audio;
     const refresh = () => {
       if (audio !== WALK_AUDIO) return;
@@ -1431,6 +1486,7 @@ window.ETS_STUDIOS = (function () {
     audio.onloadedmetadata = () => {
       if (audio !== WALK_AUDIO) return;
       WS.duration = audio.duration;
+      audio.playbackRate = WS.rate || 1.0;
       WS.cues = buildWalkCues(ep, WS.duration);
       refresh();
       renderWalkIfVisible(rerender);
@@ -1440,7 +1496,7 @@ window.ETS_STUDIOS = (function () {
       if (audio !== WALK_AUDIO) return;
       let heard = 0;
       for (let i = 0; i < audio.played.length; i++) heard += audio.played.end(i) - audio.played.start(i);
-      if (heard >= audio.duration - 1) walkFinished(ep.id);
+      if (heard >= Math.max(10, audio.duration * 0.7)) walkFinished(ep.id);
       const next = nextWalk(ep.id);
       if (next) playWalk(next, rerender);
       else { WALK_AUDIO = null; selectWalk(null); renderWalkIfVisible(rerender); }
@@ -1448,11 +1504,13 @@ window.ETS_STUDIOS = (function () {
     audio.onerror = () => {
       if (audio !== WALK_AUDIO) return;
       WALK_AUDIO = null;
-      WS.loadError = "Аудиофайл недоступен.";
+      WS.loadError = "Аудиофайл недоступен (проверь интернет или кэш).";
       renderWalkIfVisible(rerender);
     };
     if ("mediaSession" in navigator) {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: walkTitle(ep), artist: "TOEFL Lab" });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: walkTitle(ep), artist: ep.accent || "TOEFL Lab" });
+      navigator.mediaSession.setActionHandler("play", () => WALK_AUDIO && WALK_AUDIO.play().catch(() => {}));
+      navigator.mediaSession.setActionHandler("pause", () => WALK_AUDIO && WALK_AUDIO.pause());
       navigator.mediaSession.setActionHandler("nexttrack", () => playWalk(nextWalk(WS.id), rerender));
     }
     audio.play().catch(() => {});
@@ -1465,7 +1523,7 @@ window.ETS_STUDIOS = (function () {
     nativeObserved = completed;
     fresh.forEach(notifyWalkCompleted);
     const current = JSON.parse(nativeWalk.walkingState());
-    const ep = WALK_EPISODES.find(x => x.id === current.id);
+    const ep = getWalkEpisodes().find(x => x.id === current.id);
     if (!ep) {
       if (fresh.length || WS.playing) {
         selectWalk(null);
@@ -1491,17 +1549,34 @@ window.ETS_STUDIOS = (function () {
       nativeObserved = walkCompleted();
       walkPoll = setInterval(() => readNativeWalk(rerender), 250);
     }
-    const ep = WALK_EPISODES.find(x => x.id === WS.id) || nextWalk();
-    document.getElementById("walkPlayBtn").onclick = () => {
-      if (nativeWalk && JSON.parse(nativeWalk.walkingState()).id) nativeWalk.walkingControl("toggle", 0);
+    const all = getWalkEpisodes();
+    const ep = all.find(x => x.id === WS.id) || nextWalk();
+    document.querySelectorAll("[data-walkcat]").forEach(b => {
+      b.onclick = () => {
+        WS.cat = b.dataset.walkcat;
+        const first = nextWalk();
+        if (first && (!WS.playing)) selectWalk(first);
+        rerender();
+      };
+    });
+    document.querySelectorAll("[data-walkrate]").forEach(b => {
+      b.onclick = () => {
+        WS.rate = Number(b.dataset.walkrate) || 1.0;
+        if (WALK_AUDIO) WALK_AUDIO.playbackRate = WS.rate;
+        rerender();
+      };
+    });
+    const pb = document.getElementById("walkPlayBtn");
+    if (pb) pb.onclick = () => {
+      if (nativeWalk && LEGACY_WALK_IDS.has(WS.id) && JSON.parse(nativeWalk.walkingState()).id) nativeWalk.walkingControl("toggle", 0);
       else if (WALK_AUDIO && WS.id) {
         if (WALK_AUDIO.paused) WALK_AUDIO.play().catch(() => {});
         else WALK_AUDIO.pause();
       } else playWalk(ep, rerender);
     };
-    document.getElementById("walkNext").onclick = () => {
-      if (nativeWalk && JSON.parse(nativeWalk.walkingState()).id) nativeWalk.walkingControl("next", 0);
-      else playWalk(nextWalk(ep?.id), rerender);
+    const nx = document.getElementById("walkNext");
+    if (nx) nx.onclick = () => {
+      playWalk(nextWalk(ep?.id), rerender);
     };
     const transcript = document.getElementById("walkTranscript");
     if (transcript) transcript.ontoggle = () => { WS.transcriptOpen = transcript.open; };
@@ -1509,13 +1584,17 @@ window.ETS_STUDIOS = (function () {
       row.onclick = e => {
         if (e.target.closest(".vw") || window.getSelection()?.toString()) return;
         const t = Number(row.dataset.walkseek);
-        if (nativeWalk) nativeWalk.walkingControl("seek", t);
+        if (nativeWalk && LEGACY_WALK_IDS.has(WS.id)) nativeWalk.walkingControl("seek", t);
         else if (WALK_AUDIO) WALK_AUDIO.currentTime = t;
       };
     });
     document.querySelectorAll("[data-walkreplay]").forEach(button => {
-      button.onclick = () => playWalk(WALK_EPISODES.find(x => x.id === button.dataset.walkreplay), rerender);
+      button.onclick = () => playWalk(all.find(x => x.id === button.dataset.walkreplay), rerender);
     });
+    const wbn = document.getElementById("walkBigNext");
+    if (wbn && window.ETS_NEXT_ACTION) {
+      window.ETS_NEXT_ACTION.wire("walkBigNext", "walk", "", () => playWalk(nextWalk(ep?.id), rerender));
+    }
   }
 
 

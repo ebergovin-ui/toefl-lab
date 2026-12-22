@@ -442,7 +442,7 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v5.3</div>
+        <div class="brand-sub">v5.4</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -556,26 +556,27 @@ code{background:rgba(255,208,0,0.1);color:var(--gold-matte);padding:2px 6px;bord
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261222h"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261222h"></script>
-<script src="TOEFL_MOCK_22.js?v=20261222h"></script>
-<script src="TOEFL_CHECK.js?v=20261222h"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261222h"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261222h"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261222h"></script>
-<script src="TOEFL_SPRINT_BANK.js?v=20261222h"></script>
-<script src="TOEFL_TIPS.js?v=20261222h"></script>
-<script src="TOEFL_SPEECH_QUEUE.js?v=20261222h"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261222h"></script>
-<script src="TOEFL_ANCHORS.js?v=20261222h"></script>
-<script src="TOEFL_PHRASE_CARDS.js?v=20261222h"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261222h"></script>
-<script src="TOEFL_VOCAB.js?v=20261222h"></script>
-<script src="TOEFL_STUDIOS.js?v=20261222h"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261222h"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261222h"></script>
-<script src="TOEFL_MASCOTS.js?v=20261222h"></script>
-<script src="TOEFL_SYNC.js?v=20261222h"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261222i"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261222i"></script>
+<script src="TOEFL_MOCK_22.js?v=20261222i"></script>
+<script src="TOEFL_CHECK.js?v=20261222i"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261222i"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261222i"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261222i"></script>
+<script src="TOEFL_SPRINT_BANK.js?v=20261222i"></script>
+<script src="TOEFL_TIPS.js?v=20261222i"></script>
+<script src="TOEFL_SPEECH_QUEUE.js?v=20261222i"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261222i"></script>
+<script src="TOEFL_ANCHORS.js?v=20261222i"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261222i"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261222i"></script>
+<script src="TOEFL_VOCAB.js?v=20261222i"></script>
+<script src="TOEFL_WALK_BANK.js?v=20261222i"></script>
+<script src="TOEFL_STUDIOS.js?v=20261222i"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261222i"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261222i"></script>
+<script src="TOEFL_MASCOTS.js?v=20261222i"></script>
+<script src="TOEFL_SYNC.js?v=20261222i"></script>
 <script>
 (function(){
 "use strict";
@@ -713,7 +714,7 @@ const esc = s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").r
 let TAB = "today";
 
 const TABS = [
-  ["today","Сегодня"],["vocab","Словарь"],["cards","Карточки"],["tips","Лайфхаки"],["practice","Практика"],["tests","Пробники"],["analytics","Прогресс"],
+  ["today","Сегодня"],["walk","В пути"],["vocab","Словарь"],["cards","Карточки"],["tips","Лайфхаки"],["practice","Практика"],["tests","Пробники"],["analytics","Прогресс"],
 ];
 
 function renderTabs(){
@@ -1311,25 +1312,6 @@ function viewToday(){
       </div>`
     : "";
 
-  if(idx < 0){
-    return `<section class="card">
-      <div class="row" style="justify-content:space-between">
-        <h2>${fmtDate(date)} · ${esc(plan.phase)}</h2>
-        <span class="pill p-ok">100% выполнено ✓ (${doneCount}/${steps.length}${extraDoneIds.length?` + ${extraDoneIds.length} сверх плана`:""} · ~${fmtRem(totalDoneMins)})</span>
-      </div>
-      <div class="row" style="margin-top:12px">
-        <button class="sm" data-go="cards">Повторить фразы</button>
-        <button class="sm ghost" data-go="walk">В наушники</button>
-      </div>
-      <details class="plan-more"><summary>Выполненные задания</summary>
-        ${queueHtml}${extraBonusHtml}${weakChips}
-      </details>
-    </section>`;
-  }
-
-  const step = steps[idx];
-  const curProg = progs[idx];
-  const remMins = steps.reduce((a,s,i)=>a+(progs[i].done?0:stepMins(s)), 0);
   const radar = plan.radar || (window.ETS_COURSE && ETS_COURSE.getSkillRadar ? ETS_COURSE.getSkillRadar(date) : null);
   const radarHtml = radar ? `<div class="radar-grid">
     ${["R","L","W","S"].map(k=>{
@@ -1347,6 +1329,29 @@ function viewToday(){
       </div>`;
     }).join("")}
   </div>` : "";
+  const extraPreview = (window.ETS_COURSE && ETS_COURSE.previewExtraRound) ? ETS_COURSE.previewExtraRound(date) : null;
+
+  if(idx < 0){
+    return `<section class="card">
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px">
+        <h2 style="margin:0">${fmtDate(date)} · План на сегодня закрыт ✓</h2>
+        <span class="pill p-ok">100% (${doneCount}/${steps.length} · ~${fmtRem(totalDoneMins)})</span>
+      </div>
+      ${radarHtml}
+      ${extraPreview ? `<div class="big-next-wrap" style="margin-top:12px">
+        <div class="big-next-sub">🚀 Есть ещё свободное время? Авто-адаптация собрала Доп-раунд #${extraPreview.round} (~${extraPreview.totalMins} мин) под твои текущие слабые места: ${esc(extraPreview.reason)}</div>
+        <div class="sub" style="color:var(--ink);margin-bottom:10px">${extraPreview.steps.map((s,i)=>`${i+1}) ${esc(stepShortTitle(s))}`).join(" · ")}</div>
+        <button id="addExtraRoundBtn" class="big-next-btn">🚀 Доработать ещё сегодня (+${extraPreview.totalMins} мин) →</button>
+      </div>` : ""}
+      <details class="plan-more" style="margin-top:12px"><summary>Выполненные задания (${doneCount})</summary>
+        ${queueHtml}${extraBonusHtml}
+      </details>
+    </section>`;
+  }
+
+  const step = steps[idx];
+  const curProg = progs[idx];
+  const remMins = steps.reduce((a,s,i)=>a+(progs[i].done?0:stepMins(s)), 0);
   const needsManualCheck = !step.goal && step.type !== "unit" && step.type !== "review" && step.type !== "diag" && step.type !== "external-mock";
   return `<section class="card">
     <div class="row" style="justify-content:space-between;align-items:center">
@@ -1369,6 +1374,7 @@ function viewToday(){
     <div style="margin-top:14px">
       <div class="sub" style="font-weight:700;margin-bottom:4px">Маршрут на сегодня (${doneCount}/${steps.length} · ~${fmtRem(steps.reduce((a,s)=>a+stepMins(s),0))})</div>
       ${queueHtml}${extraBonusHtml}
+      ${extraPreview ? `<div style="margin-top:10px"><button class="sm ghost" id="addExtraRoundBtn">🚀 Есть ещё время — добавить адаптивный доп-раунд #${extraPreview.round} (+${extraPreview.totalMins} мин)</button></div>` : ""}
     </div>
   </section>`;
 }
@@ -3785,6 +3791,14 @@ function render(){
   if(gbar && TAB!=="today"){ v.insertAdjacentHTML("afterbegin", gbar); wireGuidedBanner(); }
   const sgs=$("startGuidedStep");
   if(sgs) sgs.onclick=()=>launchNextAutopilotStep();
+  const aer=$("addExtraRoundBtn");
+  if(aer) aer.onclick=()=>{
+    if(window.ETS_COURSE && ETS_COURSE.addExtraRound){
+      const rd = ETS_COURSE.addExtraRound(today());
+      if(rd && rd.steps && rd.steps[0]) launchPlanStep(rd.steps[0]);
+      else render();
+    }
+  };
   v.querySelectorAll("[data-open-step]").forEach(b=>b.onclick=()=>{
     const cur = currentStructuredPlan();
     const step = cur && cur.plan && cur.plan.steps && cur.plan.steps[Number(b.dataset.openStep)];
@@ -4587,7 +4601,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261222h";
+const APP_VERSION = "20261222i";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{

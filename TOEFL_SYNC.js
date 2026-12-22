@@ -195,6 +195,15 @@ window.ETS_SYNC = (function () {
     const mergedSteps = Object.assign({}, R.stepsDone || {}, L.stepsDone || {});
     const diagIsDone = !!(L.diag && L.diag.done) || !!(R.diag && R.diag.done) || Object.keys(mergedDiagAns).length >= 24;
     if (diagIsDone) mergedSteps["d0_diag"] = true;
+    const mergedExtra = {};
+    const allExDays = new Set([...Object.keys(R.extraRounds || {}), ...Object.keys(L.extraRounds || {})]);
+    allExDays.forEach((d) => {
+      const rl = Array.isArray((R.extraRounds || {})[d]) ? R.extraRounds[d] : [];
+      const ll = Array.isArray((L.extraRounds || {})[d]) ? L.extraRounds[d] : [];
+      const byR = new Map();
+      [...rl, ...ll].forEach((rd) => { if (rd && rd.round) byR.set(rd.round, rd); });
+      mergedExtra[d] = [...byR.values()].sort((a, b) => (a.round || 0) - (b.round || 0));
+    });
     const out = {
       units: {},
       diag: {
@@ -204,6 +213,7 @@ window.ETS_SYNC = (function () {
       stepsDone: mergedSteps,
       lockedPlans: Object.assign({}, R.lockedPlans || {}, L.lockedPlans || {}),
       focusOverrides: {},
+      extraRounds: mergedExtra,
       mascot: lMt >= rMt ? (L.mascot || R.mascot || "") : (R.mascot || L.mascot || ""),
       mascotUpdatedAt: Math.max(lMt, rMt),
     };

@@ -44,7 +44,7 @@ window.ETS_COURSE = (function () {
       .trim();
 
   function loadState() {
-    const def = { units: {}, diag: { done: false, answers: {} }, stepsDone: {}, lockedPlans: {}, focusOverrides: {}, mascot: "", mascotUpdatedAt: 0 };
+    const def = { units: {}, diag: { done: false, answers: {} }, stepsDone: {}, lockedPlans: {}, focusOverrides: {}, extraRounds: {}, mascot: "", mascotUpdatedAt: 0 };
     try {
       const p = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
       const diag = Object.assign({ done: false, answers: {} }, p.diag || {});
@@ -59,6 +59,7 @@ window.ETS_COURSE = (function () {
         stepsDone,
         lockedPlans: Object.assign({}, p.lockedPlans || {}),
         focusOverrides: {},
+        extraRounds: Object.assign({}, p.extraRounds || {}),
         mascot: p.mascot || "",
         mascotUpdatedAt: Number(p.mascotUpdatedAt || 0),
       };
@@ -422,11 +423,13 @@ window.ETS_COURSE = (function () {
         cur = new Set(logs.filter(row=>row.complete!==false).map((x) => x.id)).size;
       }
       const need = g.need || g.at || 1;
+      const base = Number(g.base || 0);
+      const effCur = base > 0 ? Math.max(0, cur - base) : cur;
       // Автозачёт при достижении порога >= 90% (напр. 9/10), чтобы не отмечать вручную
-      const autoOk = g.at ? (cur >= g.at) : (need >= 2 ? (cur / need >= 0.9) : (cur >= need));
+      const autoOk = g.at ? (cur >= g.at) : (need >= 2 ? (effCur / need >= 0.9) : (effCur >= need));
       const ok = autoOk || !!ST.stepsDone[s.k];
       if (g.at) return { done: ok, cur: cur >= g.at ? 1 : 0, need: 1, totalToday: cur };
-      return { done: ok, cur: Math.min(need, cur), need, pct: Math.round((Math.min(need, cur) / need) * 100) };
+      return { done: ok, cur: Math.min(need, effCur), need, pct: Math.round((Math.min(need, effCur) / need) * 100) };
     }
     return { done: !!ST.stepsDone[s.k], cur: ST.stepsDone[s.k] ? 1 : 0, need: 1 };
   }
@@ -923,14 +926,94 @@ window.ETS_COURSE = (function () {
         { k: "vocab", need: Math.min(5, vocabItems.length) })
     ] : [];
 
+    const extraSteps = [];
+    const savedExtras = (ST.extraRounds && Array.isArray(ST.extraRounds[day])) ? ST.extraRounds[day] : [];
+    savedExtras.forEach((rd) => {
+      if (rd && Array.isArray(rd.steps)) rd.steps.forEach((stItem) => extraSteps.push(stItem));
+    });
+
     const names = { R: "Reading", L: "Listening + Repeat", W: "Writing", S: "Speaking" };
-    const steps = [...buildMainSteps(main), ...buildSupportSteps(support), ...grammarTail, ...vocabTail];
+    const steps = [...buildMainSteps(main), ...buildSupportSteps(support), ...grammarTail, ...vocabTail, ...extraSteps];
     const autoWhy = `Главный фокус дня: ${names[main]} (${radar.sec[main].weakLabel}) · Авто-добивка слабого: ${names[support]} (${radar.sec[support].weakLabel}). Сильные блоки (Daily Life ${Math.round(sub.daily * 100)}%, Choose ${Math.round(sub.choose * 100)}%) не тратят твоё время.`;
     return plan(`Фокус: ${names[main]} + добивка ${names[support]}`, autoWhy, steps, {
       focusMain: main,
       focusSupport: support,
       radar,
+      extraRoundCount: savedExtras.length,
     });
+  }
+
+  /* Автоматическая генерация доп-раунда «Есть ещё время сегодня» под самые слабые места прямо сейчас */
+  function countTodayMetric(kind, day) {
+    const lab = readLabSafe();
+    const onDay = (arr) => (Array.isArray(arr) ? arr : []).filter((x) => x && isoOfTs(x.ts) === day);
+    if (kind === "email") return new Set(onDay(lab.email).map((x) => x.id || x.ts)).size;
+    if (kind === "disc") return new Set(onDay(lab.disc).map((x) => x.id || x.ts)).size;
+    if (kind === "bas") return onDay(lab.bas).length;
+    if (kind === "lnr") return new Set(onDay(lab.lnr).map((x) => x.id || x.ts)).size;
+    if (kind === "ti") return onDay(lab.ti).length;
+    if (kind === "vocab") return (Array.isArray(lab.vocab) ? lab.vocab : []).filter((x) => x && !x.deleted && isoOfTs(x.updatedAt || x.ts) === day).length;
+    return new Set(onDay(lab.studioLog).filter((x) => x.kind === kind && x.complete !== false).map((x) => x.id)).size;
+  }
+
+  function buildAdaptiveExtraRound(day) {
+    const radar = computeSkillRadar(day);
+    const { sub } = radar;
+    const prevRounds = (ST.extraRounds && Array.isArray(ST.extraRounds[day])) ? ST.extraRounds[day] : [];
+    const rNum = prevRounds.length + 1;
+    const prevKinds = new Set((prevRounds[prevRounds.length - 1]?.steps || []).map((s) => s.goal?.k || s.tab));
+    const mk = (id, tab, sec, mins, title, d, goal, opts = {}) => ({
+      k: `${day}-ex${rNum}-${id}`, type: "app", tab, sec, mins,
+      t: `${mins} мин · 🔥 Доп #${rNum} · ${title}`, d, goal, extraRound: rNum, ...opts,
+    });
+
+    // 1. Самый слабый объективный блок (Reading/Listening), которого не было в прошлом доп-раунде
+    const objCandidates = [
+      { k: "read_ctw", score: sub.ctw, build: () => mk("ctw", "reading", "R", 14, "Complete the Words (+2 свежих текста)", "Авто-подбор: C-Test — самый быстрый рост баллов Reading. Считай штрихи и окончания!", { k: "read_ctw", need: 2, base: countTodayMetric("read_ctw", day) }, { submode: "ctw" }) },
+      { k: "list_talks", score: sub.talks, build: () => mk("talk", "listening", "L", 14, "Listening · Academic Talks (+2 лекции)", "Авто-подбор: 4 поля заметок (Тема | Причина | Пример | However) + таймер 30 с.", { k: "list_talks", need: 2, base: countTodayMetric("list_talks", day) }, { submode: "talks" }) },
+      { k: "list_announcements", score: sub.ann, build: () => mk("ann", "listening", "L", 10, "Listening · Announcements (+2 объявления)", "Авто-подбор: схема «Было → Стало» + ловушки исключений.", { k: "list_announcements", need: 2, base: countTodayMetric("list_announcements", day) }, { submode: "announcements" }) },
+      { k: "read_academic", score: sub.academic, build: () => mk("acad", "reading", "R", 14, "Read an Academic Passage (+1 текст · 5:30)", "Авто-подбор: академический текст в боевом таймере + выписывай красные слова C1 в Словарь.", { k: "read_academic", need: 1, base: countTodayMetric("read_academic", day) }, { submode: "academic" }) },
+    ].sort((a, b) => (a.score + (prevKinds.has(a.k) ? 0.18 : 0)) - (b.score + (prevKinds.has(b.k) ? 0.18 : 0)));
+
+    // 2. Самый слабый продуктивный блок (Writing / Speaking)
+    const prodCandidates = [
+      { k: "bas", score: sub.basAcc, build: () => mk("bas", "bas", "W", 12, "Build a Sentence (+10 адаптивных)", "Авто-подбор: слабые конструкции выпадают чаще, потолок 45 с на пункт.", { k: "bas", need: 10, base: countTodayMetric("bas", day) }) },
+      { k: "lnr", score: sub.lnrAcc, build: () => mk("lnr", "speaking", "S", 12, "Speaking · Listen & Repeat (+1 новый сет)", "Авто-подбор: чанкинг 3 блоков на длинных фразах + автоматическая оценка.", { k: "lnr", need: 1, distinct: true, base: countTodayMetric("lnr", day) }, { submode: "lnr", fresh: true }) },
+      { k: "ti", score: sub.tiAcc, build: () => mk("ti", "speaking", "S", 14, "Speaking · Take an Interview (+1 сет × 45 с)", "Авто-подбор: аварийный каркас 0–5–18–35–45 с + автооценка Qwen.", { k: "ti", need: 1, base: countTodayMetric("ti", day) }, { submode: "ti", fresh: true }) },
+      { k: "email", score: sub.emailAcc, build: () => mk("em", "email", "W", 12, "Writing · Email (+1 письмо за 7:00 + AI)", "Авто-подбор: боевой таймер 7 минут, все 3 пункта с конкретикой + 1 мин вычитка.", { k: "email", need: 1, base: countTodayMetric("email", day) }, { fresh: true }) },
+      { k: "disc", score: sub.discAcc, build: () => mk("dc", "disc", "W", 14, "Writing · Academic Discussion (+1 пост 10:00 + AI)", "Авто-подбор: тезис → реакция на студента → пример → точка на 8:30.", { k: "disc", need: 1, base: countTodayMetric("disc", day) }, { fresh: true }) },
+    ].sort((a, b) => (a.score + (prevKinds.has(a.k) ? 0.18 : 0)) - (b.score + (prevKinds.has(b.k) ? 0.18 : 0)));
+
+    const picked = [objCandidates[0].build(), prodCandidates[0].build()];
+
+    // 3. Третий шаг: если есть слова на повтор в Словаре — повтор Словаря; иначе 2-й слабый объективный или «В пути»
+    const labNow = readLabSafe();
+    const vocabList = (Array.isArray(labNow.vocab) ? labNow.vocab : []).filter((x) => x && x.en && !x.deleted);
+    if (vocabList.length >= 3 && !prevKinds.has("vocab")) {
+      picked.push(mk("voc", "vocab", "V", 6, `🔖 Повтор своего Словаря (+${Math.min(5, vocabList.length)} слов)`, "Закрепляем сложные слова, которые ты сам выделил в текстах.", { k: "vocab", need: Math.min(5, vocabList.length), base: countTodayMetric("vocab", day) }));
+    } else if (!prevKinds.has("walk")) {
+      picked.push(mk("walk", "walk", "L", 6, "🎧 В пути · 1 свежий эпизод (носитель + анализ)", "Активное прослушивание в наушниках с проверкой ловушек и разбором C1-слов.", { k: "walk", need: 1, base: countTodayMetric("walk", day) }));
+    } else {
+      picked.push(objCandidates[1].build());
+    }
+
+    const totalMins = picked.reduce((a, s) => a + s.mins, 0);
+    const reason = `${radar.sorted[0].name} (${radar.sorted[0].weakLabel}) + ${radar.sorted[1].name} (${radar.sorted[1].weakLabel})`;
+    return { round: rNum, ts: Date.now(), totalMins, reason, steps: picked };
+  }
+
+  function previewExtraRound(day) {
+    return buildAdaptiveExtraRound(day);
+  }
+
+  function addExtraRound(day) {
+    const rd = buildAdaptiveExtraRound(day);
+    ST.extraRounds = ST.extraRounds || {};
+    const list = Array.isArray(ST.extraRounds[day]) ? ST.extraRounds[day].slice() : [];
+    list.push(rd);
+    ST.extraRounds[day] = list;
+    saveState(ST);
+    return rd;
   }
 
   function getDayPlan(isoDate) {
@@ -1790,5 +1873,7 @@ window.ETS_COURSE = (function () {
     getSkillRadar: computeSkillRadar,
     getFocusOverride,
     setFocusOverride,
+    previewExtraRound,
+    addExtraRound,
   };
 })();
