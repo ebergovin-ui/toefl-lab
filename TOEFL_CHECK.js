@@ -375,14 +375,20 @@ window.ETS_CHECK = (function(){
       topic: round5(topic)
     };
     let band = round5((traits.task+traits.ling+traits.disc+traits.topic)/4);
+    // Штраф за обрыв текста на полуслове (нет точки/?/! в конце ответа)
+    const trimmedEnd = String(text || "").trim();
+    const cutOff = trimmedEnd.length > 20 && !/[.!?]["')»]?$/.test(trimmedEnd);
+    if(cutOff) band = Math.max(1.0, round5(band - 1.0));
     // Строгий порог ETS: если пропущено >=2 пунктов из 3 (или 1 из 1), выше 3.5 быть не может
     if(useBul.length>=2 && coveredCount<=1 && band>3.5) band = 3.5;
-    if(useBul.length>=3 && coveredCount===2 && band>4.5) band = 4.5;
+    if(useBul.length>=3 && coveredCount===2 && band>4.0) band = 4.0;
     if(useBul.length>=1 && coveredCount===0 && band>2.5) band = 2.5;
-    if(a.errs.length>=10 && band>3.5) band = 3.5;
-    else if(a.errs.length>=6 && band>4.0) band = 4.0;
-    if(band>5.5) band=5.5;
+    if(a.errs.length>=10 && band>3.0) band = 3.0;
+    else if(a.errs.length>=6 && band>3.5) band = 3.5;
+    // Офлайн-эвристика не видит все опечатки/тон/логику — никогда не завышаем выше 3.5 без AI!
+    if(band>3.5) band=3.5;
     const notes = [];
+    if(cutOff) notes.push("Текст оборван на полуслове — на реальном TOEFL это сразу режет балл.");
     if(!allCovered) notes.push("Не все пункты задания раскрыты — это главный источник потери баллов.");
     if(wc<(kind2==="email"?100:90)) notes.push("Текст короткий: "+wc+" слов. ETS ждёт развёрнутый ответ ("+(kind2==="email"?"110–140":"100–130")+" слов).");
     if(a.errs.length) notes.push("Ошибок найдено: "+a.errs.length+" ("+errDensity.toFixed(1)+" на 100 слов).");

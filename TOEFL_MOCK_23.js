@@ -305,10 +305,34 @@
       ],
       minutes: 10,
     },
-    // Заглушки для совместимости со структурой полного теста (не используются в раздельном запуске R/L/W)
-    lnr: { id: id + "-lnr", scenario: "", lines: [] },
-    ti: { id: id + "-ti", scenario: "", questions: [] },
+    lnr: {
+      id: id + "-lnr",
+      scenario: "You are helping orient new visitors at a university marine biology research center. Listen to the guide and repeat each sentence accurately.",
+      lines: [
+        "Welcome to the coastal research center.",
+        "Please leave your backpacks beside the main desk.",
+        "The observation deck overlooks the harbor on the second floor.",
+        "Visitors are welcome to photograph the displays without using camera flash.",
+        "The afternoon feeding demonstration begins at two thirty near the outdoor pool.",
+        "Students who brought field notebooks may borrow waterproof clipboards from the storage cabinet.",
+        "If anyone notices a leaking valve near the seawater tanks, please alert the laboratory technician right away.",
+      ],
+      speaker: { voice: "en-US-AriaNeural", name: "Dr. Claire Morgan", role: "Research Center Guide" },
+    },
+    ti: {
+      id: id + "-ti",
+      scenario: "An interviewer is conducting a short study on how people learn new practical skills outside the classroom.",
+      questions: [
+        "First, when you want to learn a completely new practical skill on your own, do you prefer following step-by-step video tutorials or experimenting through trial and error, and why?",
+        "Many learners say that practicing a little every day works better than doing one long session on the weekend. Which schedule fits you better, and what helps you stay consistent?",
+        "Think about a skill you picked up outside of school classes. What was the hardest part at the beginning, and how did you get past it?",
+        "Finally, some people believe universities should give academic credit for practical skills students learn independently, while others think credit should only come from formal courses. What is your view, and why?",
+      ],
+      speaker: { voice: "en-US-ChristopherNeural", name: "Prof. Martin Hale", role: "Academic Interviewer" },
+    },
   };
+  form.lnr.audio = form.lnr.lines.map((_, i) => "audio/mock-23/r" + i + "-0.mp3");
+  form.ti.audio = form.ti.questions.map((_, i) => "audio/mock-23/i" + i + "-0.mp3");
 
   window.ETS_SECTION_MOCK = form;
   window.ETS_DATA.tests.unshift(form);
