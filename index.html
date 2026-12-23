@@ -698,7 +698,7 @@ code{background:var(--gold-soft);color:var(--gold-matte);padding:2px 6px;border-
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v6.9 · ETS 2026</div>
+        <div class="brand-sub">v7.0 · ETS 2026</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -816,28 +816,29 @@ code{background:var(--gold-soft);color:var(--gold-matte);padding:2px 6px;border-
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261223d"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261223d"></script>
-<script src="TOEFL_MOCK_22.js?v=20261223d"></script>
-<script src="TOEFL_CHECK.js?v=20261223d"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261223d"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261223d"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261223d"></script>
-<script src="TOEFL_SPRINT_BANK.js?v=20261223d"></script>
-<script src="TOEFL_TIPS.js?v=20261223d"></script>
-<script src="TOEFL_SPEECH_QUEUE.js?v=20261223d"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261223d"></script>
-<script src="TOEFL_ANCHORS.js?v=20261223d"></script>
-<script src="TOEFL_PHRASE_CARDS.js?v=20261223d"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261223d"></script>
-<script src="TOEFL_VOCAB.js?v=20261223d"></script>
-<script src="TOEFL_WALK_BANK.js?v=20261223d"></script>
-<script src="TOEFL_BAS_GENERATOR.js?v=20261223d"></script>
-<script src="TOEFL_STUDIOS.js?v=20261223d"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261223d"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261223d"></script>
-<script src="TOEFL_MASCOTS.js?v=20261223d"></script>
-<script src="TOEFL_SYNC.js?v=20261223d"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261223e"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261223e"></script>
+<script src="TOEFL_MOCK_22.js?v=20261223e"></script>
+<script src="TOEFL_MOCK_23.js?v=20261223e"></script>
+<script src="TOEFL_CHECK.js?v=20261223e"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261223e"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261223e"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261223e"></script>
+<script src="TOEFL_SPRINT_BANK.js?v=20261223e"></script>
+<script src="TOEFL_TIPS.js?v=20261223e"></script>
+<script src="TOEFL_SPEECH_QUEUE.js?v=20261223e"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261223e"></script>
+<script src="TOEFL_ANCHORS.js?v=20261223e"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261223e"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261223e"></script>
+<script src="TOEFL_VOCAB.js?v=20261223e"></script>
+<script src="TOEFL_WALK_BANK.js?v=20261223e"></script>
+<script src="TOEFL_BAS_GENERATOR.js?v=20261223e"></script>
+<script src="TOEFL_STUDIOS.js?v=20261223e"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261223e"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261223e"></script>
+<script src="TOEFL_MASCOTS.js?v=20261223e"></script>
+<script src="TOEFL_SYNC.js?v=20261223e"></script>
 <script>
 (function(){
 "use strict";
@@ -847,8 +848,9 @@ const TARGET = {W:4, S:4, R:4, L:4};
 const TEST_DATE = new Date(2027,0,9);
 
 /* ---------------- состояние ---------------- */
-let S = {bas:[], email:[], disc:[], lnr:[], ti:[], calib:[], days:{}, metro:[], phraseMastery:{}, phraseCards:{}, studioLog:[], vocab:[]};
+let S = {bas:[], email:[], disc:[], lnr:[], ti:[], calib:[], days:{}, metro:[], phraseMastery:{}, phraseCards:{}, studioLog:[], vocab:[], sectionMocks:{}};
 try{ const p = JSON.parse(localStorage.getItem(KEY)); if(p) S = Object.assign(S,p); }catch(e){}
+if(!S.sectionMocks || typeof S.sectionMocks !== "object") S.sectionMocks = {};
 function save(){
   try{
     const cur = JSON.parse(localStorage.getItem(KEY) || "{}");
@@ -859,15 +861,21 @@ function save(){
     for(const [id,card] of Object.entries(cur.phraseCards || {})){
       if((card?.updatedAt || 0) > (S.phraseCards[id]?.updatedAt || 0)) S.phraseCards[id]=card;
     }
-    // Сохраняем studioLog, записанный из TOEFL_STUDIOS.js (Reading / Listening / Walk), чтобы не затереть его
-    const seenLog = new Set();
-    const mergedLog = [];
+    // Сохраняем studioLog, записанный из TOEFL_STUDIOS.js (Reading / Listening / Walk), оставляя более свежую запись при совпадении ключа
+    const logMap = new Map();
     [...(Array.isArray(cur.studioLog)?cur.studioLog:[]), ...(Array.isArray(S.studioLog)?S.studioLog:[])].forEach(x=>{
       if(!x || !x.kind) return;
       const k = `${x.kind}|${x.id}|${new Date(x.ts||0).toDateString()}`;
-      if(!seenLog.has(k)){ seenLog.add(k); mergedLog.push(x); }
+      const prev = logMap.get(k);
+      if(!prev || (x.ts||0) >= (prev.ts||0)) logMap.set(k, x);
     });
-    S.studioLog = mergedLog.slice(-400);
+    S.studioLog = Array.from(logMap.values()).slice(-400);
+    // Сохраняем раздельные секционные пробники
+    const smMerged = Object.assign({}, cur.sectionMocks || {});
+    for(const [mid, mObj] of Object.entries(S.sectionMocks || {})){
+      smMerged[mid] = Object.assign({}, smMerged[mid] || {}, mObj || {});
+    }
+    S.sectionMocks = smMerged;
     // Сохраняем личный словарь vocab, записанный из TOEFL_VOCAB.js
     const vMap = new Map();
     const putV = (item)=>{
@@ -2841,9 +2849,16 @@ function renderWriteResultCard(tab, it, rec, isFresh, scroll){
   const res = $("wres");
   if(!res || !rec) return;
   const privateMock = RUN?.tid===window.ETS_SURPRISE_MOCK?.id;
+  const isSecMock = RUN?.tid===window.ETS_SECTION_MOCK?.id && RUN?.onlySection==="w";
   res.innerHTML = privateMock
     ? '<button class="sm" id="axMockNext">Continue</button>'
-    : buildWriteResultHtml(tab, it, rec, isFresh);
+    : isSecMock
+      ? `<div class="qbox-gold" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <div><b style="color:var(--gold)">✓ ${tab==="email"?"Write an Email отправлен и проверен AI":"Academic Discussion отправлен и проверен AI"}</b>
+          <div class="sub">${tab==="email"?"Подробный разбор и баллы всех 3 частей Writing откроются сразу после Academic Discussion (как на реальном TOEFL).":"Все 3 задания Writing завершены — открывай итоговый отчёт ETS 2026."}</div></div>
+          <button class="sm" id="axMockNext" style="font-weight:800">${tab==="email"?"▶︎ К Academic Discussion (10:00) →":"▶︎ Показать честный балл Writing →"}</button>
+        </div>`
+      : buildWriteResultHtml(tab, it, rec, isFresh);
   const ra = $("axRetryAi");
   if(ra) ra.onclick = () => { const ws = $("wsave"); if(ws) ws.click(); };
   const ci = $("axCopyIdeal");
@@ -2962,7 +2977,7 @@ function viewWrite(tab){
       <div class="ets-bar-right">
         <span class="ets-bar-clock ${WD.hideTime?"hidden-time":""}" id="wtimer">${WD.hideTime?"Hidden":(mode==="learn"?"∞":minutes+":00")}</span>
         <button type="button" class="ets-bar-btn" id="wHideTime">${WD.hideTime?"Show Time":"Hide Time"}</button>
-        <button type="button" class="ets-bar-btn primary" id="wBarSubmit">${RUN?.tid===window.ETS_SURPRISE_MOCK?.id?"Next →":"Submit"}</button>
+        <button type="button" class="ets-bar-btn primary" id="wBarSubmit">${(RUN?.tid===window.ETS_SURPRISE_MOCK?.id || RUN?.tid===window.ETS_SECTION_MOCK?.id)?"Next →":"Submit"}</button>
       </div>
     </div>
 
@@ -3048,7 +3063,7 @@ function viewWrite(tab){
           </div>
           <div class="row" style="gap:8px">
             ${!WD.locked && WD.text.trim() ? `<button type="button" class="sm ghost" id="wClearBtn" title="Очистить и начать заново">↺</button>` : ""}
-            <button id="wsave">${RUN?.tid===window.ETS_SURPRISE_MOCK?.id?"Next →":"Submit / Оценить"}</button>
+            <button id="wsave">${(RUN?.tid===window.ETS_SURPRISE_MOCK?.id || RUN?.tid===window.ETS_SECTION_MOCK?.id)?"Submit & Next →":"Submit / Оценить"}</button>
           </div>
         </div>
       </div>
@@ -4465,17 +4480,50 @@ function wireObjective(t){
   const beginAnswer=(group=p.group)=>Date.now()+answerSecondsFor(group)*1000;
   const finish=()=>{
     if(p.number===1){
+      // Фиксируем точность Модуля 1 (Router) — на TOEFL 2026 < 60% переводит в Easy Module 2 (потолок 4.0)
+      const m1Groups = MOCK_MODULES[RUN.phase][0].groups;
+      let m1Correct = 0, m1Max = 0;
+      m1Groups.forEach(gi => {
+        const g = groups[gi];
+        g.questions.forEach((qn, j) => {
+          const inp = o.answers[gi]?.[j];
+          const typed = typeof qn.answer === "string";
+          const ok = typed ? String(inp??"").trim().toLowerCase()===qn.answer.toLowerCase() : inp===qn.answer;
+          m1Max++;
+          if(ok) m1Correct++;
+        });
+      });
+      o.m1Correct = m1Correct;
+      o.m1Max = m1Max;
+      o.m1Pct = m1Max ? Math.round((m1Correct / m1Max) * 100) : 0;
       const next=MOCK_MODULES[RUN.phase][1];
       Object.assign(o,{index:next.groups[0],question:0,questionDeadline:null,deadline:Date.now()+next.minutes*60000});
       saveActiveRun(); render(); window.scrollTo(0,0);
       return;
     }
     const section=RUN.phase;
+    const secCode = section === "r" ? "R" : "L";
     const result=objectiveResult(groups,o.answers);
+    const rawBand = ETS_CHECK.practiceBand(result.correct, result.max, secCode);
+    const m1Pct = Number.isFinite(o.m1Pct) ? o.m1Pct : null;
+    const routerCap = (m1Pct !== null && m1Pct < 60) ? 4.0 : 6.0;
+    const etsBand = rawBand !== null ? Math.min(rawBand, routerCap) : null;
+    result.rawBand = rawBand;
+    result.band6 = etsBand;
+    result.m1Correct = o.m1Correct ?? null;
+    result.m1Max = o.m1Max ?? null;
+    result.m1Pct = m1Pct;
+    result.routed = m1Pct !== null ? (m1Pct >= 60 ? "Hard Module 2 (Upper · потолок 6.0)" : "Easy Module 2 (Lower · потолок 4.0)") : null;
     RUN[section]=result;
     S.studioLog.push({kind:"mock_section",id:t.id+"-"+section,section,ts:Date.now(),
-      correct:result.correct,max:result.max,byType:result.byType});
+      correct:result.correct,max:result.max,byType:result.byType,band6:etsBand,m1Pct});
+    if(RUN.onlySection){
+      S.sectionMocks = S.sectionMocks || {};
+      S.sectionMocks[t.id] = Object.assign({}, S.sectionMocks[t.id] || {}, { [section]: Object.assign({ts:Date.now()}, result) });
+    }
     save();
+    recordLiveBandsSnapshot();
+    if(RUN.onlySection){ nextPhase("done"); return; }
     nextPhase(listen?"bas":"l");
   };
   const tick=()=>{
@@ -4579,7 +4627,7 @@ function wireObjective(t){
       status.textContent="Идёт воспроизведение…";
       for(const [i,line] of scripts.entries()){
         if(signal.aborted) return;
-        try{ await playExamPrompt(line,{path:`audio/mock-22/l${index}-${i}.mp3`,signal}); }
+        try{ await playExamPrompt(line,{path:`${t.audioDir || "audio/mock-22"}/l${index}-${i}.mp3`,signal}); }
         catch(error){ if(signal.aborted) throw error; await playExamPrompt(line,{lang:i%2?"en-GB":"en-US",signal}); }
         completed++;
       }
@@ -4633,17 +4681,61 @@ function viewTestList(){
   const phaseNames = {r:"Reading",l:"Listening",bas:"Build a Sentence", email:"Write an Email", disc:"Academic Discussion", lnr:"Listen and Repeat", ti:"Take an Interview"};
   const resumeBanner = (savedRun && savedT)
     ? `<div class="qbox-gold" style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-        <div><b style="color:var(--gold)">⏸ Есть незавершённый пробник: ${esc(savedT.label)}</b><div class="sub">Остановился на этапе: ${esc(phaseNames[savedRun.phase]||savedRun.phase)}</div></div>
+        <div><b style="color:var(--gold)">⏸ Есть незавершённый пробник: ${esc(savedT.label)}</b><div class="sub">Остановился на этапе: ${esc(phaseNames[savedRun.phase]||savedRun.phase)}${savedRun.onlySection?` (отдельная секция ${savedRun.onlySection.toUpperCase()})`:""}</div></div>
         <div class="row" style="gap:6px"><button class="sm" id="runResumeBtn">▶︎ Продолжить с места остановки →</button><button class="sm ghost" id="runDiscardBtn">Сбросить</button></div>
       </div>`
     : "";
+
+  // Главная карточка: отдельные полные боевые пробники R / L / W (свежий вариант №2 · 23.12)
+  const smForm = window.ETS_SECTION_MOCK;
+  const smRec = (S.sectionMocks && smForm) ? (S.sectionMocks[smForm.id] || {}) : {};
+  const renderSecRow = (secKey, icon, title, meta, doneRec) => {
+    const b6 = doneRec && Number.isFinite(doneRec.band6) ? doneRec.band6 : null;
+    const col = b6 !== null ? ETS_CHECK.bandColor(b6) : "var(--mut)";
+    const detailTxt = !doneRec ? "Ещё не сдан"
+      : secKey === "w"
+        ? `BaS ${doneRec.basOk??"—"}/10 · Email ${doneRec.emailRaw??"—"}/5 · Disc ${doneRec.discRaw??"—"}/5`
+        : `${doneRec.correct}/${doneRec.max} (${Math.round(doneRec.correct/Math.max(1,doneRec.max)*100)}%)${Number.isFinite(doneRec.m1Pct)?` · M1: ${doneRec.m1Pct}%`:""}`;
+    return `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:11px 13px;border-radius:11px;border:1px solid ${b6!==null?"var(--ok-border)":"var(--line)"};background:var(--bg-card)">
+      <div style="flex:1;min-width:210px">
+        <div style="font-weight:800;font-size:14.5px;color:var(--ink)">${icon} ${title}</div>
+        <div class="sub" style="margin-top:2px">${meta}</div>
+        <div style="font-size:12.5px;margin-top:4px;color:${col};font-weight:${b6!==null?700:500}">
+          ${b6!==null ? `✓ Сдан: ${b6.toFixed(1)} / 6 (${detailTxt})` : detailTxt}
+        </div>
+      </div>
+      <div class="row" style="gap:6px">
+        ${doneRec ? `<button class="sm ghost" data-sec-report="${smForm.id}:${secKey}">📊 Разбор</button>` : ""}
+        <button class="sm" data-sec-mock="${smForm.id}:${secKey}" style="${doneRec?"background:var(--surface-sub);color:var(--ink);border:1px solid var(--line)":""}">${doneRec?"Пересдать":"▶︎ Начать "+title}</button>
+      </div>
+    </div>`;
+  };
+  const secMockCard = smForm ? `<div class="qbox-gold" style="margin-bottom:14px;padding:15px 16px">
+    <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <div>
+        <h3 style="margin:0;color:var(--gold)">🎯 Полные секционные пробники · Вариант №2 (23.12)</h3>
+        <div class="sub" style="margin-top:3px">100% новые задания (0 повторов с тренировками) · реальные таймеры ETS 2026 · без подсказок · живые голоса носителей · строгая официальная шкала ETS 1.0–6.0.</div>
+      </div>
+      ${(smRec.r || smRec.l || smRec.w) ? `<div class="row" style="gap:6px">
+        <span class="pill" style="font-weight:800">R: ${smRec.r?.band6!=null?smRec.r.band6.toFixed(1):"—"}</span>
+        <span class="pill" style="font-weight:800">L: ${smRec.l?.band6!=null?smRec.l.band6.toFixed(1):"—"}</span>
+        <span class="pill" style="font-weight:800">W: ${smRec.w?.band6!=null?smRec.w.band6.toFixed(1):"—"}</span>
+      </div>` : ""}
+    </div>
+    <div style="display:grid;gap:8px">
+      ${renderSecRow("r", "📖", "Reading", "50 вопросов · Модуль 1 (21 мин) + Модуль 2 (9 мин) · CTW + Daily Life + Academic", smRec.r)}
+      ${renderSecRow("l", "🎧", "Listening", "47 вопросов · Модуль 1 (18 мин) + Модуль 2 (11 мин) · Choose + Conv + Ann + Talks (живые голоса)", smRec.l)}
+      ${renderSecRow("w", "✍️", "Writing", "12 заданий · 23 мин: Build a Sentence (6:00) → Write an Email (7:00) → Academic Discussion (10:00) + AI", smRec.w)}
+    </div>
+  </div>` : "";
+
   const off = D.tests.filter(t=>t.official);
   const form = window.ETS_SURPRISE_MOCK;
   const record = mockDayRecord();
-  const fresh = form ? `<div class="qbox-gold">
-    <h3>${esc(form.label)}</h3><p>Reading → Listening → Writing → Speaking. Задания открываются только по ходу попытки.</p>
+  const fresh = form ? `<div class="qbox" style="margin-bottom:12px">
+    <h3 style="margin:0 0 6px">${esc(form.label)}</h3><p style="margin:0 0 8px">Reading → Listening → Writing → Speaking. Задания открываются только по ходу попытки.</p>
     ${savedT?.id===form.id ? "<p>Продолжить можно из сохранённой попытки.</p>"
-      : record.completed ? '<button class="sm" id="mockSavedResults">Открыть сохранённые итоги</button>'
+      : record.completed ? '<button class="sm ghost" id="mockSavedResults">Открыть сохранённые итоги (22.12)</button>'
       : record.started ? '<p>Этот вариант уже открывался. Для новой попытки возьми свежий полный вариант.</p><a href="https://toefltestready.org/" target="_blank" rel="noopener">Открыть TestReady</a>'
       : today()<MOCK_DATE ? "<p>Откроется 22 декабря.</p>"
       : `<button class="sm" data-run="${form.id}">Начать новый пробник</button>`}
@@ -4664,13 +4756,10 @@ function viewTestList(){
     </div></div>`;
   }).join("");
   return `<div class="card">
-    <h2>Пробники TOEFL iBT</h2>
-    ${fresh}
+    <h2>Пробники TOEFL iBT 2026</h2>
     ${resumeBanner}
-    <div class="note" style="margin-bottom:12px">
-      Вверху — <b>свежий боевой пробник 19.12</b> со всеми новыми темами (без Poetry Magazine!).
-      В любом тесте, если исходное письмо или дискуссия <b>уже были написаны</b>, тренажёр автоматически подставляет <b>свежую тему</b>, а таймер Email (<b>7:00</b>) и Discussion (<b>10:00</b>) стартует сразу при открытии задания.
-    </div>
+    ${secMockCard}
+    ${fresh}
     <div class="planlist">${rows}</div>
     <hr class="sep">
     <div class="note">Локальная тренировка Writing + Speaking: <b>80</b> пунктов Build a Sentence с ключами,
@@ -4678,17 +4767,33 @@ function viewTestList(){
   </div>`;
 }
 
+function computeWritingMockBand(basOk, emailRaw, discRaw, emailBand, discBand){
+  const basR = Number.isFinite(basOk) ? Math.max(0, Math.min(1, basOk / 10)) : null;
+  const emR = Number.isInteger(emailRaw) ? emailRaw / 5 : (Number.isFinite(emailBand) ? emailBand / 6 : null);
+  const dcR = Number.isInteger(discRaw) ? discRaw / 5 : (Number.isFinite(discBand) ? discBand / 6 : null);
+  if(basR === null && emR === null && dcR === null) return { ratio: null, band6: null };
+  // Официальные веса TOEFL iBT 2026 Writing: 35% Build a Sentence + 30% Email + 35% Academic Discussion
+  let num = 0, den = 0;
+  if(basR !== null){ num += 0.35 * basR; den += 0.35; }
+  if(emR !== null){ num += 0.30 * emR; den += 0.30; }
+  if(dcR !== null){ num += 0.35 * dcR; den += 0.35; }
+  const ratio = den > 0 ? num / den : 0;
+  return { ratio, band6: ETS_CHECK.sectionRatioToBand("W", ratio) };
+}
+
 function viewTests(){
   if(!RUN) return viewTestList();
   const t = D.tests.find(x=>x.id===RUN.tid);
   if(RUN.phase==="r" || RUN.phase==="l") return renderObjective(t);
-  const steps = [["bas","Build a Sentence"],["email","Write an Email"],["disc","Academic Discussion"],
-                 ["lnr","Listen and Repeat"],["ti","Take an Interview"]];
+  const steps = RUN.onlySection === "w"
+    ? [["bas","Build a Sentence (6:00)"],["email","Write an Email (7:00)"],["disc","Academic Discussion (10:00)"]]
+    : [["bas","Build a Sentence"],["email","Write an Email"],["disc","Academic Discussion"],
+       ["lnr","Listen and Repeat"],["ti","Take an Interview"]];
   const si = steps.findIndex(s=>s[0]===RUN.phase);
-  const head = `<div class="card">
+  const head = RUN.onlySection && RUN.phase === "done" ? "" : `<div class="card">
     <div class="row" style="justify-content:space-between">
-      <div><h2 style="margin:0">${esc(t.label)}</h2>
-        <div class="sub">${t.privateMock?"Авторский пробник · Writing и Speaking":"Writing + Speaking · один пункт за раз"}</div></div>
+      <div><h2 style="margin:0">${esc(RUN.onlySection==="w" ? "Полный пробник Writing · Вариант №2 (23.12)" : t.label)}</h2>
+        <div class="sub">${RUN.onlySection==="w"?"Боевой режим ETS 2026 · 23 мин · без подсказок":(t.privateMock?"Авторский пробник · Writing и Speaking":"Writing + Speaking · один пункт за раз")}</div></div>
       <div class="row">${steps.map((s,i)=>`<span class="chip ${i===si?"on":""}">${i+1}. ${s[1]}</span>`).join("")}</div>
     </div>
     ${t.privateMock?"":`<div class="note" style="margin-top:10px">Reading и Listening этого теста — в PDF ETS:
@@ -4699,6 +4804,10 @@ function viewTests(){
     BAS.onDone=(res)=>{
       RUN.basOk=res.filter(r=>r.ok).length;
       RUN.basSec=Math.round(res.reduce((a,b)=>a+(b.sec||0),0)/(res.length||1));
+      RUN.basMissed = BAS.set.map((item, idx) => {
+        const r = res[idx];
+        return (r && r.ok) ? null : { n: idx + 1, answer: item.answer, given: r?.given || "", tags: item.tags || [] };
+      }).filter(Boolean);
       nextPhase("email");
     };
     return head + `<div class="card" data-exam><div id="basBody"></div></div>`;
@@ -4728,8 +4837,40 @@ function viewTests(){
       WD.tab=RUN.phase; WD.item=it; WD.locked=true;
       WD.text=t.privateMock?RUN.writingDraft||"":"";
       WD.t0=t.privateMock?RUN.t0:Date.now();
-      WD.onSave=()=>{ if(RUN.phase==="email"){ RUN.emailRaw=WD.lastScore; nextPhase("disc"); }
-                      else { RUN.discRaw=WD.lastScore; nextPhase("lnr"); } };
+      WD.onSave=()=>{
+        if(RUN.phase==="email"){
+          RUN.emailRaw = Number.isInteger(WD.lastRaw5) ? WD.lastRaw5 : null;
+          RUN.emailBand = Number.isFinite(WD.lastScore) ? WD.lastScore : null;
+          RUN.emailWords = WD.lastEntry?.words || 0;
+          nextPhase("disc");
+        } else {
+          RUN.discRaw = Number.isInteger(WD.lastRaw5) ? WD.lastRaw5 : null;
+          RUN.discBand = Number.isFinite(WD.lastScore) ? WD.lastScore : null;
+          RUN.discWords = WD.lastEntry?.words || 0;
+          if(RUN.onlySection === "w"){
+            const wb = computeWritingMockBand(RUN.basOk, RUN.emailRaw, RUN.discRaw, RUN.emailBand, RUN.discBand);
+            RUN.wBand6 = wb.band6;
+            RUN.wRatio = wb.ratio;
+            S.sectionMocks = S.sectionMocks || {};
+            S.sectionMocks[t.id] = Object.assign({}, S.sectionMocks[t.id] || {}, {
+              w: {
+                ts: Date.now(),
+                basOk: RUN.basOk, basSec: RUN.basSec, basMissed: RUN.basMissed || [],
+                emailRaw: RUN.emailRaw, emailBand: RUN.emailBand, emailWords: RUN.emailWords,
+                discRaw: RUN.discRaw, discBand: RUN.discBand, discWords: RUN.discWords,
+                band6: wb.band6, ratio: wb.ratio,
+              }
+            });
+            S.studioLog.push({kind:"mock_section", id:t.id+"-w", section:"w", ts:Date.now(),
+              correct: (RUN.basOk||0) + (RUN.emailRaw||0) + (RUN.discRaw||0), max: 20, band6: wb.band6});
+            save();
+            recordLiveBandsSnapshot();
+            nextPhase("done");
+          } else {
+            nextPhase("lnr");
+          }
+        }
+      };
     }
     const stageLbl = RUN.phase==="email" ? "Этап 2 из 5 · Write an Email (письмо, 7:00)" : "Этап 3 из 5 · Academic Discussion (пост на форум, 10:00)";
     const stageBanner = t.privateMock?"":`<div class="note" style="margin:-4px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid var(--gold-border);background:var(--gold-soft);color:var(--ink)"><b>${stageLbl}</b> — после оценки оставайся на экране сколько нужно, переход дальше только по кнопке.</div>`;
@@ -4757,32 +4898,112 @@ function viewTests(){
 }
 
 function viewRunSummary(t){
-  
   const row=(a,b)=>`<div class="kv"><span>${a}</span><span><b>${b}</b></span></div>`;
   const score = ETS_CHECK.formatPracticeBand;
-  const total = (scores,max,sec)=>score(scores.every(Number.isInteger)?scores.reduce((sum,score)=>sum+score,0):null,max,sec);
+  const total = (scores,max,sec)=>score(scores.every(Number.isInteger)?scores.reduce((sum,s)=>sum+s,0):null,max,sec);
+  const writingReview = (kind,label)=>{
+    const targetId = kind === "email" ? (t.email?.id || t.id+"-email") : (t.discussion?.id || t.id+"-disc");
+    const entry = (S[kind]||[]).findLast(item=>item.id===targetId || item.id===t.id+"-"+kind);
+    if(!entry) return "";
+    return `<details open style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">${label} (${entry.words||0} слов · ${Number.isInteger(entry.raw5)?entry.raw5+"/5":"офлайн"})</summary>
+      ${entry.verdict?`<div class="note" style="margin:6px 0;color:var(--ink)"><b>Вердикт AI:</b> ${esc(entry.verdict)}</div>`:""}
+      <div class="w-annot" style="margin-top:6px">${renderAnnotatedText(entry.text||"", entry.errList||[], entry.upgrades||[], entry.bulletCheck||[])}</div>
+      ${entry.nextStep?`<p class="note"><b>Главный фокус:</b> ${esc(entry.nextStep)}</p>`:""}
+      ${entry.modelRewrite?`<details style="margin-top:6px"><summary class="sub" style="cursor:pointer;color:var(--ok-ink);font-weight:700">✨ Образцовый ответ 6.0 (сравни со своим)</summary><div class="note" style="white-space:pre-wrap;margin-top:6px;color:var(--ink)">${esc(entry.modelRewrite)}</div></details>`:""}
+    </details>`;
+  };
+
+  // Отдельный честный ETS-отчёт для полного секционного пробника (Reading / Listening / Writing)
+  if(RUN.onlySection){
+    const sec = RUN.onlySection;
+    if(sec === "r" || sec === "l"){
+      const res = RUN[sec];
+      const secCode = sec === "r" ? "R" : "L";
+      const title = sec === "r" ? "Reading (полный срез · 50 вопр.)" : "Listening (полный срез · 47 вопр.)";
+      const pct = res ? Math.round((res.correct / Math.max(1, res.max)) * 100) : 0;
+      const pts30 = res ? ((res.correct / Math.max(1, res.max)) * 30).toFixed(1) : "—";
+      const band6 = res && Number.isFinite(res.band6) ? res.band6 : (res ? ETS_CHECK.practiceBand(res.correct, res.max, secCode) : null);
+      const col = ETS_CHECK.bandColor(band6);
+      const routerOk = res && Number.isFinite(res.m1Pct) ? res.m1Pct >= 60 : null;
+      return `<div class="card">
+        <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div>
+            <h2 style="margin:0">📊 Честный результат: ${title}</h2>
+            <div class="sub">Официальная секционная шкала ETS TOEFL iBT 2026 (без завышений и занижений)</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:32px;font-weight:900;color:${col};line-height:1">${band6!==null?`${band6.toFixed(1)} / 6`:"—"}</div>
+            <div class="sub" style="font-weight:700;margin-top:3px">≈ ${pts30} / 30 · ${res?.correct??0}/${res?.max??0} (${pct}%)</div>
+          </div>
+        </div>
+        ${routerOk !== null ? `<div class="res ${routerOk?"ok":"bad"}" style="margin:12px 0;padding:10px 12px;font-size:13px">
+          <b>${routerOk?"✓ Адаптивный роутер Модуля 1 пройден":"⚠ Адаптивный роутер Модуля 1 не пройден (< 60%)"}:</b>
+          Модуль 1 = <b>${res.m1Correct}/${res.m1Max} (${res.m1Pct}%)</b> → ${esc(res.routed || "")}.
+          ${!routerOk && res.rawBand > 4.0 ? ` Без учёта роутера было бы ${res.rawBand.toFixed(1)}, но в Easy Module 2 потолок ETS = 4.0.` : ""}
+        </div>` : ""}
+        <div class="qbox" style="margin-top:10px">
+          <div style="font-weight:800;margin-bottom:6px">Разбивка по типам заданий</div>
+          ${Object.entries(res?.byType || {}).map(([kind, x]) => row(esc(kind), `${score(x.correct, x.max, secCode)} (${x.correct}/${x.max} · ${Math.round(x.correct/Math.max(1,x.max)*100)}%)`)).join("")}
+        </div>
+        ${res?.mistakes?.length ? `<details open style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">🔍 Разбор всех ошибок (${res.mistakes.length})</summary>
+          <ol style="margin-top:8px;display:grid;gap:6px;padding-left:20px">${res.mistakes.map(x =>
+            `<li style="font-size:13px;line-height:1.45">${esc(x.prompt)}<br><span style="color:var(--bad-ink)">Твой ответ: ${esc(x.given ?? "пропущено")}</span> · <span style="color:var(--ok-ink);font-weight:700">Ключ: ${esc(x.answer)}</span></li>`
+          ).join("")}</ol></details>` : `<div class="res ok" style="margin-top:10px"><b>Ни одной ошибки! Идеальный результат.</b></div>`}
+        <div class="row" style="margin-top:14px;gap:8px">
+          <button class="sm" id="runBack">← К выбору следующей секции</button>
+          <button class="sm ghost" id="runAnal">Открыть аналитику</button>
+        </div>
+      </div>`;
+    }
+    // Writing standalone report
+    const wb = computeWritingMockBand(RUN.basOk, RUN.emailRaw, RUN.discRaw, RUN.emailBand, RUN.discBand);
+    const band6 = Number.isFinite(RUN.wBand6) ? RUN.wBand6 : wb.band6;
+    const pts30 = Number.isFinite(wb.ratio) ? (wb.ratio * 30).toFixed(1) : "—";
+    const col = ETS_CHECK.bandColor(band6);
+    const emTxt = Number.isInteger(RUN.emailRaw) ? `${score(RUN.emailRaw, 5, "W")} (${RUN.emailRaw}/5 · ${RUN.emailWords||0} сл.)` : (Number.isFinite(RUN.emailBand) ? `${RUN.emailBand.toFixed(1)} / 6 (офлайн · ${RUN.emailWords||0} сл.)` : "—");
+    const dcTxt = Number.isInteger(RUN.discRaw) ? `${score(RUN.discRaw, 5, "W")} (${RUN.discRaw}/5 · ${RUN.discWords||0} сл.)` : (Number.isFinite(RUN.discBand) ? `${RUN.discBand.toFixed(1)} / 6 (офлайн · ${RUN.discWords||0} сл.)` : "—");
+    return `<div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div>
+          <h2 style="margin:0">📊 Честный результат: Writing (полный срез · 23 мин)</h2>
+          <div class="sub">Официальные веса TOEFL iBT 2026: 35% Build a Sentence + 30% Email + 35% Discussion</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:32px;font-weight:900;color:${col};line-height:1">${band6!==null?`${band6.toFixed(1)} / 6`:"—"}</div>
+          <div class="sub" style="font-weight:700;margin-top:3px">≈ ${pts30} / 30</div>
+        </div>
+      </div>
+      <div class="qbox" style="margin-top:12px">
+        ${row("1. Build a Sentence (35%)", `${score(RUN.basOk, 10, "W")} (${RUN.basOk??0}/10 · ср. ${RUN.basSec??0} с/пункт)`)}
+        ${row("2. Write an Email (30%)", emTxt)}
+        ${row("3. Academic Discussion (35%)", dcTxt)}
+      </div>
+      ${(RUN.basMissed && RUN.basMissed.length) ? `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">🔍 Ошибки в Build a Sentence (${RUN.basMissed.length})</summary>
+        <div style="display:grid;gap:6px;margin-top:8px">${RUN.basMissed.map(m => `<div style="font-size:13px"><b>#${m.n}.</b> <span style="color:var(--ok-ink);font-weight:700">${esc(m.answer)}</span>${m.given?` <span class="sub">(твой: ${esc(m.given)})</span>`:""}</div>`).join("")}</div></details>` : ""}
+      ${writingReview("email", "📧 Разбор Write an Email")}
+      ${writingReview("disc", "💬 Разбор Academic Discussion")}
+      <div class="row" style="margin-top:14px;gap:8px">
+        <button class="sm" id="runBack">← К выбору следующей секции</button>
+        <button class="sm ghost" id="runAnal">Открыть аналитику</button>
+      </div>
+    </div>`;
+  }
+
   const objective = (name,result,sec)=>result ? `<div class="qbox"><h3>${name}</h3>
     ${row("Тренировочный результат",score(result.correct,result.max,sec))}
     ${Object.entries(result.byType).map(([kind,x])=>row(esc(kind),score(x.correct,x.max,sec))).join("")}
     ${result.mistakes.length ? `<details><summary>Разобрать ошибки</summary><ol>${result.mistakes.map(x=>
       `<li>${esc(x.prompt)}<br>Ответ: ${esc(x.given??"пропущено")} · Ключ: ${esc(x.answer)}</li>`).join("")}</ol></details>`:""}
     </div>` : "";
-  const writingReview = (kind,label)=>{
-    const entry = (S[kind]||[]).findLast(item=>item.id===t.id+"-"+kind);
-    if(!entry) return "";
-    return `<details><summary>${label}</summary>
-      <div class="w-annot">${renderAnnotatedText(entry.text||"", entry.errList||[], entry.upgrades||[], entry.bulletCheck||[])}</div>
-      ${entry.nextStep?`<p class="note">${esc(entry.nextStep)}</p>`:""}</details>`;
-  };
   return `<div class="card">
     <h2>Итоги: ${esc(t.label)}</h2>
     <div class="grid g2">
       ${objective("Reading",RUN.r,"R")}${objective("Listening",RUN.l,"L")}
       <div class="qbox"><div class="t" style="font-weight:700;margin-bottom:6px">Writing</div>
         ${row("Build a Sentence", score(RUN.basOk,10,"W"))}
-        ${row("Write an Email",score(RUN.emailRaw,5,"W"))}
-        ${row("Academic Discussion",score(RUN.discRaw,5,"W"))}
-        ${row("Writing · тренировочный итог",total([RUN.basOk,RUN.emailRaw,RUN.discRaw],20,"W"))}
+        ${row("Write an Email", Number.isInteger(RUN.emailRaw)?score(RUN.emailRaw,5,"W"):(Number.isFinite(RUN.emailBand)?`${RUN.emailBand.toFixed(1)} / 6`:"—"))}
+        ${row("Academic Discussion", Number.isInteger(RUN.discRaw)?score(RUN.discRaw,5,"W"):(Number.isFinite(RUN.discBand)?`${RUN.discBand.toFixed(1)} / 6`:"—"))}
+        ${row("Writing · итог ETS", ETS_CHECK.formatBand(computeWritingMockBand(RUN.basOk,RUN.emailRaw,RUN.discRaw,RUN.emailBand,RUN.discBand).band6))}
         ${t.privateMock?writingReview("email","Разбор письма")+writingReview("disc","Разбор дискуссии"):""}
         </div>
       <div class="qbox"><div class="t" style="font-weight:700;margin-bottom:6px">Speaking</div>
@@ -4798,6 +5019,50 @@ function viewRunSummary(t){
       <button class="sm ghost" id="runBack">К списку тестов</button>
       <button class="sm ghost" id="runAnal">Открыть аналитику</button>
     </div></div>`;
+}
+
+function startSectionMock(tid, sec){
+  const t = D.tests.find(x => x.id === tid);
+  if(!t) return;
+  const startPhase = sec === "w" ? "bas" : sec;
+  RUN = {
+    tid, onlySection: sec, phase: startPhase, _initedPhase: "",
+    basOk: 0, basSec: 0, basMissed: [],
+    emailRaw: null, emailBand: null, emailWords: 0,
+    discRaw: null, discBand: null, discWords: 0,
+    lnr: null, ti: null, t0: Date.now()
+  };
+  if(sec === "r" || sec === "l"){
+    RUN.objective = freshObjective(sec);
+  }
+  WD.locked = true; WD.item = null; WD.lnrItem = null; WD.tiItem = null; WD.text = ""; WD.t0 = RUN.t0; WD.onSave = null;
+  if(sec === "w"){
+    BAS.set = t.bas.slice(); BAS.idx = 0; BAS.slots = []; BAS.used = []; BAS.t0 = 0; BAS.results = []; BAS.chunkOrder = []; BAS.orderFor = null; BAS.lastIdx = -1;
+    basResetSetClock();
+  }
+  saveActiveRun();
+  TAB = "tests";
+  render();
+  window.scrollTo(0, 0);
+}
+
+function openSectionMockReport(tid, sec){
+  const rec = S.sectionMocks?.[tid]?.[sec];
+  if(!rec) return;
+  RUN = { tid, onlySection: sec, phase: "done" };
+  if(sec === "r" || sec === "l"){
+    RUN[sec] = rec;
+  } else {
+    Object.assign(RUN, {
+      basOk: rec.basOk, basSec: rec.basSec, basMissed: rec.basMissed || [],
+      emailRaw: rec.emailRaw, emailBand: rec.emailBand, emailWords: rec.emailWords,
+      discRaw: rec.discRaw, discBand: rec.discBand, discWords: rec.discWords,
+      wBand6: rec.band6, wRatio: rec.ratio,
+    });
+  }
+  TAB = "tests";
+  render();
+  window.scrollTo(0, 0);
 }
 
 function startTest(tid){
@@ -4850,6 +5115,14 @@ function resumeTest(saved){
 function wireTests(){
   if(!RUN){
     document.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>startTest(b.dataset.run));
+    document.querySelectorAll("[data-sec-mock]").forEach(b=>b.onclick=()=>{
+      const [tid, sec] = b.dataset.secMock.split(":");
+      startSectionMock(tid, sec);
+    });
+    document.querySelectorAll("[data-sec-report]").forEach(b=>b.onclick=()=>{
+      const [tid, sec] = b.dataset.secReport.split(":");
+      openSectionMockReport(tid, sec);
+    });
     document.querySelectorAll("[data-resume-ti]").forEach(b=>b.onclick=()=>resumeMockAtTI(b.dataset.resumeTi));
     const rb=$("runResumeBtn");
     if(rb) rb.onclick=()=>{
@@ -5123,7 +5396,7 @@ function wireWrite(){
   ta.oninput=()=>{
     if(ta.value !== prevVal){ pushUndo(prevVal); prevVal = ta.value; }
     WD.text=ta.value;
-    if(WD.locked && RUN?.tid===window.ETS_SURPRISE_MOCK?.id){ RUN.writingDraft=WD.text; saveActiveRun(); }
+    if(WD.locked && (RUN?.tid===window.ETS_SURPRISE_MOCK?.id || RUN?.tid===window.ETS_SECTION_MOCK?.id)){ RUN.writingDraft=WD.text; saveActiveRun(); }
     if(mode!=="learn" && !WD.t0 && ta.value.trim()){
       WD.t0=Date.now();
       if(WD.drafts) writingDraft(WD.tab).draft.t0=WD.t0;
@@ -5377,6 +5650,8 @@ function wireWrite(){
     if(tab==="email") rec.email = true; else rec.disc = true;
     save();
     WD.lastScore = bandVal;
+    WD.lastRaw5 = raw5;
+    WD.lastEntry = entry;
     recordLiveBandsSnapshot();
 
     // Проверяем, находится ли пользователь сейчас на ЭТОЙ же вкладке и теме (даже если успел выйти и вернуться обратно!)
@@ -5912,7 +6187,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261223d";
+const APP_VERSION = "20261223e";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{

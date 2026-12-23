@@ -183,6 +183,21 @@ window.ETS_SYNC = (function () {
     (Array.isArray(R.vocab) ? R.vocab : []).forEach(putV);
     (Array.isArray(L.vocab) ? L.vocab : []).forEach(putV);
     merged.vocab = Array.from(vMap.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    // Синхронизируем результаты раздельных полных секционных пробников (по самому свежему ts)
+    const sm = {};
+    const allSmIds = new Set([...Object.keys(R.sectionMocks || {}), ...Object.keys(L.sectionMocks || {})]);
+    allSmIds.forEach((mid) => {
+      const rM = (R.sectionMocks || {})[mid] || {};
+      const lM = (L.sectionMocks || {})[mid] || {};
+      const outM = {};
+      for (const sec of new Set([...Object.keys(rM), ...Object.keys(lM)])) {
+        const rv = rM[sec];
+        const lv = lM[sec];
+        outM[sec] = (lv?.ts || 0) >= (rv?.ts || 0) ? (lv || rv) : rv;
+      }
+      sm[mid] = outM;
+    });
+    merged.sectionMocks = sm;
     return merged;
   }
 
