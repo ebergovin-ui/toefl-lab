@@ -256,6 +256,18 @@ window.ETS_SYNC = (function () {
     return out;
   }
 
+  function stableStringify(val) {
+    if (val === null || typeof val !== "object") return JSON.stringify(val);
+    if (Array.isArray(val)) {
+      return "[" + val.map((item) => (item === undefined || typeof item === "function" || typeof item === "symbol" ? "null" : stableStringify(item))).join(",") + "]";
+    }
+    const keys = Object.keys(val).sort().filter((k) => {
+      const v = val[k];
+      return v !== undefined && typeof v !== "function" && typeof v !== "symbol";
+    });
+    return "{" + keys.map((k) => JSON.stringify(k) + ":" + stableStringify(val[k])).join(",") + "}";
+  }
+
   function readLocalJson(key) {
     try {
       return JSON.parse(localStorage.getItem(key) || "{}");
@@ -341,8 +353,8 @@ window.ETS_SYNC = (function () {
       const mergedCourse = pushOnly || remoteCourse === null ? localCourse : mergeCourse(localCourse, remoteCourse);
 
       const changedLocally =
-        JSON.stringify(mergedLab) !== JSON.stringify(localLab) ||
-        JSON.stringify(mergedCourse) !== JSON.stringify(localCourse);
+        stableStringify(mergedLab) !== stableStringify(localLab) ||
+        stableStringify(mergedCourse) !== stableStringify(localCourse);
 
       if (changedLocally) {
         writeLocalQuiet(LAB_KEY, mergedLab);
@@ -354,8 +366,8 @@ window.ETS_SYNC = (function () {
         dirtyLocal ||
         pushOnly ||
         !remoteRaw ||
-        JSON.stringify(mergedLab) !== JSON.stringify(remoteLab) ||
-        JSON.stringify(mergedCourse) !== JSON.stringify(remoteCourse);
+        stableStringify(mergedLab) !== stableStringify(remoteLab) ||
+        stableStringify(mergedCourse) !== stableStringify(remoteCourse);
 
       if (needPush) {
         const payload = {

@@ -267,8 +267,12 @@
   const escape = value => String(value).replace(/[&<>"']/g, char =>
     ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);
 
-  function renderTask(task, index) {
-    return `<details class="tips-task" ${index === 0 ? "open" : ""}>
+  const openTasks = {};
+  function taskKey(secId, title) { return secId + "::" + title; }
+  function renderTask(secId, task, index) {
+    const key = taskKey(secId, task.title);
+    const isOpen = (key in openTasks) ? openTasks[key] : (index === 0);
+    return `<details class="tips-task" data-tip-key="${escape(key)}" ${isOpen ? "open" : ""}>
       <summary><span>${escape(task.title)}</span><small>${escape(task.key)}</small></summary>
       <div class="tips-body">
         <ol>${task.steps.map(step => `<li>${escape(step)}</li>`).join("")}</ol>
@@ -301,7 +305,7 @@
         </div>
       </header>
       ${sections.map((section) => `<section data-tips-panel="${section.id}" ${section.id === initialSection ? "" : "hidden"} aria-label="${section.title}">
-        ${section.tasks.map(renderTask).join("")}
+        ${section.tasks.map((task, idx) => renderTask(section.id, task, idx)).join("")}
       </section>`).join("")}
       ${window.ETS_NEXT_ACTION ? window.ETS_NEXT_ACTION.renderCard("tips", initialSection, "следующее задание", "tipsBigNext") : ""}
       <footer class="tips-sources">
@@ -320,6 +324,9 @@
       initialSection = button.dataset.tipsSection;
       nav.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
       panels.forEach(panel => { panel.hidden = panel.dataset.tipsPanel !== button.dataset.tipsSection; });
+    }));
+    root.querySelectorAll("details[data-tip-key]").forEach(el => el.addEventListener("toggle", () => {
+      openTasks[el.dataset.tipKey] = el.open;
     }));
     revealButtons.forEach(button => button.addEventListener("click", () => {
       const answer = button.parentElement.querySelector("[data-tips-answer]");
