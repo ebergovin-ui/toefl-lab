@@ -594,18 +594,30 @@ window.ETS_CHECK = (function(){
     return {score:Math.max(0, Math.min(5, Math.round(s*2)/2)), why};
   }
 
+  /* Жёсткая реалистичная кривая ETS TOEFL iBT 2026 (без завышения!):
+     4/5 (80%) → 4.5, 3/5 (60%) → 3.5, 2/5 (40%) → 2.5; для 4.0 нужно ≥ 64%, для 4.5 нужно ≥ 73%. */
+  function ratioToBand(ratio) {
+    if (!Number.isFinite(ratio)) return null;
+    const c = Math.max(0, Math.min(1, ratio));
+    if (c <= 0) return 0;
+    if (c >= 0.95) return 6.0;
+    if (c >= 0.89) return 5.5;
+    if (c >= 0.82) return 5.0;
+    if (c >= 0.73) return 4.5;
+    if (c >= 0.64) return 4.0;
+    if (c >= 0.54) return 3.5;
+    if (c >= 0.44) return 3.0;
+    if (c >= 0.34) return 2.5;
+    if (c >= 0.24) return 2.0;
+    if (c >= 0.14) return 1.5;
+    if (c >= 0.05) return 1.0;
+    return 0.5;
+  }
+
   function practiceBand(earned, possible) {
     if (!Number.isFinite(earned) || !Number.isFinite(possible) ||
         possible <= 0 || earned < 0 || earned > possible) return null;
-    if (earned === 0) return 0;
-    return Math.min(6, Math.max(0.5, Math.round(12 * earned / possible) / 2));
-  }
-
-  function ratioToBand(ratio) {
-    if (!Number.isFinite(ratio)) return null;
-    const clamped = Math.max(0, Math.min(1, ratio));
-    if (clamped <= 0) return 0;
-    return Math.min(6, Math.max(0.5, Math.round(12 * clamped) / 2));
+    return ratioToBand(earned / possible);
   }
 
   function formatBand(band) {

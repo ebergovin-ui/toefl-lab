@@ -698,7 +698,7 @@ code{background:var(--gold-soft);color:var(--gold-matte);padding:2px 6px;border-
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v6.7 · ETS 2026</div>
+        <div class="brand-sub">v6.8 · ETS 2026</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -816,28 +816,28 @@ code{background:var(--gold-soft);color:var(--gold-matte);padding:2px 6px;border-
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261223b"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261223b"></script>
-<script src="TOEFL_MOCK_22.js?v=20261223b"></script>
-<script src="TOEFL_CHECK.js?v=20261223b"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261223b"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261223b"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261223b"></script>
-<script src="TOEFL_SPRINT_BANK.js?v=20261223b"></script>
-<script src="TOEFL_TIPS.js?v=20261223b"></script>
-<script src="TOEFL_SPEECH_QUEUE.js?v=20261223b"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261223b"></script>
-<script src="TOEFL_ANCHORS.js?v=20261223b"></script>
-<script src="TOEFL_PHRASE_CARDS.js?v=20261223b"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261223b"></script>
-<script src="TOEFL_VOCAB.js?v=20261223b"></script>
-<script src="TOEFL_WALK_BANK.js?v=20261223b"></script>
-<script src="TOEFL_BAS_GENERATOR.js?v=20261223b"></script>
-<script src="TOEFL_STUDIOS.js?v=20261223b"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261223b"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261223b"></script>
-<script src="TOEFL_MASCOTS.js?v=20261223b"></script>
-<script src="TOEFL_SYNC.js?v=20261223b"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261223c"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261223c"></script>
+<script src="TOEFL_MOCK_22.js?v=20261223c"></script>
+<script src="TOEFL_CHECK.js?v=20261223c"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261223c"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261223c"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261223c"></script>
+<script src="TOEFL_SPRINT_BANK.js?v=20261223c"></script>
+<script src="TOEFL_TIPS.js?v=20261223c"></script>
+<script src="TOEFL_SPEECH_QUEUE.js?v=20261223c"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261223c"></script>
+<script src="TOEFL_ANCHORS.js?v=20261223c"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261223c"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261223c"></script>
+<script src="TOEFL_VOCAB.js?v=20261223c"></script>
+<script src="TOEFL_WALK_BANK.js?v=20261223c"></script>
+<script src="TOEFL_BAS_GENERATOR.js?v=20261223c"></script>
+<script src="TOEFL_STUDIOS.js?v=20261223c"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261223c"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261223c"></script>
+<script src="TOEFL_MASCOTS.js?v=20261223c"></script>
+<script src="TOEFL_SYNC.js?v=20261223c"></script>
 <script>
 (function(){
 "use strict";
@@ -3694,7 +3694,7 @@ function mountSpeakingSet(box, kind, item){
   const guidedKey=guidedStep?.tab==="speaking" && (guidedStep.submode||"lnr")===kind?guidedStep.k:null;
   const spHack = mock ? "" : (repeat
     ? '<details style="margin:6px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid var(--gold-border);background:var(--gold-soft)"><summary style="cursor:pointer;font-weight:700;color:var(--gold);font-size:13px">⚡ Лайфхак Listen & Repeat: Чанкинг 3 блоков</summary><div class="note" style="margin-top:6px;font-size:13px;line-height:1.5;color:var(--ink)">Дели длинную фразу на 3 картинки: <b>[1. Условие/Кто]</b> | <b>[2. Действие]</b> | <b>[3. Где/Когда]</b>. Держи числа и отрицания (do not / won\'t). Забыл 1 слово — <b>НИКОГДА не останавливайся исправлять</b>, договаривай ровно до конца!</div></details>'
-    : '<details style="margin:6px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid var(--gold-border);background:var(--gold-soft)"><summary style="cursor:pointer;font-weight:700;color:var(--gold);font-size:13px">🆘 Аварийный каркас Take an Interview (если в голове пусто — 45 с)</summary><div class="note" style="margin-top:6px;font-size:13px;line-height:1.55;color:var(--ink)"><b>0–5 с:</b> <i>"That\'s a really interesting question, and honestly I\'d go with…"</i><br><b>5–18 с:</b> <i>"The first and biggest reason for me is simply that…"</i><br><b>18–35 с:</b> <i>"As for the second part of your question…" / "Just last month, for example, I had to…"</i><br><b>Если забыл слово:</b> <i>"What I mean is, it\'s the kind of thing that helps you…"</i><br><b>35–45 с:</b> <i>"So overall, that\'s the main reason why I feel this way."</i></div></details>');
+    : '<details style="margin:6px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid var(--gold-border);background:var(--gold-soft)"><summary style="cursor:pointer;font-weight:700;color:var(--gold);font-size:13px">🎯 Взрослый каркас Take an Interview (4 блока · 45 с · без детских клише)</summary><div class="note" style="margin-top:6px;font-size:13px;line-height:1.55;color:var(--ink)"><b>1) 0–6 с · Взрослый старт + позиция (покупает 3–4 с):</b><br>• Q1–Q2 (опыт/выбор): <i>"Thinking about my own experience, I would definitely lean toward…"</i><br>• Q3–Q4 (мнение/общество): <i>"There are clearly valid arguments on both sides, but overall I\'d say that…"</i><br>• Неожиданный вопрос: <i>"I haven\'t actually given this much thought before, so off the top of my head I\'d say…"</i><br><b>2) 6–18 с · Главная причина:</b> <i>"The primary reason I see it that way is simply that…"</i><br><b>3) 18–35 с · Конкретный пример (+ 2-я часть вопроса):</b> <i>"A good example from my own routine is when…"</i> / <i>"As for the second part of your question…"</i><br><b>4) 35–45 с · Спокойный финал:</b> <i>"So looking at the bigger picture, that\'s why I feel this approach works best."</i></div></details>');
   const tiCoachOn = !mock && !repeat && localStorage.getItem("toefl_ti_coach") !== "0";
   const tiCoachHtml = (!mock && !repeat) ? `<div style="margin:8px 0;padding:10px 12px;border-radius:11px;border:1px solid var(--gold-border);background:var(--gold-soft)">
     <div class="row" style="justify-content:space-between;align-items:center;gap:6px">
@@ -3749,27 +3749,34 @@ function mountSpeakingSet(box, kind, item){
       try{ localStorage.setItem("toefl_ti_coach", nextOn ? "1" : "0"); }catch(e){}
     };
   }
-  const paintTiCoach = (phase, elapsed) => {
+  const ADULT_TI_OPENERS = [
+    `"Thinking about my own experience, I would definitely lean toward…"`,
+    `"When I look at how this plays out in everyday life, I tend to prefer…"`,
+    `"There are clearly valid arguments on both sides, but overall I'd say that…"`,
+    `"Looking at the bigger picture, I think the more practical approach here is…"`
+  ];
+  const paintTiCoach = (phase, elapsed, qIndex = 0) => {
     if(!coachBody || coachBody.hidden) return;
     if(phase === "listen"){
-      coachBody.innerHTML = `<b style="color:var(--gold)">👂 Слушай ОБЕ части вопроса!</b> <span class="sub">Сразу выбери простую позицию и приготовь старт-подушку.</span>`;
+      coachBody.innerHTML = `<b style="color:var(--gold)">👂 Вопрос ${qIndex+1}/4 — слушай ОБЕ части!</b> <span class="sub">Сразу готовь взрослый старт ниже, без «interesting question».</span>`;
       return;
     }
     if(phase === "idle"){
-      coachBody.innerHTML = `<span class="sub">Готово! Идёт автоматическая оценка Whisper + Qwen в шкале TOEFL 0–6.</span>`;
+      coachBody.innerHTML = `<span class="sub">Готово! Идёт автоматическая оценка Whisper + Qwen в строгой шкале TOEFL 0–6.</span>`;
       return;
     }
     let stageHtml = "";
-    if(elapsed < 5){
-      stageHtml = `<b style="color:var(--ok-ink)">🟢 0–5 с · СТАРТ БЕЗ ПАУЗЫ:</b> <i>"Off the top of my head, I'd probably go with…"</i> / <i>"The way I see it…"</i>`;
+    const opener = ADULT_TI_OPENERS[qIndex % ADULT_TI_OPENERS.length];
+    if(elapsed < 6){
+      stageHtml = `<b style="color:var(--ok-ink)">🟢 0–6 с · ВЗРОСЛЫЙ СТАРТ + ПОЗИЦИЯ:</b> <i>${opener}</i>`;
     } else if(elapsed < 18){
-      stageHtml = `<b style="color:var(--warn-ink)">🟡 5–18 с · ПРИЧИНА:</b> <i>"The first and biggest reason for me is simply that…"</i> <span class="sub">(НЕ перезапускай фразы!)</span>`;
+      stageHtml = `<b style="color:var(--warn-ink)">🟡 6–18 с · ПРИЧИНА:</b> <i>"The primary reason I see it that way is simply that…"</i> <span class="sub">(НЕ перезапускай фразы!)</span>`;
     } else if(elapsed < 35){
-      stageHtml = `<b style="color:var(--info-ink)">🔵 18–35 с · ПРИМЕР + 2-Я ЧАСТЬ:</b> <i>"A good case in point is when…"</i> / <i>"As for the second part of your question…"</i>`;
+      stageHtml = `<b style="color:var(--info-ink)">🔵 18–35 с · ПРИМЕР + 2-Я ЧАСТЬ:</b> <i>"A good example from my own routine is when…"</i> / <i>"As for the second part…"</i>`;
     } else {
-      stageHtml = `<b style="color:var(--gold)">🟣 35–45 с · СПОКОЙНАЯ ТОЧКА:</b> <i>"At the end of the day, that's the main reason why I feel this way."</i>`;
+      stageHtml = `<b style="color:var(--gold)">🟣 35–45 с · ВЗРОСЛАЯ ТОЧКА:</b> <i>"So all things considered, that's why I feel this approach works best."</i>`;
     }
-    coachBody.innerHTML = `${stageHtml}<div class="sub" style="margin-top:3px">Забыл слово? → <i>"To put it another way, what I mean is…"</i> · Кончились мысли? → <i>"Actually, come to think of it, on top of that…"</i></div>`;
+    coachBody.innerHTML = `${stageHtml}<div class="sub" style="margin-top:3px">Неожиданный вопрос? → <i>"I haven't given this much thought before, so off the top of my head…"</i> · Забыл слово? → <i>"To put it another way…"</i></div>`;
   };
   const find=selector=>box.querySelector(selector);
   const start=find("[data-speaking-start]");
@@ -3899,7 +3906,7 @@ function mountSpeakingSet(box, kind, item){
         if(spkBar) spkBar.style.width = "100%";
         status.textContent="🎧 Слушай внимательно · "+(index+1)+"/"+prompts.length;
         timer.textContent="•••";
-        paintTiCoach("listen", 0);
+        paintTiCoach("listen", 0, index);
         const path=item.audio?.[index];
         if(path){
           try{ await playExamPrompt(prompt,{path,signal}); }
@@ -3916,7 +3923,7 @@ function mountSpeakingSet(box, kind, item){
         if(signal.aborted || !box.isConnected) break;
         const blob=await captureSpeaking(stream,seconds,timer,signal,(el, left)=>{
           if(spkBar) spkBar.style.width = Math.max(0, Math.round((left / seconds) * 100)) + "%";
-          paintTiCoach("speak", el);
+          paintTiCoach("speak", el, index);
         });
         if(blob.size) blobs[index]=blob;
         if(signal.aborted || !box.isConnected) break;
@@ -5903,7 +5910,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261223b";
+const APP_VERSION = "20261223c";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{

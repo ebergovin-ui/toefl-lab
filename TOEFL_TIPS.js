@@ -85,20 +85,22 @@
           title: "Take an Interview",
           key: "Филлеры без тишины + каркас 0–5–18–35–45 с + правило «Никаких рестартов» (цель: 115–135 сл/мин!).",
           steps: [
-            "0–5 с (БЕЗ ПАУЗЫ!): сразу включи естественный филлер-подушку («Off the top of my head, I'd say…» / «That's a great question, honestly I'd go with…») — покупает 2 секунды без мёртвой тишины.",
-            "5–18 с: прямой ответ + 1 простая причина («The way I see it, the main reason is simply that…»). НЕ перезапускай предложение из-за мелкой оговорки — AI сильнее штрафует остановки, чем 1 артикль!",
-            "18–35 с: живая микроистория + филлеры-расширители («A good case in point is when…» / «Actually, come to think of it…» / «As for the second part of your question…» — не забывай 2-ю половину!).",
-            "35–45 с + ТЕХНИКА 3-2-1: тренируй один и тот же ответ за 45 с → 35 с → 25 с (разгоняет темп с 90 до 125+ сл/мин!). На 40-й секунде спокойная точка: «At the end of the day, that's why I feel this way.»"
+            "0–6 с (ВЗРОСЛЫЙ СТАРТ БЕЗ ДЕТСКИХ КЛИШЕ!): вместо шаблонного «That's a really interesting question» используй длинный взрослый заход на 10–14 слов: Q1–Q2 → «Thinking about my own experience, I would definitely lean toward…», Q3–Q4 → «There are clearly valid arguments on both sides, but overall I'd say that…» — покупает 3–4 сек мышления и звучит на Band 6.0!",
+            "6–18 с: 1 чёткая причина («The primary reason I see it that way is simply that…»). НЕ перезапускай предложение из-за мелкой оговорки — AI сильнее штрафует остановки, чем 1 артикль!",
+            "18–35 с: живая микроистория + 2-я часть вопроса («A good example from my own routine is when…» / «As for the second part of your question…» — не забывай 2-ю половину!).",
+            "35–45 с + ТЕХНИКА 3-2-1: тренируй один и тот же ответ за 45 с → 35 с → 25 с (разгоняет темп с 90 до 125+ сл/мин!). На 40-й секунде спокойная точка: «So all things considered, that's why I feel this approach works best.»"
           ],
           phrases: [
-            ["0–5 с · Филлер-старт", "Off the top of my head, I'd probably go with…", "Звучит на 100% как носитель и снимает ступор с первой секунды."],
-            ["0–5 с · Подушка #2", "The way I see it, the biggest advantage here is that…", "Живее, чем шаблонное «In my opinion»."],
-            ["Если сложный/странный вопрос", "I haven't thought about that much before, to be honest, but…", "Спасает на неожиданных вопросах интервью."],
-            ["18–35 с · Разворот / дотянуть", "Actually, come to think of it, on top of that…", "Если мысль кончилась на 22-й секунде — мгновенно открывает 2-й аргумент!"],
+            ["0–6 с · Q1–Q2 (личный опыт)", "Thinking about my own experience, I would definitely lean toward…", "Взрослый естественный заход (10 слов = +3.5 сек на формулировку мысли)."],
+            ["0–6 с · Q1–Q2 (привычка/выбор)", "When I look at how this plays out in everyday life, I tend to prefer…", "Длинный плавный старт (15 слов = +4.5 сек без ступора и клише)."],
+            ["0–6 с · Q3–Q4 (мнение/общество)", "There are clearly valid arguments on both sides, but overall I'd say that…", "Уровень студента канадского вуза — сразу задаёт аналитический тон 5.5–6.0."],
+            ["0–6 с · Q4 (широкий вывод)", "Looking at the bigger picture, I think the more practical approach here is…", "Идеально для финального 4-го вопроса про будущее, технологии или общество."],
+            ["Если сложный/странный вопрос", "I haven't actually given this much thought before, so off the top of my head I'd say…", "17 естественных слов — покупает 5 секунд времени без пауз и мычания!"],
+            ["18–35 с · Разворот / дотянуть", "Actually, come to think of it, another big factor here is that…", "Если мысль кончилась на 22-й секунде — мгновенно открывает 2-й аргумент!"],
             ["18–35 с · 2-я часть вопроса", "As for the second part of your question, I'd say that…", "Закрывает главную ловушку 2-частных вопросов TOEFL 2026!"],
-            ["18–35 с · Живой пример", "A good case in point is when I had to… / Just last month, for example…", "Автоматически запускает конкретную историю на 15 секунд."],
-            ["Забыл слово? Обход без паузы!", "To put it another way, what I mean is it helps you…", "Обходит забытое слово без мычания и остановки."],
-            ["35–45 с · Взрослая точка", "At the end of the day, that's the main reason why I feel this way.", "Ровный финал на 40-й секунде без обрыва."]
+            ["18–35 с · Живой пример", "A good example from my own routine is when… / Just last month, for instance…", "Автоматически запускает конкретную историю на 15 секунд."],
+            ["Забыл слово? Обход без паузы!", "To put it another way, what I'm getting at is…", "Обходит забытое слово без паузы и «эээ»."],
+            ["35–45 с · Взрослая точка", "So all things considered, that's why I feel this approach works best.", "Ровный финал на 40-й секунде без обрыва."]
           ],
           check: "Цель темпа: 90–110 слов за 45 с (115–135 сл/мин), ноль пауз дольше 2 секунд, закрыты ОБЕ части вопроса!"
         }

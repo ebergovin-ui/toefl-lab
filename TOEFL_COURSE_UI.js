@@ -727,35 +727,50 @@ window.ETS_COURSE = (function () {
         if (!upto(row.ts)) continue;
         // Игнорируем короткие тестовые прогоны (< 35 слов), чтобы не завышать честную оценку Writing
         if (Number(row.words || 0) > 0 && Number(row.words) < 35) continue;
-        if (Number.isFinite(row.raw5) && row.raw5 >= 0) vals.push(row.raw5 / 5);
-        else if (Number.isFinite(row.band) && row.band > 0) vals.push(row.band / 6);
+        if (Number.isFinite(row.raw5) && row.raw5 >= 0) {
+          // Жёсткий контроль объёма ETS: короткий ответ < 95 слов не может тянуть оценку на 5.0+
+          const rawRatio = row.raw5 / 5;
+          vals.push(Number(row.words || 0) > 0 && Number(row.words) < 95 ? Math.min(rawRatio, 0.70) : rawRatio);
+        }
+        else if (Number.isFinite(row.band) && row.band > 0) vals.push(Math.min(0.85, row.band / 6));
         else if (Number(row.words || 0) >= 35) vals.push(Number(row.words) >= 100 ? 0.50 : 0.44);
         if (vals.length >= 3) break;
       }
       return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : fallback;
     };
 
-    const ctw = practiceRatio(["read_ctw"], mockRatio(mockR, "Complete the Words", 0.45));
-    const daily = practiceRatio(["read_daily"], mockRatio(mockR, "Read in Daily Life", 0.85));
-    const academic = practiceRatio(["read_academic"], mockRatio(mockR, "Read an Academic Passage", 0.50));
-    const talks = practiceRatio(["list_talks"], mockRatio(mockL, "Academic Talk", 0.25));
-    const ann = practiceRatio(["list_announcements"], mockRatio(mockL, "Announcement", 0.30));
-    const conv = practiceRatio(["list_conversations"], mockRatio(mockL, "Conversation", 0.65));
-    const choose = practiceRatio(["list_choose"], mockRatio(mockL, "Listen and Choose a Response", 0.85));
-    const basRows = (lab.bas || []).filter((row) => upto(row.ts)).slice(-20);
+    // Смешиваем свежую тренировку (65%) с последним боевым пробником (35%), чтобы лёгкая тренировка не завышала реальный балл!
+    const blendMock = (prac, mockVal) => (mockVal !== null ? (0.65 * prac + 0.35 * mockVal) : prac);
+    const mCtw = mockR ? mockRatio(mockR, "Complete the Words", null) : null;
+    const mDaily = mockR ? mockRatio(mockR, "Read in Daily Life", null) : null;
+    const mAcad = mockR ? mockRatio(mockR, "Read an Academic Passage", null) : null;
+    const mTalks = mockL ? mockRatio(mockL, "Academic Talk", null) : null;
+    const mAnn = mockL ? mockRatio(mockL, "Announcement", null) : null;
+    const mConv = mockL ? mockRatio(mockL, "Conversation", null) : null;
+    const mChoose = mockL ? mockRatio(mockL, "Listen and Choose a Response", null) : null;
+
+    const ctw = blendMock(practiceRatio(["read_ctw"], mCtw ?? 0.45), mCtw);
+    const daily = blendMock(practiceRatio(["read_daily"], mDaily ?? 0.85), mDaily);
+    const academic = blendMock(practiceRatio(["read_academic"], mAcad ?? 0.50), mAcad);
+    const talks = blendMock(practiceRatio(["list_talks"], mTalks ?? 0.25), mTalks);
+    const ann = blendMock(practiceRatio(["list_announcements"], mAnn ?? 0.30), mAnn);
+    const conv = blendMock(practiceRatio(["list_conversations"], mConv ?? 0.65), mConv);
+    const choose = blendMock(practiceRatio(["list_choose"], mChoose ?? 0.85), mChoose);
+    const basRows = (lab.bas || []).filter((row) => upto(row.ts)).slice(-30);
     const basAcc = basRows.length >= 6 ? basRows.filter((r) => r.ok).length / basRows.length : 0.45;
-    const emailAcc = avgBandRatio(lab.email, 0.55);
-    const discAcc = avgBandRatio(lab.disc, 0.50);
-    const lnrAcc = avgScoresRatio(lab.lnr, 5, 0.55);
-    const tiAcc = avgScoresRatio(lab.ti, 5, 0.50);
+    const emailAcc = avgBandRatio(lab.email, 0.50);
+    const discAcc = avgBandRatio(lab.disc, 0.48);
+    const lnrAcc = avgScoresRatio(lab.lnr, 5, 0.50);
+    const tiAcc = avgScoresRatio(lab.ti, 5, 0.45);
 
     const toBand = (ratio) => {
       if (window.ETS_CHECK && ETS_CHECK.ratioToBand) return ETS_CHECK.ratioToBand(ratio);
       const c = Math.max(0, Math.min(1, Number(ratio) || 0));
       return c <= 0 ? 0 : Math.min(6, Math.max(0.5, Math.round(12 * c) / 2));
     };
-    const rRatio = 0.40 * ctw + 0.35 * academic + 0.25 * daily;
-    const lRatio = 0.35 * talks + 0.25 * ann + 0.20 * conv + 0.20 * choose;
+    // Реальные веса сложности TOEFL 2026: в Reading главные — Complete the Words (45%) и Academic (40%), а не лёгкий Daily Life (15%)
+    const rRatio = 0.45 * ctw + 0.40 * academic + 0.15 * daily;
+    const lRatio = 0.38 * talks + 0.27 * ann + 0.20 * conv + 0.15 * choose;
     const wRatio = 0.35 * basAcc + 0.30 * emailAcc + 0.35 * discAcc;
     const sRatio = 0.50 * lnrAcc + 0.50 * tiAcc;
 
@@ -776,7 +791,7 @@ window.ETS_COURSE = (function () {
       lnr: toBand(lnrAcc), ti: toBand(tiAcc),
     };
     const sec = {
-      R: { key: "R", name: "Reading", score: Math.min(ctw, academic), avg: rRatio, band: rBand, weakLabel: ctw <= academic ? `C-Test ${subBand.ctw.toFixed(1)}/6` : `Academic ${subBand.academic.toFixed(1)}/6` },
+      R: { key: "R", name: "Reading", score: Math.min(ctw, academic), avg: rRatio, band: rBand, weakLabel: ctw <= academic ? `Complete the Words ${subBand.ctw.toFixed(1)}/6` : `Academic ${subBand.academic.toFixed(1)}/6` },
       L: { key: "L", name: "Listening", score: Math.min(talks, ann), avg: lRatio, band: lBand, weakLabel: talks <= ann ? `Talks ${subBand.talks.toFixed(1)}/6` : `Announcements ${subBand.ann.toFixed(1)}/6` },
       W: { key: "W", name: "Writing", score: Math.min(basAcc, discAcc, emailAcc), avg: wRatio, band: wBand, weakLabel: basAcc <= discAcc ? `BaS ${subBand.bas.toFixed(1)}/6` : `Discussion ${subBand.disc.toFixed(1)}/6` },
       S: { key: "S", name: "Speaking", score: Math.min(lnrAcc, tiAcc), avg: sRatio, band: sBand, weakLabel: lnrAcc <= tiAcc ? `Repeat ${subBand.lnr.toFixed(1)}/6` : `Interview ${subBand.ti.toFixed(1)}/6` },
