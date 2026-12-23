@@ -316,10 +316,10 @@ window.ETS_PLAYBOOKS = (function () {
   const SPEAKING = {
     title: "Speaking · Take an Interview (45 с) + Listen & Repeat на 5.5–6.0",
     timing: [
-      ["0:00 – 0:05", "СТАРТ БЕЗ ПАУЗЫ! Сразу включай подушку («That is a really interesting question, and honestly I think...») + прямой ответ на 1-ю часть вопроса."],
-      ["0:05 – 0:18", "ПРИЧИНА #1: одно ясное объяснение («The first and biggest reason for me is simply that...»)."],
-      ["0:18 – 0:34", "КОНКРЕТНЫЙ ПРИМЕР ИЛИ 2-Я ЧАСТЬ ВОПРОСА: («To give you a quick example...» или «As for the second part of your question...»)."],
-      ["0:34 – 0:45", "ФИНАЛЬНАЯ ТОЧКА: увидел 5–6 секунд — спокойно закрывай («So overall, that is the main reason why I feel this way.»)."]
+      ["0:00 – 0:06", "ВЗРОСЛЫЙ СТАРТ БЕЗ ПАУЗЫ! Вместо детского «interesting question» включай длинный старт (Q1–Q2: «Thinking about my own experience, I would definitely lean toward…»; Q3–Q4: «There are clearly valid arguments on both sides, but overall I'd say that…») + прямой выбор."],
+      ["0:06 – 0:18", "ПРИЧИНА #1: одно ясное объяснение («The primary reason I see it that way is simply that…»)."],
+      ["0:18 – 0:35", "КОНКРЕТНЫЙ ПРИМЕР + 2-Я ЧАСТЬ ВОПРОСА: («A good example from my own routine is when…» и «As for the second part of your question…»)."],
+      ["0:35 – 0:45", "ВЗРОСЛАЯ ТОЧКА: увидел 5–6 секунд — спокойно закрывай («So all things considered, that's why I feel this approach works best.»)."]
     ],
     hacks: [
       ["Почему ты получил 9/20 (3.0) сегодня и как взять 16/20 (4.5–5.0)", "Короткие ответы на 15–20 секунд и пропущенная вторая часть вопроса! В Take an Interview почти КАЖДЫЙ вопрос состоит из 2 частей (например: «Do you prefer X or Y, AND what makes it work better?»). Повторяй про себя фразу «As for the second part...» — она сразу удваивает балл за Topic Development!"],
@@ -328,8 +328,8 @@ window.ETS_PLAYBOOKS = (function () {
       ["Заготовь 3 «дежурные истории» на ВСЕ темы", "Почти любой вопрос интервью можно закрыть одной из 3 твоих реальных историй: (1) подготовка к физике/TOEFL, (2) сборка робота BERETS в технопарке, (3) тренировки по плаванию. Не надо придумывать сюжет с нуля за 2 секунды!"]
     ],
     donts: [
-      "НЕ молчи первые 5 секунд — сразу включай «That is a really interesting question...».",
-      "НЕ останавливайся на 20-й секунде — если мысль кончилась, сразу добавь «Just last month, for example...» и расскажи мини-пример.",
+      "НЕ молчи первые 5 секунд и не повторяй школьное «interesting question» — сразу включай «Thinking about my own experience…» или «There are clearly valid arguments on both sides…».",
+      "НЕ останавливайся на 20-й секунде — если мысль кончилась, сразу добавь «A good example from my own routine is when…» и расскажи мини-пример.",
       "В Listen & Repeat НЕ замолкай, если забыл середину — скажи всё, что запомнил, ровным уверенным голосом."
     ],
     samples: [
@@ -359,7 +359,7 @@ window.ETS_PLAYBOOKS = (function () {
         meta: "Take an Interview · ~102 слова · 43 сек · Band 6.0",
         prompt: "Вопрос (2 части!): How do you use technology when you study, AND how do you avoid getting distracted?",
         parts: [
-          ["a", "That is a really interesting question, and honestly I think"],
+          ["a", "When I look at how this plays out in everyday life, I tend to think"],
           ["n", " digital tools are amazing if you use them carefully. "],
           ["d", "When I study English or physics, I mostly use flashcard apps, timed mock tests, and audio recordings on my laptop"],
           ["n", " because they give me instant feedback. "],
@@ -418,7 +418,7 @@ window.ETS_PLAYBOOKS = (function () {
         meta: "Take an Interview · ~94 слова · 40 сек · Band 6.0",
         prompt: "Вопрос: What kind of reaction do you have to big cities, and why do you think you react that way?",
         parts: [
-          ["a", "That is a really interesting question, and honestly I think"],
+          ["a", "Thinking about my own experience, I would definitely say that"],
           ["n", " big cities give me energy rather than draining me. "],
           ["a", "The first and biggest reason for me is simply that"],
           ["n", " "],

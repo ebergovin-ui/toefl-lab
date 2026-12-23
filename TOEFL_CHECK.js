@@ -516,31 +516,10 @@ window.ETS_CHECK = (function(){
     return {kind, traits, band, metrics, notes, transcript:o.transcript||""};
   }
 
-  /* ---------------- прокси баллов ETS (не публикуются ETS) ---------------- */
-  function basBand(raw){
-    if(raw>=10) return 4.5;
-    if(raw===9) return 4;
-    if(raw===8) return 3.5;
-    if(raw===7) return 2.5;
-    if(raw===6) return 2;
-    if(raw>=4) return 1.5;
-    return 1;
-  }
-  function lnrBand(raw){
-    if(raw>=30) return 4.5;
-    if(raw>=24) return 4;
-    if(raw>=18) return 3.5;
-    if(raw>=12) return 2.5;
-    if(raw>=6) return 2;
-    return 1;
-  }
-  function tiBand(raw){
-    if(raw>=16) return 4.5;
-    if(raw>=12) return 4;
-    if(raw>=8) return 3;
-    if(raw>=4) return 2;
-    return 1;
-  }
+  /* ---------------- секционный пересчёт по официальной таблице ETS 2026 ---------------- */
+  function basBand(raw){ return practiceBand(raw, 10, "W") ?? 1; }
+  function lnrBand(raw){ return practiceBand(raw, 35, "S") ?? 1; }
+  function tiBand(raw){ return practiceBand(raw, 20, "S") ?? 1; }
   function writingBand(basRaw, emailBand, discBand){
     const parts=[basBand(basRaw||0), emailBand||1, discBand||1];
     return round5(parts.reduce((a,b)=>a+b,0)/parts.length);
@@ -578,10 +557,10 @@ window.ETS_CHECK = (function(){
   function scoreTiAnswer(transcript, audio){
     const txt=(transcript||"").toLowerCase();
     let s=0; const why=[];
-    const t=/\b(in my opinion|i believe|i think|in my view|personally|the main reason|what i mean)\b/.test(txt);
-    const r=/\bbecause\b|\bsince\b|\bthe reason\b|\bwhat matters\b|\bimportant\b/.test(txt);
-    const e=/\bfor example\b|\bfor instance\b|\bin my project\b|\bin my school\b|\blast year\b|\bi once\b|\bwe built\b|\bmy team\b|\bwhen i\b/.test(txt);
-    const c=/\btherefore\b|\bfor this reason\b|\bin conclusion\b|\bthat is why\b|\bin the end\b|\boverall\b/.test(txt);
+    const t=/\b(in my opinion|i believe|i strongly believe|i think|in my view|from my perspective|personally|thinking about my own experience|looking at this from a practical angle|to be honest|if i had to weigh|would definitely lean toward|my stance is|i tend to favor|to put it simply|the main reason|what i mean)\b/.test(txt);
+    const r=/\bbecause\b|\bsince\b|\bthe reason\b|\bthe main reason\b|\bwhat matters\b|\bimportant\b|\bhelps?\b|\ballows?\b/.test(txt);
+    const e=/\bfor example\b|\bfor instance\b|\bconcrete example\b|\bgood illustration\b|\bin my project\b|\bin my school\b|\blast year\b|\bi once\b|\bwe built\b|\bmy team\b|\bwhen i\b|\btake my own\b/.test(txt);
+    const c=/\btherefore\b|\bfor this reason\b|\bin conclusion\b|\bthat is why\b|\bin the end\b|\ball things considered\b|\bso overall\b|\boverall\b/.test(txt);
     if(t){ s+=1.5; } else why.push("нет тезиса");
     if(r){ s+=1; } else why.push("нет причины");
     if(e){ s+=1.5; } else why.push("нет примера");
@@ -594,30 +573,48 @@ window.ETS_CHECK = (function(){
     return {score:Math.max(0, Math.min(5, Math.round(s*2)/2)), why};
   }
 
-  /* Жёсткая реалистичная кривая ETS TOEFL iBT 2026 (без завышения!):
-     4/5 (80%) → 4.5, 3/5 (60%) → 3.5, 2/5 (40%) → 2.5; для 4.0 нужно ≥ 64%, для 4.5 нужно ≥ 73%. */
-  function ratioToBand(ratio) {
+  /* Официальная таблица пересчёта ETS TOEFL iBT 2026 (0–30 ↔ 1.0–6.0, шаг 0.5) отдельно для каждой секции!
+     Без завышений и без занижений — строго по опубликованным границам ETS:
+     Reading:   6.0 (29–30), 5.5 (26–28), 5.0 (24–25), 4.5 (21–23), 4.0 (18–20), 3.5 (12–17), 3.0 (6–11), 2.5 (4–5), 2.0 (3), 1.5 (2), 1.0 (0–1)
+     Listening: 6.0 (28–30), 5.5 (26–27), 5.0 (22–25), 4.5 (19–21), 4.0 (17–18), 3.5 (13–16), 3.0 (9–12), 2.5 (6–8), 2.0 (4–5), 1.5 (2–3), 1.0 (0–1)
+     Writing:   6.0 (29–30), 5.5 (27–28), 5.0 (24–26), 4.5 (23),    4.0 (17–22), 3.5 (15–16), 3.0 (13–14), 2.5 (11–12), 2.0 (7–10), 1.5 (3–6), 1.0 (1–2)
+     Speaking:  6.0 (28–30), 5.5 (27),    5.0 (25–26), 4.5 (23–24), 4.0 (20–22), 3.5 (18–19), 3.0 (16–17), 2.5 (14–15), 2.0 (10–13), 1.5 (5–9), 1.0 (1–4) */
+  const ETS_CONCORDANCE_30 = {
+    R: [[28.5,6.0],[25.5,5.5],[23.5,5.0],[20.5,4.5],[17.5,4.0],[11.5,3.5],[5.5,3.0],[3.5,2.5],[2.5,2.0],[1.5,1.5],[0,1.0]],
+    L: [[27.5,6.0],[25.5,5.5],[21.5,5.0],[18.5,4.5],[16.5,4.0],[12.5,3.5],[8.5,3.0],[5.5,2.5],[3.5,2.0],[1.5,1.5],[0,1.0]],
+    W: [[28.5,6.0],[26.5,5.5],[23.5,5.0],[22.5,4.5],[16.5,4.0],[14.5,3.5],[12.5,3.0],[10.5,2.5],[6.5,2.0],[2.5,1.5],[0,1.0]],
+    S: [[27.5,6.0],[26.5,5.5],[24.5,5.0],[22.5,4.5],[19.5,4.0],[17.5,3.5],[15.5,3.0],[13.5,2.5],[9.5,2.0],[4.5,1.5],[0,1.0]],
+  };
+
+  function sectionRatioToBand(section, ratio) {
     if (!Number.isFinite(ratio)) return null;
     const c = Math.max(0, Math.min(1, ratio));
     if (c <= 0) return 0;
-    if (c >= 0.95) return 6.0;
-    if (c >= 0.89) return 5.5;
-    if (c >= 0.82) return 5.0;
-    if (c >= 0.73) return 4.5;
-    if (c >= 0.64) return 4.0;
-    if (c >= 0.54) return 3.5;
-    if (c >= 0.44) return 3.0;
-    if (c >= 0.34) return 2.5;
-    if (c >= 0.24) return 2.0;
-    if (c >= 0.14) return 1.5;
-    if (c >= 0.05) return 1.0;
-    return 0.5;
+    const key = String(section || "").toUpperCase().slice(0, 1);
+    const tbl = ETS_CONCORDANCE_30[key];
+    if (tbl) {
+      const pts30 = c * 30;
+      for (const [minPts, band] of tbl) {
+        if (pts30 >= minPts) return band;
+      }
+      return 1.0;
+    }
+    // Общая нейтральная таблица ETS для отдельных упражнений без привязки к секции
+    const pts30 = c * 30;
+    for (const [minPts, band] of ETS_CONCORDANCE_30.W) {
+      if (pts30 >= minPts) return band;
+    }
+    return 1.0;
   }
 
-  function practiceBand(earned, possible) {
+  function ratioToBand(ratio, section) {
+    return sectionRatioToBand(section, ratio);
+  }
+
+  function practiceBand(earned, possible, section) {
     if (!Number.isFinite(earned) || !Number.isFinite(possible) ||
         possible <= 0 || earned < 0 || earned > possible) return null;
-    return ratioToBand(earned / possible);
+    return sectionRatioToBand(section, earned / possible);
   }
 
   function formatBand(band) {
@@ -632,12 +629,12 @@ window.ETS_CHECK = (function(){
     return "var(--bad-ink)";
   }
 
-  function formatPracticeBand(earned, possible) {
-    const band = practiceBand(earned, possible);
+  function formatPracticeBand(earned, possible, section) {
+    const band = practiceBand(earned, possible, section);
     return band === null ? "—" : `${band.toFixed(1)} / 6`;
   }
 
-  return {practiceBand, ratioToBand, formatBand, bandColor, formatPracticeBand, checkWriting, checkSpeaking, analyseAudio, compareTranscript, basBand, lnrBand, tiBand,
+  return {practiceBand, sectionRatioToBand, ratioToBand, formatBand, bandColor, formatPracticeBand, checkWriting, checkSpeaking, analyseAudio, compareTranscript, basBand, lnrBand, tiBand,
     writingBand, speakingBand, overallBand, analyseText, bulletCoverage, round5, words, sentences,
     scoreLnrLine, scoreTiAnswer, CONNECTORS, RULES};
 })();

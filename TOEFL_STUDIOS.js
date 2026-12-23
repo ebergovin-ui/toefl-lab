@@ -110,7 +110,8 @@ window.ETS_STUDIOS = (function () {
     const saved=[...merged.values()];
     const corr=saved.filter(answer=>answer.ok).length;
     const mx=saved.length;
-    const b6=window.ETS_CHECK && ETS_CHECK.practiceBand ? ETS_CHECK.practiceBand(corr, mx) : null;
+    const secCode = String(kind || "").startsWith("read_") ? "R" : (String(kind || "").startsWith("list_") ? "L" : undefined);
+    const b6=window.ETS_CHECK && ETS_CHECK.practiceBand ? ETS_CHECK.practiceBand(corr, mx, secCode) : null;
     logStudio(kind,item.id,{correct:corr,max:mx,band6:b6,
       complete:saved.length===questions.length,items:saved});
     window.ETS_REFRESH_BANNER?.();
@@ -311,8 +312,8 @@ window.ETS_STUDIOS = (function () {
 
       ${run.stage === "done" ? (() => {
         const lCorr = questions.filter((x,i)=>x.ans===run.answers[i]).length;
-        const lBand = ETS_CHECK.practiceBand(lCorr, questions.length);
-        const secCard = window.ETS_SECTION_SCORE_CARD ? window.ETS_SECTION_SCORE_CARD("L", lBand, `${lCorr} из ${questions.length}`) : `<b>${ETS_CHECK.formatPracticeBand(lCorr, questions.length)}</b>`;
+        const lBand = ETS_CHECK.practiceBand(lCorr, questions.length, "L");
+        const secCard = window.ETS_SECTION_SCORE_CARD ? window.ETS_SECTION_SCORE_CARD("L", lBand, `${lCorr} из ${questions.length}`) : `<b>${ETS_CHECK.formatPracticeBand(lCorr, questions.length, "L")}</b>`;
         return `<div class="qbox">${secCard}
         ${questions.map((x,i)=>`<p style="margin:6px 0;color:var(--ink)"><b>${i+1}.</b> ${esc(x.options[x.ans])}. <span class="sub">${esc(x.why||"")}</span></p>`).join("")}
         <details open style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">📄 Расшифровка (триггеры подсвечены, клик по слову → Словарь)</summary>${window.ETS_VOCAB && ETS_VOCAB.legendHtml ? ETS_VOCAB.legendHtml() : ""}<div style="white-space:pre-wrap;margin-top:6px;line-height:1.8;color:var(--ink)">${highlightSignals(transcript)}</div></details>
@@ -598,8 +599,8 @@ window.ETS_STUDIOS = (function () {
       const rightCol = RS.submitted === it.id
         ? (() => {
             const rCorr = it.questions.filter((q,i)=>q.ans===RS.picked[it.id+"-q"+i]).length;
-            const rBand = ETS_CHECK.practiceBand(rCorr, it.questions.length);
-            const secCard = window.ETS_SECTION_SCORE_CARD ? window.ETS_SECTION_SCORE_CARD("R", rBand, `${rCorr} из ${it.questions.length}`) : `<b style="font-size:16px">Результат: ${ETS_CHECK.formatPracticeBand(rCorr,it.questions.length)}</b>`;
+            const rBand = ETS_CHECK.practiceBand(rCorr, it.questions.length, "R");
+            const secCard = window.ETS_SECTION_SCORE_CARD ? window.ETS_SECTION_SCORE_CARD("R", rBand, `${rCorr} из ${it.questions.length}`) : `<b style="font-size:16px">Результат: ${ETS_CHECK.formatPracticeBand(rCorr,it.questions.length,"R")}</b>`;
             return `<div class="qbox" style="margin-bottom:12px;border-color:var(--ok-border)">
               ${secCard}
               ${window.ETS_NEXT_ACTION ? window.ETS_NEXT_ACTION.renderCard("reading", RS.mode, RS.mode==="academic"?"следующий академический текст":"следующий текст", "rsBigNext") : '<button id="rsBigNext" class="big-next-btn" style="margin-top:10px">▶︎ Продолжить дальше →</button>'}
@@ -770,7 +771,7 @@ window.ETS_STUDIOS = (function () {
         recordPracticeChoices("read_ctw", item, questions, picks);
         const done = picks.filter(v => v !== undefined).length;
         const correct = picks.filter((v, i) => v === questions[i].ans).length;
-        const ctwBand = window.ETS_CHECK ? ETS_CHECK.practiceBand(correct, words.length) : null;
+        const ctwBand = window.ETS_CHECK ? ETS_CHECK.practiceBand(correct, words.length, "R") : null;
         res.textContent = (ctwBand !== null ? `TOEFL: ${ctwBand.toFixed(1)} / 6 · ` : "") + `${correct} / ${words.length} correct (${Math.round(correct / Math.max(1, words.length) * 100)}%)`;
         if (done === words.length) {
           chk.disabled = true;

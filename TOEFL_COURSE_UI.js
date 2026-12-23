@@ -707,12 +707,13 @@ window.ETS_COURSE = (function () {
       const entry = m && m.byType && m.byType[label];
       return (entry && entry.max > 0) ? entry.correct / entry.max : fallback;
     };
-    const avgScoresRatio = (rows, maxEach, fallback) => {
+    const avgScoresRatio = (rows, defaultMax, fallback) => {
       const vals = [];
       for (const row of (rows || []).slice().sort((a, b) => (b.ts || 0) - (a.ts || 0))) {
         if (!upto(row.ts)) continue;
         if (Number.isFinite(row.total) && row.total > 0) {
-          vals.push(row.total / (maxEach === 5 ? (row.scores?.length || 7) * 5 : 20));
+          const den = (Array.isArray(row.scores) && row.scores.length > 0) ? (row.scores.length * 5) : defaultMax;
+          vals.push(Math.min(1, row.total / den));
         } else if (Array.isArray(row.scores)) {
           const nums = row.scores.filter((v) => Number.isFinite(v));
           if (nums.length) vals.push(nums.reduce((a, b) => a + b, 0) / (nums.length * 5));
@@ -725,14 +726,14 @@ window.ETS_COURSE = (function () {
       const vals = [];
       for (const row of (rows || []).slice().sort((a, b) => (b.ts || 0) - (a.ts || 0))) {
         if (!upto(row.ts)) continue;
-        // Игнорируем короткие тестовые прогоны (< 35 слов), чтобы не завышать честную оценку Writing
+        // Игнорируем случайные тестовые обрывки (< 35 слов)
         if (Number(row.words || 0) > 0 && Number(row.words) < 35) continue;
         if (Number.isFinite(row.raw5) && row.raw5 >= 0) {
-          // Жёсткий контроль объёма ETS: короткий ответ < 95 слов не может тянуть оценку на 5.0+
+          // Честный ETS-подход: без искусственного штрафа за 85–94 слова в Email; ограничиваем только откровенно неполный текст (< 60 слов)
           const rawRatio = row.raw5 / 5;
-          vals.push(Number(row.words || 0) > 0 && Number(row.words) < 95 ? Math.min(rawRatio, 0.70) : rawRatio);
+          vals.push(Number(row.words || 0) > 0 && Number(row.words) < 60 ? Math.min(rawRatio, 0.60) : rawRatio);
         }
-        else if (Number.isFinite(row.band) && row.band > 0) vals.push(Math.min(0.85, row.band / 6));
+        else if (Number.isFinite(row.band) && row.band > 0) vals.push(Math.min(1, row.band / 6));
         else if (Number(row.words || 0) >= 35) vals.push(Number(row.words) >= 100 ? 0.50 : 0.44);
         if (vals.length >= 3) break;
       }
@@ -760,35 +761,38 @@ window.ETS_COURSE = (function () {
     const basAcc = basRows.length >= 6 ? basRows.filter((r) => r.ok).length / basRows.length : 0.45;
     const emailAcc = avgBandRatio(lab.email, 0.50);
     const discAcc = avgBandRatio(lab.disc, 0.48);
-    const lnrAcc = avgScoresRatio(lab.lnr, 5, 0.50);
-    const tiAcc = avgScoresRatio(lab.ti, 5, 0.45);
+    const lnrAcc = avgScoresRatio(lab.lnr, 35, 0.50);
+    const tiAcc = avgScoresRatio(lab.ti, 20, 0.45);
 
-    const toBand = (ratio) => {
-      if (window.ETS_CHECK && ETS_CHECK.ratioToBand) return ETS_CHECK.ratioToBand(ratio);
+    const toBand = (ratio, secKey) => {
+      if (window.ETS_CHECK && ETS_CHECK.sectionRatioToBand) return ETS_CHECK.sectionRatioToBand(secKey, ratio);
+      if (window.ETS_CHECK && ETS_CHECK.ratioToBand) return ETS_CHECK.ratioToBand(ratio, secKey);
       const c = Math.max(0, Math.min(1, Number(ratio) || 0));
-      return c <= 0 ? 0 : Math.min(6, Math.max(0.5, Math.round(12 * c) / 2));
+      return c <= 0 ? 0 : Math.min(6, Math.max(1.0, Math.round(12 * c) / 2));
     };
-    // Реальные веса сложности TOEFL 2026: в Reading главные — Complete the Words (45%) и Academic (40%), а не лёгкий Daily Life (15%)
+    // Реальные веса сложности TOEFL 2026: Reading (C-Test/Complete the Words 45% + Academic 40% + Daily Life 15%)
     const rRatio = 0.45 * ctw + 0.40 * academic + 0.15 * daily;
     const lRatio = 0.38 * talks + 0.27 * ann + 0.20 * conv + 0.15 * choose;
     const wRatio = 0.35 * basAcc + 0.30 * emailAcc + 0.35 * discAcc;
     const sRatio = 0.50 * lnrAcc + 0.50 * tiAcc;
 
-    let rBand = toBand(rRatio);
-    let lBand = toBand(lRatio);
-    // Правило адаптивного роутера TOEFL iBT 2026: при < 60% в ключевом блоке Модуля 1 экзамен переводит в Easy Module 2 (потолок ~4.0)
+    // Точный пересчёт по официальной секционной таблице ETS TOEFL iBT 2026 (R / L / W / S)
+    let rBand = toBand(rRatio, "R");
+    let lBand = toBand(lRatio, "L");
+    // Правило адаптивного роутера TOEFL iBT 2026: при < 60% в ключевом блоке Модуля 1 экзамен переводит в Easy Module 2 (потолок 4.0)
     if (ctw < 0.60) rBand = Math.min(rBand, 4.0);
     if (Math.min(talks, ann) < 0.55) lBand = Math.min(lBand, 4.0);
-    const wBand = toBand(wRatio);
-    const sBand = toBand(sRatio);
+    const wBand = toBand(wRatio, "W");
+    const sBand = toBand(sRatio, "S");
+    // Официальное правило ETS 2026: Overall = среднее 4 секций, округлённое к ближайшим 0.5
     const overall = Math.round((rBand + lBand + wBand + sBand) / 2) / 2;
 
     const sub = { ctw, daily, academic, talks, ann, conv, choose, basAcc, emailAcc, discAcc, lnrAcc, tiAcc };
     const subBand = {
-      ctw: toBand(ctw), daily: toBand(daily), academic: toBand(academic),
-      talks: toBand(talks), ann: toBand(ann), conv: toBand(conv), choose: toBand(choose),
-      bas: toBand(basAcc), email: toBand(emailAcc), disc: toBand(discAcc),
-      lnr: toBand(lnrAcc), ti: toBand(tiAcc),
+      ctw: toBand(ctw, "R"), daily: toBand(daily, "R"), academic: toBand(academic, "R"),
+      talks: toBand(talks, "L"), ann: toBand(ann, "L"), conv: toBand(conv, "L"), choose: toBand(choose, "L"),
+      bas: toBand(basAcc, "W"), email: toBand(emailAcc, "W"), disc: toBand(discAcc, "W"),
+      lnr: toBand(lnrAcc, "S"), ti: toBand(tiAcc, "S"),
     };
     const sec = {
       R: { key: "R", name: "Reading", score: Math.min(ctw, academic), avg: rRatio, band: rBand, weakLabel: ctw <= academic ? `Complete the Words ${subBand.ctw.toFixed(1)}/6` : `Academic ${subBand.academic.toFixed(1)}/6` },
