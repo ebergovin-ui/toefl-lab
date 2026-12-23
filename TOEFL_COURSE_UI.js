@@ -911,27 +911,31 @@ window.ETS_COURSE = (function () {
     //   31.12+ → Авто-приоритет оставшихся красных подмодулей по живому радару!
     // =========================================================================
     if (day === "2026-12-23") {
-      const savedExtras23 = (ST.extraRounds && Array.isArray(ST.extraRounds[day])) ? ST.extraRounds[day] : [];
+      // Игнорируем старый утренний Доп #1 (до 19:00), который уже отработал до Полного среза №2 — в вечерний спринт попадают только свежие допы после 19:00!
+      const eveCutoff = Date.parse("2026-12-23T19:00:00+03:00");
+      const savedExtras23 = (ST.extraRounds && Array.isArray(ST.extraRounds[day]))
+        ? ST.extraRounds[day].filter((rd) => rd && Number(rd.ts || 0) >= eveCutoff)
+        : [];
       const extra23 = [];
       savedExtras23.forEach((rd) => { if (rd && Array.isArray(rd.steps)) rd.steps.forEach((stItem) => extra23.push(stItem)); });
       const eveSteps = [
-        step("eve23-tips", "tips", "S", 8, "⚡ Теория Speaking 2026: Метод первых букв + 3 дежурные истории",
-          "Разбери «Метод первых букв» (для фраз #4–#7 Listen & Repeat, где сейчас 1/5) и 3 универсальные истории для Q3–Q4 Interview.",
+        step("eve23-tips", "tips", "S", 20, "⚡ Теория Speaking 2026: Метод первых букв + 3 дежурные истории",
+          "Разбери и законспектируй «Метод первых букв» (для фраз #4–#7 Listen & Repeat, где сейчас 1/5) и 3 универсальные истории для Q3–Q4 Interview.",
           { k: "tips_speaking", need: 1, base: 0 }, { tipsSection: "speaking" }),
-        step("eve23-anchors", "phrases", "S", 12, "🧠 Выучить 7 новых взрослых стартов и связок Interview (+7 к 15 изученным)",
-          "Вбей в речевой автомат Q1–Q4 старты («Thinking about my own experience…», «There are clearly valid arguments…», «Looking at the bigger picture…»).",
-          { k: "anchors_speaking", need: 22 }, { anchorCat: "speaking", anchorMode: "drill1" }),
-        step("eve23-lnr", "speaking", "S", 20, "🎤 Listen & Repeat · 2 свежих сета (14 фраз · Метод первых букв на доске/файле!)",
-          "Сними наушники (динамики ноутбука!) и возьми маркерную доску или лист в прозрачном файле + стираемый маркер (как на Home Edition!). На фразах #4–#7 пиши первую букву каждого слова — цель: 22+/35!",
+        step("eve23-anchors", "phrases", "S", 12, "🧠 Выучить 5 новых взрослых стартов Interview (покажет строго 0→5 новых)",
+          "Вбей в речевой автомат 5 свежих стартов Q1–Q4 («Thinking about my own experience…», «There are clearly valid arguments…», «Looking at the bigger picture…»). Тренажёр теперь подаёт строго невыученные фразы первыми!",
+          { k: "anchors_speaking", need: 5, base: 15 }, { anchorCat: "speaking", anchorMode: "drill1" }),
+        step("eve23-lnr", "speaking", "S", 12, "🎤 Listen & Repeat · 2 свежих сета (14 фраз · ~6 мин/сет · Метод первых букв!)",
+          "Без наушников (динамики ноутбука!) + маркерная доска или лист в прозрачном файле + стираемый маркер (как на Home Edition!). На фразах #4–#7 пиши первую букву каждого слова — цель: 22+/35!",
           { k: "lnr", need: 2, distinct: true, base: 3 }, { submode: "lnr", fresh: true }),
-        step("eve23-ti", "speaking", "S", 20, "🎙 Take an Interview · 1 свежий сет (4 × 45 с · 4 блока + 3 истории)",
+        step("eve23-ti", "speaking", "S", 10, "🎙 Take an Interview · 1 свежий сет (4 × 45 с · 3 мин запись + 7 мин разбор)",
           "На Q1 ты уже брал 4/5! Теперь удержи 3–4/5 на ВСЕХ 4 вопросах: взрослый старт без паузы + 2-я часть вопроса + дежурная история на Q3–Q4.",
           { k: "ti", need: 1, base: 4 }, { submode: "ti", fresh: true }),
         ...extra23,
       ];
       return plan(
-        "🔥 Вечерний спринт (1 час): ТОЛЬКО Speaking (2.5 → 4.0)",
-        "✓ Утренняя сессия (55 BaS + Email + Disc) и Полный срез №2 (R 3.5 · L 4.0 · W 3.0 · S 2.5) полностью сохранены в истории и аналитике! Сейчас 60 минут бьём строго в главную дыру — Speaking.",
+        "🔥 Вечерний спринт (~55 мин): ТОЛЬКО Speaking (2.5 → 4.0)",
+        "✓ Утренняя сессия, Доп #1 и Полный срез №2 (R 3.5 · L 4.0 · W 3.0 · S 2.5) полностью сохранены в истории и аналитике! Тайминги откалиброваны под твой реальный темп — на остаток вечера ровно ~30 минут.",
         eveSteps,
         { focusMain: "S", focusSupport: "", radar, deepMode: true, extraRoundCount: savedExtras23.length }
       );
@@ -956,31 +960,31 @@ window.ETS_COURSE = (function () {
       const deepSteps = [];
       if (slot === "S1") {
         deepSteps.push(
-          step("s1-pb", "phrases", "S", 15, "🏆 Разбор эталонов Speaking 6.0 + тактика 4 блоков (Playbook)",
+          step("s1-pb", "phrases", "S", 20, "🏆 Разбор эталонов Speaking 6.0 + тактика 4 блоков (Playbook)",
             "Прослушай живые эталоны на 6.0, обрати внимание на ритм (120 сл/мин), переходы и закрытие обеих частей вопроса.",
             { k: "playbook_speaking", need: 1 }, { anchorCat: "speaking", anchorMode: "playbook" }),
           step("s1-cards", "cards", "S", 15, "🃏 Карточки Speaking SRS (взрослые старты и связки по памяти)",
             "Прогони карточки вслух — фразы должны вылетать за 0.5 секунды без перевода в голове.",
             null),
-          step("s1-lnr", "speaking", "S", 50, "🎤 Deep Drill · Listen & Repeat (4 свежих сета = 28 фраз · Метод первых букв на доске/файле!)",
+          step("s1-lnr", "speaking", "S", 25, "🎤 Deep Drill · Listen & Repeat (4 свежих сета = 28 фраз · ~6 мин/сет)",
             "Главный прорыв дня (без наушников, звук через динамики + маркерная доска или лист в прозрачном файле!): довести метод первых букв до автоматизма. Цель: ≥ 23/35!",
             { k: "lnr", need: 4, distinct: true }, { submode: "lnr", fresh: true }),
-          step("s1-ti", "speaking", "S", 65, "🎙 Deep Drill · Take an Interview (4 свежих сета = 16 ответов × 45 с)",
+          step("s1-ti", "speaking", "S", 40, "🎙 Deep Drill · Take an Interview (4 свежих сета = 16 ответов × 45 с · ~10 мин/сет)",
             "Сначала 2 сета с телесуфлёром, затем 2 сета БЕЗ суфлёра (выключи кнопку «ВКЛ»). Цель: стабильно ≥ 13/20 (4.0) и 110+ сл/мин!",
             { k: "ti", need: 4 }, { submode: "ti", fresh: true }),
-          step("s1-walk", "walk", "L", 15, "🎧 В пути · 2 эпизода носителей (ухо в тонусе, без нагрузки)",
+          step("s1-walk", "walk", "L", 12, "🎧 В пути · 2 эпизода носителей (ухо в тонусе, без нагрузки)",
             "Проговаривай ключевые фразы вполголоса (shadowing) в наушниках.",
             { k: "walk", need: 2 })
         );
       } else if (slot === "S2") {
         deepSteps.push(
-          step("s2-dr2", "phrases", "S", 20, "⚡ Контроль фраз Speaking · Уровень 2 (по памяти с нуля)",
-            "Проверь, что все взрослые Q1–Q4 старты, переходы и финал сами выскакивают без подсказок.",
-            { k: "anchors_speaking", need: 26 }, { anchorCat: "speaking", anchorMode: "drill2" }),
-          step("s2-lnr", "speaking", "S", 50, "🎤 Deep Drill · Listen & Repeat (4 свежих сета = 28 фраз · цель ≥ 24/35!)",
+          step("s2-dr2", "phrases", "S", 18, "⚡ Контроль 6 фраз Speaking · Уровень 2 (по памяти с нуля)",
+            "Проверь, что взрослые Q1–Q4 старты, переходы и финал сами выскакивают без подсказок (покажет 0→6 новых).",
+            { k: "anchors_speaking", need: 6, base: 20 }, { anchorCat: "speaking", anchorMode: "drill2" }),
+          step("s2-lnr", "speaking", "S", 25, "🎤 Deep Drill · Listen & Repeat (4 свежих сета = 28 фраз · цель ≥ 24/35!)",
             "Метод первых букв на автомате + правило 0 пауз (выпало 1 слово — никогда не останавливайся!).",
             { k: "lnr", need: 4, distinct: true }, { submode: "lnr", fresh: true }),
-          step("s2-ti", "speaking", "S", 65, "🎙 Deep Drill · Take an Interview (4 сета · БЕЗ суфлёра · режим экзамена)",
+          step("s2-ti", "speaking", "S", 40, "🎙 Deep Drill · Take an Interview (4 сета · БЕЗ суфлёра · режим экзамена)",
             "Боевой прогон 16 вопросов подряд без подсказок с таймером 45 с. Цель: ≥ 14/20 (4.0–4.5)!",
             { k: "ti", need: 4 }, { submode: "ti", fresh: true }),
           step("s2-check", "tests", "S", 12, "🎯 Контрольный срез Speaking (проверяем выход на 3.5–4.0!)",
@@ -989,55 +993,55 @@ window.ETS_COURSE = (function () {
         );
       } else if (main === "R") {
         deepSteps.push(
-          step("deep-ctw", "reading", "R", 85, "🎯 Deep Drill · Complete the Words (8 текстов = 80 пропусков · 60% веса Reading!)",
+          step("deep-ctw", "reading", "R", 48, "🎯 Deep Drill · Complete the Words (8 текстов = 80 пропусков · ~6 мин/текст)",
             "Никакого Daily Life (у тебя там уже 5.0)! Бьём строго в C-Test: считай штрихи _, проверяй -s/-ed (0 частичных баллов!). Цель: ≥ 70% → Hard Module 2!",
             { k: "read_ctw", need: 8 }, { submode: "ctw" }),
-          step("deep-acad", "reading", "R", 55, "📖 Deep Drill · Academic Passages (4 текста в таймере 5:30 + словарь C1)",
+          step("deep-acad", "reading", "R", 38, "📖 Deep Drill · Academic Passages (4 текста в таймере 5:30 + словарь C1)",
             "4 академических отрывка подряд; все незнакомые академические слова сразу кликай в «🔖 Словарь».",
             { k: "read_academic", need: 4 }, { submode: "academic" })
         );
       } else if (main === "W") {
         deepSteps.push(
-          step("deep-bas", "bas", "W", 65, "🎯 Deep Drill · Build a Sentence (40 заданий · 5 слабых тегов до 80%+)",
+          step("deep-bas", "bas", "W", 45, "🎯 Deep Drill · Build a Sentence (40 заданий · ~1 мин/шт · 5 слабых тегов до 80%+)",
             "Добиваем пассив, инфинитив/герундий, условные, перфект и согласование — поднимаем с 4/10 до стабильных 8/10!",
             { k: "bas", need: 40 }, { basDeep: true }),
           step("deep-dc", "disc", "W", 45, "✍️ Deep Drill · Academic Discussion (3 поста по 10:00 · точка в 8:30!)",
             "Жёсткое правило: 1 чёткая позиция, точка ровно на 8:30 и 90 с чистки русизмов/опечаток (никаких обрывов!). Цель: 3.5–4/5.",
             { k: "disc", at: 3 }, { fresh: true }),
-          step("deep-em", "email", "W", 30, "✍️ Deep Drill · Write an Email (2 письма по 7:00 · точка в 5:45!)",
+          step("deep-em", "email", "W", 24, "✍️ Deep Drill · Write an Email (2 письма по 7:00 · точка в 5:45!)",
             "Все 3 подпункта (включая конкретное оборудование/время!), деловой тон и 75 с вычитки опечаток. Цель: 4/5.",
             { k: "email", at: 2 }, { fresh: true })
         );
       } else if (main === "L") {
         deepSteps.push(
-          step("deep-talks", "listening", "L", 85, "🎧 Deep Drill · Academic Talks (6 лекций · 4 колонки на доске/файле → с 3/12 до 9+/12!)",
+          step("deep-talks", "listening", "L", 50, "🎧 Deep Drill · Academic Talks (6 лекций · ~8 мин/лекция · 4 колонки на доске/файле)",
             "Никакого Choose a Response (у тебя там 13/15)! Без наушников (через динамики) рисуй 4 колонки [Тема | Причина→ | Пример | !However] на физической маркерной доске или листе в прозрачном файле.",
             { k: "list_talks", need: 6 }, { submode: "talks" }),
-          step("deep-ann", "listening", "L", 40, "📢 Deep Drill · Announcements (4 объявления · стрелка «Было → Стало»)",
+          step("deep-ann", "listening", "L", 24, "📢 Deep Drill · Announcements (4 объявления · ~6 мин/шт · стрелка «Было → Стало»)",
             "Поднимаем с 3/8 до 6–7/8: фиксируй новое время/место, исключения и обязательное действие.",
             { k: "list_announcements", need: 4 }, { submode: "announcements" })
         );
       } else {
         deepSteps.push(
-          step("deep-lnr-big", "speaking", "S", 40, "🎤 Deep Drill · Listen & Repeat (3 свежих сета · Метод первых букв)",
+          step("deep-lnr-big", "speaking", "S", 20, "🎤 Deep Drill · Listen & Repeat (3 свежих сета · Метод первых букв)",
             "Удерживаем и поднимаем точность на длинных фразах #4–#7.",
             { k: "lnr", need: 3, distinct: true }, { submode: "lnr", fresh: true }),
-          step("deep-ti-big", "speaking", "S", 45, "🎙 Deep Drill · Take an Interview (3 свежих сета × 45 с)",
+          step("deep-ti-big", "speaking", "S", 30, "🎙 Deep Drill · Take an Interview (3 свежих сета × 45 с)",
             "12 вопросов без пауз, темп 115–130 сл/мин, обе части вопроса + пример.",
             { k: "ti", need: 3 }, { submode: "ti", fresh: true }),
-          step("deep-w-combo", "bas", "W", 40, "🎯 Дожим Build a Sentence (30 заданий по слабым тегам)",
+          step("deep-w-combo", "bas", "W", 35, "🎯 Дожим Build a Sentence (30 заданий по слабым тегам)",
             "Закрепляем слабые грамматические конструкции на скорости.",
             { k: "bas", need: 30 }, { basDeep: true })
         );
       }
 
-      // Короткое ежедневное поддержание Speaking (25 мин) в дни R / W / L, чтобы речь не откатывалась!
+      // Короткое ежедневное поддержание Speaking (~16 мин) в дни R / W / L, чтобы речь не откатывалась!
       if (main !== "S") {
         deepSteps.push(
-          step("keep-lnr", "speaking", "S", 12, "🎤 Поддержание Speaking · Listen & Repeat (1 свежий сет · первые буквы)",
-            "12 минут в тонусе, чтобы навык первых букв не остыл, пока добиваем другую секцию.",
+          step("keep-lnr", "speaking", "S", 6, "🎤 Поддержание Speaking · Listen & Repeat (1 свежий сет · первые буквы)",
+            "6 минут в тонусе, чтобы навык первых букв не остыл, пока добиваем другую секцию.",
             { k: "lnr", need: 1, distinct: true }, { submode: "lnr", fresh: true }),
-          step("keep-ti", "speaking", "S", 15, "🎙 Поддержание Speaking · Take an Interview (1 свежий сет × 45 с)",
+          step("keep-ti", "speaking", "S", 10, "🎙 Поддержание Speaking · Take an Interview (1 свежий сет × 45 с)",
             "1 боевое интервью в день, чтобы держать темп 115+ сл/мин.",
             { k: "ti", need: 1 }, { submode: "ti", fresh: true })
         );
@@ -1047,7 +1051,7 @@ window.ETS_COURSE = (function () {
       const vocabItems = (Array.isArray(labNow.vocab) ? labNow.vocab : []).filter((x) => x && x.en && !x.deleted);
       if (vocabItems.length > 0 && slot !== "S1" && slot !== "S2") {
         deepSteps.push(
-          step("daily-vocab", "vocab", "V", 8, `🔖 Повтор личного Словаря (${Math.min(8, vocabItems.length)} слов)`,
+          step("daily-vocab", "vocab", "V", 5, `🔖 Повтор личного Словаря (${Math.min(8, vocabItems.length)} слов)`,
             "Быстрый круг академических слов TOEFL из твоего личного словаря.",
             { k: "vocab", need: Math.min(8, vocabItems.length) })
         );
@@ -1191,19 +1195,19 @@ window.ETS_COURSE = (function () {
 
     // 1. Самый слабый объективный блок (Reading/Listening), которого не было в прошлом доп-раунде
     const objCandidates = [
-      { k: "read_ctw", score: sub.ctw, build: () => mk("ctw", "reading", "R", 14, "Complete the Words (+2 свежих текста)", "Авто-подбор: C-Test — самый быстрый рост баллов Reading. Считай штрихи и окончания!", { k: "read_ctw", need: 2, base: countTodayMetric("read_ctw", day) }, { submode: "ctw" }) },
-      { k: "list_talks", score: sub.talks, build: () => mk("talk", "listening", "L", 14, "Listening · Academic Talks (+2 лекции)", "Авто-подбор: 4 поля заметок (Тема | Причина | Пример | However) + таймер 30 с.", { k: "list_talks", need: 2, base: countTodayMetric("list_talks", day) }, { submode: "talks" }) },
-      { k: "list_announcements", score: sub.ann, build: () => mk("ann", "listening", "L", 10, "Listening · Announcements (+2 объявления)", "Авто-подбор: схема «Было → Стало» + ловушки исключений.", { k: "list_announcements", need: 2, base: countTodayMetric("list_announcements", day) }, { submode: "announcements" }) },
-      { k: "read_academic", score: sub.academic, build: () => mk("acad", "reading", "R", 14, "Read an Academic Passage (+1 текст · 5:30)", "Авто-подбор: академический текст в боевом таймере + выписывай красные слова C1 в Словарь.", { k: "read_academic", need: 1, base: countTodayMetric("read_academic", day) }, { submode: "academic" }) },
+      { k: "read_ctw", score: sub.ctw, build: () => mk("ctw", "reading", "R", 12, "Complete the Words (+2 свежих текста)", "Авто-подбор: C-Test — самый быстрый рост баллов Reading. Считай штрихи и окончания!", { k: "read_ctw", need: 2, base: countTodayMetric("read_ctw", day) }, { submode: "ctw" }) },
+      { k: "list_talks", score: sub.talks, build: () => mk("talk", "listening", "L", 16, "Listening · Academic Talks (+2 лекции)", "Авто-подбор: 4 колонки заметок на доске/файле (Тема | Причина | Пример | However) + таймер 30 с.", { k: "list_talks", need: 2, base: countTodayMetric("list_talks", day) }, { submode: "talks" }) },
+      { k: "list_announcements", score: sub.ann, build: () => mk("ann", "listening", "L", 12, "Listening · Announcements (+2 объявления)", "Авто-подбор: схема «Было → Стало» + ловушки исключений.", { k: "list_announcements", need: 2, base: countTodayMetric("list_announcements", day) }, { submode: "announcements" }) },
+      { k: "read_academic", score: sub.academic, build: () => mk("acad", "reading", "R", 10, "Read an Academic Passage (+1 текст · 5:30)", "Авто-подбор: академический текст в боевом таймере + выписывай красные слова C1 в Словарь.", { k: "read_academic", need: 1, base: countTodayMetric("read_academic", day) }, { submode: "academic" }) },
     ].sort((a, b) => (a.score + (prevKinds.has(a.k) ? 0.18 : 0)) - (b.score + (prevKinds.has(b.k) ? 0.18 : 0)));
 
     // 2. Самый слабый продуктивный блок (Writing / Speaking)
     const prodCandidates = [
       { k: "bas", score: sub.basAcc, build: () => mk("bas", "bas", "W", 12, "Build a Sentence (+10 адаптивных)", "Авто-подбор: слабые конструкции выпадают чаще, общий таймер 6:00 (≈36 с/пункт).", { k: "bas", need: 10, base: countTodayMetric("bas", day) }) },
-      { k: "lnr", score: sub.lnrAcc, build: () => mk("lnr", "speaking", "S", 12, "Speaking · Listen & Repeat (+1 новый сет)", "Авто-подбор: чанкинг 3 блоков на длинных фразах + автоматическая оценка.", { k: "lnr", need: 1, distinct: true, base: countTodayMetric("lnr", day) }, { submode: "lnr", fresh: true }) },
-      { k: "ti", score: sub.tiAcc, build: () => mk("ti", "speaking", "S", 14, "Speaking · Take an Interview (+1 сет × 45 с)", "Авто-подбор: аварийный каркас 0–5–18–35–45 с + автооценка Qwen.", { k: "ti", need: 1, base: countTodayMetric("ti", day) }, { submode: "ti", fresh: true }) },
+      { k: "lnr", score: sub.lnrAcc, build: () => mk("lnr", "speaking", "S", 6, "Speaking · Listen & Repeat (+1 новый сет)", "Авто-подбор: метод первых букв + чанкинг 3 блоков на длинных фразах.", { k: "lnr", need: 1, distinct: true, base: countTodayMetric("lnr", day) }, { submode: "lnr", fresh: true }) },
+      { k: "ti", score: sub.tiAcc, build: () => mk("ti", "speaking", "S", 10, "Speaking · Take an Interview (+1 сет × 45 с)", "Авто-подбор: аварийный каркас 0–5–18–35–45 с + автооценка Qwen.", { k: "ti", need: 1, base: countTodayMetric("ti", day) }, { submode: "ti", fresh: true }) },
       { k: "email", score: sub.emailAcc, build: () => mk("em", "email", "W", 12, "Writing · Email (+1 письмо за 7:00 + AI)", "Авто-подбор: боевой таймер 7 минут, все 3 пункта с конкретикой + 1 мин вычитка.", { k: "email", need: 1, base: countTodayMetric("email", day) }, { fresh: true }) },
-      { k: "disc", score: sub.discAcc, build: () => mk("dc", "disc", "W", 14, "Writing · Academic Discussion (+1 пост 10:00 + AI)", "Авто-подбор: тезис → реакция на студента → пример → точка на 8:30.", { k: "disc", need: 1, base: countTodayMetric("disc", day) }, { fresh: true }) },
+      { k: "disc", score: sub.discAcc, build: () => mk("dc", "disc", "W", 15, "Writing · Academic Discussion (+1 пост 10:00 + AI)", "Авто-подбор: тезис → реакция на студента → пример → точка на 8:30.", { k: "disc", need: 1, base: countTodayMetric("disc", day) }, { fresh: true }) },
     ].sort((a, b) => (a.score + (prevKinds.has(a.k) ? 0.18 : 0)) - (b.score + (prevKinds.has(b.k) ? 0.18 : 0)));
 
     const picked = [objCandidates[0].build(), prodCandidates[0].build()];
@@ -1212,7 +1216,7 @@ window.ETS_COURSE = (function () {
     const labNow = readLabSafe();
     const vocabList = (Array.isArray(labNow.vocab) ? labNow.vocab : []).filter((x) => x && x.en && !x.deleted);
     if (vocabList.length >= 3 && !prevKinds.has("vocab")) {
-      picked.push(mk("voc", "vocab", "V", 6, `🔖 Повтор своего Словаря (+${Math.min(5, vocabList.length)} слов)`, "Закрепляем сложные слова, которые ты сам выделил в текстах.", { k: "vocab", need: Math.min(5, vocabList.length), base: countTodayMetric("vocab", day) }));
+      picked.push(mk("voc", "vocab", "V", 5, `🔖 Повтор своего Словаря (+${Math.min(5, vocabList.length)} слов)`, "Закрепляем сложные слова, которые ты сам выделил в текстах.", { k: "vocab", need: Math.min(5, vocabList.length), base: countTodayMetric("vocab", day) }));
     } else if (!prevKinds.has("walk")) {
       picked.push(mk("walk", "walk", "L", 6, "🎧 В пути · 1 свежий эпизод (носитель + анализ)", "Активное прослушивание в наушниках с проверкой ловушек и разбором C1-слов.", { k: "walk", need: 1, base: countTodayMetric("walk", day) }));
     } else {

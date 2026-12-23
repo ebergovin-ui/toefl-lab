@@ -1155,8 +1155,8 @@ window.ETS_STUDIOS = (function () {
     PS.drillAns = null;
     const pm = loadPhraseMastery();
     const pool = A.list.filter((x) => cat === "all" || x.cat === cat).slice();
-    // Сначала невыученные (streak < 2), потом случайный порядок
-    pool.sort((a, b) => (Number(pm[a.id] || 0) >= 2 ? 1 : 0) - (Number(pm[b.id] || 0) >= 2 ? 1 : 0) || (Math.random() - 0.5));
+    // Сначала строго абсолютно новые (streak = 0), затем начатые (1), и только потом выученные (2+)
+    pool.sort((a, b) => Number(pm[a.id] || 0) - Number(pm[b.id] || 0) || (Math.random() - 0.5));
     PS.drillQueue = pool;
   }
 
