@@ -996,6 +996,23 @@ window.ETS_COURSE = (function () {
       savedExtras.forEach((rd) => {
         if (rd && Array.isArray(rd.steps)) rd.steps.forEach((stItem) => deepSteps.push(stItem));
       });
+      // Вечерний 1-часовой точечный спринт на 23.12 строго по 3 главным «убийцам баллов» из среза №2!
+      if (day === "2026-12-23") {
+        deepSteps.push(
+          step("eve-tips", "tips", "S", 5, "⚡ Вечер (5 мин) · Прочитай новые лайфхаки 2026 (Метод первых букв + C-Test + Talks)",
+            "Открой обновлённые лайфхаки Speaking (метод первых букв для фраз #4–#7) и сразу примени на следующем шаге!",
+            { k: "tips_speaking", need: 1, base: 0 }, { tipsSection: "speaking" }),
+          step("eve-lnr", "speaking", "S", 20, "🎤 Вечер (20 мин) · Listen & Repeat (2 свежих сета · Метод первых букв на листке!)",
+            "Возьми бумагу и ручку! На фразах #4–#7 пиши первую букву каждого слова во время аудио — поднимем с 15–17/35 до 23+/35!",
+            { k: "lnr", need: 2, distinct: true, base: 3 }, { submode: "lnr", fresh: true }),
+          step("eve-ctw", "reading", "R", 18, "📖 Вечер (18 мин) · Complete the Words (2 свежих текста · 60% веса Reading!)",
+            "Считай штрихи _, проверяй -s/-ed (0 частичных баллов!) — вытаскиваем Reading с 13/30 (3.5) к 20+/30 (4.5)!",
+            { k: "read_ctw", need: 2, base: 0 }, { submode: "ctw" }),
+          step("eve-talks", "listening", "L", 17, "🎧 Вечер (17 мин) · Listening Academic Talks (2 лекции · 4 колонки заметок!)",
+            "Главная дыра Listening (3/12): рисуй 4 колонки [Тема | Причина→ | Пример | !However] на бумаге во время аудио.",
+            { k: "list_talks", need: 2, base: 0 }, { submode: "talks" })
+        );
+      }
       const namesDeep = { R: "Reading", L: "Listening", W: "Writing", S: "Speaking + Writing" };
       const deepTitle = main === "S" ? "🔥 Deep Focus: Speaking + Writing" : `🔥 Deep Focus: ${namesDeep[main]} + ежедневный Speaking`;
       const whyDeep = `Режим Deep Focus (~4 ч): один глубокий прорыв по ${namesDeep[main]} (${radar.sec[main].band.toFixed(1)}/6 · слабое: ${radar.sec[main].weakLabel}) + обязательный ежедневный Speaking (${radar.sec.S.band.toFixed(1)}/6) + наушники «В пути».`;
