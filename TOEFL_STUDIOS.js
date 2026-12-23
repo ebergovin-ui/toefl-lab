@@ -116,7 +116,45 @@ window.ETS_STUDIOS = (function () {
     window.ETS_REFRESH_BANNER?.();
     if(saved.length===questions.length) window.ETS_ON_SCORE_UPDATED?.();
   }
-  const LS = { mode: "choose", idx: 0, attempt: null, hideTime: false };
+  const LS_STATE_KEY = "toefl_ls_state_v1";
+  const LS = { mode: "choose", idx: 0, attempt: null, hideTime: false, notes: {}, notesId: null };
+  (function loadLsState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LS_STATE_KEY) || "null");
+      if (!saved || Date.now() - (saved.ts || 0) > 12 * 3600 * 1000) return;
+      if (saved.mode) LS.mode = saved.mode;
+      if (Number.isInteger(saved.idx)) LS.idx = saved.idx;
+      if (typeof saved.hideTime === "boolean") LS.hideTime = saved.hideTime;
+      if (saved.notes && typeof saved.notes === "object") LS.notes = saved.notes;
+      if (saved.notesId !== undefined) LS.notesId = saved.notesId;
+      if (saved.attempt && saved.attempt.id) {
+        const stg = saved.attempt.stage === "playing" ? "ready" : (saved.attempt.stage || "ready");
+        LS.attempt = {
+          id: saved.attempt.id,
+          stage: stg,
+          answers: Array.isArray(saved.attempt.answers) ? saved.attempt.answers : [],
+          selected: Number.isInteger(saved.attempt.selected) ? saved.attempt.selected : null,
+          qStartedAt: saved.attempt.qStartedAt || 0,
+        };
+      }
+    } catch (_) {}
+  })();
+  function saveLsState() {
+    try {
+      const att = LS.attempt ? {
+        id: LS.attempt.id,
+        stage: LS.attempt.stage === "playing" ? "ready" : LS.attempt.stage,
+        answers: Array.isArray(LS.attempt.answers) ? LS.attempt.answers : [],
+        selected: Number.isInteger(LS.attempt.selected) ? LS.attempt.selected : null,
+        qStartedAt: LS.attempt.qStartedAt || 0,
+      } : null;
+      localStorage.setItem(LS_STATE_KEY, JSON.stringify({
+        mode: LS.mode, idx: LS.idx, hideTime: !!LS.hideTime,
+        notes: LS.notes || {}, notesId: LS.notesId || null,
+        attempt: att, ts: Date.now(),
+      }));
+    } catch (_) {}
+  }
   function unseenStudioIndex(type, mode, current=-1){
     const bank = window.ETS_MEGA?.[type]?.[mode] || [];
     let log=[];
@@ -294,6 +332,7 @@ window.ETS_STUDIOS = (function () {
       LS.attempt?.controller?.abort();
       LS.idx = index;
       LS.attempt = null;
+      saveLsState();
       rerender();
       window.scrollTo(0, 0);
     };
@@ -308,10 +347,10 @@ window.ETS_STUDIOS = (function () {
     const pick = document.getElementById("lsPickItem");
     if(pick) pick.onchange = e=>reset(Number(e.target.value));
     document.querySelectorAll("[data-lsnote]").forEach(inp=>{
-      inp.oninput = ()=>{ LS.notes = LS.notes || {}; LS.notes[inp.dataset.lsnote] = inp.value; };
+      inp.oninput = ()=>{ LS.notes = LS.notes || {}; LS.notes[inp.dataset.lsnote] = inp.value; saveLsState(); };
     });
     const hideBtn = document.getElementById("lsHideTime");
-    if(hideBtn) hideBtn.onclick = () => { LS.hideTime = !LS.hideTime; rerender(); };
+    if(hideBtn) hideBtn.onclick = () => { LS.hideTime = !LS.hideTime; saveLsState(); rerender(); };
     const play = document.getElementById("lsExamPlay");
     if(play) play.onclick = async ()=>{
       run.controller = new AbortController();
@@ -333,6 +372,7 @@ window.ETS_STUDIOS = (function () {
         run.stage = "questions";
         run.qStartedAt = Date.now();
         logStudio("seen_list_"+mode,item.id);
+        saveLsState();
       }catch{
         run.stage = "ready";
         run.error = !signal.aborted;
@@ -344,6 +384,7 @@ window.ETS_STUDIOS = (function () {
         if(run.selected!==null) return;
         run.selected=Number(button.dataset.listeningChoice);
         recordPracticeChoices("list_"+LS.mode,item,item.questions||[item],[...run.answers,run.selected]);
+        saveLsState();
         rerender();
       };
     });
@@ -353,6 +394,7 @@ window.ETS_STUDIOS = (function () {
       run.selected = null;
       run.qStartedAt = Date.now();
       if(run.answers.length === (item.questions?.length || 1)) run.stage = "done";
+      saveLsState();
       rerender();
     };
     const next = document.getElementById("lsExamNext");
@@ -391,7 +433,38 @@ window.ETS_STUDIOS = (function () {
   /* =========================================================================
      2. READING STUDIO (Complete the Words C-Test + Daily Life + Academic)
      ========================================================================= */
-  const RS = { question:0, submitted:null, mode: "ctw", idx: 0, picked: {}, ctwChecked: false, showVocab: true, hideTime: false, startedAt: 0, timerFor: "", ctwStartedAt: 0, ctwTimerFor: "" };
+  const RS_STATE_KEY = "toefl_rs_state_v1";
+  const RS = { question:0, submitted:null, mode: "ctw", idx: 0, picked: {}, ctwChecked: false, ctwDrafts: {}, showVocab: true, hideTime: false, startedAt: 0, timerFor: "", ctwStartedAt: 0, ctwTimerFor: "" };
+  (function loadRsState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(RS_STATE_KEY) || "null");
+      if (!saved || Date.now() - (saved.ts || 0) > 12 * 3600 * 1000) return;
+      if (saved.mode) RS.mode = saved.mode;
+      if (Number.isInteger(saved.idx)) RS.idx = saved.idx;
+      if (Number.isInteger(saved.question)) RS.question = saved.question;
+      if (saved.submitted !== undefined) RS.submitted = saved.submitted;
+      if (saved.picked && typeof saved.picked === "object") RS.picked = saved.picked;
+      if (saved.ctwDrafts && typeof saved.ctwDrafts === "object") RS.ctwDrafts = saved.ctwDrafts;
+      if (typeof saved.showVocab === "boolean") RS.showVocab = saved.showVocab;
+      if (typeof saved.hideTime === "boolean") RS.hideTime = saved.hideTime;
+      if (saved.startedAt) RS.startedAt = saved.startedAt;
+      if (saved.timerFor) RS.timerFor = saved.timerFor;
+      if (saved.ctwStartedAt) RS.ctwStartedAt = saved.ctwStartedAt;
+      if (saved.ctwTimerFor) RS.ctwTimerFor = saved.ctwTimerFor;
+    } catch (_) {}
+  })();
+  function saveRsState() {
+    try {
+      localStorage.setItem(RS_STATE_KEY, JSON.stringify({
+        mode: RS.mode, idx: RS.idx, question: RS.question, submitted: RS.submitted,
+        picked: RS.picked || {}, ctwDrafts: RS.ctwDrafts || {},
+        showVocab: !!RS.showVocab, hideTime: !!RS.hideTime,
+        startedAt: RS.startedAt || 0, timerFor: RS.timerFor || "",
+        ctwStartedAt: RS.ctwStartedAt || 0, ctwTimerFor: RS.ctwTimerFor || "",
+        ts: Date.now(),
+      }));
+    } catch (_) {}
+  }
 
   function detectDailyBadge(it) {
     const t = ((it.title || "") + " " + String(it.text || "").slice(0, 140)).toLowerCase();
@@ -423,13 +496,15 @@ window.ETS_STUDIOS = (function () {
     let body = "";
     if (RS.mode === "ctw") {
       const it = R.ctw[RS.idx % R.ctw.length];
+      const savedDraft = (RS.ctwDrafts && RS.ctwDrafts[it.id]) || {};
       let bi = 0;
       const htmlText = String(it.text || "").replace(/([A-Za-z']*)\{([^}]+)\}|([^{}]+)/g, (m, pref, ans, plain) => {
         if (ans !== undefined) {
           const wIdx = bi++;
           const len = ans.length;
+          const savedW = String(savedDraft[wIdx] || "");
           const cells = Array.from({ length: len }, (_, ci) =>
-            `<input type="text" class="ctw-ch" data-cw="${wIdx}" data-ci="${ci}" maxlength="2" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="${esc(pref)} буква ${ci+1} из ${len}">`
+            `<input type="text" class="ctw-ch" data-cw="${wIdx}" data-ci="${ci}" value="${esc(savedW[ci] || "")}" maxlength="2" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="${esc(pref)} буква ${ci+1} из ${len}">`
           ).join("");
           return `<span class="ctw-word" data-ctw-word="${wIdx}" data-ctw-ans="${esc(ans)}" data-ctw-pref="${esc(pref)}"><span class="ctw-pref">${esc(pref)}</span>${cells}</span>`;
         }
@@ -568,7 +643,9 @@ window.ETS_STUDIOS = (function () {
     const change = index=>{
       const item=window.ETS_MEGA.reading[RS.mode][index];
       logStudio("seen_read_"+RS.mode,item.id);
-      RS.idx=index; RS.question=0; RS.submitted=null; RS.picked={}; RS.timerFor=""; RS.ctwTimerFor=""; rerender();
+      RS.idx=index; RS.question=0; RS.submitted=null; RS.picked={}; RS.timerFor=""; RS.ctwTimerFor="";
+      saveRsState();
+      rerender();
       window.scrollTo(0, 0);
     };
     document.querySelectorAll("[data-rsmode]").forEach((b) => {
@@ -730,6 +807,14 @@ window.ETS_STUDIOS = (function () {
         }
       };
 
+      // Автосохранение набранных букв C-Test при каждом нажатии (не сбрасывается при уходе на другую вкладку!)
+      const syncCtwDraft = (wIdxTarget) => {
+        RS.ctwDrafts = RS.ctwDrafts || {};
+        RS.ctwDrafts[item.id] = RS.ctwDrafts[item.id] || {};
+        const wTarget = words[wIdxTarget];
+        if (wTarget) RS.ctwDrafts[item.id][wIdxTarget] = cellsOf(wTarget).map(c => c.value).join("");
+        saveRsState();
+      };
       // Побуквенный ввод с автопереходом и шагом назад по Backspace 1-в-1 как на englishexam.net / TOEFL 2026
       allCells.forEach((cell, globalIdx) => {
         const wIdx = Number(cell.dataset.cw);
@@ -739,11 +824,12 @@ window.ETS_STUDIOS = (function () {
         cell.onfocus = () => { try { cell.select(); } catch(e) {} };
         cell.oninput = () => {
           const clean = cell.value.replace(/[^A-Za-z']/g, "");
-          if (!clean) { cell.value = ""; return; }
+          if (!clean) { cell.value = ""; syncCtwDraft(wIdx); return; }
           // Распределяем все набранные/вставленные буквы по ячейкам слова (корректно работает и при сверхбыстром наборе!)
           for (let k = 0; k < clean.length && cIdx + k < wCells.length; k++) {
             wCells[cIdx + k].value = clean[k];
           }
+          syncCtwDraft(wIdx);
           const nextCi = cIdx + clean.length;
           if (nextCi < wCells.length) {
             wCells[nextCi].focus();
@@ -759,7 +845,7 @@ window.ETS_STUDIOS = (function () {
             if (!cell.value && globalIdx > 0) {
               e.preventDefault();
               const prev = allCells.slice(0, globalIdx).reverse().find(c => !c.readOnly);
-              if (prev) { prev.value = ""; prev.focus(); }
+              if (prev) { prev.value = ""; syncCtwDraft(Number(prev.dataset.cw)); prev.focus(); }
             }
             return;
           }
@@ -810,12 +896,13 @@ window.ETS_STUDIOS = (function () {
         });
       };
     }
-    const goBack = () => { if (RS.question > 0) { RS.question--; rerender(); } };
+    const goBack = () => { if (RS.question > 0) { RS.question--; saveRsState(); rerender(); } };
     const goNext = () => {
       const item = current();
       if (!Number.isInteger(RS.picked[item.id + "-q" + RS.question])) return;
       if (RS.question < item.questions.length - 1) RS.question++;
       else { RS.submitted = item.id; window.scrollTo(0, 0); }
+      saveRsState();
       rerender();
     };
     const back = document.getElementById("rsBack"); if (back) back.onclick = goBack;
@@ -836,6 +923,7 @@ window.ETS_STUDIOS = (function () {
         RS.picked[b.dataset.rsq] = Number(b.dataset.rsoi);
         const item=current();
         recordPracticeChoices("read_"+RS.mode,item,item.questions,item.questions.map((_,i)=>RS.picked[item.id+"-q"+i]));
+        saveRsState();
         rerender();
       };
     });

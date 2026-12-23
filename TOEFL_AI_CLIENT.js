@@ -95,15 +95,22 @@ window.ETS_AI = (function () {
   }
 
   /* ---------- Прямой вызов Gemini из браузера (работает даже из file:// и с телефона!) ---------- */
-  const WRITING_SYS = `Apply the 2026 TOEFL writing task rubric. Return integer raw_5 (0–5), verdict,
-next_step, and errors (original, fix, reason) as JSON, with Russian feedback.
+  const WRITING_SYS = `Apply the 2026 TOEFL iBT writing task rubric. Return ONLY valid JSON with Russian feedback and natural English in model_rewrite/upgrades/model_fillers:
+{
+  "raw_5": 4,
+  "verdict": "1-2 честных предложения на русском",
+  "next_step": "Один конкретный фокус на следующую попытку",
+  "bullet_check": [{"requirement": "требование задания", "status": "done|partial|missing", "note": "пояснение на русском"}],
+  "errors": [{"original": "точная короткая фраза из текста ученика", "fix": "исправление", "reason": "причина на русском"}],
+  "upgrades": [{"after": "короткая фраза из текста или пустая строка", "add": "английская фраза (+балл)", "tip": "почему это поднимает балл"}],
+  "model_rewrite": "Полный идеальный ответ уровня Band 6.0 (115-135 слов для Email с приветствием/подписью, или 125-145 слов для Discussion с реакцией на студента и конкретным примером), с естественными нативными филлерами-связками.",
+  "model_fillers": [{"phrase": "точная английская связка/филлер из model_rewrite", "role": "как этот филлер/приём поднимает балл до 6.0 (по-русски)"}]
+}
 5: full and effective, well supported, precise varied language, almost no errors.
 4: generally effective and clear, adequate support and vocabulary, few errors.
 3: partially effective, some unclear or incomplete ideas or noticeable errors.
-2: weakly developed and difficult to follow; 1: minimal attempt;
-0: blank, entirely off-topic, entirely copied, or not in English.
-Email: attend to purpose and register. Discussion: attend to relevance and support of position.
-Do not use word-count caps or require a template.`;
+2: weakly developed and difficult to follow; 1: minimal attempt; 0: blank/off-topic.
+Email: attend to purpose, all bullets, concrete details, and appropriate register. Discussion: attend to relevance, engaging the class, concrete example, and language accuracy. Always provide model_rewrite and 3-4 model_fillers.`;
 
   const SPEAKING_SYS = `Give TOEFL iBT 2026 Speaking practice feedback. Use an integer score_5 (0–5) for the single response.
 Listen carefully to the student's audio recording and evaluate accurately:

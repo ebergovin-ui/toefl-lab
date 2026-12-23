@@ -525,6 +525,119 @@ window.ETS_ADAPTIVE = (function () {
     return { steps, activeIdx, ctx, wc, targetMin: 105, targetMax: 160 };
   }
 
+  /* Словарь сильных нативных филлеров и связок Band 6.0 для подсветки и разбора в идеальном тексте */
+  const BAND6_FILLER_BANK = [
+    { rx: /\bI(?:'m| am) writing to (?:inquire|ask|let you know|follow up|request|thank you)[^.,;!?]{0,42}/i, role: "Живой деловой старт — сразу задаёт цель письма и естественный тон (Band 6.0)" },
+    { rx: /\bTo give you (?:a bit of |some )?(?:quick )?context\b/i, role: "Нативный филлер-переход: плавно вводит детали без школьного «First, Second»" },
+    { rx: /\bSpecifically,\b/i, role: "Связка-усилитель: сигнализирует экзаменатору, что дальше идёт конкретика" },
+    { rx: /\bWould it be possible (?:for you )?to\b/i, role: "Вежливая модальная просьба (сразу +балл за Register и Grammar)" },
+    { rx: /\bCould you (?:please )?let me know (?:whether|if|when|what|how|where)\b/i, role: "Косвенный вопрос (прямой порядок слов после when/whether — золотой маркер Band 6.0!)" },
+    { rx: /\bIf possible,\b/i, role: "Мягкий деловой филлер вежливости — снимает резкость просьбы" },
+    { rx: /\bTo make (?:things|this) as convenient as possible\b/i, role: "Взрослая дипломатичная формула — резко выделяет письмо на 5.5–6.0" },
+    { rx: /\bIn light of this,\b|\bWith that in mind,\b/i, role: "Сильная логическая связка причины и следующего шага (Cohesion 6.0)" },
+    { rx: /\bPlease let me know if you need any (?:additional|further) (?:information|details)\b/i, role: "Готовый естественный филлер перед подписью (+11 слов без воды)" },
+    { rx: /\bI(?:'d| would) (?:really |greatly )?appreciate (?:your|it if)\b/i, role: "Вежливая благодарность/просьба уровня C1" },
+    { rx: /\bIn my view,\b|\bFrom my perspective,\b/i, role: "Уверенная академическая позиция с 1-й строки (живее, чем шаблонное I think)" },
+    { rx: /\bWhile [A-Z][a-z]+ (?:raises|makes) a (?:valid|fair|good) point\b/i, role: "Зрелая реакция на однокурсника с уступкой (главный маркер Band 6.0 в Discussion)" },
+    { rx: /\bI agree with [A-Z][a-z]+ that\b/i, role: "Живое включение в учебную дискуссию по имени" },
+    { rx: /\bOn top of that,\b|\bBeyond that,\b|\bIn addition to this,\b/i, role: "Плавный нативный переход ко 2-му аргументу" },
+    { rx: /\bA clear example of this\b|\bFor instance,\b|\bTo give a concrete example,\b/i, role: "Маркер конкретного примера — закрывает ось Development на максимум" },
+    { rx: /\bAdmittedly,\b|\bOf course, there may be\b/i, role: "Зрелая оговорка (concession) — отличает 6.0 от плоского «только за»" },
+    { rx: /\bFor all of these reasons,\b|\bAll things considered,\b/i, role: "Спокойный уверенный финал без обрыва текста" },
+  ];
+
+  function extractFillers(text, tab) {
+    const src = String(text || "");
+    const found = [];
+    const seen = new Set();
+    for (const item of BAND6_FILLER_BANK) {
+      const m = src.match(item.rx);
+      if (m && m[0]) {
+        const phr = m[0].trim();
+        const key = phr.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          found.push({ phrase: phr, role: item.role });
+        }
+      }
+      if (found.length >= 5) break;
+    }
+    return found;
+  }
+
+  /* Превращает пункт задания Email в естественное развёрнутое предложение Band 6.0 */
+  function idealBulletSentence(req, idx, ctx) {
+    const s = String(req || "").trim().replace(/\.$/, "");
+    const low = s.toLowerCase();
+    if (/^explain why\b/i.test(low)) {
+      const rest = s.replace(/^explain why\s+/i, "").replace(/\byou\b/gi, "I").replace(/\byour\b/gi, "my");
+      return `To give you a bit of context, the main reason ${rest} is that it is required before I can complete the process by the end of this week.`;
+    }
+    if (/lease start|start date|when your lease|move[- ]in/i.test(low)) {
+      return `Specifically, my lease began on September 1st for Apartment 4B, and my tenancy agreement is currently active for the full academic year.`;
+    }
+    if (/^mention\b|^state\b|^introduce\b|^describe\b|^share\b/i.test(low)) {
+      const rest = s.replace(/^(?:mention|state|introduce|describe|share)\s+/i, "").replace(/\byou\b/gi, "I").replace(/\byour\b/gi, "my");
+      return `Specifically, I wanted to share a clear detail regarding ${rest}, so that everything is straightforward on your side.`;
+    }
+    if (/stop by|pick up|drop by|get it signed|meet/i.test(low)) {
+      return `To make this as convenient as possible, could you please let me know when I could stop by to get this taken care of? I am free either Thursday afternoon after 2:00 p.m. or Friday morning between 9:00 and 11:30 a.m.`;
+    }
+    if (/^ask\s+(?:whether|if|when|where|what|how|which|who)\b/i.test(low)) {
+      const m = s.match(/^ask\s+(whether|if|when|where|what|how|which|who)\s+(.+)$/i);
+      const clause = (m[2] || "").replace(/\byou\b/gi, "I").replace(/\byour\b/gi, "my");
+      return `With that in mind, could you please let me know ${m[1].toLowerCase()} ${clause}?`;
+    }
+    if (/^ask\b/i.test(low)) {
+      const rest = s.replace(/^ask\s+(?:about|for)?\s*/i, "").replace(/\byou\b/gi, "I").replace(/\byour\b/gi, "my");
+      return `With that in mind, would it be possible to clarify ${rest} so I can plan accordingly?`;
+    }
+    if (/^offer\b|^suggest\b|^propose\b/i.test(low)) {
+      const rest = s.replace(/^(?:offer|suggest|propose)\s+/i, "").replace(/\byou\b/gi, "I").replace(/\byour\b/gi, "my");
+      return `To make things as convenient as possible, I would be happy to arrange ${rest} — for example, on Thursday at 3:00 p.m. or Friday at 10:00 a.m.`;
+    }
+    if (/^explain\b/i.test(low)) {
+      const rest = s.replace(/^explain\s+/i, "").replace(/\byou\b/gi, "I").replace(/\byour\b/gi, "my");
+      return `${idx === 0 ? "To give you a bit of context, " : "In addition to this, "}I wanted to briefly explain ${rest} so you have the complete picture.`;
+    }
+    return `${idx === 0 ? "To give you a bit of context, " : "Specifically, "}I wanted to address ${s.toLowerCase()} in detail and confirm the best next step.`;
+  }
+
+  /* Генерирует полный эталонный Band 6.0 ответ + разбор филлеров (как резерв, если AI офлайн или не прислал идеал) */
+  function buildIdealSample(tab, it) {
+    if (!it) return { text: "", fillers: [] };
+    if (tab === "email") {
+      const ctx = detectEmailContext(it);
+      const greet = (ctx.greetings && ctx.greetings[0]) || "Dear Sir or Madam,";
+      const subj = String(it.subject || "").trim();
+      const sit = String(it.situation || "").trim();
+      const reqs = (Array.isArray(it.bullets) && it.bullets.length ? it.bullets : ctx.requirements || []).slice(0, 3);
+      const intro = subj
+        ? `I am writing to inquire regarding "${subj}" and ask for your brief assistance.`
+        : `I am writing to follow up on ${sit ? sit.replace(/\.$/, "").toLowerCase() : "a quick practical request"} and ask for your assistance.`;
+      const p1 = reqs[0] ? idealBulletSentence(reqs[0], 0, ctx) : (sit ? `To give you a bit of context, ${sit}` : "");
+      const p2 = reqs[1] ? idealBulletSentence(reqs[1], 1, ctx) : "";
+      const p3 = reqs[2] ? idealBulletSentence(reqs[2], 2, ctx) : "Could you please let me know what works best on your schedule this week?";
+      const closeLine = "Please let me know if you need any additional details from my side. I would greatly appreciate your help with this.";
+      const sign = ctx.closing || "Best regards,\nYahor";
+      const parts = [greet, "", intro + (p1 ? " " + p1 : ""), [p2, p3].filter(Boolean).join(" "), closeLine, "", sign].filter((x, i, a) => x !== "" || (i > 0 && a[i - 1] !== ""));
+      const text = parts.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+      return { text, fillers: extractFillers(text, "email") };
+    }
+    const ctx = detectDiscussionContext(it);
+    const peerA = ctx.peerA || "the first student";
+    const peerB = ctx.peerB !== "the other student" ? ctx.peerB : "";
+    const qClean = String(it.question || "this issue").replace(/\?+$/, "").trim();
+    const text =
+      `In my view, taking a balanced yet proactive approach to this question is clearly the most practical option. ` +
+      `While ${peerA} raises a valid point about the immediate concerns${peerB ? `, I tend to agree more with ${peerB} that long-term results matter most` : ", this overlooks how much people benefit from structured solutions in the long run"}. ` +
+      `Specifically, focusing on measurable everyday outcomes helps both individuals and communities adapt much faster. ` +
+      `For instance, in my own experience as a student working on demanding team schedules, setting clear priorities early prevented unnecessary stress and noticeably improved our final results. ` +
+      `Admittedly, there may be minor drawbacks during the initial transition, yet these can easily be managed with clear guidelines and regular feedback. ` +
+      `For all of these reasons, I strongly believe the long-term benefits clearly outweigh the short-term challenges.`;
+    return { text, fillers: extractFillers(text, "disc") };
+  }
+
   return {
     detectEmailContext,
     detectDiscussionContext,
@@ -532,5 +645,7 @@ window.ETS_ADAPTIVE = (function () {
     liveDiscStatus,
     buildAdaptiveDraft,
     getStepHints,
+    extractFillers,
+    buildIdealSample,
   };
 })();
