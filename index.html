@@ -698,7 +698,7 @@ code{background:var(--gold-soft);color:var(--gold-matte);padding:2px 6px;border-
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v7.2 · ETS 2026</div>
+        <div class="brand-sub">v7.3 · ETS 2026</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -816,29 +816,29 @@ code{background:var(--gold-soft);color:var(--gold-matte);padding:2px 6px;border-
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261223g"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261223g"></script>
-<script src="TOEFL_MOCK_22.js?v=20261223g"></script>
-<script src="TOEFL_MOCK_23.js?v=20261223g"></script>
-<script src="TOEFL_CHECK.js?v=20261223g"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261223g"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261223g"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261223g"></script>
-<script src="TOEFL_SPRINT_BANK.js?v=20261223g"></script>
-<script src="TOEFL_TIPS.js?v=20261223g"></script>
-<script src="TOEFL_SPEECH_QUEUE.js?v=20261223g"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261223g"></script>
-<script src="TOEFL_ANCHORS.js?v=20261223g"></script>
-<script src="TOEFL_PHRASE_CARDS.js?v=20261223g"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261223g"></script>
-<script src="TOEFL_VOCAB.js?v=20261223g"></script>
-<script src="TOEFL_WALK_BANK.js?v=20261223g"></script>
-<script src="TOEFL_BAS_GENERATOR.js?v=20261223g"></script>
-<script src="TOEFL_STUDIOS.js?v=20261223g"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261223g"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261223g"></script>
-<script src="TOEFL_MASCOTS.js?v=20261223g"></script>
-<script src="TOEFL_SYNC.js?v=20261223g"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261223h"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261223h"></script>
+<script src="TOEFL_MOCK_22.js?v=20261223h"></script>
+<script src="TOEFL_MOCK_23.js?v=20261223h"></script>
+<script src="TOEFL_CHECK.js?v=20261223h"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261223h"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261223h"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261223h"></script>
+<script src="TOEFL_SPRINT_BANK.js?v=20261223h"></script>
+<script src="TOEFL_TIPS.js?v=20261223h"></script>
+<script src="TOEFL_SPEECH_QUEUE.js?v=20261223h"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261223h"></script>
+<script src="TOEFL_ANCHORS.js?v=20261223h"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261223h"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261223h"></script>
+<script src="TOEFL_VOCAB.js?v=20261223h"></script>
+<script src="TOEFL_WALK_BANK.js?v=20261223h"></script>
+<script src="TOEFL_BAS_GENERATOR.js?v=20261223h"></script>
+<script src="TOEFL_STUDIOS.js?v=20261223h"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261223h"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261223h"></script>
+<script src="TOEFL_MASCOTS.js?v=20261223h"></script>
+<script src="TOEFL_SYNC.js?v=20261223h"></script>
 <script>
 (function(){
 "use strict";
@@ -3734,8 +3734,8 @@ function mountSpeakingSet(box, kind, item){
   const guidedStep=GUIDED_ACTIVE?currentStructuredPlan()?.plan.steps.find(step=>step.k===GUIDED_STEP_KEY):null;
   const guidedKey=guidedStep?.tab==="speaking" && (guidedStep.submode||"lnr")===kind?guidedStep.k:null;
   const spHack = mock ? "" : (repeat
-    ? '<details style="margin:6px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid var(--gold-border);background:var(--gold-soft)"><summary style="cursor:pointer;font-weight:700;color:var(--gold);font-size:13px">⚡ Лайфхак Listen & Repeat: Чанкинг 3 блоков</summary><div class="note" style="margin-top:6px;font-size:13px;line-height:1.5;color:var(--ink)">Дели длинную фразу на 3 картинки: <b>[1. Условие/Кто]</b> | <b>[2. Действие]</b> | <b>[3. Где/Когда]</b>. Держи числа и отрицания (do not / won\'t). Забыл 1 слово — <b>НИКОГДА не останавливайся исправлять</b>, договаривай ровно до конца!</div></details>'
-    : '<details style="margin:6px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid var(--gold-border);background:var(--gold-soft)"><summary style="cursor:pointer;font-weight:700;color:var(--gold);font-size:13px">🎯 Взрослый каркас Take an Interview (4 блока · 45 с · без детских клише)</summary><div class="note" style="margin-top:6px;font-size:13px;line-height:1.55;color:var(--ink)"><b>1) 0–6 с · Взрослый старт + позиция (покупает 3–4 с):</b><br>• Q1–Q2 (опыт/выбор): <i>"Thinking about my own experience, I would definitely lean toward…"</i><br>• Q3–Q4 (мнение/общество): <i>"There are clearly valid arguments on both sides, but overall I\'d say that…"</i><br>• Неожиданный вопрос: <i>"I haven\'t actually given this much thought before, so off the top of my head I\'d say…"</i><br><b>2) 6–18 с · Главная причина:</b> <i>"The primary reason I see it that way is simply that…"</i><br><b>3) 18–35 с · Конкретный пример (+ 2-я часть вопроса):</b> <i>"A good example from my own routine is when…"</i> / <i>"As for the second part of your question…"</i><br><b>4) 35–45 с · Спокойный финал:</b> <i>"So looking at the bigger picture, that\'s why I feel this approach works best."</i></div></details>');
+    ? '<details open style="margin:6px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid var(--gold-border);background:var(--gold-soft)"><summary style="cursor:pointer;font-weight:700;color:var(--gold);font-size:13px">⚡ Метод первых букв + Чанкинг 3 блоков (для фраз #4–#7!)</summary><div class="note" style="margin-top:6px;font-size:13px;line-height:1.55;color:var(--ink)"><b>1) Листок и ручка!</b> На длинных фразах (10–17 слов) чиркай ПЕРВУЮ БУКВУ каждого слова и цифры: <i>«The afternoon feeding demonstration begins at two thirty» → <b>T a f d b a 2:30</b></i>. Перед сигналом BEEP пробеги глазами — мозг сам соберёт слова!<br><b>2) Чанкинг:</b> держи 3 блока <b>[Кто/Условие] | [Действие] | [Где/Когда]</b> и обводи отрицания (<b>NOT/NO</b>).<br><b>3) Правило 0 пауз:</b> выпало 1–2 слова — <b>НИКОГДА не замолкай и не исправляйся</b>, договаривай ровно до конца!</div></details>'
+    : '<details open style="margin:6px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid var(--gold-border);background:var(--gold-soft)"><summary style="cursor:pointer;font-weight:700;color:var(--gold);font-size:13px">🎯 Взрослый каркас Take an Interview (4 блока · 45 с) + 3 дежурные истории для Q3–Q4</summary><div class="note" style="margin-top:6px;font-size:13px;line-height:1.55;color:var(--ink)"><b>1) 0–6 с · Взрослый старт + позиция:</b> Q1–Q2 → <i>"Thinking about my own experience, I would definitely lean toward…"</i> · Q3–Q4 → <i>"There are clearly valid arguments on both sides, but overall I\'d say that…"</i><br><b>2) 6–18 с · Главная причина:</b> <i>"The primary reason I see it that way is simply that…"</i><br><b>3) 18–35 с · Пример (3 дежурные темы на ВСЕ Q3–Q4!):</b> (а) подготовка к экзаменам/TOEFL, (б) инженерный проект/кодинг в команде, (в) тренировки/ежедневная привычка + <i>"As for the second part of your question…"</i><br><b>4) 35–45 с · Точка на 40-й сек:</b> <i>"So all things considered, that\'s why I feel this approach works best."</i></div></details>');
   const tiCoachOn = !mock && !repeat && localStorage.getItem("toefl_ti_coach") !== "0";
   const tiCoachHtml = (!mock && !repeat) ? `<div style="margin:8px 0;padding:10px 12px;border-radius:11px;border:1px solid var(--gold-border);background:var(--gold-soft)">
     <div class="row" style="justify-content:space-between;align-items:center;gap:6px">
@@ -6313,7 +6313,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261223g";
+const APP_VERSION = "20261223h";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{
