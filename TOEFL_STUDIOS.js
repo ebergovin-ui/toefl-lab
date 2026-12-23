@@ -222,7 +222,7 @@ window.ETS_STUDIOS = (function () {
           <span class="ets-bar-q">${qLabel}</span>
         </div>
         <div class="ets-bar-right">
-          ${run.stage === "questions" ? `<span class="ets-bar-clock ${LS.hideTime ? "hidden-time" : ""}" id="lsQClock">${LS.hideTime ? "Hidden" : "0:30"}</span>
+          ${run.stage === "questions" ? `<span class="ets-bar-clock ${LS.hideTime ? "hidden-time" : ""}" id="lsQClock">${LS.hideTime ? "Hidden" : (short ? "0:15" : "0:30")}</span>
             <button type="button" class="ets-bar-btn" id="lsHideTime">${LS.hideTime ? "Show Time" : "Hide Time"}</button>
             <button type="button" class="ets-bar-btn primary" id="lsBarNext" ${run.selected===null?"disabled":""}>${run.answers.length+1===questions.length?"Finish":"Next →"}</button>` : ""}
         </div>
@@ -362,17 +362,20 @@ window.ETS_STUDIOS = (function () {
     const lsClk = document.getElementById("lsQClock");
     if(lsClk && run.stage === "questions"){
       if(!run.qStartedAt) run.qStartedAt = Date.now();
+      // Как на TOEFL 2026: Choose a Response = быстрый темп 15 с, Conversations/Announcements/Talks = 30 с (таймер идёт только после аудио!)
+      const lsLimit = LS.mode === "choose" ? 15 : 30;
+      const lsWarn = LS.mode === "choose" ? 5 : 8;
       const tickLs = () => {
         if(!lsClk.isConnected || run.selected !== null || run.stage !== "questions") return;
-        const left = Math.max(0, 30 - Math.floor((Date.now() - run.qStartedAt) / 1000));
+        const left = Math.max(0, lsLimit - Math.floor((Date.now() - run.qStartedAt) / 1000));
         if(LS.hideTime){
           lsClk.textContent = "Hidden";
           lsClk.className = "ets-bar-clock hidden-time";
         } else {
           lsClk.textContent = left > 0 ? "0:" + String(left).padStart(2, "0") : "0:00";
-          lsClk.className = "ets-bar-clock" + (left <= 8 ? " low" : "");
+          lsClk.className = "ets-bar-clock" + (left <= lsWarn ? " low" : "");
         }
-        if(left > 0) setTimeout(tickLs, 400);
+        if(left > 0) setTimeout(tickLs, 250);
       };
       tickLs();
     }
@@ -388,7 +391,7 @@ window.ETS_STUDIOS = (function () {
   /* =========================================================================
      2. READING STUDIO (Complete the Words C-Test + Daily Life + Academic)
      ========================================================================= */
-  const RS = { question:0, submitted:null, mode: "ctw", idx: 0, picked: {}, ctwChecked: false, showVocab: true, hideTime: false, startedAt: 0, timerFor: "" };
+  const RS = { question:0, submitted:null, mode: "ctw", idx: 0, picked: {}, ctwChecked: false, showVocab: true, hideTime: false, startedAt: 0, timerFor: "", ctwStartedAt: 0, ctwTimerFor: "" };
 
   function detectDailyBadge(it) {
     const t = ((it.title || "") + " " + String(it.text || "").slice(0, 140)).toLowerCase();
@@ -432,13 +435,15 @@ window.ETS_STUDIOS = (function () {
         }
         return esc(plain);
       });
+      const ctwLimitSec = Math.max(120, bi * 18); // 10 пропусков = 3:00 (реалистичный темп модуля Reading TOEFL 2026)
+      const ctwInitMm = Math.floor(ctwLimitSec / 60) + ":" + String(ctwLimitSec % 60).padStart(2, "0");
       etsBarHtml = `<div class="ets-bar">
         <div class="ets-bar-left">
           <span class="ets-bar-sec">Reading · Complete the Words</span>
           <span class="ets-bar-q">${bi} blanks</span>
         </div>
         <div class="ets-bar-right">
-          <span class="ets-bar-clock ${RS.hideTime ? "hidden-time" : ""}" id="ctwClock">${RS.hideTime ? "Hidden" : "1:30"}</span>
+          <span class="ets-bar-clock ${RS.hideTime ? "hidden-time" : ""}" id="ctwClock">${RS.hideTime ? "Hidden" : ctwInitMm}</span>
           <button type="button" class="ets-bar-btn" id="rsHideTime">${RS.hideTime ? "Show Time" : "Hide Time"}</button>
           <button type="button" class="ets-bar-btn primary" id="ctwBarSubmit">Submit</button>
         </div>
@@ -463,7 +468,7 @@ window.ETS_STUDIOS = (function () {
     } else {
       const list = R[RS.mode];
       const it = list[RS.idx % list.length];
-      const limitSec = RS.mode === "daily" ? 120 : 330;
+      const limitSec = RS.mode === "daily" ? Math.max(120, it.questions.length * 60) : Math.max(300, it.questions.length * 66);
       const showHl = RS.submitted === it.id || RS.showVocab;
       const initMm = Math.floor(limitSec / 60) + ":" + String(limitSec % 60).padStart(2, "0");
       const answeredCount = it.questions.filter((_, i) => Number.isInteger(RS.picked[it.id + "-q" + i])).length;
@@ -563,7 +568,7 @@ window.ETS_STUDIOS = (function () {
     const change = index=>{
       const item=window.ETS_MEGA.reading[RS.mode][index];
       logStudio("seen_read_"+RS.mode,item.id);
-      RS.idx=index; RS.question=0; RS.submitted=null; RS.picked={}; rerender();
+      RS.idx=index; RS.question=0; RS.submitted=null; RS.picked={}; RS.timerFor=""; RS.ctwTimerFor=""; rerender();
       window.scrollTo(0, 0);
     };
     document.querySelectorAll("[data-rsmode]").forEach((b) => {
@@ -600,7 +605,7 @@ window.ETS_STUDIOS = (function () {
     if (rsClk && RS.mode !== "ctw") {
       const itNow = current();
       const key = RS.mode + ":" + (itNow?.id || RS.idx);
-      const limitSec = RS.mode === "daily" ? 120 : 330;
+      const limitSec = RS.mode === "daily" ? Math.max(120, (itNow?.questions?.length || 2) * 60) : Math.max(300, (itNow?.questions?.length || 5) * 66);
       if (RS.timerFor !== key) { RS.timerFor = key; RS.startedAt = Date.now(); }
       const tickRs = () => {
         if (!rsClk.isConnected || RS.submitted === itNow?.id) return;
@@ -629,24 +634,29 @@ window.ETS_STUDIOS = (function () {
       const clk = document.getElementById("ctwClock");
       const item = current();
       const questions = words.map(wEl => ({ ans: wEl.dataset.ctwAns.toLowerCase() }));
-      let ctwStart = 0, ctwTimer = null;
+      const ctwLimitSec = Math.max(120, words.length * 18); // 10 пропусков = 3:00 (темп TOEFL 2026)
+      const ctwKey = "ctw:" + (item?.id || RS.idx);
+      if (RS.ctwTimerFor !== ctwKey) { RS.ctwTimerFor = ctwKey; RS.ctwStartedAt = Date.now(); }
+      let ctwTimer = null;
+      // Как на реальном TOEFL: таймер Complete the Words стартует СРАЗУ при показе текста (не ждёт первой буквы!)
       const startClock = () => {
-        if (ctwStart || !clk) return;
-        ctwStart = Date.now();
+        if (!clk) return;
+        clearTimeout(ctwTimer);
         const tick = () => {
           if (!clk.isConnected || chk.disabled) return;
-          const left = Math.max(0, 90 - Math.floor((Date.now() - ctwStart) / 1000));
+          const left = Math.max(0, ctwLimitSec - Math.floor((Date.now() - RS.ctwStartedAt) / 1000));
           if (RS.hideTime) {
             clk.textContent = "Hidden";
             clk.className = "ets-bar-clock hidden-time";
           } else {
             clk.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
-            clk.className = "ets-bar-clock" + (left <= 15 ? " low" : "");
+            clk.className = "ets-bar-clock" + (left <= 30 ? " low" : "");
           }
-          if (left > 0) ctwTimer = setTimeout(tick, 500);
+          if (left > 0) ctwTimer = setTimeout(tick, 400);
         };
         tick();
       };
+      startClock();
       const classifyWord = (full) => {
         const w = full.toLowerCase();
         if(/^(the|they|their|there|these|those|that|this|than|then|when|what|which|where|while|whether|with|within|without|from|into|during|among|through|because|before|between|although|however|therefore|after|under|over|about|could|would|should|might|have|were|been|some|many|each|such|most|more|other|only|also|both)$/.test(w)) return "служебное слово (учи наизусть!)";
@@ -728,7 +738,6 @@ window.ETS_STUDIOS = (function () {
         const cIdx = Number(cell.dataset.ci);
         cell.onfocus = () => { try { cell.select(); } catch(e) {} };
         cell.oninput = () => {
-          startClock();
           const clean = cell.value.replace(/[^A-Za-z']/g, "");
           if (!clean) { cell.value = ""; return; }
           // Распределяем все набранные/вставленные буквы по ячейкам слова (корректно работает и при сверхбыстром наборе!)

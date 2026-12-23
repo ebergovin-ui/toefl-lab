@@ -612,7 +612,7 @@ window.ETS_COURSE = (function () {
       // Writing — все 3 типа (45 мин)
       { k: `${p}_bas`, type: "app", tab: "bas", sec: "W", mins: 12, goal: { k: "bas", need: 10 },
         t: "12 мин · Writing · Build a Sentence (10 адаптивных)",
-        d: "10 перемешанных предложений (ориентир ≤ 45 с/пункт). Слабые конструкции выпадают чаще." },
+        d: "10 перемешанных предложений — общий таймер 6:00 (≈36 с/пункт), старт сразу при появлении слов." },
       { k: `${p}_em1`, type: "app", tab: "email", sec: "W", mins: 15, fresh: true, goal: { k: "email", at: 1 },
         t: "15 мин · Writing · Email (новая тема + разбор)",
         d: "7 мин пиши (цель 115–145 слов, все 3 пункта!) + 8 мин разбор красных правок и жёлтых вставок." },
@@ -840,7 +840,7 @@ window.ETS_COURSE = (function () {
     };
 
     const readingCtw = (id, mins, need) => step(id, "reading", "R", mins, `Complete the Words · C-Test (${need} текста с точными слотами букв)`,
-      "Сначала считай штрихи (_ = ровно 1 буква!), смотри часть речи и суффикс. На 1 абзац — 1:30. После проверки смотри разбор промахов.",
+      "Сначала считай штрихи (_ = ровно 1 буква!), смотри часть речи и суффикс. На 10 пропусков — 3:00 (старт сразу, как на TOEFL). После проверки смотри разбор промахов.",
       { k: "read_ctw", need }, { submode: "ctw" });
     const readingAcad = (id, mins, need) => step(id, "reading", "R", mins, `Read an Academic Passage (${need} текста)`,
       "Читай вопрос до абзаца, ищи перефраз, проверяй осторожность (may/likely vs always).",
@@ -1110,7 +1110,7 @@ window.ETS_COURSE = (function () {
 
     // 2. Самый слабый продуктивный блок (Writing / Speaking)
     const prodCandidates = [
-      { k: "bas", score: sub.basAcc, build: () => mk("bas", "bas", "W", 12, "Build a Sentence (+10 адаптивных)", "Авто-подбор: слабые конструкции выпадают чаще, потолок 45 с на пункт.", { k: "bas", need: 10, base: countTodayMetric("bas", day) }) },
+      { k: "bas", score: sub.basAcc, build: () => mk("bas", "bas", "W", 12, "Build a Sentence (+10 адаптивных)", "Авто-подбор: слабые конструкции выпадают чаще, общий таймер 6:00 (≈36 с/пункт).", { k: "bas", need: 10, base: countTodayMetric("bas", day) }) },
       { k: "lnr", score: sub.lnrAcc, build: () => mk("lnr", "speaking", "S", 12, "Speaking · Listen & Repeat (+1 новый сет)", "Авто-подбор: чанкинг 3 блоков на длинных фразах + автоматическая оценка.", { k: "lnr", need: 1, distinct: true, base: countTodayMetric("lnr", day) }, { submode: "lnr", fresh: true }) },
       { k: "ti", score: sub.tiAcc, build: () => mk("ti", "speaking", "S", 14, "Speaking · Take an Interview (+1 сет × 45 с)", "Авто-подбор: аварийный каркас 0–5–18–35–45 с + автооценка Qwen.", { k: "ti", need: 1, base: countTodayMetric("ti", day) }, { submode: "ti", fresh: true }) },
       { k: "email", score: sub.emailAcc, build: () => mk("em", "email", "W", 12, "Writing · Email (+1 письмо за 7:00 + AI)", "Авто-подбор: боевой таймер 7 минут, все 3 пункта с конкретикой + 1 мин вычитка.", { k: "email", need: 1, base: countTodayMetric("email", day) }, { fresh: true }) },
