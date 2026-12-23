@@ -238,10 +238,13 @@ window.ETS_STUDIOS = (function () {
     const nFields = NOTE_FIELDS[LS.mode] || null;
     if (!LS.notes || LS.notesId !== item.id) { LS.notes = {}; LS.notesId = item.id; }
     const notePadHtml = (nFields && run.stage !== "done") ? `<div class="qbox" style="margin:12px 0 0;padding:10px 12px;border-color:var(--gold-border);background:var(--gold-soft)">
-      <div class="sub" style="color:var(--gold);font-weight:700;margin-bottom:6px">📝 Блокнот заметок (как маркерная доска на TOEFL — пиши 2–3 слова):</div>
-      <div class="grid g2" style="gap:6px">
-        ${nFields.map(([fk, ph]) => `<input type="text" data-lsnote="${fk}" value="${esc(LS.notes[fk] || "")}" placeholder="${esc(ph)}" autocomplete="off" style="padding:7px 9px;font-size:13px;background:var(--bg-card);border:1px solid var(--line-strong);border-radius:8px;color:var(--ink)">`).join("")}
-      </div>
+      <div class="sub" style="color:var(--gold);font-weight:700;margin-bottom:5px">🖊 Home Edition: пиши на своей маркерной доске или листе в прозрачном файле (экранного блокнота на TOEFL НЕТ!):</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px">${nFields.map(([, ph], i) => `<span class="pill" style="font-size:11.5px;background:var(--bg-card);border:1px solid var(--line-strong);color:var(--ink)">${i + 1}. ${esc(ph)}</span>`).join("")}</div>
+      <details style="margin-top:4px"><summary class="sub" style="cursor:pointer;font-size:12px">Открыть экранный черновик (только если тренируешься в дороге без доски)</summary>
+        <div class="grid g2" style="gap:6px;margin-top:6px">
+          ${nFields.map(([fk, ph]) => `<input type="text" data-lsnote="${fk}" value="${esc(LS.notes[fk] || "")}" placeholder="${esc(ph)}" autocomplete="off" style="padding:7px 9px;font-size:13px;background:var(--bg-card);border:1px solid var(--line-strong);border-radius:8px;color:var(--ink)">`).join("")}
+        </div>
+      </details>
     </div>` : "";
     const highlightSignals = (txt) => wrapEn(txt).replace(/\b(however|therefore|instead|actually|due to|because of|for example|for instance|moved to|rescheduled|required to|no longer|as a result|although|nevertheless|except)\b/gi, (m) => `<mark style="background:var(--warn-bg);color:var(--warn-ink);padding:0 4px;border-radius:4px;font-weight:700">${m}</mark>`);
     const qLabel = run.stage === "questions"

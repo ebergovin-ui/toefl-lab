@@ -698,7 +698,7 @@ code{background:var(--gold-soft);color:var(--gold-matte);padding:2px 6px;border-
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v7.3 · ETS 2026</div>
+        <div class="brand-sub">v7.4 · ETS 2026</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -816,29 +816,29 @@ code{background:var(--gold-soft);color:var(--gold-matte);padding:2px 6px;border-
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261223h"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261223h"></script>
-<script src="TOEFL_MOCK_22.js?v=20261223h"></script>
-<script src="TOEFL_MOCK_23.js?v=20261223h"></script>
-<script src="TOEFL_CHECK.js?v=20261223h"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261223h"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261223h"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261223h"></script>
-<script src="TOEFL_SPRINT_BANK.js?v=20261223h"></script>
-<script src="TOEFL_TIPS.js?v=20261223h"></script>
-<script src="TOEFL_SPEECH_QUEUE.js?v=20261223h"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261223h"></script>
-<script src="TOEFL_ANCHORS.js?v=20261223h"></script>
-<script src="TOEFL_PHRASE_CARDS.js?v=20261223h"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261223h"></script>
-<script src="TOEFL_VOCAB.js?v=20261223h"></script>
-<script src="TOEFL_WALK_BANK.js?v=20261223h"></script>
-<script src="TOEFL_BAS_GENERATOR.js?v=20261223h"></script>
-<script src="TOEFL_STUDIOS.js?v=20261223h"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261223h"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261223h"></script>
-<script src="TOEFL_MASCOTS.js?v=20261223h"></script>
-<script src="TOEFL_SYNC.js?v=20261223h"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261223i"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261223i"></script>
+<script src="TOEFL_MOCK_22.js?v=20261223i"></script>
+<script src="TOEFL_MOCK_23.js?v=20261223i"></script>
+<script src="TOEFL_CHECK.js?v=20261223i"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261223i"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261223i"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261223i"></script>
+<script src="TOEFL_SPRINT_BANK.js?v=20261223i"></script>
+<script src="TOEFL_TIPS.js?v=20261223i"></script>
+<script src="TOEFL_SPEECH_QUEUE.js?v=20261223i"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261223i"></script>
+<script src="TOEFL_ANCHORS.js?v=20261223i"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261223i"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261223i"></script>
+<script src="TOEFL_VOCAB.js?v=20261223i"></script>
+<script src="TOEFL_WALK_BANK.js?v=20261223i"></script>
+<script src="TOEFL_BAS_GENERATOR.js?v=20261223i"></script>
+<script src="TOEFL_STUDIOS.js?v=20261223i"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261223i"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261223i"></script>
+<script src="TOEFL_MASCOTS.js?v=20261223i"></script>
+<script src="TOEFL_SYNC.js?v=20261223i"></script>
 <script>
 (function(){
 "use strict";
@@ -3734,8 +3734,8 @@ function mountSpeakingSet(box, kind, item){
   const guidedStep=GUIDED_ACTIVE?currentStructuredPlan()?.plan.steps.find(step=>step.k===GUIDED_STEP_KEY):null;
   const guidedKey=guidedStep?.tab==="speaking" && (guidedStep.submode||"lnr")===kind?guidedStep.k:null;
   const spHack = mock ? "" : (repeat
-    ? '<details open style="margin:6px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid var(--gold-border);background:var(--gold-soft)"><summary style="cursor:pointer;font-weight:700;color:var(--gold);font-size:13px">⚡ Метод первых букв + Чанкинг 3 блоков (для фраз #4–#7!)</summary><div class="note" style="margin-top:6px;font-size:13px;line-height:1.55;color:var(--ink)"><b>1) Листок и ручка!</b> На длинных фразах (10–17 слов) чиркай ПЕРВУЮ БУКВУ каждого слова и цифры: <i>«The afternoon feeding demonstration begins at two thirty» → <b>T a f d b a 2:30</b></i>. Перед сигналом BEEP пробеги глазами — мозг сам соберёт слова!<br><b>2) Чанкинг:</b> держи 3 блока <b>[Кто/Условие] | [Действие] | [Где/Когда]</b> и обводи отрицания (<b>NOT/NO</b>).<br><b>3) Правило 0 пауз:</b> выпало 1–2 слова — <b>НИКОГДА не замолкай и не исправляйся</b>, договаривай ровно до конца!</div></details>'
-    : '<details open style="margin:6px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid var(--gold-border);background:var(--gold-soft)"><summary style="cursor:pointer;font-weight:700;color:var(--gold);font-size:13px">🎯 Взрослый каркас Take an Interview (4 блока · 45 с) + 3 дежурные истории для Q3–Q4</summary><div class="note" style="margin-top:6px;font-size:13px;line-height:1.55;color:var(--ink)"><b>1) 0–6 с · Взрослый старт + позиция:</b> Q1–Q2 → <i>"Thinking about my own experience, I would definitely lean toward…"</i> · Q3–Q4 → <i>"There are clearly valid arguments on both sides, but overall I\'d say that…"</i><br><b>2) 6–18 с · Главная причина:</b> <i>"The primary reason I see it that way is simply that…"</i><br><b>3) 18–35 с · Пример (3 дежурные темы на ВСЕ Q3–Q4!):</b> (а) подготовка к экзаменам/TOEFL, (б) инженерный проект/кодинг в команде, (в) тренировки/ежедневная привычка + <i>"As for the second part of your question…"</i><br><b>4) 35–45 с · Точка на 40-й сек:</b> <i>"So all things considered, that\'s why I feel this approach works best."</i></div></details>');
+    ? '<details open style="margin:6px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid var(--gold-border);background:var(--gold-soft)"><summary style="cursor:pointer;font-weight:700;color:var(--gold);font-size:13px">⚡ Home Edition · Метод первых букв на доске/файле (для фраз #4–#7!)</summary><div class="note" style="margin-top:6px;font-size:13px;line-height:1.55;color:var(--ink)"><b>1) Стол 1-в-1 как на TOEFL Home:</b> <b>БЕЗ наушников</b> (звук только через динамики ноутбука!) + <b>маркерная доска или белый лист в прозрачном файле + стираемый маркер</b> (обычная бумага на Home Edition ЗАПРЕЩЕНА, экранного блокнота нет!).<br><b>2) Метод первых букв:</b> на длинных фразах (10–17 слов) чиркай первую букву каждого слова и цифры: <i>«The afternoon feeding demonstration begins at two thirty» → <b>T a f d b a 2:30</b></i>. В паузу перед BEEP глянь на доску — и сразу повторяй!<br><b>3) Правило 0 пауз:</b> выпало 1–2 слова — <b>НИКОГДА не замолкай и не исправляйся</b>, договаривай ровно до конца!</div></details>'
+    : '<details open style="margin:6px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid var(--gold-border);background:var(--gold-soft)"><summary style="cursor:pointer;font-weight:700;color:var(--gold);font-size:13px">🎯 Взрослый каркас Take an Interview (4 блока · 45 с) + 3 дежурные истории для Q3–Q4</summary><div class="note" style="margin-top:6px;font-size:13px;line-height:1.55;color:var(--ink)"><b>Home Edition:</b> тренируйся через динамики и микрофон ноутбука (без наушников!) + держи рядом доску/файл с маркером.<br><b>1) 0–6 с · Взрослый старт + позиция:</b> Q1–Q2 → <i>"Thinking about my own experience, I would definitely lean toward…"</i> · Q3–Q4 → <i>"There are clearly valid arguments on both sides, but overall I\'d say that…"</i><br><b>2) 6–18 с · Главная причина:</b> <i>"The primary reason I see it that way is simply that…"</i><br><b>3) 18–35 с · Пример (3 дежурные темы на ВСЕ Q3–Q4!):</b> (а) подготовка к экзаменам/TOEFL, (б) инженерный проект/кодинг в команде, (в) тренировки/ежедневная привычка + <i>"As for the second part of your question…"</i><br><b>4) 35–45 с · Точка на 40-й сек:</b> <i>"So all things considered, that\'s why I feel this approach works best."</i></div></details>');
   const tiCoachOn = !mock && !repeat && localStorage.getItem("toefl_ti_coach") !== "0";
   const tiCoachHtml = (!mock && !repeat) ? `<div style="margin:8px 0;padding:10px 12px;border-radius:11px;border:1px solid var(--gold-border);background:var(--gold-soft)">
     <div class="row" style="justify-content:space-between;align-items:center;gap:6px">
@@ -3959,7 +3959,9 @@ function mountSpeakingSet(box, kind, item){
         if(spkTbox) spkTbox.classList.add("rec");
         if(spkTlbl) spkTlbl.textContent = `RESPONSE TIME · ${index+1}/${prompts.length}`;
         status.textContent="🔴 BEEP — говори сразу! · "+(index+1)+"/"+prompts.length;
-        // Экзаменационный сигнал микрофона TOEFL перед стартом записи (0 с на подготовку)
+        // Короткая естественная пауза 0.4 с перед сигналом микрофона (1-в-1 как на реальном TOEFL Speaking!)
+        await new Promise(r => setTimeout(r, 400));
+        if(signal.aborted || !box.isConnected) break;
         await playExamBeep();
         if(signal.aborted || !box.isConnected) break;
         const blob=await captureSpeaking(stream,seconds,timer,signal,(el, left)=>{
@@ -4439,9 +4441,39 @@ function objectivePosition(groups,o,phase){
 }
 
 let MOCK_HIDE_TIME = false;
+let MOCK_REVIEW_OPEN = false;
+
+function buildReadingReviewHtml(groups, o, p){
+  let qNum = 0;
+  const rows = [];
+  p.module.groups.forEach((gi) => {
+    const g = groups[gi];
+    const isCtw = Array.isArray(g.fragments);
+    g.questions.forEach((qn, qi) => {
+      qNum++;
+      const val = o.answers[gi]?.[qi];
+      const answered = typeof qn.answer === "string"
+        ? String(val ?? "").trim().length > 0
+        : Number.isInteger(val);
+      rows.push(`<button type="button" data-review-jump="${gi}:${isCtw ? 0 : qi}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:8px;border:1px solid ${answered?"var(--ok-border)":"var(--warn-border)"};background:${answered?"var(--ok-bg)":"var(--warn-bg)"};color:var(--ink);cursor:pointer;text-align:left;width:100%">
+        <span><b>Question ${qNum}</b> <span class="sub">· ${esc(g.kind)}</span></span>
+        <span style="font-size:12px;font-weight:700;color:${answered?"var(--ok-ink)":"var(--warn-ink)"}">${answered?"Answered ✓":"Not Answered"}</span>
+      </button>`);
+    });
+  });
+  const ansCnt = rows.filter(r => r.includes("Answered ✓")).length;
+  return `<div style="margin-top:6px">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <div><b style="font-size:15px">Review · Reading Module ${p.number}</b> <span class="sub">(${ansCnt} of ${qNum} answered · клик по любому вопросу переносит туда)</span></div>
+      <button type="button" class="sm" id="mockReviewClose">← Return to Question</button>
+    </div>
+    <div class="grid g2" style="gap:6px">${rows.join("")}</div>
+  </div>`;
+}
 
 function renderObjective(t){
   const listen = RUN.phase==="l";
+  if(listen) MOCK_REVIEW_OPEN = false;
   const o = RUN.objective;
   const groups = listen ? t.listening : t.reading;
   const p = objectivePosition(groups,o,RUN.phase);
@@ -4450,6 +4482,8 @@ function renderObjective(t){
   const progress = inline ? `Questions ${p.first}–${p.last} of ${p.total}` : `Question ${p.first} of ${p.total}`;
   const answer = o.answers[o.index]?.[o.question];
   const q = group.questions[o.question];
+  // Как на реальном ETS Listening: нельзя случайно прокликать пустой вопрос (пока не истёк таймер)
+  const canNext = unlocked && (!listen || Number.isInteger(answer));
   let blank=0;
   const paragraph = inline ? group.fragments.map(part=>{
     if(typeof part==="string") return esc(part);
@@ -4466,15 +4500,17 @@ function renderObjective(t){
     <div class="ets-bar">
       <div class="ets-bar-left">
         <span class="ets-bar-sec">${listen?"Listening":"Reading"} · Module ${p.number}</span>
-        <span class="ets-bar-q">${esc(group.kind)} · ${progress}</span>
+        <span class="ets-bar-q">${MOCK_REVIEW_OPEN?"Review Screen":`${esc(group.kind)} · ${progress}`}</span>
       </div>
       <div class="ets-bar-right">
         <span class="ets-bar-clock ${MOCK_HIDE_TIME?"hidden-time":""}" id="mockClock">${MOCK_HIDE_TIME?"Hidden":""}</span>
         <button type="button" class="ets-bar-btn" id="mockHideTime">${MOCK_HIDE_TIME?"Show Time":"Hide Time"}</button>
-        ${!listen && !p.atStart ? `<button type="button" class="ets-bar-btn" id="mockPrev">← Back</button>` : ""}
-        <button type="button" class="ets-bar-btn primary" id="mockNext" ${unlocked?"":"disabled"}>${p.atEnd?(p.number===1?"Finish Module 1":"Finish Section"):"Next →"}</button>
+        ${!listen ? `<button type="button" class="ets-bar-btn" id="mockReview">${MOCK_REVIEW_OPEN?"Return":"Review"}</button>` : ""}
+        ${!listen && !MOCK_REVIEW_OPEN && !p.atStart ? `<button type="button" class="ets-bar-btn" id="mockPrev">← Back</button>` : ""}
+        ${!MOCK_REVIEW_OPEN ? `<button type="button" class="ets-bar-btn primary" id="mockNext" ${canNext?"":"disabled"}>${p.atEnd?(p.number===1?"Finish Module 1":"Finish Section"):"Next →"}</button>` : ""}
       </div>
     </div>
+    ${MOCK_REVIEW_OPEN && !listen ? buildReadingReviewHtml(groups, o, p) : `
     ${inline?`<p style="margin:0 0 10px;color:var(--mut)">Fill in the missing letters in the paragraph.</p>`:""}
     ${listen && !unlocked ? `<div class="ets-listen-gate">
         <div class="ets-speaker-box playing">
@@ -4483,7 +4519,7 @@ function renderObjective(t){
           <div class="ets-playing-badge"><span class="ets-playing-dot"></span>Audio</div>
         </div>
         <button id="mockPlay">▶ Play audio</button>
-        <p id="mockAudioStatus" class="note" aria-live="polite" style="margin:0">Listen to the audio to see the questions.</p>
+        <p id="mockAudioStatus" class="note" aria-live="polite" style="margin:0">Listen to the audio to see the questions (Home Edition: заметки только на физической доске/файле).</p>
       </div>` : ""}
     <div class="${!listen&&!inline?"ets-split":""}">
       ${listen?"":(inline ? `<div class="ctw-passage">${paragraph}</div>` : `<div class="ets-doc"><div class="ets-doc-head"><span class="ets-doc-badge">${esc(group.kind)}</span></div><div style="white-space:pre-line">${paragraph}</div></div>`)}
@@ -4491,7 +4527,7 @@ function renderObjective(t){
         ${q.sentence?`<p class="note" style="margin-top:0">${esc(q.sentence)}</p>`:""}
         <div class="metro-options" style="margin:8px 0 0">${q.options.map((option,j)=>`<button type="button" class="ets-opt ${answer===j?"picked":""}" data-mock-opt="${j}"><span class="ets-radio">${String.fromCharCode(65+j)}</span><span style="flex:1">${esc(option)}</span></button>`).join("")}</div>
       </fieldset>`:""}
-    </div>
+    </div>`}
   </section>`;
 }
 
@@ -4573,11 +4609,20 @@ function wireObjective(t){
     saveActiveRun();
   };
   const move=(index,question)=>{
+    MOCK_REVIEW_OPEN = false;
     Object.assign(o,{index,question,questionDeadline:listen&&o.played.includes(index)?beginAnswer(groups[index]):null});
     saveActiveRun(); render(); window.scrollTo(0,0);
   };
   const ht=$("mockHideTime");
   if(ht) ht.onclick=()=>{ MOCK_HIDE_TIME=!MOCK_HIDE_TIME; ht.textContent=MOCK_HIDE_TIME?"Show Time":"Hide Time"; tick(); };
+  const rv=$("mockReview");
+  if(rv) rv.onclick=()=>{ MOCK_REVIEW_OPEN=!MOCK_REVIEW_OPEN; render(); window.scrollTo(0,0); };
+  const rvc=$("mockReviewClose");
+  if(rvc) rvc.onclick=()=>{ MOCK_REVIEW_OPEN=false; render(); window.scrollTo(0,0); };
+  document.querySelectorAll("[data-review-jump]").forEach(b=>b.onclick=()=>{
+    const [gi, qi] = b.dataset.reviewJump.split(":").map(Number);
+    move(gi, qi);
+  });
   const mockCells=[...document.querySelectorAll("[data-mock-slot]")];
   const syncWord=(slot)=>{
     const wEl=document.querySelector(`[data-mock-word="${slot}"]`);
@@ -4619,6 +4664,8 @@ function wireObjective(t){
   document.querySelectorAll("[data-mock-opt]").forEach(el=>el.onclick=()=>{
     store(o.question,Number(el.dataset.mockOpt));
     document.querySelectorAll("[data-mock-opt]").forEach(b=>b.classList.toggle("picked", b===el));
+    const mn = $("mockNext");
+    if(mn) mn.disabled = false;
   });
   document.querySelectorAll("[data-mock-position]").forEach(el=>el.onclick=()=>{
     store(o.question,p.group.questions[o.question].options.indexOf(el.dataset.mockPosition));
@@ -4631,13 +4678,22 @@ function wireObjective(t){
   };
   const forward=()=>{
     if(p.atEnd){
-      if(!listen && p.number===1 && !window.confirm("Finish Module 1? You will not be able to return to it.")) return;
+      if(!listen && p.number===1){
+        let ansCnt=0, totCnt=0;
+        p.module.groups.forEach(gi=>groups[gi].questions.forEach((qn,qi)=>{
+          totCnt++;
+          const v=o.answers[gi]?.[qi];
+          if(typeof qn.answer==="string" ? String(v??"").trim().length>0 : Number.isInteger(v)) ansCnt++;
+        }));
+        if(!window.confirm(`Module 1: answered ${ansCnt} of ${totCnt}. Finish Module 1? You will not be able to return to Module 1.`)) return;
+      }
+      MOCK_REVIEW_OPEN = false;
       finish();
     }
     else if(!p.inline && o.question<p.group.questions.length-1) move(o.index,o.question+1);
     else move(p.module.groups[p.item+1],0);
   };
-  $("mockNext").onclick=forward;
+  if($("mockNext")) $("mockNext").onclick=forward;
   const play=$("mockPlay");
   if(play) play.onclick=async()=>{
     if(play.disabled) return;
@@ -4754,11 +4810,21 @@ function viewTestList(){
         ${ov4!==null?`<span class="pill p-ok" style="font-weight:900">Overall: ${ov4.toFixed(1)} / 6</span>`:""}
       </div>` : ""}
     </div>
+    <div style="padding:8px 11px;margin-bottom:10px;border-radius:9px;border:1px solid var(--line);background:var(--bg-card);font-size:12.5px;line-height:1.5;color:var(--ink)">
+      <b>📋 Условия TOEFL Home Edition (1-в-1):</b>
+      🔊 <b>БЕЗ наушников</b> (динамики + микрофон ноутбука) ·
+      🖊 <b>Физическая маркерная доска ИЛИ белый лист в прозрачном файле + стираемый маркер</b> (обычная бумага запрещена, экранного блокнота на TOEFL нет!) ·
+      ⏱ В Reading есть кнопка <b>Review</b> (сетка вопросов модуля), в Listening/BaS кнопки Back нет, перерыва нет.
+    </div>
     <div style="display:grid;gap:8px">
-      ${renderSecRow("r", "📖", "Reading", "50 вопросов · Модуль 1 (21 мин) + Модуль 2 (9 мин) · CTW + Daily Life + Academic", smRec.r)}
+      ${renderSecRow("r", "📖", "Reading", "50 вопросов · Модуль 1 (21 мин) + Модуль 2 (9 мин) · CTW + Daily Life + Academic + Review", smRec.r)}
       ${renderSecRow("l", "🎧", "Listening", "47 вопросов · Модуль 1 (18 мин) + Модуль 2 (11 мин) · Choose + Conv + Ann + Talks (живые голоса)", smRec.l)}
       ${renderSecRow("w", "✍️", "Writing", "12 заданий · 23 мин: Build a Sentence (6:00) → Write an Email (7:00) → Academic Discussion (10:00) + AI", smRec.w)}
       ${renderSecRow("s", "🎤", "Speaking", "11 заданий · ~8 мин: Listen and Repeat (7 фраз) → Take an Interview (4 × 45 с, без подготовки) + Whisper & Qwen", smRec.s)}
+    </div>
+    <div class="row" style="margin-top:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <span class="sub">Нужна генеральная репетиция выносливости?</span>
+      <button class="sm ghost" data-full-home="${smForm.id}">🔥 Пройти все 4 секции подряд без перерыва (~90 мин · Home Edition)</button>
     </div>
   </div>` : "";
 
@@ -5209,12 +5275,39 @@ function startTest(tid){
   if(t.privateMock) nextPhase("r");
   else render();
 }
+function startFullHomeMock(tid){
+  const t = D.tests.find(x => x.id === tid);
+  if(!t) return;
+  MOCK_REVIEW_OPEN = false;
+  RUN = {
+    tid, onlySection: null, phase: "r", _initedPhase: "",
+    objective: freshObjective("r"),
+    basOk: 0, basSec: 0, basMissed: [],
+    emailRaw: null, emailBand: null, emailWords: 0,
+    discRaw: null, discBand: null, discWords: 0,
+    lnr: null, ti: null, speechJobs: {}, t0: Date.now()
+  };
+  WD.locked = true; WD.item = null; WD.lnrItem = null; WD.tiItem = null; WD.text = ""; WD.t0 = RUN.t0; WD.onSave = null;
+  saveActiveRun();
+  TAB = "tests";
+  render();
+  window.scrollTo(0, 0);
+}
+
 function nextPhase(p){
+  MOCK_REVIEW_OPEN = false;
   RUN.phase=p;
   delete RUN.writingDraft;
   RUN._initedPhase="";
   RUN.t0=Date.now();
   if(p==="r" || p==="l") RUN.objective=freshObjective(p);
+  if(p==="bas"){
+    const tNow = D.tests.find(x=>x.id===RUN.tid);
+    if(tNow?.bas){
+      BAS.set=tNow.bas.slice(); BAS.idx=0; BAS.slots=[]; BAS.used=[]; BAS.t0=0; BAS.results=[]; BAS.chunkOrder=[]; BAS.orderFor=null; BAS.lastIdx=-1;
+      basResetSetClock();
+    }
+  }
   if(p==="done" && RUN.tid===window.ETS_SURPRISE_MOCK?.id){
     const {r,l,basOk,basSec,emailRaw,discRaw,lnr,ti,tid,phase,speechJobs}=RUN;
     S.days[MOCK_DATE]={...mockDayRecord(),completed:{r,l,basOk,basSec,emailRaw,discRaw,lnr,ti,tid,phase,speechJobs}};
@@ -5248,6 +5341,7 @@ function wireTests(){
       const [tid, sec] = b.dataset.secReport.split(":");
       openSectionMockReport(tid, sec);
     });
+    document.querySelectorAll("[data-full-home]").forEach(b=>b.onclick=()=>startFullHomeMock(b.dataset.fullHome));
     document.querySelectorAll("[data-resume-ti]").forEach(b=>b.onclick=()=>resumeMockAtTI(b.dataset.resumeTi));
     const rb=$("runResumeBtn");
     if(rb) rb.onclick=()=>{
@@ -6313,7 +6407,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261223h";
+const APP_VERSION = "20261223i";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{
