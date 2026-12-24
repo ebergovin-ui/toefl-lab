@@ -946,6 +946,42 @@ window.ETS_VOCAB = (function () {
     return `<span class="sub" style="font-size:11px">через ${hrs < 24 ? hrs + " ч" : Math.round(hrs / 24) + " д"}</span>`;
   }
 
+  // Топ-60 высокочастотных академических слов реального TOEFL iBT 2026 (AWL + частые слова C-Test / Academic Reading)
+  const TOEFL_TOP_60 = [
+    ["significant","значительный, существенный","adj"],["gradual","постепенный","adj"],["evidence","доказательства, данные","noun"],
+    ["adapt","адаптироваться, приспосабливаться","verb"],["sustain","поддерживать, выдерживать","verb"],["preserve","сохранять, оберегать","verb"],
+    ["decline","снижаться, идти на спад; спад","verb"],["expand","расширяться, увеличивать","verb"],["consume","потреблять, расходовать","verb"],
+    ["reliable","надёжный","adj"],["efficient","эффективный","adj"],["abundant","обильный, богатый","adj"],
+    ["scarce","дефицитный, скудный","adj"],["fluctuate","колебаться, меняться","verb"],["mitigate","смягчать, ослаблять","verb"],
+    ["absorb","поглощать, впитывать","verb"],["corrode","разъедать, ржаветь","verb"],["cumulative","накопительный, совокупный","adj"],
+    ["viable","жизнеспособный, реальный","adj"],["predominant","преобладающий","adj"],["substantial","существенный, значительный","adj"],
+    ["contemporary","современный","adj"],["inevitable","неизбежный","adj"],["fundamental","фундаментальный, основной","adj"],
+    ["underlying","лежащий в основе, скрытый","adj"],["crucial","решающий, критически важный","adj"],["trigger","запускать, вызывать","verb"],
+    ["constrain","ограничивать, сдерживать","verb"],["offset","компенсировать, уравновешивать","verb"],["retain","удерживать, сохранять в памяти","verb"],
+    ["acquire","приобретать, усваивать","verb"],["derive","происходить, извлекать","verb"],["adjacent","соседний, примыкающий","adj"],
+    ["moderate","умеренный","adj"],["distinct","отчётливый, отдельный","adj"],["relevant","уместный, относящийся к делу","adj"],
+    ["consistent","последовательный, стабильный","adj"],["subsequent","последующий","adj"],["persistent","устойчивый, настойчивый","adj"],
+    ["conventional","обычный, традиционный","adj"],["allocate","распределять, выделять","verb"],["implement","внедрять, реализовывать","verb"],
+    ["eliminate","устранять, исключать","verb"],["facilitate","облегчать, способствовать","verb"],["incorporate","включать в состав","verb"],
+    ["prohibit","запрещать","verb"],["restrict","ограничивать","verb"],["reinforce","укреплять, подкреплять","verb"],
+    ["diminish","уменьшаться, ослабевать","verb"],["surplus","избыток, излишек","noun"],["threshold","порог, предел","noun"],
+    ["drawback","недостаток, минус","noun"],["incentive","стимул, мотивация","noun"],["hypothesis","гипотеза","noun"],
+    ["empirical","эмпирический, опытный","adj"],["cognitive","когнитивный, познавательный","adj"],["habitat","среда обитания","noun"],
+    ["sediment","осадок, осадочные породы","noun"],["moisture","влага, влажность","noun"],["rural","сельский, загородный","adj"]
+  ];
+
+  function importToeflTop60() {
+    const existing = new Set(activeItems().map((x) => String(x.en || "").trim().toLowerCase()));
+    let added = 0;
+    for (const [en, ru, pos] of TOEFL_TOP_60) {
+      if (existing.has(en.toLowerCase())) continue;
+      upsertWord({ en, ru, pos, src: "Топ-60 TOEFL 2026" });
+      existing.add(en.toLowerCase());
+      added++;
+    }
+    return added;
+  }
+
   function viewVocab() {
     const all = activeItems();
     const now = Date.now();
@@ -981,11 +1017,13 @@ window.ETS_VOCAB = (function () {
 
         <div class="row" style="justify-content:space-between;gap:8px;margin-bottom:10px">
           <input id="vSearch" value="${esc(VS.q)}" placeholder="🔍 Поиск по словарю…" style="max-width:260px">
-          <div class="row" style="gap:6px">
+          <div class="row" style="gap:6px;flex-wrap:wrap">
             ${[["all", "Все"], ["due", `На повтор (${due.length})`], ["learned", `Выучено (${learned.length})`]]
               .map(([k, l]) => `<button type="button" class="sm ${VS.filter === k ? "" : "ghost"}" data-vfilt="${k}">${l}</button>`).join("")}
+            <button type="button" class="sm ghost" id="vImportTop60" style="border-color:var(--gold-border);color:var(--gold)">🎯 +Топ-60 слов TOEFL 2026</button>
           </div>
         </div>
+        ${VS.importMsg ? `<div class="res ok" style="margin-bottom:10px">${esc(VS.importMsg)}</div>` : ""}
 
         ${!list.length
           ? `<div class="qbox" style="text-align:center;padding:24px">
@@ -1209,6 +1247,14 @@ window.ETS_VOCAB = (function () {
     const sr = document.getElementById("vSearch");
     if (sr) sr.oninput = () => { VS.q = sr.value; rerender(); const s2 = document.getElementById("vSearch"); if (s2) { s2.focus(); s2.setSelectionRange(s2.value.length, s2.value.length); } };
     document.querySelectorAll("[data-vfilt]").forEach((b) => { b.onclick = () => { VS.filter = b.dataset.vfilt; rerender(); }; });
+    const imp60 = document.getElementById("vImportTop60");
+    if (imp60) imp60.onclick = () => {
+      const added = importToeflTop60();
+      VS.importMsg = added > 0
+        ? `Добавлено ${added} новых высокочастотных слов TOEFL 2026! Можно сразу запускать Карточки или Ввод.`
+        : "Все 60 базовых академических слов TOEFL 2026 уже есть в твоём словаре ✓";
+      rerender();
+    };
 
     // Список: озвучка, правка, удаление
     document.querySelectorAll("[data-vspeak]").forEach((b) => {

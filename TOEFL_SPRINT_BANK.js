@@ -77,7 +77,27 @@
     cloze("ctw-24","Protected bike lanes","Cities often separate cyclists from fast traffic using low curbs or parked cars.",
       "Physical barriers encourage cautious riders, including children and older adults, to choose bicycles for short daily errands. Painted lines alone rarely prevent delivery vans from stopping inside the cycling space during rush hour. Clear markings at intersections also help turning drivers notice approaching riders well in advance."),
     cloze("ctw-25","Desert stone terraces","Ancient farmers in rocky hills built low stone walls across narrow seasonal channels.",
-      "Whenever rare rainstorms swept down the slopes, the stacked stones slowed the rushing water and trapped fertile soil behind them. Moisture soaked deep into the level ground instead of evaporating quickly on exposed rock. Many of these simple terraces still support hardy olive and fig trees hundreds of years later.")
+      "Whenever rare rainstorms swept down the slopes, the stacked stones slowed the rushing water and trapped fertile soil behind them. Moisture soaked deep into the level ground instead of evaporating quickly on exposed rock. Many of these simple terraces still support hardy olive and fig trees hundreds of years later."),
+    cloze("ctw-26","Spaced memory practice","Cognitive scientists have repeatedly compared last-minute cramming with spaced study sessions.",
+      "Although intensive review before a test can feel productive, much of the stored information fades within several days. By contrast, spreading shorter sessions across weeks forces the brain to retrieve facts just as they begin to weaken. Because each successful recall strengthens neural pathways, students retain complex ideas much more reliably."),
+    cloze("ctw-27","Pricing psychology","Economists often study how subtle changes in menu labels influence customer decisions.",
+      "When restaurants list three size options instead of two, many shoppers automatically avoid the cheapest choice and select the middle price. Unlike simple discounts, adding a costly premium item shifts what buyers perceive as reasonable. Retailers therefore test display layouts carefully before launching seasonal campaigns across regional stores."),
+    cloze("ctw-28","Coral reef recovery","Marine biologists closely monitor damaged reefs after unusually warm ocean summers.",
+      "When sea temperatures rise sharply, stressed corals expel the microscopic algae that normally supply their energy and color. Although prolonged heat can kill entire colonies, cooler currents allow surviving patches to recover gradually over several years. Protecting nearby fish populations also prevents fast-growing seaweed from crowding out young coral larvae."),
+    cloze("ctw-29","Ancient salt trade","Archaeologists have traced early desert caravan routes by analyzing mineral traces on pottery.",
+      "Because salt was essential for preserving meat and fish in warm climates, inland towns traded grain and woven cloth for coastal blocks. Along these long journeys, oasis settlements grew into busy markets with shared warehouses and wells. Written tax records confirm that merchants maintained consistent seasonal schedules for centuries."),
+    cloze("ctw-30","Exoplanet atmospheres","Astronomers analyze starlight passing through distant planetary atmospheres to identify chemical gases.",
+      "As a planet crosses directly in front of its host star, distinct molecules absorb narrow wavelengths of light. By comparing these dark spectral bands with laboratory measurements, researchers can detect water vapor, methane, or carbon dioxide. However, thick cloud layers often block deeper signals and limit what space telescopes can observe."),
+    cloze("ctw-31","Hybrid work offices","Sociologists examining remote employment have noticed major shifts in how companies design offices.",
+      "Because many employees now handle quiet individual writing tasks at home, traditional rows of closed desks often remain empty. Instead, managers convert floor space into shared meeting rooms where teams gather two or three days per week. Surveys indicate that clear core hours reduce scheduling frustration across different departments."),
+    cloze("ctw-32","Bilingual attention","Linguists studying bilingual adults have explored how managing two languages shapes daily focus.",
+      "Whenever fluent speakers hold a conversation, both vocabulary systems remain active in the mind at the same time. To prevent accidental mixing, the brain continuously suppresses the unused language while selecting words from the target one. Several studies suggest that this constant practice improves flexibility when switching rapidly between competing tasks."),
+    cloze("ctw-33","Circadian light cycles","Medical researchers emphasize that exposure to bright morning sunlight regulates human sleep schedules.",
+      "Specialized cells in the eye detect blue light early in the day and signal the brain to lower melatonin levels. Conversely, staring at bright screens late at night delays this natural rhythm and reduces deep restorative sleep. Simple habits such as dimming household lamps an hour before bed can substantially improve morning alertness."),
+    cloze("ctw-34","Volcanic farmland","Geologists note that communities frequently settle near dormant volcanoes despite obvious natural hazards.",
+      "Over thousands of years, weathered volcanic ash breaks down into porous soil rich in potassium, phosphorus, and trace minerals. Because this fertile earth holds moisture well while draining excess rain, local farmers achieve abundant crop yields. Careful monitoring networks now help authorities issue early warnings whenever underground seismic activity increases."),
+    cloze("ctw-35","Grid battery storage","Energy planners are installing large battery banks to balance electricity from wind and solar farms.",
+      "Because sunlight peaks around midday while household demand climbs after sunset, power grids often waste surplus afternoon generation. Storing extra energy in modular batteries allows utilities to release steady power during evening peaks without starting gas plants. Falling manufacturing costs have made utility storage a practical option for coastal cities.")
   );
 
   bank.reading.academic.push(
@@ -141,6 +161,90 @@
       "Put any lost property in the box beneath the ticket table.",
       "The volunteers who arrive early will help move the chairs into rows.",
       "If it starts raining before the film ends, direct everyone to the Hall Street entrance."
+    ]),
+    repeat("repeat-4","City Art Museum Guided Tour","You are training as a volunteer at the city art museum. Listen to the guide and repeat each sentence.",[
+      "The museum closes at six.",
+      "Large backpacks must be stored in lockers.",
+      "Guided tours in English start every hour downstairs.",
+      "Visitors may take photographs without flash in the main gallery.",
+      "The special sculpture exhibition on the second floor requires a separate ticket.",
+      "Please remind guests not to touch the wooden frames or lean against display cases.",
+      "If anyone needs an audio guide in another language, direct them to the desk near the north entrance."
+    ]),
+    repeat("repeat-5","Campus Dorm Check-In","You are helping new students check in at campus housing. Listen to the coordinator and repeat each sentence.",[
+      "Welcome to the residence hall.",
+      "Please show your student identification card first.",
+      "Your room key also unlocks the laundry room downstairs.",
+      "Students who need a parking permit should visit the housing office.",
+      "Do not leave bicycles in the hallway because they block the fire exit.",
+      "Maintenance requests for broken lamps or heaters can be submitted online at any time.",
+      "If you lose your electronic key card after nine o'clock, contact the resident advisor on duty immediately."
+    ]),
+    repeat("repeat-6","Botanical Garden Orientation","You are assisting visitors at a university botanical garden. Listen to the staff member and repeat each sentence.",[
+      "The glasshouse opens at nine.",
+      "Please stay on the marked stone paths.",
+      "Free maps of the garden are beside the gate.",
+      "The tropical plants inside the main dome require very high humidity.",
+      "School groups should gather near the central fountain ten minutes before their tour.",
+      "Visitors are welcome to sit on the benches, though picnics are allowed only on the lawn.",
+      "If you want to attend the afternoon lecture on desert plants, sign up at the reception desk before noon."
+    ]),
+    repeat("repeat-7","University Science Exhibit","You are helping visitors at a university science exhibit. Listen to the supervisor and repeat each sentence.",[
+      "The planetarium show starts soon.",
+      "Please silence your mobile phone before entering.",
+      "Interactive displays on the right are safe to touch.",
+      "The astronomy workshop will be held in room two twelve today.",
+      "Students with valid campus badges receive a discount at the science bookstore.",
+      "Because seating inside the dome is limited, visitors should arrive at least fifteen minutes early.",
+      "If one of the touchscreens stops responding during the demonstration, notify the technician standing near the exit."
+    ]),
+    repeat("repeat-8","Campus Shuttle & Parking","You are working at the campus transit office. Listen to the dispatcher and repeat each sentence.",[
+      "The shuttle runs every ten minutes.",
+      "Bus passes are renewed at this counter.",
+      "The evening route stops directly outside the science library.",
+      "Passengers carrying heavy boxes should board through the wide middle doors.",
+      "Temporary visitor parking permits are valid only in the west garage until Friday.",
+      "Because of road construction on Oak Avenue, the morning shuttle will depart five minutes earlier.",
+      "If you leave an umbrella or notebook on the bus, check the lost items shelf behind the main desk."
+    ])
+  );
+
+  // Реальные темы Take an Interview (TOEFL iBT 2026: Q1 личный опыт -> Q2 выбор -> Q3 мнение -> Q4 будущее/общество)
+  const interview = (id, src, scenario, questions) => ({
+    id: "sprint-" + id, src, scenario, questions, official: false,
+    speaker: { voice: "en-US-GuyNeural", name: "TOEFL Interviewer", role: src, accent: "US" }
+  });
+  bank.speaking_ti = bank.speaking_ti || [];
+  bank.speaking_ti.push(
+    interview("ti-1", "Remote Work & Daily Schedule", "A researcher is interviewing you about daily schedules, commuting, and remote work.", [
+      "Tell me about how you usually organize your mornings on a busy weekday. What part of your routine matters most?",
+      "If you had a choice, would you prefer working or studying from home every day, or commuting to a shared building? Why?",
+      "Some companies require all employees to return to the office five days a week. Do you think that is a good policy? Explain your view.",
+      "How do you think flexible remote schedules will change the design of cities and neighborhoods over the next twenty years?"
+    ]),
+    interview("ti-2", "Smartphones, Reading & Focus", "An interviewer is asking you about digital habits, reading, and avoiding distractions.", [
+      "Describe a piece of technology or an app that you use almost every day. How does it help you?",
+      "When you read long articles or textbooks, do you prefer printed paper or a digital screen? Why?",
+      "Do you think schools and universities should restrict smartphone use during classes, or let students manage their own focus?",
+      "Looking ahead, do you think constant access to instant information makes people better learners or harms deep concentration?"
+    ]),
+    interview("ti-3", "Public Parks & Urban Transport", "A city planner is interviewing you about living in cities, parks, and transportation.", [
+      "Describe a public place in your city, such as a park or square, where you like to spend time. What makes it enjoyable?",
+      "For daily travel around a city, do you prefer public transportation or walking and cycling? Explain why.",
+      "If a city has a limited budget, should it invest more money in expanding public transit or building new parks and green spaces?",
+      "Why do you think reliable public infrastructure is becoming so important as more people move into large cities?"
+    ]),
+    interview("ti-4", "Learning Skills & Online Courses", "An education researcher is asking you about learning difficult skills and modern courses.", [
+      "Tell me about a practical skill you learned outside of regular school classes. What helped you improve the most?",
+      "When preparing for a major project or exam, do you prefer working independently or collaborating in a small team? Why?",
+      "Should universities require every student to take a hands-on course in data analysis or programming, regardless of their major?",
+      "In what ways do you think online courses and interactive AI tools will change traditional university classrooms in the future?"
+    ]),
+    interview("ti-5", "Tourism, Culture & Shopping Habits", "A journalist is interviewing you about travel, local culture, and how people shop today.", [
+      "Tell me about a memorable trip or local place you visited recently. What stood out to you the most?",
+      "When buying something important, do you prefer shopping online or visiting a physical store in person? Why?",
+      "Some popular historic cities charge extra daily fees to tourists to reduce crowding. Do you agree with this approach?",
+      "Overall, do you think international tourism helps preserve local traditions, or does it gradually make cities look too similar?"
     ])
   );
 
