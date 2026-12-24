@@ -463,7 +463,10 @@ window.ETS_VOCAB = (function () {
   function readVocabMeta() {
     try {
       const lab = JSON.parse(localStorage.getItem(LAB_KEY) || "{}");
-      const m = lab.vocabMeta && typeof lab.vocabMeta === "object" ? lab.vocabMeta : {};
+      const rawM = lab.vocabMeta && typeof lab.vocabMeta === "object" ? lab.vocabMeta : null;
+      const bakM = lab.days && lab.days.__cardsMeta && typeof lab.days.__cardsMeta === "object" ? lab.days.__cardsMeta : null;
+      const hasRaw = rawM && (Object.keys(rawM.flamesByDate || {}).length > 0 || Number(rawM.streakOffset || 0) > 0 || Number(rawM.totalReviews || 0) > 0);
+      const m = hasRaw ? rawM : (bakM || rawM || {});
       return {
         flamesByDate: m.flamesByDate && typeof m.flamesByDate === "object" ? Object.assign({}, m.flamesByDate) : {},
         streakOffset: Number(m.streakOffset || 0),
@@ -482,7 +485,10 @@ window.ETS_VOCAB = (function () {
   function writeVocabMeta(meta) {
     try {
       const lab = JSON.parse(localStorage.getItem(LAB_KEY) || "{}");
-      lab.vocabMeta = Object.assign({}, meta, { updatedAt: Date.now() });
+      const next = Object.assign({}, meta, { updatedAt: Date.now() });
+      lab.vocabMeta = next;
+      lab.days = lab.days && typeof lab.days === "object" ? lab.days : {};
+      lab.days.__cardsMeta = next;
       localStorage.setItem(LAB_KEY, JSON.stringify(lab));
     } catch (e) {}
     if (typeof _onChanged === "function") {

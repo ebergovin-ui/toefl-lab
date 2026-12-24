@@ -183,9 +183,15 @@ window.ETS_SYNC = (function () {
     (Array.isArray(R.vocab) ? R.vocab : []).forEach(putV);
     (Array.isArray(L.vocab) ? L.vocab : []).forEach(putV);
     merged.vocab = Array.from(vMap.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-    // Синхронизируем безлимитные огоньки и серию дней TOEFL Cards между телефоном и ноутбуком
-    const lm = (L.vocabMeta && typeof L.vocabMeta === "object") ? L.vocabMeta : {};
-    const rm = (R.vocabMeta && typeof R.vocabMeta === "object") ? R.vocabMeta : {};
+    // Синхронизируем безлимитные огоньки и серию дней TOEFL Cards (с зеркалом в days.__cardsMeta от старых вкладок!)
+    const pickMeta = (obj) => {
+      const a = (obj.vocabMeta && typeof obj.vocabMeta === "object") ? obj.vocabMeta : null;
+      const b = (obj.days && obj.days.__cardsMeta && typeof obj.days.__cardsMeta === "object") ? obj.days.__cardsMeta : null;
+      const hasA = a && (Object.keys(a.flamesByDate || {}).length > 0 || Number(a.streakOffset || 0) > 0);
+      return hasA ? a : (b || a || {});
+    };
+    const lm = pickMeta(L);
+    const rm = pickMeta(R);
     const mergedFlames = {};
     const allFlameDays = new Set([...Object.keys(rm.flamesByDate || {}), ...Object.keys(lm.flamesByDate || {})]);
     allFlameDays.forEach((dk) => {
@@ -206,6 +212,7 @@ window.ETS_SYNC = (function () {
       totalReviews: Math.max(Number(lm.totalReviews || 0), Number(rm.totalReviews || 0), sumFlames),
       updatedAt: Math.max(Number(lm.updatedAt || 0), Number(rm.updatedAt || 0)),
     };
+    merged.days.__cardsMeta = merged.vocabMeta;
     // Синхронизируем результаты раздельных полных секционных пробников (по самому свежему ts)
     const sm = {};
     const allSmIds = new Set([...Object.keys(R.sectionMocks || {}), ...Object.keys(L.sectionMocks || {})]);
