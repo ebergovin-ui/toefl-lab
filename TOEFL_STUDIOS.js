@@ -158,23 +158,48 @@ window.ETS_STUDIOS = (function () {
   }
   function unseenStudioIndex(type, mode, current=-1){
     const bank = window.ETS_MEGA?.[type]?.[mode] || [];
+    if(!bank.length) return -1;
     let log=[];
     try{ log=JSON.parse(localStorage.getItem("toefl_lab_v1") || "{}").studioLog || []; }catch(e){}
     const kind=(type==="reading"?"read_":"list_")+mode;
-    const seen = new Set(log.filter(row=>row.kind===kind || row.kind==="seen_"+kind).map(row=>String(row.id)));
+    const isNeutral = (item) => !/\b(?:robot\w*|3d|three-d|computer vision|fishing reels?|ICYS|BERETS)\b/i.test(
+      [item.title,item.text,item.prompt,item.script,...(item.turns||[]).map(turn=>turn.text)].join(" ")
+    );
+    const relevant = log.filter(row=>row && (row.kind===kind || row.kind==="seen_"+kind));
+    const seen = new Set(relevant.map(row=>String(row.id)));
     const prompt = item=>[item.text,item.prompt,item.script,...(item.turns||[]).map(turn=>turn.text)].join(" ").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
     const seenPrompts = new Set(bank.filter((item,index)=>seen.has(String(item.id)) || current===index).map(prompt));
-    return bank.findIndex((item,index)=>index!==current && !seen.has(String(item.id)) && !seenPrompts.has(prompt(item)) &&
-      !/\b(?:robot\w*|3d|three-d|computer vision|fishing reels?|ICYS|BERETS)\b/i.test(
-        [item.title,item.text,item.prompt,item.script,...(item.turns||[]).map(turn=>turn.text)].join(" ")));
+    // 1. Сначала строго незнакомое задание (не встречалось раньше)
+    const freshIdx = bank.findIndex((item,index)=>index!==current && !seen.has(String(item.id)) && !seenPrompts.has(prompt(item)) && isNeutral(item));
+    if(freshIdx >= 0) return freshIdx;
+    // 2. Умный повтор: если все тексты в банке уже были, НИКОГДА не выкидываем назад на «Сегодня» — берём самый давний/слабый (желательно не сегодняшнего дня!)
+    const now = new Date();
+    const todayStr = now.toDateString();
+    const lastTs = new Map();
+    const lastAcc = new Map();
+    const doneToday = new Set();
+    for(const row of relevant){
+      const id = String(row.id);
+      const ts = Number(row.ts || 0);
+      if(ts >= (lastTs.get(id) || 0)) lastTs.set(id, ts);
+      if(new Date(ts).toDateString() === todayStr) doneToday.add(id);
+      if(row.kind === kind && Number(row.max) > 0){
+        lastAcc.set(id, Number(row.correct || 0) / Number(row.max));
+      }
+    }
+    const candidates = bank.map((item, idx) => ({ item, idx, id: String(item.id) }))
+      .filter(({ item, idx }) => idx !== current && isNeutral(item));
+    if(!candidates.length) return bank.length > 1 ? ((current + 1) % bank.length) : 0;
+    const notToday = candidates.filter(c => !doneToday.has(c.id));
+    const pool = notToday.length ? notToday : candidates;
+    pool.sort((a, b) => ((lastAcc.get(a.id) ?? 1) - (lastAcc.get(b.id) ?? 1)) || ((lastTs.get(a.id) || 0) - (lastTs.get(b.id) || 0)));
+    return pool[0].idx;
   }
 
   function nextUnseen(type, mode, current, reset, button){
     const index=unseenStudioIndex(type,mode,current);
     if(index>=0){ reset(index); return; }
-    button.disabled=true;
-    button.textContent="Новые задания этого типа закончились";
-    button.insertAdjacentHTML("afterend",' <a href="https://toefltestready.org/" target="_blank" rel="noopener">TOEFL TestReady</a>');
+    reset(0);
   }
 
   /* Чистая карточка спикера в стиле TOEFL iBT 2026 + englishexam.net */

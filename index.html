@@ -698,7 +698,7 @@ code{background:var(--gold-soft);color:var(--gold-matte);padding:2px 6px;border-
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v7.9 · ETS 2026</div>
+        <div class="brand-sub">v8.0 · ETS 2026</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -816,29 +816,29 @@ code{background:var(--gold-soft);color:var(--gold-matte);padding:2px 6px;border-
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261224c"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261224c"></script>
-<script src="TOEFL_MOCK_22.js?v=20261224c"></script>
-<script src="TOEFL_MOCK_23.js?v=20261224c"></script>
-<script src="TOEFL_CHECK.js?v=20261224c"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261224c"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261224c"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261224c"></script>
-<script src="TOEFL_SPRINT_BANK.js?v=20261224c"></script>
-<script src="TOEFL_TIPS.js?v=20261224c"></script>
-<script src="TOEFL_SPEECH_QUEUE.js?v=20261224c"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261224c"></script>
-<script src="TOEFL_ANCHORS.js?v=20261224c"></script>
-<script src="TOEFL_PHRASE_CARDS.js?v=20261224c"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261224c"></script>
-<script src="TOEFL_VOCAB.js?v=20261224c"></script>
-<script src="TOEFL_WALK_BANK.js?v=20261224c"></script>
-<script src="TOEFL_BAS_GENERATOR.js?v=20261224c"></script>
-<script src="TOEFL_STUDIOS.js?v=20261224c"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261224c"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261224c"></script>
-<script src="TOEFL_MASCOTS.js?v=20261224c"></script>
-<script src="TOEFL_SYNC.js?v=20261224c"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261224d"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261224d"></script>
+<script src="TOEFL_MOCK_22.js?v=20261224d"></script>
+<script src="TOEFL_MOCK_23.js?v=20261224d"></script>
+<script src="TOEFL_CHECK.js?v=20261224d"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261224d"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261224d"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261224d"></script>
+<script src="TOEFL_SPRINT_BANK.js?v=20261224d"></script>
+<script src="TOEFL_TIPS.js?v=20261224d"></script>
+<script src="TOEFL_SPEECH_QUEUE.js?v=20261224d"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261224d"></script>
+<script src="TOEFL_ANCHORS.js?v=20261224d"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261224d"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261224d"></script>
+<script src="TOEFL_VOCAB.js?v=20261224d"></script>
+<script src="TOEFL_WALK_BANK.js?v=20261224d"></script>
+<script src="TOEFL_BAS_GENERATOR.js?v=20261224d"></script>
+<script src="TOEFL_STUDIOS.js?v=20261224d"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261224d"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261224d"></script>
+<script src="TOEFL_MASCOTS.js?v=20261224d"></script>
+<script src="TOEFL_SYNC.js?v=20261224d"></script>
 <script>
 (function(){
 "use strict";
@@ -3282,9 +3282,24 @@ function getSpeakingPractice(kind){
   const prompts=item=>kind==="lnr"?item.lines:item.questions;
   const signature=text=>String(text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   const used=new Set(pool.filter(item=>seen.has(item.id)).flatMap(item=>prompts(item)||[]).map(signature));
-  return pool.find(item=>!seen.has(item.id) && neutralStudyItem(item) && prompts(item)?.length &&
-    (kind!=="ti" || !/\b(?:exam preparation|prepare for (?:difficult |major )?exams|independent study, technology, and exams)\b/i.test([item.scenario,...prompts(item)].join(" "))) &&
-    prompts(item).every(prompt=>!used.has(signature(prompt))));
+  const validPool = pool.filter(item=>neutralStudyItem(item) && prompts(item)?.length &&
+    (kind!=="ti" || !/\b(?:exam preparation|prepare for (?:difficult |major )?exams|independent study, technology, and exams)\b/i.test([item.scenario,...prompts(item)].join(" "))));
+  const fresh = validPool.find(item=>!seen.has(item.id) && prompts(item).every(prompt=>!used.has(signature(prompt))));
+  if(fresh) return fresh;
+  // Умный повтор: если все свежие Speaking-сеты пройдены, берём самый давний (не сегодняшний!), чтобы кнопка никогда не зависала!
+  const todayStr = new Date().toDateString();
+  const lastTs = new Map();
+  const doneToday = new Set();
+  for(const row of [...(S[kind]||[]), ...(S.studioLog||[]).filter(r=>r.kind==="seen_"+kind)]){
+    if(!row || !row.id) continue;
+    const ts = Number(row.ts || 0);
+    if(ts >= (lastTs.get(row.id) || 0)) lastTs.set(row.id, ts);
+    if(new Date(ts).toDateString() === todayStr) doneToday.add(row.id);
+  }
+  const notToday = validPool.filter(item => !doneToday.has(item.id));
+  const recPool = (notToday.length ? notToday : validPool).slice();
+  recPool.sort((a, b) => (lastTs.get(a.id) || 0) - (lastTs.get(b.id) || 0));
+  return recPool[0] || pool[0] || null;
 }
 
 async function gradeQueuedSpeech(job,index,signal){
@@ -6379,6 +6394,17 @@ if($("themeToggleBtn")){
 
 applyMascotVisual(currentMascotId());
 
+let lastTodayDigest = "";
+function todayProgressDigest(){
+  try{
+    const cur = currentStructuredPlan();
+    if(!cur || !cur.plan || !cur.plan.steps) return "";
+    return cur.date + "|" + cur.plan.steps.map(st => {
+      const p = stepProg(st, cur.date);
+      return `${st.k}:${p.done?1:0}:${p.cur}/${p.need}`;
+    }).join(",");
+  }catch(e){ return ""; }
+}
 if(window.ETS_SYNC){
   ETS_SYNC.init({
     onStatus: updateSyncBadge,
@@ -6389,11 +6415,17 @@ if(window.ETS_SYNC){
       applyMascotVisual(currentMascotId());
       renderTabs();
       topbar();
-      // Фоновая синхронизация НИКОГДА не перерисовывает активный урок/чтение/теорию/лайфхаки/тест — обновляем DOM только на дашбордах «Сегодня» и «Аналитика»!
+      // Фоновая синхронизация НИКОГДА не дёргает DOM просто так: на «Сегодня» перерисовываем ТОЛЬКО если реально изменились галочки/цифры шагов, с сохранением прокрутки!
       const ae = document.activeElement && document.activeElement.tagName;
       const typing = ae === "TEXTAREA" || ae === "INPUT";
-      if((TAB==="today" || TAB==="analytics") && !typing && !RUN){
-        render();
+      if(TAB==="today" && !typing && !RUN){
+        const nextDig = todayProgressDigest();
+        if(nextDig && nextDig !== lastTodayDigest){
+          lastTodayDigest = nextDig;
+          const sy = window.scrollY;
+          render();
+          window.scrollTo(0, sy);
+        }
       }
     }
   });
@@ -6415,8 +6447,8 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
   navigator.serviceWorker.register("./sw.js").then(reg=>{ try{ reg.update(); }catch(e){} }).catch(()=>{});
 }
 
-/* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261224c";
+/* Проверка обновлений: НИКОГДА не перезагружает страницу сама за спиной — только аккуратная золотая кнопка «Обновить» сверху! */
+const APP_VERSION = "20261224d";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{
@@ -6443,17 +6475,8 @@ async function checkAppUpdate(){
     if(!r.ok) return;
     const info = await r.json();
     if(!info || !info.version || info.version === APP_VERSION) return;
-    let tried = "";
-    try{ tried = sessionStorage.getItem("toefl_reloaded_ver") || ""; }catch(e){}
-    const ae = document.activeElement && document.activeElement.tagName;
-    const typing = ae === "TEXTAREA" || ae === "INPUT";
-    // Никогда не перезагружаем страницу внезапно, пока ты читаешь Лайфхаки/теорию или проходишь задания — автообновление только на стартовом экране «Сегодня»!
-    const safeIdleHome = (TAB === "today") && !GUIDED_ACTIVE && !RUN && !typing && !WD.grading && !activeSpeaking;
-    if(tried !== info.version && safeIdleHome){
-      forceReloadVersion(info.version);
-    } else {
-      showUpdateBar(info);
-    }
+    // Никаких внезапных автоперезагрузок — пользователь сам нажмёт «Обновить», когда ему удобно!
+    showUpdateBar(info);
   }catch(e){}
 }
 async function syncDailyOverrides(){
@@ -6463,16 +6486,23 @@ async function syncDailyOverrides(){
     if(!r.ok) return;
     const obj = await r.json();
     if(ETS_COURSE.setLiveOverrides(obj) && TAB === "today"){
-      render();
+      const nextDig = todayProgressDigest();
+      if(nextDig && nextDig !== lastTodayDigest){
+        lastTodayDigest = nextDig;
+        const sy = window.scrollY;
+        render();
+        window.scrollTo(0, sy);
+      }
     }
   }catch(e){}
 }
 setTimeout(syncDailyOverrides, 200);
-setInterval(syncDailyOverrides, 45000);
-setTimeout(checkAppUpdate, 2500);
-setInterval(checkAppUpdate, 45000);
-document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible"){ syncDailyOverrides(); checkAppUpdate(); } });
+setInterval(syncDailyOverrides, 120000);
+setTimeout(checkAppUpdate, 3000);
+setInterval(checkAppUpdate, 120000);
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible"){ checkAppUpdate(); } });
 render();
+lastTodayDigest = todayProgressDigest();
 window.ETS_SPEECH_QUEUE.start(gradeQueuedSpeech,syncQueuedSpeaking).catch(error=>console.warn("Speaking storage:",error));
 })();
 </script>

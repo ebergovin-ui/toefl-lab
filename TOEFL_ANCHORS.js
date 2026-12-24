@@ -377,7 +377,7 @@ window.ETS_ANCHORS = (function () {
       block: 1,
       title: "Блок 1 · Introduction (старт + СРАЗУ прямой выбор!)",
       time: "0–7 с",
-      rule: "На 5–6-й секунде ОБЯЗАТЕЛЬНО назови прямой выбор (A или B / да или нет), не зависай в общих словах.",
+      rule: "На 5–6-й с ОБЯЗАТЕЛЬНО прямой ответ! Выбор/мнение → lean toward / prefer / valid arguments; описание («typical day / routine») → «In my everyday routine, I usually…» (НЕ ставь lean toward в описание!).",
       items: [
         { id: "as01", when: "Q1–Q2 · личный опыт", en: "Thinking about my own experience, I would definitely lean toward…", ru: "Если опираться на мой опыт, я бы однозначно склонился к…" },
         { id: "as02", when: "Q1–Q2 · выбор A или B", en: "If I had to choose, I would definitely prefer to…", ru: "Если бы пришлось выбирать, я бы точно предпочёл… (+Second Conditional)" },
