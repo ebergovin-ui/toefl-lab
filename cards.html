@@ -1,1132 +1,1013 @@
 <!doctype html>
-<html lang="ru" data-theme="dark">
+<html lang="ru" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#121418">
+<meta name="theme-color" content="#F4F8FC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest-cards.json">
 <link rel="icon" href="icon-cards-192.png">
-<title>TOEFL Cards · Безлимитные карточки</title>
+<title>TOEFL Cards</title>
 <style>
 :root{
-  --bg:#121418;--card:#1B1E25;--surface:#232732;--line:rgba(255,255,255,.09);--line-s:rgba(255,255,255,.17);
-  --ink:#F3F5F8;--mut:#9AA3B2;--gold:#FFD000;--gold-soft:rgba(255,208,0,.13);--gold-b:rgba(255,208,0,.38);
-  --flame:#FF7A00;--flame-soft:rgba(255,122,0,.16);--flame-b:rgba(255,122,0,.44);
-  --ok:#10B981;--ok-ink:#4ADE80;--ok-bg:rgba(16,185,129,.15);--ok-b:rgba(16,185,129,.45);
-  --warn:#F59E0B;--warn-ink:#FBBF24;--warn-bg:rgba(245,158,11,.15);--warn-b:rgba(245,158,11,.45);
-  --bad:#EF4444;--bad-ink:#F87171;--bad-bg:rgba(239,68,68,.15);--bad-b:rgba(239,68,68,.45);
-  --shadow:0 16px 40px rgba(0,0,0,.42);
+  --bg:#F4F8FC;--card:#FFFFFF;--surface:#EEF3F8;--line:rgba(15,23,42,.08);--line-s:rgba(15,23,42,.15);
+  --ink:#17212F;--mut:#7A8699;
+  --blue:#0099F7;--blue-dark:#007FD4;--blue-soft:rgba(0,153,247,.11);
+  --green:#18A957;--green-soft:rgba(24,169,87,.12);
+  --amber:#E68A00;--amber-soft:rgba(230,138,0,.13);
+  --flame:#FF6B00;--flame-soft:rgba(255,107,0,.12);
+  --red:#E5484D;--red-soft:rgba(229,72,77,.12);
+  --shadow:0 8px 28px rgba(15,23,42,.07);
+  --shadow-btn:0 8px 22px rgba(0,153,247,.32);
 }
-[data-theme="light"]{
-  --bg:#F6F5F0;--card:#FFFFFF;--surface:#F0EFEA;--line:rgba(15,23,42,.09);--line-s:rgba(15,23,42,.18);
-  --ink:#14171F;--mut:#64748B;--gold:#005F6B;--gold-soft:rgba(0,95,107,.10);--gold-b:rgba(0,95,107,.35);
-  --flame:#EA580C;--flame-soft:rgba(234,88,12,.12);--flame-b:rgba(234,88,12,.4);
-  --ok:#059669;--ok-ink:#047857;--ok-bg:rgba(5,150,105,.12);--ok-b:rgba(5,150,105,.42);
-  --warn:#D97706;--warn-ink:#B45309;--warn-bg:rgba(217,119,6,.12);--warn-b:rgba(217,119,6,.42);
-  --bad:#DC2626;--bad-ink:#B91C1C;--bad-bg:rgba(220,38,38,.11);--bad-b:rgba(220,38,38,.4);
-  --shadow:0 14px 34px rgba(15,23,42,.10);
+[data-theme="dark"]{
+  --bg:#11141A;--card:#1A1E27;--surface:#232834;--line:rgba(255,255,255,.08);--line-s:rgba(255,255,255,.15);
+  --ink:#F2F5FA;--mut:#8D98AA;
+  --blue:#21A6FF;--blue-dark:#0088E6;--blue-soft:rgba(33,166,255,.15);
+  --green:#2ECC71;--green-soft:rgba(46,204,113,.15);
+  --amber:#FFB020;--amber-soft:rgba(255,176,32,.15);
+  --flame:#FF7A1A;--flame-soft:rgba(255,122,26,.16);
+  --red:#F87171;--red-soft:rgba(248,113,113,.15);
+  --shadow:0 12px 34px rgba(0,0,0,.42);
+  --shadow-btn:0 8px 22px rgba(33,166,255,.28);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Roboto,sans-serif;overscroll-behavior:none}
-button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--line-s);background:var(--surface);border-radius:12px;padding:9px 14px;font-weight:700;transition:transform .12s,background .15s,border-color .15s}
-button:active{transform:scale(.97)}
-button.primary{background:linear-gradient(135deg,#FF8A00,#FFB800);color:#141517;border:0}
-button.ghost{background:transparent;border-color:var(--line-s)}
-button.sm{padding:6px 11px;font-size:12.5px;border-radius:9px}
-input,textarea{width:100%;background:var(--surface);border:1px solid var(--line-s);border-radius:11px;padding:10px 12px;color:var(--ink);outline:none}
-input:focus,textarea:focus{border-color:var(--gold)}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Roboto,sans-serif;overscroll-behavior:none}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:transparent;padding:0;transition:transform .12s,opacity .15s,background .15s}
+button:active{transform:scale(.96)}
+input,textarea{width:100%;background:var(--surface);border:1.5px solid transparent;border-radius:14px;padding:12px 14px;color:var(--ink);outline:none;font-size:15px}
+input:focus,textarea:focus{border-color:var(--blue);background:var(--card)}
 
-.app{display:flex;flex-direction:column;height:100dvh;max-width:560px;margin:0 auto;position:relative;overflow:hidden}
+.app{display:flex;flex-direction:column;height:100dvh;max-width:520px;margin:0 auto;position:relative;overflow:hidden;background:var(--bg)}
+
+/* Минималистичная шапка 1-в-1 как DuoCards */
 .topbar{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:max(10px,env(safe-area-inset-top)) 14px 10px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:max(10px,env(safe-area-inset-top)) 16px 10px;
   background:var(--card);border-bottom:1px solid var(--line);flex-shrink:0;z-index:10;
 }
-.brand{display:flex;align-items:center;gap:8px;min-width:0}
-.brand-logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#FF6B00,#FFD000);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;box-shadow:0 3px 10px rgba(255,122,0,.32)}
-.brand-title{font-weight:900;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
-.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block;margin-left:4px;vertical-align:middle}
-.sync-dot.ok{background:var(--ok);box-shadow:0 0 8px rgba(16,185,129,.7)}
-.sync-dot.busy{background:var(--warn);animation:pulse 1s infinite}
+.top-icon{width:38px;height:38px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:19px;color:var(--mut)}
+.top-icon:hover{background:var(--surface)}
+.lang-pill{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:16px;color:var(--ink)}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block}
+.sync-dot.ok{background:var(--green)}
+.sync-dot.busy{background:var(--amber);animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 
-.counters{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.stat-chip{
-  display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;
-  font-size:12.5px;font-weight:800;border:1px solid var(--line-s);background:var(--surface);cursor:pointer;
+.main{flex:1;overflow-y:auto;overflow-x:hidden;padding:18px 18px 22px;-webkit-overflow-scrolling:touch}
+
+/* Главный экран «Обучение» — чистый воздух + 1 большая кнопка */
+.hero-zone{display:flex;align-items:center;justify-content:center;gap:26px;padding:18px 0 22px;position:relative}
+.flame-ring{
+  width:118px;height:118px;border-radius:50%;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--card);box-shadow:var(--shadow);
 }
-.stat-chip.flame{border-color:var(--flame-b);background:var(--flame-soft);color:var(--flame)}
-.stat-chip.streak{border-color:var(--gold-b);background:var(--gold-soft);color:var(--gold)}
-.stat-chip.pop{animation:popBadge .32s ease}
-@keyframes popBadge{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
-.icon-btn{width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;font-size:15px}
-
-.main{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 14px 20px;-webkit-overflow-scrolling:touch}
-
-.pills-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;-ms-overflow-style:none}
-.pills-row::-webkit-scrollbar{display:none}
-.pill-btn{
-  flex-shrink:0;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:700;
-  border:1px solid var(--line-s);background:var(--card);color:var(--mut);
+.flame-ring svg{position:absolute;inset:0;width:118px;height:118px;transform:rotate(-90deg)}
+.flame-ico{font-size:32px;line-height:1}
+.flame-val{font-size:17px;font-weight:900;color:var(--flame);margin-top:2px;line-height:1.1}
+.flame-sub{font-size:10px;font-weight:700;color:var(--mut);letter-spacing:.03em}
+.sun-badge{
+  width:68px;height:68px;border-radius:50%;
+  background:radial-gradient(circle,#FFE066 0%,#FFB703 78%);
+  box-shadow:0 0 0 8px rgba(255,183,3,.18);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:#7A4100;font-weight:900;font-size:22px;line-height:1;
 }
-.pill-btn.on{border-color:var(--flame-b);background:var(--flame-soft);color:var(--ink)}
-.mode-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 10px}
-.mode-btn{padding:7px 4px;font-size:12px;border-radius:10px;background:var(--card);color:var(--mut);border:1px solid var(--line);text-align:center}
-.mode-btn.on{background:var(--gold-soft);border-color:var(--gold-b);color:var(--gold)}
+.sun-badge small{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-top:1px}
 
-.study-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:12.5px;color:var(--mut)}
-.mini-toggle{padding:4px 9px;font-size:11.5px;border-radius:8px;background:var(--surface);border:1px solid var(--line-s);color:var(--ink);font-weight:700}
-.mini-toggle.on{border-color:var(--gold-b);background:var(--gold-soft);color:var(--gold)}
+.tri-card{
+  background:var(--card);border-radius:20px;box-shadow:var(--shadow);
+  display:grid;grid-template-columns:repeat(3,1fr);padding:18px 8px;margin-bottom:18px;
+  border:1px solid var(--line);
+}
+.tri-col{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;padding:4px 0}
+.tri-col + .tri-col::before{content:"";position:absolute;left:0;top:14%;bottom:14%;width:1px;background:var(--line)}
+.tri-lbl{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.tri-num{font-size:28px;font-weight:900;line-height:1.1}
+.c-blue{color:var(--blue)}
+.c-green{color:var(--green)}
+.c-amber{color:var(--amber)}
 
-/* Свайп-сцена в стиле DuoCards / Anki */
-.deck-stage{position:relative;min-height:330px;display:flex;align-items:center;justify-content:center;margin:6px 0 12px;perspective:1100px}
-.swipe-card{
-  width:100%;min-height:320px;background:var(--card);border:1.5px solid var(--line-s);
-  border-radius:22px;padding:20px 20px 18px;box-shadow:var(--shadow);
+.cta-big{
+  width:100%;height:58px;border-radius:999px;
+  background:linear-gradient(180deg,#12A6FF,#008CE6);color:#FFFFFF;
+  font-size:16px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;
+  box-shadow:var(--shadow-btn);display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-bottom:16px;
+}
+.cta-big:active{transform:scale(.98)}
+
+.my-bar{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  display:flex;align-items:stretch;overflow:hidden;min-height:56px;margin-bottom:14px;
+}
+.my-bar-left{
+  flex:1;display:flex;align-items:center;justify-content:space-between;padding:0 18px;
+  font-size:15.5px;font-weight:700;color:var(--ink);text-align:left;
+}
+.my-bar-plus{
+  width:60px;border-left:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:400;color:var(--ink);
+}
+.my-bar-left:active,.my-bar-plus:active{background:var(--surface)}
+
+.quick-strip{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.qchip{
+  padding:8px 13px;border-radius:999px;background:var(--card);border:1px solid var(--line);
+  font-size:12.5px;font-weight:700;color:var(--mut);box-shadow:0 2px 8px rgba(15,23,42,.04);
+}
+.qchip b{color:var(--ink)}
+
+/* Полноэкранная сессия карточек — 2 жеста, ноль лишних кнопок */
+.session-wrap{
+  position:fixed;inset:0;z-index:50;background:var(--bg);max-width:520px;margin:0 auto;
+  display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));
+}
+.sess-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sess-prog{flex:1;height:6px;border-radius:999px;background:var(--surface);overflow:hidden}
+.sess-prog i{display:block;height:100%;background:var(--blue);border-radius:999px;transition:width .25s}
+.sess-pill{
+  padding:5px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);
+  font-size:12px;font-weight:800;color:var(--ink);white-space:nowrap;
+}
+.sess-flame{color:var(--flame);background:var(--flame-soft);border-color:transparent}
+
+.card-arena{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;padding:8px 0}
+.flashcard{
+  width:100%;height:100%;max-height:470px;background:var(--card);border-radius:28px;
+  border:1px solid var(--line);box-shadow:var(--shadow);padding:24px 22px;
   display:flex;flex-direction:column;justify-content:space-between;position:relative;
   touch-action:none;user-select:none;will-change:transform;
-  transition:transform .22s cubic-bezier(.22,1,.36,1),border-color .18s,box-shadow .18s;
+  transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .2s;
 }
-.swipe-card.dragging{transition:none;cursor:grabbing}
-.swipe-card.fly-right{transform:translate(135%,14px) rotate(18deg)!important;opacity:0;transition:transform .24s ease-out,opacity .22s ease-out}
-.swipe-card.fly-left{transform:translate(-135%,14px) rotate(-18deg)!important;opacity:0;transition:transform .24s ease-out,opacity .22s ease-out}
-.swipe-card.fly-up{transform:translate(0,-135%) scale(.92)!important;opacity:0;transition:transform .24s ease-out,opacity .22s ease-out}
-.swipe-stamp{
-  position:absolute;top:16px;padding:6px 12px;border-radius:10px;font-weight:900;font-size:13px;
-  letter-spacing:.06em;border:2px solid;opacity:0;pointer-events:none;transition:opacity .08s;z-index:3;
+.flashcard.dragging{transition:none}
+.flashcard.fly-right{transform:translate(135%,16px) rotate(16deg)!important;opacity:0}
+.flashcard.fly-left{transform:translate(-135%,16px) rotate(-16deg)!important;opacity:0}
+.flashcard.fly-up{transform:translate(0,-130%) scale(.94)!important;opacity:0}
+.stamp{
+  position:absolute;top:20px;padding:6px 14px;border-radius:12px;font-weight:900;font-size:14px;
+  letter-spacing:.06em;border:2.5px solid;opacity:0;pointer-events:none;
 }
-.stamp-ok{left:16px;color:var(--ok-ink);border-color:var(--ok);background:var(--ok-bg);transform:rotate(-8deg)}
-.stamp-bad{right:16px;color:var(--bad-ink);border-color:var(--bad);background:var(--bad-bg);transform:rotate(8deg)}
-.stamp-easy{left:50%;transform:translateX(-50%);color:var(--gold);border-color:var(--gold);background:var(--gold-soft)}
+.st-ok{left:20px;color:var(--green);border-color:var(--green);background:var(--green-soft);transform:rotate(-8deg)}
+.st-no{right:20px;color:var(--red);border-color:var(--red);background:var(--red-soft);transform:rotate(8deg)}
+.st-up{left:50%;transform:translateX(-50%);color:var(--amber);border-color:var(--amber);background:var(--amber-soft)}
 
-.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.tag-pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--surface);color:var(--mut);border:1px solid var(--line);max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dots{display:inline-flex;gap:4px;align-items:center}
-.dots i{width:7px;height:7px;border-radius:50%;background:var(--line-s);display:inline-block}
-.dots i.on{background:var(--gold)}
-.dots i.hi{background:var(--ok)}
-
-.card-body{text-align:center;padding:16px 4px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-.word-main{font-size:clamp(26px,7vw,34px);font-weight:900;line-height:1.18;color:var(--ink);word-break:break-word}
-.word-sub{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
-.speak-big{
-  width:52px;height:52px;border-radius:50%;border:1.5px solid var(--gold-b);
-  background:var(--gold-soft);color:var(--gold);font-size:22px;display:inline-flex;align-items:center;justify-content:center;
+.fc-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fc-badge{font-size:11.5px;font-weight:700;color:var(--mut);background:var(--surface);padding:4px 10px;border-radius:999px;max-width:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fc-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:10px 4px}
+.fc-word{font-size:clamp(26px,7.4vw,36px);font-weight:900;line-height:1.18;color:var(--ink);word-break:break-word}
+.fc-speak{
+  width:46px;height:46px;border-radius:50%;background:var(--blue-soft);color:var(--blue);
+  font-size:21px;display:inline-flex;align-items:center;justify-content:center;
 }
-.reveal-box{
-  width:100%;margin-top:8px;padding:14px 14px;border-radius:14px;
-  background:var(--gold-soft);border:1px solid var(--gold-b);animation:fadeUp .18s ease;
+.fc-back{
+  width:100%;padding-top:16px;margin-top:6px;border-top:1px solid var(--line);
+  animation:fadeIn .16s ease;
 }
-@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.ru-main{font-size:21px;font-weight:800;color:var(--gold);line-height:1.3}
-.ctx-line{margin-top:8px;font-size:13.5px;line-height:1.5;color:var(--ink);font-style:italic;opacity:.92}
-.tap-hint{font-size:12px;color:var(--mut);text-align:center;margin-top:4px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.fc-ru{font-size:22px;font-weight:800;color:var(--blue);line-height:1.28}
+.fc-ctx{font-size:13.5px;color:var(--mut);font-style:italic;margin-top:8px;line-height:1.48}
+.fc-hint{font-size:12px;color:var(--mut);text-align:center}
 
-.grade-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.gbtn{padding:10px 4px;border-radius:13px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:800;border-width:1.5px}
-.gbtn small{font-size:10.5px;font-weight:600;opacity:.85}
-.g-again{background:var(--bad-bg);border-color:var(--bad-b);color:var(--bad-ink)}
-.g-hard{background:var(--warn-bg);border-color:var(--warn-b);color:var(--warn-ink)}
-.g-good{background:var(--ok-bg);border-color:var(--ok-b);color:var(--ok-ink)}
-.g-easy{background:var(--gold-soft);border-color:var(--gold-b);color:var(--gold)}
+.sess-actions{display:flex;align-items:center;justify-content:center;gap:22px;padding-top:14px}
+.act-circle{
+  width:62px;height:62px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font-size:25px;font-weight:900;box-shadow:var(--shadow);background:var(--card);border:1.5px solid var(--line);
+}
+.act-no{color:var(--red)}
+.act-ok{color:var(--green);width:70px;height:70px;font-size:29px}
+.act-star{color:var(--amber);width:52px;height:52px;font-size:20px}
 
-/* Тест 4 варианта и C-Test */
-.quiz-opts{display:grid;gap:8px;margin-top:12px;width:100%}
-.qopt{text-align:left;padding:13px 14px;border-radius:13px;font-size:14.5px;font-weight:700;background:var(--surface);border:1.5px solid var(--line-s)}
-.qopt.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok-ink)}
-.qopt.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad-ink)}
-.ctest-word{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:22px;font-weight:800;margin:8px 0}
-.ctest-box{width:28px;height:36px;padding:0;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:19px;font-weight:800;border-radius:8px;border:1.5px solid var(--gold-b);background:var(--surface)}
-.ctest-box.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok-ink)}
-.ctest-box.bad{border-color:var(--bad);background:var(--bad-bg);color:var(--bad-ink)}
+/* Режимы Тест и C-Test внутри той же чистой сессии */
+.q-list{width:100%;display:grid;gap:9px;margin-top:10px}
+.q-opt{
+  width:100%;text-align:left;padding:13px 15px;border-radius:14px;background:var(--surface);
+  font-size:14.5px;font-weight:700;color:var(--ink);border:1.5px solid transparent;
+}
+.q-opt.ok{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.q-opt.bad{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.ct-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:22px;font-weight:800}
+.ct-in{width:28px;height:38px;padding:0;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:19px;font-weight:800;border-radius:9px;border:1.5px solid var(--blue);background:var(--surface)}
+.ct-in.ok{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+.ct-in.bad{border-color:var(--red);background:var(--red-soft);color:var(--red)}
 
-/* Колоды, словарь, профиль */
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
-.panel-hi{border-color:var(--flame-b);background:var(--flame-soft)}
+/* Списки, Колоды, Профиль */
+.card-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:11px;box-shadow:0 3px 12px rgba(15,23,42,.04)}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .between{justify-content:space-between}
 .sub{font-size:12.5px;color:var(--mut)}
-.pbar{height:7px;border-radius:999px;background:var(--surface);overflow:hidden;margin:8px 0}
-.pbar i{display:block;height:100%;background:linear-gradient(90deg,#FF7A00,#FFD000);transition:width .25s}
-.word-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);margin-top:7px}
-.chart7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:110px;margin-top:12px;padding-top:16px}
-.bar-col{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
-.bar-fill{width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#FFD000,#FF6B00);min-height:4px;transition:height .25s}
-.bar-val{font-size:11px;font-weight:800;color:var(--gold)}
-.bar-lbl{font-size:10.5px;color:var(--mut)}
+.btn-soft{padding:8px 13px;border-radius:12px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:700}
+.btn-blue{padding:8px 14px;border-radius:12px;background:var(--blue);color:#fff;font-size:13px;font-weight:800}
+.pbar{height:6px;border-radius:999px;background:var(--surface);overflow:hidden;margin:9px 0}
+.pbar i{display:block;height:100%;background:var(--blue);border-radius:999px}
 
-.bottom-nav{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
-  padding:7px 8px max(8px,env(safe-area-inset-bottom));
+.list-item{
+  display:flex;align-items:center;gap:12px;padding:12px 2px;
+  border-bottom:1px solid var(--line);
+}
+.list-item:last-child{border-bottom:0}
+.bat{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.bat.learn{background:var(--blue)}
+.bat.pass{background:var(--green)}
+.bat.done{background:var(--amber)}
+.filter-row{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+.fchip{flex-shrink:0;padding:6px 12px;border-radius:999px;background:var(--surface);color:var(--mut);font-size:12.5px;font-weight:700}
+.fchip.on{background:var(--blue);color:#fff}
+
+.chart7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:106px;margin-top:12px;padding-top:14px}
+.bcol{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.bfill{width:100%;max-width:30px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#FF9F1C,#FF6B00);min-height:4px}
+.bval{font-size:11px;font-weight:800;color:var(--flame)}
+.blbl{font-size:10.5px;color:var(--mut)}
+
+/* Нижнее меню — 3 чистые вкладки */
+.bnav{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  padding:7px 10px max(8px,env(safe-area-inset-bottom));
   background:var(--card);border-top:1px solid var(--line);flex-shrink:0;z-index:10;
 }
-.nav-btn{
-  display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;
-  border:0;background:transparent;color:var(--mut);font-size:11px;font-weight:700;border-radius:11px;
-}
-.nav-btn span{font-size:18px;line-height:1}
-.nav-btn.on{color:var(--gold);background:var(--gold-soft)}
+.nbtn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--mut);font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase}
+.nbtn span{font-size:20px;line-height:1}
+.nbtn.on{color:var(--blue)}
 
-.toast{
-  position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:90;
-  background:var(--card);border:1.5px solid var(--gold-b);color:var(--ink);
-  padding:9px 15px;border-radius:999px;font-size:13px;font-weight:700;
-  box-shadow:0 10px 28px rgba(0,0,0,.45);max-width:92vw;text-align:center;
-  animation:fadeUp .18s ease;
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.sheet{
+  width:100%;max-width:520px;background:var(--card);border-radius:24px 24px 0 0;
+  padding:18px 18px max(22px,env(safe-area-inset-bottom));box-shadow:0 -10px 34px rgba(0,0,0,.22);
+  animation:slideUp .18s ease;
 }
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.64);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
-.modal{background:var(--card);border:1.5px solid var(--gold-b);border-radius:18px;padding:18px;width:100%;max-width:400px;box-shadow:var(--shadow)}
+@keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.toast{
+  position:fixed;left:50%;bottom:82px;transform:translateX(-50%);z-index:95;
+  background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;
+  font-size:13px;font-weight:700;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25);
+}
 </style>
 </head>
 <body>
 <div class="app" id="app">
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-logo">🔥</div>
-      <div>
-        <div class="brand-title">TOEFL Cards<span class="sync-dot" id="syncDot" title="Облачная синхронизация"></span></div>
-        <div class="sub" id="syncSub" style="font-size:10.5px;line-height:1.1">без лимитов · ∞</div>
-      </div>
-    </div>
-    <div class="counters">
-      <button type="button" class="stat-chip flame" id="flameChip" title="Огоньки за сегодня — лимита нет!">🔥 <span id="flameNum">0</span>/∞</button>
-      <button type="button" class="stat-chip streak" id="streakChip" title="Нажми, чтобы перенести серию дней">☀️ <span id="streakNum">0</span></button>
-      <button type="button" class="icon-btn" id="themeBtn" title="Сменить тему">☀️</button>
-    </div>
+    <button type="button" class="top-icon" id="themeBtn" title="Светлая / тёмная тема">🌙</button>
+    <div class="lang-pill">🇬🇧 TOEFL · EN <span class="sync-dot" id="syncDot" title="Синхронизация"></span></div>
+    <button type="button" class="top-icon" id="topSyncBtn" title="Синхронизировать с ноутбуком">🔄</button>
   </header>
-
   <main class="main" id="mainView"></main>
-
-  <nav class="bottom-nav">
-    <button type="button" class="nav-btn on" data-tab="study"><span>🃏</span>Учить</button>
-    <button type="button" class="nav-btn" data-tab="decks"><span>📚</span>Колоды</button>
-    <button type="button" class="nav-btn" data-tab="vocab"><span>📋</span>Словарь</button>
-    <button type="button" class="nav-btn" data-tab="profile"><span>⚙️</span>Профиль</button>
+  <nav class="bnav">
+    <button type="button" class="nbtn on" data-tab="home"><span>🃏</span>Обучение</button>
+    <button type="button" class="nbtn" data-tab="decks"><span>📚</span>Колоды</button>
+    <button type="button" class="nbtn" data-tab="profile"><span>👤</span>Профиль</button>
   </nav>
 </div>
 
-<script src="TOEFL_CARDS_DECKS.js?v=20261224g"></script>
-<script src="TOEFL_VOCAB.js?v=20261224g"></script>
-<script src="TOEFL_SYNC.js?v=20261224g"></script>
+<script src="TOEFL_CARDS_DECKS.js?v=20261224h"></script>
+<script src="TOEFL_VOCAB.js?v=20261224h"></script>
+<script src="TOEFL_SYNC.js?v=20261224h"></script>
 <script>
 (function(){
   "use strict";
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const INTERVALS = [0, 1, 3, 7, 14, 30];
 
   const ST = {
-    tab: "study",
-    source: "due",        // due | laptop | all | deck:<id>
-    mode: "swipe",        // swipe | quiz | audio | ctest
-    dir: localStorage.getItem("tc_dir") || "en2ru",
-    autoSpeak: localStorage.getItem("tc_speak") !== "0",
+    tab: "home",          // home | mycards | decks | profile
+    session: false,       // полноэкранная свайп-сессия
+    source: "smart",      // smart | learn | passed | learned | laptop | deck:<id>
+    mode: "swipe",        // swipe | audio | ctest | quiz
     queue: [],
     idx: 0,
     flipped: false,
     answered: null,
     quizOpts: [],
-    sessionFlames: 0,
-    sessionOk: 0,
-    sessionTotal: 0,
+    sessFlames: 0,
+    listFilter: "all",    // all | learn | passed | learned | laptop
     search: "",
-    listFilter: "all",
-    syncText: "облако…",
+    modal: null,          // null | "add" | "streak"
     syncState: "idle",
+    syncText: "облако…",
   };
 
   let toastTimer = null;
-  function showToast(msg){
-    document.querySelectorAll(".toast").forEach(x => x.remove());
+  function toast(msg){
+    document.querySelectorAll(".toast").forEach(e => e.remove());
     const el = document.createElement("div");
     el.className = "toast";
     el.textContent = msg;
     document.body.appendChild(el);
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.remove(), 2600);
+    toastTimer = setTimeout(() => el.remove(), 2300);
   }
 
   function applyTheme(t){
-    const theme = t === "light" ? "light" : "dark";
+    const theme = t === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("toefl_theme", theme);
+    localStorage.setItem("tc_theme", theme);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if(meta) meta.setAttribute("content", theme === "light" ? "#F6F5F0" : "#121418");
-    const btn = document.getElementById("themeBtn");
-    if(btn) btn.textContent = theme === "light" ? "🌙" : "☀️";
+    if(meta) meta.setAttribute("content", theme === "dark" ? "#11141A" : "#F4F8FC");
+    const b = document.getElementById("themeBtn");
+    if(b) b.textContent = theme === "dark" ? "☀️" : "🌙";
   }
-  applyTheme(localStorage.getItem("toefl_theme") || "dark");
+  applyTheme(localStorage.getItem("tc_theme") || "light");
 
   function isLaptopWord(x){
-    return !x.deck && !String(x.src || "").startsWith("Колода:") && String(x.src || "") !== "Топ-60 TOEFL 2026";
+    return !x.deck && !String(x.src || "").startsWith("Колода:") && !String(x.src || "").startsWith("DuoCards") && String(x.src || "") !== "Топ-60 TOEFL 2026";
   }
 
-  function filteredPool(src){
+  function buckets(){
     const all = ETS_VOCAB.activeItems();
-    const now = Date.now();
-    if(src === "laptop"){
-      const lap = all.filter(isLaptopWord);
-      return lap.sort((a,b) => (ETS_VOCAB.isDue(b,now)-ETS_VOCAB.isDue(a,now)) || ((b.ts||0)-(a.ts||0)));
+    const learn = [], passed = [], learned = [], laptop = [];
+    for(const x of all){
+      const b = Number(x.box) || 0;
+      if(b === 0) learn.push(x);
+      else if(b <= 2) passed.push(x);
+      else learned.push(x);
+      if(isLaptopWord(x)) laptop.push(x);
     }
-    if(src && src.startsWith("deck:")){
-      const did = src.slice(5);
+    return { all, learn, passed, learned, laptop };
+  }
+
+  function startSession(source, mode){
+    ST.source = source || "smart";
+    if(mode) ST.mode = mode;
+    const { all, learn, passed, learned, laptop } = buckets();
+    const now = Date.now();
+    let pool = [];
+    if(ST.source === "learn"){
+      pool = learn.slice().sort((a,b) => (isLaptopWord(b)-isLaptopWord(a)) || ((b.ts||0)-(a.ts||0)));
+    } else if(ST.source === "passed"){
+      pool = passed.slice().sort((a,b) => (a.due||0)-(b.due||0));
+    } else if(ST.source === "learned"){
+      pool = learned.slice().sort((a,b) => (a.due||0)-(b.due||0));
+    } else if(ST.source === "laptop"){
+      pool = laptop.slice().sort((a,b) => ((a.box||0)-(b.box||0)) || ((b.ts||0)-(a.ts||0)));
+    } else if(ST.source.startsWith("deck:")){
+      const did = ST.source.slice(5);
       const deck = (window.ETS_CARDS_DECKS || []).find(d => d.id === did);
       const keys = new Set((deck?.words || []).map(w => String(w[0]).trim().toLowerCase()));
-      const sub = all.filter(x => x.deck === did || keys.has(String(x.en).trim().toLowerCase()));
-      return sub.sort((a,b) => (ETS_VOCAB.isDue(b,now)-ETS_VOCAB.isDue(a,now)) || ((a.box||0)-(b.box||0)));
-    }
-    if(src === "due"){
+      pool = all.filter(x => x.deck === did || keys.has(String(x.en).trim().toLowerCase()))
+        .sort((a,b) => ((a.box||0)-(b.box||0)) || ((a.due||0)-(b.due||0)));
+    } else {
+      // Умная очередь как в DuoCards: сначала «Учить» (слова с ноута + новые), затем «Пройдено» на повтор, затем остальные
       const due = all.filter(x => ETS_VOCAB.isDue(x, now));
-      // Сначала слова с ноута (самые свежие из Reading/Listening), затем остальные по уровню box
-      return due.sort((a,b) => (isLaptopWord(b)-isLaptopWord(a)) || ((a.box||0)-(b.box||0)) || ((b.ts||0)-(a.ts||0)));
+      const notDue = all.filter(x => !ETS_VOCAB.isDue(x, now));
+      due.sort((a,b) => ((a.box||0)-(b.box||0)) || (isLaptopWord(b)-isLaptopWord(a)) || ((b.ts||0)-(a.ts||0)));
+      notDue.sort((a,b) => ((a.box||0)-(b.box||0)) || ((a.due||0)-(b.due||0)));
+      pool = [...due, ...notDue];
     }
-    // all — бесконечный режим: сначала слабые/давно не повторявшиеся, затем лёгкий shuffle
-    const copy = all.slice().sort((a,b) => ((a.box||0)-(b.box||0)) || ((a.due||0)-(b.due||0)));
-    return copy;
-  }
-
-  function buildQueue(keepSession){
-    const pool = filteredPool(ST.source);
-    const limit = ST.source === "due" ? 40 : 30;
-    ST.queue = pool.slice(0, limit).map(x => x.id);
+    if(!pool.length){
+      // Если словарь совсем пуст — подгружаем Ядро TOEFL 2026 автоматически!
+      ETS_VOCAB.importDeck("awl_core");
+      pool = ETS_VOCAB.activeItems();
+      toast("🔥 Загружено Ядро TOEFL 2026 (80 слов)");
+    }
+    ST.queue = pool.slice(0, 20).map(x => x.id);
     ST.idx = 0;
     ST.flipped = false;
     ST.answered = null;
-    if(!keepSession){ ST.sessionFlames = 0; ST.sessionOk = 0; ST.sessionTotal = 0; }
+    ST.sessFlames = 0;
+    ST.session = true;
     prepQuizOpts();
-    maybeAutoSpeak();
+    render();
+    autoSpeakCurrent();
   }
 
-  function currentItem(){
+  function curItem(){
     const id = ST.queue[ST.idx];
     if(!id) return null;
     return ETS_VOCAB.activeItems().find(x => x.id === id) || null;
   }
 
+  function autoSpeakCurrent(){
+    if(!ST.session) return;
+    const c = curItem();
+    if(!c || ST.mode === "ctest") return;
+    setTimeout(() => {
+      if(ST.session && curItem()?.id === c.id) ETS_VOCAB.speakWord(c.en, c.audio);
+    }, 110);
+  }
+
   function prepQuizOpts(){
     ST.quizOpts = [];
     if(ST.mode !== "quiz") return;
-    const cur = currentItem();
-    if(!cur) return;
-    const askRu = ST.dir === "ru2en";
-    const correctVal = askRu ? cur.en : (cur.ru || "(без перевода)");
-    const pool = [];
-    ETS_VOCAB.activeItems().forEach(x => {
-      if(x.id === cur.id) return;
-      const v = askRu ? x.en : (x.ru || "").trim();
-      if(v && v !== correctVal && !pool.includes(v)) pool.push(v);
-    });
+    const c = curItem();
+    if(!c) return;
+    const okRu = (c.ru || "").trim() || "(без перевода)";
+    const dist = [];
+    for(const x of ETS_VOCAB.activeItems()){
+      if(x.id !== c.id && x.ru && x.ru.trim() !== okRu && !dist.includes(x.ru.trim())) dist.push(x.ru.trim());
+    }
     for(const d of (window.ETS_CARDS_DECKS || [])){
       for(const row of (d.words || [])){
-        const v = askRu ? row[0] : row[1];
-        if(v && v !== correctVal && !pool.includes(v)) pool.push(v);
-        if(pool.length >= 60) break;
+        if(row[1] && row[1] !== okRu && !dist.includes(row[1])) dist.push(row[1]);
+        if(dist.length >= 50) break;
       }
-      if(pool.length >= 60) break;
     }
-    for(let i = pool.length - 1; i > 0; i--){
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    const opts = [{ val: correctVal, ok: true }, ...pool.slice(0, 3).map(val => ({ val, ok: false }))];
-    for(let i = opts.length - 1; i > 0; i--){
-      const j = Math.floor(Math.random() * (i + 1));
-      [opts[i], opts[j]] = [opts[j], opts[i]];
-    }
+    for(let i = dist.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [dist[i], dist[j]] = [dist[j], dist[i]]; }
+    const opts = [{ val: okRu, ok: true }, ...dist.slice(0, 3).map(val => ({ val, ok: false }))];
+    for(let i = opts.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
     ST.quizOpts = opts;
   }
 
-  function maybeAutoSpeak(){
-    if(ST.tab !== "study") return;
-    const cur = currentItem();
-    if(!cur) return;
-    if(ST.mode === "audio" || (ST.autoSpeak && ST.dir === "en2ru" && ST.mode !== "ctest")){
-      setTimeout(() => {
-        if(currentItem()?.id === cur.id) ETS_VOCAB.speakWord(cur.en, cur.audio);
-      }, 120);
-    }
+  function ctestSplit(en){
+    const parts = String(en || "").trim().split(/\s+/);
+    let ti = 0;
+    parts.forEach((p, i) => { if(p.replace(/[^a-zA-Z]/g,"").length > parts[ti].replace(/[^a-zA-Z]/g,"").length) ti = i; });
+    const letters = parts[ti].replace(/[^a-zA-Z]/g, "");
+    const cut = Math.max(2, Math.floor(letters.length / 2));
+    return { parts, ti, pref: letters.slice(0, cut), tail: letters.slice(cut), full: letters };
   }
 
-  function updateHeaderStats(pop){
-    const stats = ETS_VOCAB.getVocabStats();
-    const fn = document.getElementById("flameNum");
-    const sn = document.getElementById("streakNum");
-    if(fn) fn.textContent = stats.flamesToday;
-    if(sn) sn.textContent = stats.streak;
-    if(pop){
-      const fc = document.getElementById("flameChip");
-      if(fc){ fc.classList.remove("pop"); void fc.offsetWidth; fc.classList.add("pop"); }
+  function gradeCurrent(rating){
+    const c = curItem();
+    if(!c) return;
+    ETS_VOCAB.gradeWord(c.id, rating);
+    ST.sessFlames++;
+    if(rating === "again"){
+      ST.queue.splice(Math.min(ST.queue.length, ST.idx + 4), 0, c.id);
     }
-    const dot = document.getElementById("syncDot");
-    const sub = document.getElementById("syncSub");
-    if(dot){
-      dot.className = "sync-dot" + (ST.syncState === "ok" ? " ok" : (ST.syncState === "busy" ? " busy" : ""));
-    }
-    if(sub) sub.textContent = ST.syncText || "без лимитов · ∞";
-  }
-
-  function dotsHtml(box){
-    const b = Math.max(0, Math.min(5, Number(box) || 0));
-    let s = "";
-    for(let i = 0; i < 5; i++){
-      s += `<i class="${i < b ? (b >= 3 ? "hi" : "on") : ""}"></i>`;
-    }
-    return `<span class="dots" title="Память: ${b}/5">${s}</span>`;
-  }
-
-  function applyGrade(rating){
-    const cur = currentItem();
-    if(!cur) return;
-    ETS_VOCAB.gradeWord(cur.id, rating);
-    ST.sessionFlames++;
-    ST.sessionTotal++;
-    if(rating !== "again") ST.sessionOk++;
-    else {
-      // Возвращаем забытое слово в конец текущей очереди через 3–5 карточек (как в Anki/DuoCards!)
-      const insertAt = Math.min(ST.queue.length, ST.idx + 4);
-      ST.queue.splice(insertAt, 0, cur.id);
-    }
-    const stats = ETS_VOCAB.getVocabStats();
-    if([30, 50, 80, 100, 150, 200].includes(stats.flamesToday)){
-      showToast(`🔥 ${stats.flamesToday} огоньков за сегодня! Никаких лимитов — идём дальше!`);
-    }
-    updateHeaderStats(true);
     ST.idx++;
     ST.flipped = false;
     ST.answered = null;
     prepQuizOpts();
     render();
-    maybeAutoSpeak();
+    autoSpeakCurrent();
   }
 
-  function ctestSplit(en){
-    const clean = String(en || "").trim();
-    const parts = clean.split(/\s+/);
-    // Берём самое длинное слово для маскировки второй половины (как на TOEFL C-Test!)
-    let targetIdx = 0;
-    parts.forEach((p, i) => { if(p.replace(/[^a-zA-Z]/g,"").length > parts[targetIdx].replace(/[^a-zA-Z]/g,"").length) targetIdx = i; });
-    const rawW = parts[targetIdx];
-    const letters = rawW.replace(/[^a-zA-Z]/g, "");
-    const cut = Math.max(2, Math.floor(letters.length / 2));
-    const pref = letters.slice(0, cut);
-    const tail = letters.slice(cut);
-    return { parts, targetIdx, pref, tail, fullTarget: letters };
+  function updateSyncDot(){
+    const d = document.getElementById("syncDot");
+    if(d) d.className = "sync-dot" + (ST.syncState === "ok" ? " ok" : (ST.syncState === "busy" ? " busy" : ""));
   }
 
-  function renderStudy(){
+  function renderHome(){
     const stats = ETS_VOCAB.getVocabStats();
-    const all = ETS_VOCAB.activeItems();
-    const deckObj = ST.source.startsWith("deck:")
-      ? (window.ETS_CARDS_DECKS || []).find(d => d.id === ST.source.slice(5))
-      : null;
+    const { all, learn, passed, learned, laptop } = buckets();
+    const goal = stats.dailyGoal || 50;
+    const pct = Math.min(1, stats.flamesToday / goal);
+    const circ = 2 * Math.PI * 53;
+    const dash = (circ * (1 - pct)).toFixed(1);
 
-    const srcPills = `
-      <div class="pills-row">
-        <button type="button" class="pill-btn ${ST.source==="due"?"on":""}" data-src="due">🔥 На повтор (${stats.dueWords})</button>
-        <button type="button" class="pill-btn ${ST.source==="laptop"?"on":""}" data-src="laptop">💻 С ноута (${stats.laptopWords})</button>
-        <button type="button" class="pill-btn ${ST.source==="all"?"on":""}" data-src="all">♾ Все (${stats.totalWords})</button>
-        ${deckObj ? `<button type="button" class="pill-btn on" data-src="${esc(ST.source)}">${deckObj.icon} ${esc(deckObj.title.split("·")[0].trim())}</button>` : ""}
+    return `
+      <div class="hero-zone">
+        <button type="button" class="flame-ring" id="goProfileFlame" title="Безлимитные огоньки">
+          <svg viewBox="0 0 118 118">
+            <circle cx="59" cy="59" r="53" fill="none" stroke="var(--surface)" stroke-width="6"/>
+            <circle cx="59" cy="59" r="53" fill="none" stroke="var(--flame)" stroke-width="6" stroke-linecap="round"
+              stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dash}"/>
+          </svg>
+          <div class="flame-ico">🔥</div>
+          <div class="flame-val">${stats.flamesToday} / ∞</div>
+          <div class="flame-sub">без лимита</div>
+        </button>
+        <button type="button" class="sun-badge" id="openStreakBtn" title="Твоя серия дней (нажми, чтобы изменить)">
+          <span>${stats.streak}</span>
+          <small>дн.</small>
+        </button>
       </div>
-      <div class="mode-bar">
-        <button type="button" class="mode-btn ${ST.mode==="swipe"?"on":""}" data-mode="swipe">👆 Свайп</button>
-        <button type="button" class="mode-btn ${ST.mode==="quiz"?"on":""}" data-mode="quiz">⚡ Тест</button>
-        <button type="button" class="mode-btn ${ST.mode==="audio"?"on":""}" data-mode="audio">🎧 Слух</button>
-        <button type="button" class="mode-btn ${ST.mode==="ctest"?"on":""}" data-mode="ctest">⌨️ C-Test</button>
-      </div>`;
 
-    if(!all.length){
-      return srcPills + `<div class="panel" style="text-align:center;padding:28px 16px;margin-top:10px">
-        <div style="font-size:34px;margin-bottom:8px">🚀</div>
-        <div style="font-size:17px;font-weight:800">Словарь пока пуст — загрузим ядро TOEFL 2026?</div>
-        <div class="sub" style="margin:6px 0 16px">80 самых частых слов TOEFL iBT 2026 (AWL + C-Test) с примерами — добавятся за 1 секунду и сразу синхронизируются с ноутбуком.</div>
-        <button type="button" class="primary" id="emptyLoadCore">🔥 Загрузить Ядро TOEFL 2026 (80 слов)</button>
-        <div style="margin-top:10px"><button type="button" class="sm ghost" data-go-tab="decks">Выбрать любую из 6 колод →</button></div>
-      </div>`;
-    }
-
-    const cur = currentItem();
-    if(!cur){
-      return srcPills + `<div class="panel panel-hi" style="text-align:center;padding:26px 16px;margin-top:10px">
-        <div style="font-size:38px">🔥</div>
-        <div style="font-size:20px;font-weight:900;margin-top:4px">${ST.sessionTotal ? `Раунд пройден! +${ST.sessionFlames} 🔥` : "Все карточки на повтор закрыты ✓"}</div>
-        <div class="sub" style="margin:6px 0 16px;color:var(--ink)">Сегодня уже <b>${stats.flamesToday} огоньков</b> — никаких ограничений в 30 огоньков нет, можешь учить сколько хочешь!</div>
-        <div style="display:grid;gap:8px;max-width:340px;margin:0 auto">
-          <button type="button" class="primary" id="endMoreNew">➕ Подтянуть ещё слова из колод TOEFL 2026</button>
-          <button type="button" id="endEndless">♾ Бесконечный микс (повторить ещё 30 слов)</button>
-          ${stats.laptopWords ? `<button type="button" class="ghost" id="endLaptop">💻 Повторить слова с ноута (${stats.laptopWords})</button>` : ""}
-        </div>
-      </div>`;
-    }
-
-    const metaRow = `<div class="study-meta">
-      <span>Карточка <b>${ST.idx + 1}</b> из <b>${ST.queue.length}</b> · +${ST.sessionFlames} 🔥</span>
-      <div class="row" style="gap:5px">
-        ${ST.mode !== "audio" && ST.mode !== "ctest" ? `<button type="button" class="mini-toggle" id="dirToggle">${ST.dir==="en2ru"?"EN → RU":"RU → EN"}</button>` : ""}
-        <button type="button" class="mini-toggle ${ST.autoSpeak?"on":""}" id="autoSpeakToggle">${ST.autoSpeak?"🔊 Авто":"🔇 Тихо"}</button>
+      <div class="tri-card">
+        <button type="button" class="tri-col" id="triLearn">
+          <span class="tri-lbl c-blue">Учить</span>
+          <span class="tri-num c-blue">${learn.length}</span>
+        </button>
+        <button type="button" class="tri-col" id="triPass">
+          <span class="tri-lbl c-green">Пройдено</span>
+          <span class="tri-num c-green">${passed.length}</span>
+        </button>
+        <button type="button" class="tri-col" id="triDone">
+          <span class="tri-lbl c-amber">Выучено</span>
+          <span class="tri-num c-amber">${learned.length}</span>
+        </button>
       </div>
-    </div>`;
 
-    if(ST.mode === "swipe" || ST.mode === "audio"){
-      const isAudio = ST.mode === "audio";
-      const frontIsRu = !isAudio && ST.dir === "ru2en";
-      const nextGoodDays = INTERVALS[Math.min(5, (cur.box || 0) + 1)];
-      const nextEasyDays = INTERVALS[Math.min(5, Math.max(3, (cur.box || 0) + 2))];
-      const srcBadge = isLaptopWord(cur) ? "💻 С ноута" : (cur.src || "TOEFL 2026");
+      <button type="button" class="cta-big" id="startBtn">НАЧАТЬ ОБУЧЕНИЕ</button>
 
-      return srcPills + metaRow + `
-        <div class="deck-stage">
-          <div class="swipe-card" id="swipeCard">
-            <div class="swipe-stamp stamp-ok" id="stOk">ЗНАЮ ✓</div>
-            <div class="swipe-stamp stamp-bad" id="stBad">ЕЩЁ РАЗ ↻</div>
-            <div class="swipe-stamp stamp-easy" id="stEasy">ЛЕГКО ★</div>
-            <div class="card-top">
-              <span class="tag-pill">${esc(srcBadge)}</span>
-              ${dotsHtml(cur.box)}
+      <div class="my-bar">
+        <button type="button" class="my-bar-left" id="openMyCards">
+          <span>› &nbsp;Мои карточки</span>
+          <span class="sub" style="font-weight:700">${all.length}</span>
+        </button>
+        <button type="button" class="my-bar-plus" id="quickAddBtn" title="Добавить слово">+</button>
+      </div>
+
+      <div class="quick-strip">
+        ${laptop.length ? `<button type="button" class="qchip" id="qLaptop">💻 С ноута: <b>${laptop.length}</b></button>` : ""}
+        <button type="button" class="qchip" id="qCtest">⌨️ C-Test тренировка</button>
+        <button type="button" class="qchip" id="qAudio">🎧 На слух</button>
+      </div>`;
+  }
+
+  function renderMyCards(){
+    const { all, learn, passed, learned, laptop } = buckets();
+    const q = ST.search.trim().toLowerCase();
+    let list = all.slice().sort((a,b) => ((a.box||0)-(b.box||0)) || ((b.ts||0)-(a.ts||0)));
+    if(ST.listFilter === "learn") list = learn;
+    else if(ST.listFilter === "passed") list = passed;
+    else if(ST.listFilter === "learned") list = learned;
+    else if(ST.listFilter === "laptop") list = laptop;
+    if(q) list = list.filter(x => x.en.toLowerCase().includes(q) || (x.ru||"").toLowerCase().includes(q));
+
+    return `
+      <div class="row between" style="margin-bottom:10px">
+        <button type="button" class="btn-soft" id="backHome">← Назад</button>
+        <b style="font-size:16px">Мои карточки (${all.length})</b>
+        <button type="button" class="btn-blue" id="quickAddBtn">+ Слово</button>
+      </div>
+      <input id="cSearch" value="${esc(ST.search)}" placeholder="🔍 Поиск слова…">
+      <div class="filter-row">
+        ${[["all",`Все (${all.length})`],["learn",`Учить (${learn.length})`],["passed",`Пройдено (${passed.length})`],["learned",`Выучено (${learned.length})`],["laptop",`💻 С ноута (${laptop.length})`]]
+          .map(([k,l]) => `<button type="button" class="fchip ${ST.listFilter===k?"on":""}" data-lf="${k}">${l}</button>`).join("")}
+      </div>
+      <div class="card-box" style="padding:4px 14px;margin-top:8px">
+        ${list.slice(0, 150).map(x => {
+          const b = Number(x.box) || 0;
+          const bCls = b === 0 ? "learn" : (b <= 2 ? "pass" : "done");
+          return `<div class="list-item">
+            <span class="bat ${bCls}"></span>
+            <button type="button" style="font-size:17px;color:var(--blue);flex-shrink:0" data-sp="${esc(x.id)}">🔊</button>
+            <div style="min-width:0;flex:1">
+              <div style="font-weight:800;font-size:15px;color:var(--ink)">${esc(x.en)}</div>
+              <div class="sub" style="color:var(--mut);font-size:13.5px">${esc(x.ru || "…")}</div>
             </div>
-            <div class="card-body">
-              ${isAudio && !ST.flipped
-                ? `<button type="button" class="speak-big" id="cardSpeakBtn">🔊</button>
-                   <div class="sub">Послушай слово и вспомни перевод<br>(тапни карточку, чтобы проверить)</div>`
-                : `<div class="word-main">${esc(frontIsRu ? (cur.ru || "(без перевода)") : cur.en)}</div>
-                   <div class="word-sub">
-                     ${cur.pos ? `<span class="tag-pill">${esc(cur.pos)}</span>` : ""}
-                     ${cur.ipa && !frontIsRu ? `<span>${esc(cur.ipa)}</span>` : ""}
-                     ${!frontIsRu ? `<button type="button" class="sm ghost" id="cardSpeakBtn">🔊 Озвучить</button>` : ""}
-                   </div>`}
-              ${ST.flipped
-                ? `<div class="reveal-box">
-                     <div class="ru-main">${esc(frontIsRu ? cur.en : (cur.ru || "(без перевода)"))}</div>
-                     ${isAudio ? `<div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--ink)">${esc(cur.en)} <button type="button" class="sm ghost" id="cardSpeakBtn2" style="padding:2px 7px">🔊</button></div>` : ""}
-                     ${frontIsRu ? `<div style="margin-top:6px"><button type="button" class="sm ghost" id="cardSpeakBtn2">🔊 Произнести EN</button></div>` : ""}
-                     ${cur.ctx ? `<div class="ctx-line">«${esc(cur.ctx)}»</div>` : ""}
-                   </div>`
-                : `<div class="tap-hint">${isAudio ? "Нажми на карточку, чтобы увидеть слово и перевод" : "Тапни карточку (перевернуть) · Свайп ◀ повторить / ▶ знаю / ▲ легко"}</div>`}
-            </div>
-            <div class="sub" style="text-align:center;font-size:11px">◀ Ещё раз &nbsp;·&nbsp; ▲ Легко &nbsp;·&nbsp; Знаю ▶</div>
-          </div>
-        </div>
-        <div class="grade-grid">
-          <button type="button" class="gbtn g-again" data-grade="again">↻ Ещё раз<small>5 мин</small></button>
-          <button type="button" class="gbtn g-hard" data-grade="hard">⚡ Трудно<small>12 ч</small></button>
-          <button type="button" class="gbtn g-good" data-grade="good">✓ Знаю<small>+${nextGoodDays} д</small></button>
-          <button type="button" class="gbtn g-easy" data-grade="easy">★ Легко<small>+${nextEasyDays} д</small></button>
-        </div>`;
-    }
-
-    if(ST.mode === "quiz"){
-      const askRu = ST.dir === "ru2en";
-      return srcPills + metaRow + `
-        <div class="panel" style="padding:18px 16px">
-          <div class="card-top" style="margin-bottom:10px">
-            <span class="tag-pill">${esc(isLaptopWord(cur) ? "💻 С ноута" : (cur.src || "TOEFL 2026"))}</span>
-            ${dotsHtml(cur.box)}
-          </div>
-          <div class="word-main" style="text-align:center;font-size:26px">${esc(askRu ? (cur.ru || "(без перевода)") : cur.en)}</div>
-          <div class="row" style="justify-content:center;margin-top:8px">
-            ${!askRu ? `<button type="button" class="sm ghost" id="cardSpeakBtn">🔊 Произнести</button>` : ""}
-          </div>
-          ${cur.ctx && !askRu ? `<div class="ctx-line" style="text-align:center;margin-top:8px">«${esc(cur.ctx)}»</div>` : ""}
-          <div class="quiz-opts">
-            ${ST.quizOpts.map((o, i) => {
-              let cls = "qopt";
-              if(ST.answered){
-                if(o.ok) cls += " ok";
-                else if(ST.answered.picked === i) cls += " bad";
-              }
-              return `<button type="button" class="${cls}" data-qopt="${i}" ${ST.answered ? "disabled" : ""}><b>${String.fromCharCode(65+i)}.</b> ${esc(o.val)}</button>`;
-            }).join("")}
-          </div>
-          ${ST.answered ? `<button type="button" class="primary" id="nextQuizBtn" style="width:100%;margin-top:12px">▶︎ Следующее слово →</button>` : ""}
-        </div>`;
-    }
-
-    // Режим C-Test (дописать вторую половину слова как на TOEFL Reading Complete the Words!)
-    const sp = ctestSplit(cur.en);
-    const ansDone = ST.answered;
-    return srcPills + metaRow + `
-      <div class="panel" style="padding:18px 16px">
-        <div class="card-top" style="margin-bottom:8px">
-          <span class="tag-pill">⌨️ TOEFL Complete the Words</span>
-          ${dotsHtml(cur.box)}
-        </div>
-        <div style="text-align:center;font-size:18px;font-weight:800;color:var(--gold);margin:6px 0">${esc(cur.ru || "Вспомни слово по контексту")}</div>
-        ${cur.ctx ? `<div class="ctx-line" style="text-align:center;margin-bottom:12px">«${esc(cur.ctx.replace(new RegExp(sp.fullTarget.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"), "ig"), sp.pref + "_".repeat(sp.tail.length)))}»</div>` : ""}
-        <div class="ctest-word">
-          ${sp.parts.map((p, pi) => {
-            if(pi !== sp.targetIdx) return `<span style="margin:0 4px">${esc(p)}</span>`;
-            const tailInputs = sp.tail.split("").map((ch, ci) => {
-              const val = ansDone ? (ansDone.chars[ci] || "") : "";
-              const cls = ansDone ? (val.toLowerCase() === ch.toLowerCase() ? "ctest-box ok" : "ctest-box bad") : "ctest-box";
-              return `<input type="text" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" class="${cls}" data-ct-idx="${ci}" value="${esc(val)}" ${ansDone?"disabled":""}>`;
-            }).join("");
-            return `<span style="color:var(--ink)">${esc(sp.pref)}</span>${tailInputs}`;
-          }).join("")}
-        </div>
-        ${!ansDone
-          ? `<div class="row" style="justify-content:center;margin-top:14px">
-               <button type="button" class="primary" id="ctCheckBtn" style="flex:1">✓ Проверить</button>
-               <button type="button" class="ghost" id="ctHintBtn">💡 Подсказка</button>
-             </div>`
-          : `<div class="panel" style="margin-top:12px;text-align:center;border-color:${ansDone.ok?"var(--ok-b)":"var(--bad-b)"};background:${ansDone.ok?"var(--ok-bg)":"var(--bad-bg)"}">
-               <div style="font-weight:800;color:${ansDone.ok?"var(--ok-ink)":"var(--bad-ink)"}">${ansDone.ok ? "✓ Точно в цель! (+1 🔥)" : `Правильно: ${esc(cur.en)}`}</div>
-               <div style="margin-top:6px"><button type="button" class="sm ghost" id="cardSpeakBtn">🔊 Произнести</button></div>
-             </div>
-             <button type="button" class="primary" id="nextQuizBtn" style="width:100%;margin-top:8px">▶︎ Следующее слово →</button>`}
+            <button type="button" style="color:var(--mut);font-size:15px;padding:6px" data-del="${esc(x.id)}">✕</button>
+          </div>`;
+        }).join("") || `<div class="sub" style="text-align:center;padding:24px">Ничего не найдено</div>`}
       </div>`;
   }
 
   function renderDecks(){
-    const stats = ETS_VOCAB.getVocabStats();
-    const all = ETS_VOCAB.activeItems();
+    const { all, laptop } = buckets();
     const byKey = new Map(all.map(x => [String(x.en).trim().toLowerCase(), x]));
     const decks = window.ETS_CARDS_DECKS || [];
-    const totalBank = decks.reduce((a, d) => a + (d.words || []).length, 0);
 
     return `
-      <div class="panel panel-hi">
+      <div class="card-box" style="border-color:rgba(0,153,247,.32);background:var(--blue-soft)">
         <div class="row between">
           <div>
-            <div style="font-weight:900;font-size:15.5px">💻 Мой словарь с ноутбука</div>
-            <div class="sub" style="color:var(--ink);margin-top:2px">Все слова, которые ты кликаешь в Reading / Listening / Speaking на ноуте, прилетают сюда автоматически!</div>
+            <div style="font-weight:900;font-size:15.5px">💻 Словарь с ноутбука</div>
+            <div class="sub" style="color:var(--ink)">Все слова из Reading / Listening / Speaking синхронизируются сами.</div>
           </div>
-          <span class="tag-pill" style="background:var(--card);color:var(--gold)">${stats.laptopWords} сл.</span>
+          <b class="c-blue" style="font-size:18px">${laptop.length}</b>
         </div>
         <div class="row" style="margin-top:10px">
-          <button type="button" class="primary sm" id="studyLaptopDeck">▶︎ Учить слова с ноута</button>
-          <button type="button" class="sm ghost" id="syncNowBtn2">🔄 Обновить с ноута</button>
+          <button type="button" class="btn-blue" id="studyLaptopBtn">▶︎ Учить</button>
+          <button type="button" class="btn-soft" id="syncBtn2">🔄 Обновить</button>
         </div>
       </div>
 
       <div class="row between" style="margin:12px 2px 8px">
-        <b style="font-size:14px">📚 Колоды TOEFL iBT 2026 (${totalBank} слов)</b>
-        <button type="button" class="sm ghost" id="addAllDecksBtn" style="border-color:var(--gold-b);color:var(--gold)">+ Все колоды</button>
+        <b style="font-size:14.5px">Колоды TOEFL iBT 2026</b>
+        <button type="button" class="btn-soft" id="addAllDecks" style="color:var(--blue)">+ Все 342 слова</button>
       </div>
 
       ${decks.map(d => {
         const total = (d.words || []).length;
-        let inVocab = 0, learned = 0;
+        let inV = 0, done = 0;
         for(const w of (d.words || [])){
           const it = byKey.get(String(w[0]).trim().toLowerCase());
-          if(it){ inVocab++; if((Number(it.box)||0) >= 3) learned++; }
+          if(it){ inV++; if((Number(it.box)||0) >= 3) done++; }
         }
-        const pct = total ? Math.round((learned / total) * 100) : 0;
-        return `<div class="panel">
-          <div class="row between" style="align-items:flex-start">
-            <div style="min-width:0;flex:1">
-              <div style="font-weight:800;font-size:14.5px">${d.icon} ${esc(d.title)}</div>
-              <div class="sub" style="margin-top:3px">${esc(d.desc)}</div>
-            </div>
-            <span class="tag-pill" style="color:var(--gold);border-color:var(--gold-b)">${esc(d.badge || "")}</span>
-          </div>
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        return `<div class="card-box">
+          <div style="font-weight:800;font-size:15px">${d.icon} ${esc(d.title)}</div>
+          <div class="sub" style="margin-top:3px">${esc(d.desc)}</div>
           <div class="pbar"><i style="width:${pct}%"></i></div>
           <div class="row between">
-            <span class="sub">В словаре: <b>${inVocab}/${total}</b> · Выучено: <b style="color:var(--ok-ink)">${learned}</b></span>
+            <span class="sub">В базе: <b>${inV}/${total}</b> · Выучено: <b class="c-amber">${done}</b></span>
             <div class="row" style="gap:6px">
-              ${inVocab < total ? `<button type="button" class="sm ghost" data-add-deck="${esc(d.id)}">+ Добавить (${total - inVocab})</button>` : `<span class="sub" style="color:var(--ok-ink);font-weight:700">✓ Добавлена</span>`}
-              <button type="button" class="sm primary" data-study-deck="${esc(d.id)}">▶︎ Учить</button>
+              ${inV < total ? `<button type="button" class="btn-soft" data-add-deck="${esc(d.id)}">+ Добавить</button>` : ""}
+              <button type="button" class="btn-blue" data-run-deck="${esc(d.id)}">Учить</button>
             </div>
           </div>
         </div>`;
       }).join("")}`;
   }
 
-  function renderVocabTab(){
-    const all = ETS_VOCAB.activeItems();
-    const now = Date.now();
-    const q = ST.search.trim().toLowerCase();
-    let list = all.slice().sort((a,b) => (b.ts||0) - (a.ts||0));
-    if(ST.listFilter === "laptop") list = list.filter(isLaptopWord);
-    else if(ST.listFilter === "due") list = list.filter(x => ETS_VOCAB.isDue(x, now));
-    else if(ST.listFilter === "learned") list = list.filter(x => (Number(x.box)||0) >= 3);
-    if(q) list = list.filter(x => x.en.toLowerCase().includes(q) || (x.ru||"").toLowerCase().includes(q));
-
-    return `
-      <div class="panel">
-        <div style="font-weight:800;font-size:13.5px;color:var(--gold);margin-bottom:8px">+ Добавить слово (сразу попадёт и на ноутбук)</div>
-        <div class="row" style="gap:6px">
-          <input id="cAddEn" placeholder="English word..." style="flex:1;min-width:130px">
-          <button type="button" class="sm ghost" id="cAddTr" title="Автоперевод">🌐</button>
-        </div>
-        <div class="row" style="gap:6px;margin-top:6px">
-          <input id="cAddRu" placeholder="Перевод на русский..." style="flex:1">
-          <button type="button" class="primary sm" id="cAddSave">Добавить</button>
-        </div>
-      </div>
-
-      <details class="panel">
-        <summary style="cursor:pointer;font-weight:800;font-size:13.5px;color:var(--ink)">📥 Перенести слова из Anki / DuoCards (списком или файлом)</summary>
-        <div class="sub" style="margin:6px 0">Поддерживает экспорт Anki/DuoCards (<code>word[TAB]перевод</code>), формат <code>word — перевод</code> или просто английские слова столбиком (автопереведу!).</div>
-        <textarea id="cBulkText" rows="4" placeholder="mitigate — смягчать&#10;prerequisite&#9;обязательное условие&#10;fluctuate"></textarea>
-        <div class="row" style="margin-top:8px">
-          <button type="button" class="primary sm" id="cBulkGo">📥 Импортировать</button>
-          <label class="sm ghost" style="display:inline-flex;align-items:center;cursor:pointer;border:1px solid var(--line-s);border-radius:9px;padding:6px 10px">📂 Файл .txt/.csv/.tsv<input type="file" id="cBulkFile" accept=".txt,.csv,.tsv" hidden></label>
-        </div>
-      </details>
-
-      <div class="panel">
-        <input id="cSearch" value="${esc(ST.search)}" placeholder="🔍 Поиск среди ${all.length} слов…" style="margin-bottom:8px">
-        <div class="pills-row">
-          ${[["all",`Все (${all.length})`],["laptop","💻 С ноута"],["due","🔥 На повтор"],["learned","✓ Выучено"]]
-            .map(([k,l]) => `<button type="button" class="pill-btn ${ST.listFilter===k?"on":""}" data-lfilt="${k}">${l}</button>`).join("")}
-        </div>
-        ${list.slice(0, 120).map(x => `
-          <div class="word-row">
-            <div style="min-width:0;flex:1">
-              <div class="row" style="gap:6px;align-items:baseline">
-                <button type="button" class="sm ghost" style="padding:2px 6px" data-sp="${esc(x.id)}">🔊</button>
-                <b style="font-size:14.5px">${esc(x.en)}</b>
-                <span style="color:var(--gold);font-size:13.5px;font-weight:600">— ${esc(x.ru || "…")}</span>
-              </div>
-              ${x.ctx ? `<div class="sub" style="font-style:italic;margin-top:2px;font-size:11.5px">«${esc(x.ctx)}»</div>` : ""}
-            </div>
-            <div class="row" style="gap:6px;flex-shrink:0">
-              ${dotsHtml(x.box)}
-              <button type="button" class="sm ghost" style="padding:2px 7px;color:var(--bad-ink)" data-del="${esc(x.id)}">✕</button>
-            </div>
-          </div>`).join("")}
-        ${list.length > 120 ? `<div class="sub" style="text-align:center;margin-top:8px">Показаны первые 120 из ${list.length} (используй поиск)</div>` : ""}
-      </div>`;
-  }
-
   function renderProfile(){
     const stats = ETS_VOCAB.getVocabStats();
-    const maxFl = Math.max(30, stats.dailyGoal, ...stats.last7.map(d => d.flames));
-
+    const maxFl = Math.max(40, ...stats.last7.map(d => d.flames));
     return `
-      <div class="panel panel-hi">
+      <div class="card-box">
         <div class="row between">
           <div>
-            <div style="font-size:12px;font-weight:800;color:var(--flame);text-transform:uppercase">БЕЗЛИМИТНЫЙ РЕЖИМ</div>
-            <div style="font-size:26px;font-weight:900;margin-top:2px">🔥 ${stats.flamesToday} огоньков сегодня</div>
-            <div class="sub" style="color:var(--ink)">Серия: <b>☀️ ${stats.streak} дн.</b> · Всего повторений: <b>${stats.totalReviews}</b> · Выучено слов: <b style="color:var(--ok-ink)">${stats.learnedWords}/${stats.totalWords}</b></div>
+            <div class="sub" style="font-weight:800;color:var(--flame)">БЕЗ ЛИМИТА ОГОНЬКОВ</div>
+            <div style="font-size:24px;font-weight:900;margin-top:2px">🔥 ${stats.flamesToday} сегодня · ☀️ ${stats.streak} дн.</div>
           </div>
         </div>
         <div class="chart7">
           ${stats.last7.map(d => {
-            const h = Math.max(5, Math.round((d.flames / maxFl) * 76));
-            return `<div class="bar-col">
-              <div class="bar-val">${d.flames || ""}</div>
-              <div class="bar-fill" style="height:${h}px;opacity:${d.flames?1:.22}"></div>
-              <div class="bar-lbl">${d.label}</div>
-            </div>`;
+            const h = Math.max(5, Math.round((d.flames / maxFl) * 72));
+            return `<div class="bcol"><div class="bval">${d.flames||""}</div><div class="bfill" style="height:${h}px;opacity:${d.flames?1:.2}"></div><div class="blbl">${d.label}</div></div>`;
           }).join("")}
         </div>
       </div>
 
-      <div class="panel">
-        <div style="font-weight:800;font-size:14px;color:var(--gold);margin-bottom:6px">☀️ Перенести свою серию (Streak) из старого приложения</div>
-        <div class="sub" style="margin-bottom:8px">Укажи, сколько дней серии у тебя было в DuoCards / Anki — мы сразу подхватим это число, и оно продолжит расти каждый день (и синхронизируется с ноутбуком).</div>
+      <div class="card-box">
+        <div style="font-weight:800;font-size:14.5px;margin-bottom:6px">☀️ Серия дней (Streak)</div>
         <div class="row">
-          <input type="number" id="streakInput" min="0" max="3650" value="${stats.streak}" style="max-width:120px">
-          <button type="button" class="primary sm" id="saveStreakBtn">Сохранить серию</button>
+          <input type="number" id="stIn" min="0" max="3650" value="${stats.streak}" style="max-width:110px">
+          <button type="button" class="btn-blue" id="stSave">Сохранить</button>
         </div>
       </div>
 
-      <div class="panel">
-        <div style="font-weight:800;font-size:14px;margin-bottom:6px">🎯 Дневной ориентир огоньков (НЕ блокирует обучение!)</div>
-        <div class="row">
-          ${[30, 50, 80, 120, 200].map(g => `<button type="button" class="sm ${stats.dailyGoal===g?"primary":"ghost"}" data-goal="${g}">🔥 ${g}</button>`).join("")}
+      <details class="card-box">
+        <summary style="cursor:pointer;font-weight:800;font-size:14.5px">📥 Импорт слов (CSV / TSV / списком)</summary>
+        <div class="sub" style="margin:6px 0">Вставь <code>word — перевод</code>, TSV из Anki/DuoCards или загрузи файл.</div>
+        <textarea id="bulkTa" rows="3" placeholder="mitigate — смягчать&#10;fluctuate"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button type="button" class="btn-blue" id="bulkRun">Импортировать</button>
+          <label class="btn-soft" style="cursor:pointer">📂 Файл<input type="file" id="bulkFile" accept=".txt,.csv,.tsv" hidden></label>
         </div>
-      </div>
+      </details>
 
-      <div class="panel">
-        <div style="font-weight:800;font-size:14px;margin-bottom:6px">☁ Синхронизация с ноутбуком (TOEFL Lab)</div>
-        <div class="sub" style="margin-bottom:10px">Статус: <b style="color:var(--ink)">${esc(ST.syncText)}</b>. Все слова, которые ты добавляешь на ноутбуке, автоматически появляются в «💻 С ноута» и «🔥 На повтор».</div>
+      <div class="card-box">
+        <div style="font-weight:800;font-size:14.5px;margin-bottom:4px">☁ Синхронизация с ноутбуком</div>
+        <div class="sub" style="margin-bottom:10px">${esc(ST.syncText)}</div>
         <div class="row">
-          <button type="button" class="sm primary" id="syncNowBtn">🔄 Синхронизировать сейчас</button>
-          <button type="button" class="sm ghost" id="exportTsvBtn">⬇ Экспорт в .tsv</button>
-          <a href="./" class="sm ghost" style="text-decoration:none;padding:6px 11px;border:1px solid var(--line-s);border-radius:9px;font-weight:700;font-size:12.5px">🎓 Открыть TOEFL Lab</a>
+          <button type="button" class="btn-blue" id="syncBtn">🔄 Синхронизировать</button>
+          <button type="button" class="btn-soft" id="expBtn">⬇ Экспорт .tsv</button>
+          <a href="./" class="btn-soft" style="text-decoration:none">🎓 TOEFL Lab</a>
         </div>
       </div>`;
   }
 
-  function wireSwipeCard(){
-    const card = document.getElementById("swipeCard");
-    if(!card) return;
+  function renderSession(){
+    const stats = ETS_VOCAB.getVocabStats();
+    const cur = curItem();
+    const pct = ST.queue.length ? Math.min(100, Math.round((ST.idx / ST.queue.length) * 100)) : 100;
+    const modeNames = { swipe: "Свайп", audio: "Слух", ctest: "C-Test", quiz: "Тест" };
+
+    if(!cur){
+      return `<div class="session-wrap">
+        <div class="sess-top">
+          <button type="button" class="top-icon" id="closeSess">✕</button>
+          <div class="sess-prog"><i style="width:100%"></i></div>
+          <span class="sess-pill sess-flame">🔥 ${stats.flamesToday}</span>
+        </div>
+        <div class="card-arena">
+          <div class="card-box" style="width:100%;text-align:center;padding:34px 20px;border-radius:26px">
+            <div style="font-size:48px">🔥</div>
+            <div style="font-size:22px;font-weight:900;margin-top:6px">Раунд завершён! +${ST.sessFlames} 🔥</div>
+            <div class="sub" style="margin:8px 0 22px">Сегодня уже <b>${stats.flamesToday} огоньков</b> — ограничений нет!</div>
+            <button type="button" class="cta-big" id="contSess">ПРОДОЛЖИТЬ ЕЩЁ 20</button>
+            <button type="button" class="btn-soft" id="closeSess2" style="width:100%;padding:12px">На главную</button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    let inner = "";
+    let footer = "";
+    if(ST.mode === "swipe" || ST.mode === "audio"){
+      const isAud = ST.mode === "audio";
+      const tag = isLaptopWord(cur) ? "💻 С ноута" : (cur.src || "TOEFL 2026");
+      inner = `<div class="flashcard" id="flashcard">
+        <div class="stamp st-ok" id="stOk">ЗНАЮ ✓</div>
+        <div class="stamp st-no" id="stNo">ЕЩЁ РАЗ</div>
+        <div class="stamp st-up" id="stUp">ВЫУЧЕНО ★</div>
+        <div class="fc-head">
+          <span class="fc-badge">${esc(tag)}</span>
+          <span class="sub" style="font-weight:700">${ST.idx+1}/${ST.queue.length}</span>
+        </div>
+        <div class="fc-center">
+          ${isAud && !ST.flipped
+            ? `<button type="button" class="fc-speak" id="fcSpeak" style="width:72px;height:72px;font-size:30px">🔊</button>
+               <div class="sub">Нажми карточку, чтобы увидеть слово</div>`
+            : `<div class="fc-word">${esc(cur.en)}</div>
+               <button type="button" class="fc-speak" id="fcSpeak">🔊</button>`}
+          ${ST.flipped
+            ? `<div class="fc-back">
+                 ${isAud ? `<div style="font-size:20px;font-weight:900;margin-bottom:4px">${esc(cur.en)}</div>` : ""}
+                 <div class="fc-ru">${esc(cur.ru || "(без перевода)")}</div>
+                 ${cur.ctx ? `<div class="fc-ctx">«${esc(cur.ctx)}»</div>` : ""}
+               </div>`
+            : `<div class="fc-hint">Тапни, чтобы перевернуть · Свайп ◀ / ▶</div>`}
+        </div>
+        <div class="fc-hint" style="font-size:11px">◀ Ещё раз &nbsp;·&nbsp; ▲ Выучено &nbsp;·&nbsp; Знаю ▶</div>
+      </div>`;
+      footer = `<div class="sess-actions">
+        <button type="button" class="act-circle act-no" data-g="again" title="Ещё раз">✕</button>
+        <button type="button" class="act-circle act-star" data-g="easy" title="Выучено">★</button>
+        <button type="button" class="act-circle act-ok" data-g="good" title="Знаю">✓</button>
+      </div>`;
+    } else if(ST.mode === "quiz"){
+      inner = `<div class="flashcard" style="height:auto">
+        <div class="fc-head">
+          <span class="fc-badge">⚡ Тест</span>
+          <button type="button" class="fc-speak" id="fcSpeak" style="width:36px;height:36px;font-size:17px">🔊</button>
+        </div>
+        <div class="fc-center" style="justify-content:flex-start;padding-top:16px">
+          <div class="fc-word" style="font-size:26px">${esc(cur.en)}</div>
+          <div class="q-list">
+            ${ST.quizOpts.map((o, i) => {
+              let cls = "q-opt";
+              if(ST.answered){ if(o.ok) cls += " ok"; else if(ST.answered.picked === i) cls += " bad"; }
+              return `<button type="button" class="${cls}" data-qo="${i}" ${ST.answered?"disabled":""}>${esc(o.val)}</button>`;
+            }).join("")}
+          </div>
+        </div>
+      </div>`;
+      footer = ST.answered ? `<button type="button" class="cta-big" id="nextStep" style="margin:12px 0 0">ДАЛЬШЕ →</button>` : "";
+    } else {
+      const sp = ctestSplit(cur.en);
+      const ans = ST.answered;
+      inner = `<div class="flashcard" style="height:auto">
+        <div class="fc-head"><span class="fc-badge">⌨️ TOEFL C-Test</span><span class="sub">${ST.idx+1}/${ST.queue.length}</span></div>
+        <div class="fc-center" style="padding:18px 0">
+          <div class="fc-ru" style="font-size:20px">${esc(cur.ru || "")}</div>
+          <div class="ct-row" style="margin-top:8px">
+            ${sp.parts.map((p, pi) => {
+              if(pi !== sp.ti) return `<span style="margin:0 3px">${esc(p)}</span>`;
+              return `<span>${esc(sp.pref)}</span>` + sp.tail.split("").map((ch, ci) => {
+                const v = ans ? (ans.chars[ci] || "") : "";
+                const cls = ans ? (v.toLowerCase()===ch.toLowerCase() ? "ct-in ok" : "ct-in bad") : "ct-in";
+                return `<input type="text" maxlength="1" autocomplete="off" autocapitalize="off" class="${cls}" data-ci="${ci}" value="${esc(v)}" ${ans?"disabled":""}>`;
+              }).join("");
+            }).join("")}
+          </div>
+          ${ans ? `<div style="font-weight:800;color:${ans.ok?"var(--green)":"var(--red)"};margin-top:8px">${ans.ok ? "✓ Точно!" : `Ответ: ${esc(cur.en)}`}</div>` : ""}
+        </div>
+      </div>`;
+      footer = !ans
+        ? `<button type="button" class="cta-big" id="ctCheck" style="margin:12px 0 0">ПРОВЕРИТЬ</button>`
+        : `<button type="button" class="cta-big" id="nextStep" style="margin:12px 0 0">ДАЛЬШЕ →</button>`;
+    }
+
+    return `<div class="session-wrap">
+      <div class="sess-top">
+        <button type="button" class="top-icon" id="closeSess">✕</button>
+        <div class="sess-prog"><i style="width:${pct}%"></i></div>
+        <button type="button" class="sess-pill" id="cycleMode">${modeNames[ST.mode]} ▾</button>
+        <span class="sess-pill sess-flame">🔥 ${stats.flamesToday}</span>
+      </div>
+      <div class="card-arena">${inner}</div>
+      ${footer}
+    </div>`;
+  }
+
+  function renderModal(){
+    if(!ST.modal) return "";
+    if(ST.modal === "add"){
+      return `<div class="modal-bg" id="modalBg"><div class="sheet">
+        <div class="row between" style="margin-bottom:12px">
+          <b style="font-size:17px">+ Новая карточка</b>
+          <button type="button" class="top-icon" id="closeModal">✕</button>
+        </div>
+        <div class="row" style="margin-bottom:8px">
+          <input id="mEn" placeholder="Английское слово или фраза" style="flex:1">
+          <button type="button" class="btn-soft" id="mTr">🌐</button>
+        </div>
+        <input id="mRu" placeholder="Перевод на русский" style="margin-bottom:14px">
+        <button type="button" class="cta-big" id="mSave" style="margin:0">ДОБАВИТЬ</button>
+      </div></div>`;
+    }
+    const stats = ETS_VOCAB.getVocabStats();
+    return `<div class="modal-bg" id="modalBg"><div class="sheet">
+      <div class="row between" style="margin-bottom:10px">
+        <b style="font-size:17px">☀️ Серия дней (Streak)</b>
+        <button type="button" class="top-icon" id="closeModal">✕</button>
+      </div>
+      <div class="sub" style="margin-bottom:12px">Сейчас: <b>${stats.streak} дн.</b> Можешь скорректировать вручную — синхронизируется с ноутбуком.</div>
+      <input type="number" id="mSt" min="0" max="3650" value="${stats.streak}" style="margin-bottom:14px">
+      <button type="button" class="cta-big" id="mStSave" style="margin:0">СОХРАНИТЬ</button>
+    </div></div>`;
+  }
+
+  function wireSwipe(){
+    const card = document.getElementById("flashcard");
+    if(!card || (ST.mode !== "swipe" && ST.mode !== "audio")) return;
     const stOk = document.getElementById("stOk");
-    const stBad = document.getElementById("stBad");
-    const stEasy = document.getElementById("stEasy");
-    let sx = 0, sy = 0, dx = 0, dy = 0, active = false, moved = false;
+    const stNo = document.getElementById("stNo");
+    const stUp = document.getElementById("stUp");
+    let sx = 0, sy = 0, dx = 0, dy = 0, on = false, moved = false;
 
     const reset = () => {
       card.classList.remove("dragging");
       card.style.transform = "";
       if(stOk) stOk.style.opacity = 0;
-      if(stBad) stBad.style.opacity = 0;
-      if(stEasy) stEasy.style.opacity = 0;
+      if(stNo) stNo.style.opacity = 0;
+      if(stUp) stUp.style.opacity = 0;
     };
-
     card.addEventListener("pointerdown", e => {
       if(e.target.closest("button")) return;
-      active = true; moved = false;
-      sx = e.clientX; sy = e.clientY; dx = 0; dy = 0;
+      on = true; moved = false; sx = e.clientX; sy = e.clientY; dx = 0; dy = 0;
       card.classList.add("dragging");
       try{ card.setPointerCapture(e.pointerId); }catch(_){}
     });
     card.addEventListener("pointermove", e => {
-      if(!active) return;
-      dx = e.clientX - sx;
-      dy = e.clientY - sy;
+      if(!on) return;
+      dx = e.clientX - sx; dy = e.clientY - sy;
       if(Math.hypot(dx, dy) > 8) moved = true;
       if(!moved) return;
-      const rot = Math.max(-18, Math.min(18, dx * 0.06));
-      card.style.transform = `translate(${dx}px, ${dy}px) rotate(${rot}deg)`;
-      if(stOk) stOk.style.opacity = dx > 25 ? Math.min(1, (dx - 25) / 70) : 0;
-      if(stBad) stBad.style.opacity = dx < -25 ? Math.min(1, (-dx - 25) / 70) : 0;
-      if(stEasy) stEasy.style.opacity = (dy < -40 && Math.abs(dx) < 80) ? Math.min(1, (-dy - 40) / 65) : 0;
+      card.style.transform = `translate(${dx}px,${dy}px) rotate(${Math.max(-16,Math.min(16,dx*0.055))}deg)`;
+      if(stOk) stOk.style.opacity = dx > 25 ? Math.min(1, (dx-25)/65) : 0;
+      if(stNo) stNo.style.opacity = dx < -25 ? Math.min(1, (-dx-25)/65) : 0;
+      if(stUp) stUp.style.opacity = (dy < -40 && Math.abs(dx) < 85) ? Math.min(1, (-dy-40)/60) : 0;
     });
-    const endDrag = () => {
-      if(!active) return;
-      active = false;
-      if(!moved){
-        reset();
-        ST.flipped = !ST.flipped;
-        render();
-        return;
-      }
-      if(dx > 85){
-        card.classList.remove("dragging");
-        card.classList.add("fly-right");
-        setTimeout(() => applyGrade("good"), 210);
-      } else if(dx < -85){
-        card.classList.remove("dragging");
-        card.classList.add("fly-left");
-        setTimeout(() => applyGrade("again"), 210);
-      } else if(dy < -90 && Math.abs(dx) < 90){
-        card.classList.remove("dragging");
-        card.classList.add("fly-up");
-        setTimeout(() => applyGrade("easy"), 210);
-      } else {
-        reset();
-      }
+    const finish = () => {
+      if(!on) return;
+      on = false;
+      if(!moved){ reset(); ST.flipped = !ST.flipped; render(); return; }
+      if(dx > 78){ card.classList.remove("dragging"); card.classList.add("fly-right"); setTimeout(() => gradeCurrent("good"), 190); }
+      else if(dx < -78){ card.classList.remove("dragging"); card.classList.add("fly-left"); setTimeout(() => gradeCurrent("again"), 190); }
+      else if(dy < -85 && Math.abs(dx) < 90){ card.classList.remove("dragging"); card.classList.add("fly-up"); setTimeout(() => gradeCurrent("easy"), 190); }
+      else reset();
     };
-    card.addEventListener("pointerup", endDrag);
-    card.addEventListener("pointercancel", () => { active = false; reset(); });
+    card.addEventListener("pointerup", finish);
+    card.addEventListener("pointercancel", () => { on = false; reset(); });
   }
 
-  function wireView(){
-    // Переключатели источника и режима
-    document.querySelectorAll("[data-src]").forEach(b => {
-      b.onclick = () => { ST.source = b.dataset.src; buildQueue(true); render(); };
-    });
-    document.querySelectorAll("[data-mode]").forEach(b => {
-      b.onclick = () => { ST.mode = b.dataset.mode; ST.flipped = false; ST.answered = null; prepQuizOpts(); render(); maybeAutoSpeak(); };
-    });
-    document.querySelectorAll("[data-go-tab]").forEach(b => {
-      b.onclick = () => switchTab(b.dataset.goTab);
-    });
+  async function doSync(){
+    if(!window.ETS_SYNC) return;
+    toast("🔄 Синхронизирую…");
+    await ETS_SYNC.syncNow();
+    ETS_VOCAB.invalidateCache();
+    render();
+    toast("✓ Словарь обновлён!");
+  }
 
-    const dirT = document.getElementById("dirToggle");
-    if(dirT) dirT.onclick = () => {
-      ST.dir = ST.dir === "en2ru" ? "ru2en" : "en2ru";
-      localStorage.setItem("tc_dir", ST.dir);
-      ST.flipped = false; ST.answered = null; prepQuizOpts(); render();
-    };
-    const spT = document.getElementById("autoSpeakToggle");
-    if(spT) spT.onclick = () => {
-      ST.autoSpeak = !ST.autoSpeak;
-      localStorage.setItem("tc_speak", ST.autoSpeak ? "1" : "0");
-      render();
-    };
+  function wire(){
+    // Главная
+    document.getElementById("startBtn")?.addEventListener("click", () => startSession("smart", "swipe"));
+    document.getElementById("triLearn")?.addEventListener("click", () => startSession("learn", "swipe"));
+    document.getElementById("triPass")?.addEventListener("click", () => startSession("passed", "swipe"));
+    document.getElementById("triDone")?.addEventListener("click", () => startSession("learned", "swipe"));
+    document.getElementById("openMyCards")?.addEventListener("click", () => { ST.tab = "mycards"; render(); });
+    document.getElementById("quickAddBtn")?.addEventListener("click", () => { ST.modal = "add"; render(); setTimeout(() => document.getElementById("mEn")?.focus(), 40); });
+    document.getElementById("openStreakBtn")?.addEventListener("click", () => { ST.modal = "streak"; render(); });
+    document.getElementById("goProfileFlame")?.addEventListener("click", () => switchTab("profile"));
+    document.getElementById("qLaptop")?.addEventListener("click", () => startSession("laptop", "swipe"));
+    document.getElementById("qCtest")?.addEventListener("click", () => startSession("smart", "ctest"));
+    document.getElementById("qAudio")?.addEventListener("click", () => startSession("smart", "audio"));
 
-    const cur = currentItem();
-    const spBtn = document.getElementById("cardSpeakBtn");
-    if(spBtn && cur) spBtn.onclick = e => { e.stopPropagation(); ETS_VOCAB.speakWord(cur.en, cur.audio); };
-    const spBtn2 = document.getElementById("cardSpeakBtn2");
-    if(spBtn2 && cur) spBtn2.onclick = e => { e.stopPropagation(); ETS_VOCAB.speakWord(cur.en, cur.audio); };
-
-    document.querySelectorAll("[data-grade]").forEach(b => {
-      b.onclick = () => applyGrade(b.dataset.grade);
-    });
-    wireSwipeCard();
-
-    // Quiz
-    document.querySelectorAll("[data-qopt]").forEach(b => {
-      b.onclick = () => {
-        if(ST.answered || !cur) return;
-        const i = Number(b.dataset.qopt);
-        const ok = !!(ST.quizOpts[i] && ST.quizOpts[i].ok);
-        ST.answered = { ok, picked: i };
-        ETS_VOCAB.gradeWord(cur.id, ok ? "good" : "again");
-        ST.sessionFlames++; ST.sessionTotal++;
-        if(ok) ST.sessionOk++;
-        else ST.queue.splice(Math.min(ST.queue.length, ST.idx + 4), 0, cur.id);
-        updateHeaderStats(true);
-        render();
-      };
-    });
-    const nextQ = document.getElementById("nextQuizBtn");
-    if(nextQ) nextQ.onclick = () => {
-      ST.idx++; ST.flipped = false; ST.answered = null; prepQuizOpts(); render(); maybeAutoSpeak();
-    };
-
-    // C-Test inputs (автопереход между клетками, Backspace назад, Enter проверка)
-    const ctBoxes = [...document.querySelectorAll("[data-ct-idx]")];
-    if(ctBoxes.length && !ST.answered){
-      setTimeout(() => { try{ ctBoxes[0].focus(); }catch(_){} }, 30);
-      ctBoxes.forEach((inp, i) => {
-        inp.addEventListener("input", () => {
-          const v = inp.value.replace(/[^a-zA-Z]/g, "");
-          inp.value = v.slice(-1);
-          if(inp.value && ctBoxes[i+1]) ctBoxes[i+1].focus();
-        });
-        inp.addEventListener("keydown", e => {
-          if(e.key === "Backspace" && !inp.value && ctBoxes[i-1]){
-            ctBoxes[i-1].focus();
-          } else if(e.key === "Enter"){
-            e.preventDefault();
-            document.getElementById("ctCheckBtn")?.click();
-          }
-        });
-      });
-    }
-    const ctCheck = document.getElementById("ctCheckBtn");
-    if(ctCheck && cur) ctCheck.onclick = () => {
-      const sp = ctestSplit(cur.en);
-      const chars = ctBoxes.map(b => b.value || "");
-      const ok = chars.join("").toLowerCase() === sp.tail.toLowerCase();
-      ST.answered = { ok, chars };
-      ETS_VOCAB.gradeWord(cur.id, ok ? "good" : "again");
-      ST.sessionFlames++; ST.sessionTotal++;
-      if(ok) ST.sessionOk++;
-      else ST.queue.splice(Math.min(ST.queue.length, ST.idx + 4), 0, cur.id);
-      updateHeaderStats(true);
-      render();
-    };
-    const ctHint = document.getElementById("ctHintBtn");
-    if(ctHint && cur) ctHint.onclick = () => {
-      const sp = ctestSplit(cur.en);
-      for(let i = 0; i < ctBoxes.length; i++){
-        if(ctBoxes[i].value.toLowerCase() !== sp.tail[i].toLowerCase()){
-          ctBoxes[i].value = sp.tail[i];
-          if(ctBoxes[i+1]) ctBoxes[i+1].focus();
-          break;
-        }
-      }
-    };
-
-    // Пустой экран / конец раунда
-    const loadCore = document.getElementById("emptyLoadCore");
-    if(loadCore) loadCore.onclick = () => {
-      const r = ETS_VOCAB.importDeck("awl_core");
-      showToast(`🔥 Добавлено ${r.added} слов Ядра TOEFL 2026!`);
-      ST.source = "due"; buildQueue(false); render();
-    };
-    const endMore = document.getElementById("endMoreNew");
-    if(endMore) endMore.onclick = () => {
-      const decks = window.ETS_CARDS_DECKS || [];
-      let picked = null;
-      for(const d of decks){
-        const res = ETS_VOCAB.importDeck(d.id);
-        if(res.added > 0){ picked = res; break; }
-      }
-      if(picked){
-        showToast(`➕ Подгружено +${picked.added} слов (${picked.title})`);
-        ST.source = "due"; buildQueue(true); render();
-      } else {
-        showToast("Все 6 колод TOEFL 2026 уже в твоём словаре — запускаю бесконечный микс!");
-        ST.source = "all"; buildQueue(true); render();
-      }
-    };
-    const endEnd = document.getElementById("endEndless");
-    if(endEnd) endEnd.onclick = () => { ST.source = "all"; buildQueue(true); render(); };
-    const endLap = document.getElementById("endLaptop");
-    if(endLap) endLap.onclick = () => { ST.source = "laptop"; buildQueue(true); render(); };
+    // Мои карточки
+    document.getElementById("backHome")?.addEventListener("click", () => { ST.tab = "home"; render(); });
+    const sr = document.getElementById("cSearch");
+    if(sr) sr.oninput = () => { ST.search = sr.value; render(); const s2 = document.getElementById("cSearch"); if(s2){ s2.focus(); s2.setSelectionRange(s2.value.length, s2.value.length); } };
+    document.querySelectorAll("[data-lf]").forEach(b => b.onclick = () => { ST.listFilter = b.dataset.lf; render(); });
+    document.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => { const it = ETS_VOCAB.activeItems().find(x => x.id === b.dataset.sp); if(it) ETS_VOCAB.speakWord(it.en, it.audio); });
+    document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { ETS_VOCAB.removeWord(b.dataset.del); toast("Удалено"); render(); });
 
     // Колоды
-    const stLapDeck = document.getElementById("studyLaptopDeck");
-    if(stLapDeck) stLapDeck.onclick = () => { ST.source = "laptop"; switchTab("study"); buildQueue(false); render(); };
-    const addAll = document.getElementById("addAllDecksBtn");
-    if(addAll) addAll.onclick = () => {
-      let tot = 0;
-      (window.ETS_CARDS_DECKS || []).forEach(d => { tot += ETS_VOCAB.importDeck(d.id).added; });
-      showToast(tot ? `🚀 Добавлено ${tot} слов TOEFL 2026!` : "Все 6 колод уже в твоём словаре ✓");
+    document.getElementById("studyLaptopBtn")?.addEventListener("click", () => startSession("laptop", "swipe"));
+    document.getElementById("syncBtn2")?.addEventListener("click", doSync);
+    document.getElementById("addAllDecks")?.addEventListener("click", () => {
+      let n = 0; (window.ETS_CARDS_DECKS || []).forEach(d => { n += ETS_VOCAB.importDeck(d.id).added; });
+      toast(n ? `+${n} слов TOEFL 2026 добавлено!` : "Все 6 колод уже добавлены ✓");
       render();
-    };
-    document.querySelectorAll("[data-add-deck]").forEach(b => {
-      b.onclick = () => {
-        const r = ETS_VOCAB.importDeck(b.dataset.addDeck);
-        showToast(r.added ? `+${r.added} слов добавлено!` : "Колода уже полностью в словаре ✓");
-        render();
-      };
     });
-    document.querySelectorAll("[data-study-deck]").forEach(b => {
-      b.onclick = () => {
-        const did = b.dataset.studyDeck;
-        ETS_VOCAB.importDeck(did);
-        ST.source = "deck:" + did;
-        switchTab("study");
-        buildQueue(false);
-        render();
-      };
-    });
-
-    // Словарь + импорт
-    const trBtn = document.getElementById("cAddTr");
-    if(trBtn) trBtn.onclick = async () => {
-      const en = (document.getElementById("cAddEn")?.value || "").trim();
-      if(!en) return;
-      trBtn.textContent = "⏳";
-      const res = await ETS_VOCAB.lookupTranslation(en);
-      trBtn.textContent = "🌐";
-      const ruIn = document.getElementById("cAddRu");
-      if(ruIn && res.ru) ruIn.value = res.ru;
-    };
-    const saveW = document.getElementById("cAddSave");
-    if(saveW) saveW.onclick = async () => {
-      const en = (document.getElementById("cAddEn")?.value || "").trim();
-      let ru = (document.getElementById("cAddRu")?.value || "").trim();
-      if(!en) return;
-      if(!ru){
-        const r = await ETS_VOCAB.lookupTranslation(en);
-        ru = r.ru || "(без перевода)";
-      }
-      ETS_VOCAB.upsertWord({ en, ru, src: "TOEFL Cards" });
-      showToast(`✓ Добавлено: ${en} — ${ru}`);
+    document.querySelectorAll("[data-add-deck]").forEach(b => b.onclick = () => {
+      const r = ETS_VOCAB.importDeck(b.dataset.addDeck);
+      toast(r.added ? `+${r.added} слов добавлено!` : "Уже в словаре ✓");
       render();
-    };
-    const bulkGo = document.getElementById("cBulkGo");
-    if(bulkGo) bulkGo.onclick = async () => {
-      const txt = (document.getElementById("cBulkText")?.value || "").trim();
-      if(!txt) return;
-      bulkGo.disabled = true; bulkGo.textContent = "⏳ Импортирую…";
-      const r = await ETS_VOCAB.importBulkText(txt, "Импорт Anki / DuoCards");
-      showToast(`📥 Добавлено +${r.added} слов (пропущено дублей: ${r.skipped})`);
-      render();
-    };
-    const bulkFile = document.getElementById("cBulkFile");
-    if(bulkFile) bulkFile.onchange = () => {
-      const f = bulkFile.files?.[0];
-      if(!f) return;
-      const fr = new FileReader();
-      fr.onload = () => { const ta = document.getElementById("cBulkText"); if(ta) ta.value = String(fr.result || ""); };
-      fr.readAsText(f);
-    };
-    const sr = document.getElementById("cSearch");
-    if(sr) sr.oninput = () => {
-      ST.search = sr.value; render();
-      const s2 = document.getElementById("cSearch");
-      if(s2){ s2.focus(); s2.setSelectionRange(s2.value.length, s2.value.length); }
-    };
-    document.querySelectorAll("[data-lfilt]").forEach(b => { b.onclick = () => { ST.listFilter = b.dataset.lfilt; render(); }; });
-    document.querySelectorAll("[data-sp]").forEach(b => {
-      b.onclick = () => {
-        const it = ETS_VOCAB.activeItems().find(x => x.id === b.dataset.sp);
-        if(it) ETS_VOCAB.speakWord(it.en, it.audio);
-      };
     });
-    document.querySelectorAll("[data-del]").forEach(b => {
-      b.onclick = () => { ETS_VOCAB.removeWord(b.dataset.del); showToast("Удалено из словаря"); render(); };
+    document.querySelectorAll("[data-run-deck]").forEach(b => b.onclick = () => {
+      ETS_VOCAB.importDeck(b.dataset.runDeck);
+      startSession("deck:" + b.dataset.runDeck, "swipe");
     });
 
     // Профиль
-    const svSt = document.getElementById("saveStreakBtn");
-    if(svSt) svSt.onclick = () => {
-      const v = Number(document.getElementById("streakInput")?.value || 0);
-      const ns = ETS_VOCAB.setTransferredStreak(v);
-      updateHeaderStats(false);
-      showToast(`☀️ Серия перенесена: ${ns} дн. (синхронизируется с облаком!)`);
+    document.getElementById("stSave")?.addEventListener("click", () => {
+      const n = ETS_VOCAB.setTransferredStreak(Number(document.getElementById("stIn")?.value || 0));
+      toast(`☀️ Серия: ${n} дн.`);
       render();
-    };
-    document.querySelectorAll("[data-goal]").forEach(b => {
-      b.onclick = () => {
-        const g = ETS_VOCAB.setDailyGoal(Number(b.dataset.goal));
-        showToast(`🎯 Дневной ориентир: 🔥 ${g} (без блокировок!)`);
-        render();
-      };
     });
-    const doSync = async () => {
-      if(!window.ETS_SYNC) return;
-      showToast("🔄 Синхронизирую с ноутбуком…");
-      await ETS_SYNC.syncNow();
-      ETS_VOCAB.invalidateCache();
-      updateHeaderStats(false);
-      if(ST.tab === "study" && !currentItem()) buildQueue(true);
+    document.getElementById("bulkRun")?.addEventListener("click", async () => {
+      const txt = (document.getElementById("bulkTa")?.value || "").trim();
+      if(!txt) return;
+      const r = await ETS_VOCAB.importBulkText(txt, "Импорт DuoCards / Anki");
+      toast(`+${r.added} слов импортировано!`);
       render();
-      showToast("✓ Словарь синхронизирован!");
-    };
-    const sBtn = document.getElementById("syncNowBtn");
-    if(sBtn) sBtn.onclick = doSync;
-    const sBtn2 = document.getElementById("syncNowBtn2");
-    if(sBtn2) sBtn2.onclick = doSync;
-    const expBtn = document.getElementById("exportTsvBtn");
-    if(expBtn) expBtn.onclick = () => {
-      const tsv = ETS_VOCAB.exportTsv();
-      const blob = new Blob([tsv], { type: "text/tab-separated-values;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "toefl_cards_export.tsv";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    };
+    });
+    document.getElementById("bulkFile")?.addEventListener("change", e => {
+      const f = e.target.files?.[0]; if(!f) return;
+      const fr = new FileReader();
+      fr.onload = () => { const ta = document.getElementById("bulkTa"); if(ta) ta.value = String(fr.result || ""); };
+      fr.readAsText(f);
+    });
+    document.getElementById("syncBtn")?.addEventListener("click", doSync);
+    document.getElementById("expBtn")?.addEventListener("click", () => {
+      const blob = new Blob([ETS_VOCAB.exportTsv()], { type: "text/tab-separated-values;charset=utf-8" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "toefl_cards.tsv"; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    });
+
+    // Сессия
+    const closeSess = () => { ST.session = false; render(); };
+    document.getElementById("closeSess")?.addEventListener("click", closeSess);
+    document.getElementById("closeSess2")?.addEventListener("click", closeSess);
+    document.getElementById("contSess")?.addEventListener("click", () => startSession(ST.source, ST.mode));
+    document.getElementById("cycleMode")?.addEventListener("click", () => {
+      const order = ["swipe", "audio", "ctest", "quiz"];
+      ST.mode = order[(order.indexOf(ST.mode) + 1) % order.length];
+      ST.flipped = false; ST.answered = null; prepQuizOpts(); render(); autoSpeakCurrent();
+    });
+    const cur = curItem();
+    document.getElementById("fcSpeak")?.addEventListener("click", e => { e.stopPropagation(); if(cur) ETS_VOCAB.speakWord(cur.en, cur.audio); });
+    document.querySelectorAll("[data-g]").forEach(b => b.onclick = () => gradeCurrent(b.dataset.g));
+    document.querySelectorAll("[data-qo]").forEach(b => b.onclick = () => {
+      if(ST.answered || !cur) return;
+      const i = Number(b.dataset.qo);
+      const ok = !!(ST.quizOpts[i] && ST.quizOpts[i].ok);
+      ST.answered = { ok, picked: i };
+      ETS_VOCAB.gradeWord(cur.id, ok ? "good" : "again");
+      ST.sessFlames++;
+      if(!ok) ST.queue.splice(Math.min(ST.queue.length, ST.idx + 4), 0, cur.id);
+      render();
+    });
+    document.getElementById("nextStep")?.addEventListener("click", () => {
+      ST.idx++; ST.flipped = false; ST.answered = null; prepQuizOpts(); render(); autoSpeakCurrent();
+    });
+    const cBoxes = [...document.querySelectorAll("[data-ci]")];
+    if(cBoxes.length && !ST.answered){
+      setTimeout(() => { try{ cBoxes[0].focus(); }catch(_){} }, 25);
+      cBoxes.forEach((inp, i) => {
+        inp.oninput = () => { inp.value = inp.value.replace(/[^a-zA-Z]/g,"").slice(-1); if(inp.value && cBoxes[i+1]) cBoxes[i+1].focus(); };
+        inp.onkeydown = e => {
+          if(e.key === "Backspace" && !inp.value && cBoxes[i-1]) cBoxes[i-1].focus();
+          else if(e.key === "Enter"){ e.preventDefault(); document.getElementById("ctCheck")?.click(); }
+        };
+      });
+    }
+    document.getElementById("ctCheck")?.addEventListener("click", () => {
+      if(!cur) return;
+      const sp = ctestSplit(cur.en);
+      const chars = cBoxes.map(b => b.value || "");
+      const ok = chars.join("").toLowerCase() === sp.tail.toLowerCase();
+      ST.answered = { ok, chars };
+      ETS_VOCAB.gradeWord(cur.id, ok ? "good" : "again");
+      ST.sessFlames++;
+      if(!ok) ST.queue.splice(Math.min(ST.queue.length, ST.idx + 4), 0, cur.id);
+      render();
+    });
+    wireSwipe();
+
+    // Модалки
+    const closeM = () => { ST.modal = null; render(); };
+    document.getElementById("closeModal")?.addEventListener("click", closeM);
+    document.getElementById("modalBg")?.addEventListener("click", e => { if(e.target.id === "modalBg") closeM(); });
+    document.getElementById("mTr")?.addEventListener("click", async () => {
+      const en = (document.getElementById("mEn")?.value || "").trim(); if(!en) return;
+      const r = await ETS_VOCAB.lookupTranslation(en);
+      if(r.ru && document.getElementById("mRu")) document.getElementById("mRu").value = r.ru;
+    });
+    document.getElementById("mSave")?.addEventListener("click", async () => {
+      const en = (document.getElementById("mEn")?.value || "").trim();
+      let ru = (document.getElementById("mRu")?.value || "").trim();
+      if(!en) return;
+      if(!ru){ const r = await ETS_VOCAB.lookupTranslation(en); ru = r.ru || "(без перевода)"; }
+      ETS_VOCAB.upsertWord({ en, ru, src: "TOEFL Cards" });
+      ST.modal = null; toast(`✓ ${en} — ${ru}`); render();
+    });
+    document.getElementById("mStSave")?.addEventListener("click", () => {
+      const n = ETS_VOCAB.setTransferredStreak(Number(document.getElementById("mSt")?.value || 0));
+      ST.modal = null; toast(`☀️ Серия: ${n} дн.`); render();
+    });
   }
 
-  function switchTab(tab){
-    ST.tab = tab;
-    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  function switchTab(t){
+    ST.tab = t; ST.session = false;
+    document.querySelectorAll(".nbtn").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
     render();
   }
 
   function render(){
-    updateHeaderStats(false);
-    const root = document.getElementById("mainView");
-    if(!root) return;
-    if(ST.tab === "study") root.innerHTML = renderStudy();
-    else if(ST.tab === "decks") root.innerHTML = renderDecks();
-    else if(ST.tab === "vocab") root.innerHTML = renderVocabTab();
-    else root.innerHTML = renderProfile();
-    wireView();
+    updateSyncDot();
+    const main = document.getElementById("mainView");
+    if(ST.tab === "home") main.innerHTML = renderHome();
+    else if(ST.tab === "mycards") main.innerHTML = renderMyCards();
+    else if(ST.tab === "decks") main.innerHTML = renderDecks();
+    else main.innerHTML = renderProfile();
+
+    document.querySelectorAll(".session-wrap, .modal-bg").forEach(e => e.remove());
+    const app = document.getElementById("app");
+    if(ST.session) app.insertAdjacentHTML("beforeend", renderSession());
+    if(ST.modal) app.insertAdjacentHTML("beforeend", renderModal());
+    wire();
   }
 
-  // Навигация, модалка переноса серии и горячие клавиши на ноутбуке
-  document.querySelectorAll(".nav-btn").forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
-  document.getElementById("themeBtn").onclick = () => {
-    applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
-  };
-  document.getElementById("flameChip").onclick = () => switchTab("profile");
-  document.getElementById("streakChip").onclick = () => switchTab("profile");
+  document.querySelectorAll(".nbtn").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+  document.getElementById("themeBtn").onclick = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  document.getElementById("topSyncBtn").onclick = doSync;
 
   document.addEventListener("keydown", e => {
-    if(ST.tab !== "study" || ST.mode !== "swipe" && ST.mode !== "audio") return;
-    if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-    if(!currentItem()) return;
+    if(!ST.session || (ST.mode !== "swipe" && ST.mode !== "audio")) return;
     if(e.code === "Space"){ e.preventDefault(); ST.flipped = !ST.flipped; render(); }
-    else if(e.key === "1" || e.key === "ArrowLeft"){ e.preventDefault(); applyGrade("again"); }
-    else if(e.key === "2"){ e.preventDefault(); applyGrade("hard"); }
-    else if(e.key === "3" || e.key === "ArrowRight"){ e.preventDefault(); applyGrade("good"); }
-    else if(e.key === "4" || e.key === "ArrowUp"){ e.preventDefault(); applyGrade("easy"); }
-    else if(e.key.toLowerCase() === "s"){ const c = currentItem(); if(c) ETS_VOCAB.speakWord(c.en, c.audio); }
+    else if(e.key === "ArrowRight" || e.key === "3"){ e.preventDefault(); gradeCurrent("good"); }
+    else if(e.key === "ArrowLeft" || e.key === "1"){ e.preventDefault(); gradeCurrent("again"); }
+    else if(e.key === "ArrowUp" || e.key === "4"){ e.preventDefault(); gradeCurrent("easy"); }
   });
 
-  // Автосинхронизация с TOEFL Lab на ноутбуке
-  ETS_VOCAB.setOnChanged(() => {
-    if(window.ETS_SYNC) ETS_SYNC.schedulePush();
-  });
-
-  buildQueue(false);
+  ETS_VOCAB.setOnChanged(() => { if(window.ETS_SYNC) ETS_SYNC.schedulePush(); });
   render();
 
   if(window.ETS_SYNC){
     ETS_SYNC.init({
-      onStatus(st){
-        ST.syncState = st.state;
-        ST.syncText = st.text;
-        updateHeaderStats(false);
-      },
-      onMerged(){
-        ETS_VOCAB.invalidateCache();
-        updateHeaderStats(false);
-        // Если очередь была пустой или появились новые слова на повторение — подхватываем без сбоя текущей карточки!
-        if(!ST.queue.length || ST.tab !== "study"){
-          if(!ST.queue.length) buildQueue(true);
-          render();
-        }
-      }
+      onStatus(st){ ST.syncState = st.state; ST.syncText = st.text; updateSyncDot(); },
+      onMerged(){ ETS_VOCAB.invalidateCache(); if(!ST.session) render(); }
     });
   }
-
   if("serviceWorker" in navigator && location.protocol.startsWith("http")){
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
