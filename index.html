@@ -630,6 +630,30 @@ code{background:var(--gold-soft);color:var(--gold-matte);padding:2px 6px;border-
 .ets-spk-pbar i{display:block;height:100%;background:#00D3BD;transition:width .18s linear}
 .ets-spk-timer-box.rec .ets-spk-pbar i{background:#F87171}
 
+/* Speaking review: наглядное сравнение «Оригинал / Вопрос» vs «Как ты сказал» */
+.sp-live-wrap{margin-top:12px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--gold-border);background:var(--surface-sub)}
+.sp-live-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.sp-review-item{padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-card);margin-top:10px}
+.sp-review-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.sp-review-audio{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.sp-review-audio audio{height:32px;max-width:100%}
+.sp-cmp-grid{display:grid;gap:7px;margin:6px 0 8px}
+.sp-cmp-box{padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-sub);border-left:3px solid var(--line-strong)}
+.sp-cmp-box.orig{border-left-color:var(--gold);background:var(--gold-soft)}
+.sp-cmp-box.said{border-left-color:var(--ok)}
+.sp-cmp-box.said.empty{border-left-color:var(--bad);background:var(--bad-bg)}
+.sp-cmp-lbl{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.sp-cmp-txt{font-size:14.5px;line-height:1.62;color:var(--ink);word-break:break-word}
+.sp-miss{background:var(--bad-bg)!important;color:var(--bad-ink)!important;border-bottom:2px solid var(--bad)!important;padding:0 3px;border-radius:4px;font-weight:700}
+.sp-extra{background:var(--warn-bg)!important;color:var(--warn-ink)!important;border-bottom:2px dashed var(--warn)!important;padding:0 3px;border-radius:4px;font-weight:700}
+.sp-score-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid var(--line-strong);background:var(--surface-sub);color:var(--ink)}
+.sp-score-pill.ok{border-color:var(--ok-border);background:var(--ok-bg);color:var(--ok-ink)}
+.sp-score-pill.warn{border-color:var(--warn-border);background:var(--warn-bg);color:var(--warn-ink)}
+.sp-score-pill.bad{border-color:var(--bad-border);background:var(--bad-bg);color:var(--bad-ink)}
+.sp-edit-box{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line)}
+.sp-edit-box summary{cursor:pointer;font-size:12.5px;color:var(--mut);font-weight:600}
+.sp-edit-box summary:hover{color:var(--gold)}
+
 .lab-settings{margin-top:auto;color:var(--mut);font-size:.85rem}
 .lab-settings summary,.plan-more summary{cursor:pointer;padding:9px 0}
 .lab-settings .side-metrics{margin-top:0}
@@ -698,7 +722,7 @@ code{background:var(--gold-soft);color:var(--gold-matte);padding:2px 6px;border-
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v8.1 · ETS 2026</div>
+        <div class="brand-sub">v8.2 · ETS 2026</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -816,29 +840,29 @@ code{background:var(--gold-soft);color:var(--gold-matte);padding:2px 6px;border-
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261224e"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261224e"></script>
-<script src="TOEFL_MOCK_22.js?v=20261224e"></script>
-<script src="TOEFL_MOCK_23.js?v=20261224e"></script>
-<script src="TOEFL_CHECK.js?v=20261224e"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261224e"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261224e"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261224e"></script>
-<script src="TOEFL_SPRINT_BANK.js?v=20261224e"></script>
-<script src="TOEFL_TIPS.js?v=20261224e"></script>
-<script src="TOEFL_SPEECH_QUEUE.js?v=20261224e"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261224e"></script>
-<script src="TOEFL_ANCHORS.js?v=20261224e"></script>
-<script src="TOEFL_PHRASE_CARDS.js?v=20261224e"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261224e"></script>
-<script src="TOEFL_VOCAB.js?v=20261224e"></script>
-<script src="TOEFL_WALK_BANK.js?v=20261224e"></script>
-<script src="TOEFL_BAS_GENERATOR.js?v=20261224e"></script>
-<script src="TOEFL_STUDIOS.js?v=20261224e"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261224e"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261224e"></script>
-<script src="TOEFL_MASCOTS.js?v=20261224e"></script>
-<script src="TOEFL_SYNC.js?v=20261224e"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261224f"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261224f"></script>
+<script src="TOEFL_MOCK_22.js?v=20261224f"></script>
+<script src="TOEFL_MOCK_23.js?v=20261224f"></script>
+<script src="TOEFL_CHECK.js?v=20261224f"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261224f"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261224f"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261224f"></script>
+<script src="TOEFL_SPRINT_BANK.js?v=20261224f"></script>
+<script src="TOEFL_TIPS.js?v=20261224f"></script>
+<script src="TOEFL_SPEECH_QUEUE.js?v=20261224f"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261224f"></script>
+<script src="TOEFL_ANCHORS.js?v=20261224f"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261224f"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261224f"></script>
+<script src="TOEFL_VOCAB.js?v=20261224f"></script>
+<script src="TOEFL_WALK_BANK.js?v=20261224f"></script>
+<script src="TOEFL_BAS_GENERATOR.js?v=20261224f"></script>
+<script src="TOEFL_STUDIOS.js?v=20261224f"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261224f"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261224f"></script>
+<script src="TOEFL_MASCOTS.js?v=20261224f"></script>
+<script src="TOEFL_SYNC.js?v=20261224f"></script>
 <script>
 (function(){
 "use strict";
@@ -3231,14 +3255,117 @@ function viewSpeaking(){
   </div><div class="card"><h2>Записи и проверка</h2><div id="speakingHistory"></div></div>`;
 }
 
-function renderSpeakingAiCard(res){
-  const score = ETS_CHECK.formatPracticeBand(res.score_5,5,"S");
+const SP_CONTRACTIONS = {
+  "cant":["cannot"],"wont":["will","not"],"dont":["do","not"],"doesnt":["does","not"],"didnt":["did","not"],
+  "isnt":["is","not"],"arent":["are","not"],"wasnt":["was","not"],"werent":["were","not"],
+  "havent":["have","not"],"hasnt":["has","not"],"hadnt":["had","not"],"wouldnt":["would","not"],
+  "couldnt":["could","not"],"shouldnt":["should","not"],"mustnt":["must","not"],
+  "im":["i","am"],"youre":["you","are"],"were":["we","are"],"theyre":["they","are"],
+  "its":["it","is"],"thats":["that","is"],"theres":["there","is"],"heres":["here","is"],
+  "lets":["let","us"],"ive":["i","have"],"youve":["you","have"],"weve":["we","have"],"theyve":["they","have"],
+  "ill":["i","will"],"youll":["you","will"],"well":["we","will"],"theyll":["they","will"],
+  "id":["i","would"],"youd":["you","would"],"wed":["we","would"],"theyd":["they","would"]
+};
 
-  return `<div class="res ok" style="margin-top:8px;padding:13px">
-    <div class="row" style="justify-content:space-between;margin-bottom:6px">
-      <div><b style="font-size:16px;color:var(--gold)">Тренировочная оценка: ${score}</b></div>
+function normSpeechToken(raw){
+  return String(raw || "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]/g, "");
+}
+
+function renderSpeechTokens(rawText, markList, markCls, allowVocab){
+  const text = String(rawText == null ? "" : rawText);
+  const counts = new Map();
+  (markList || []).forEach(w => {
+    const k = normSpeechToken(w);
+    if(k) counts.set(k, (counts.get(k) || 0) + 1);
+  });
+  const takeMark = (rawWord) => {
+    if(!markCls || !counts.size) return false;
+    const low = String(rawWord || "").toLowerCase().replace(/[’]/g, "'");
+    const direct = normSpeechToken(rawWord);
+    if(direct && (counts.get(direct) || 0) > 0){
+      counts.set(direct, counts.get(direct) - 1);
+      return true;
+    }
+    // Проверяем сокращения типа don't → do + not (как в toefl_server.py)
+    if(low.includes("'") && SP_CONTRACTIONS[direct]){
+      let hit = false;
+      for(const part of SP_CONTRACTIONS[direct]){
+        if((counts.get(part) || 0) > 0){
+          counts.set(part, counts.get(part) - 1);
+          hit = true;
+        }
+      }
+      return hit;
+    }
+    return false;
+  };
+  const vocabReady = allowVocab && window.ETS_VOCAB && typeof ETS_VOCAB.classifyWordDifficulty === "function";
+  return text.replace(/([&<>"])|([A-Za-z0-9][A-Za-z0-9'’-]*)/g, (m, special, word) => {
+    if(special) return esc(special);
+    const hit = takeMark(word);
+    const clean = word.replace(/^['’]+|['’]+$/g, "");
+    if(vocabReady && /^[A-Za-z]/.test(clean) && clean.length >= 2){
+      const tier = ETS_VOCAB.classifyWordDifficulty(clean);
+      const vCls = tier === "hard" ? "vw vw-hard" : (tier === "mid" ? "vw vw-mid" : "vw");
+      const cls = hit ? `${vCls} ${markCls}` : vCls;
+      return `<span class="${cls}" data-vw="${esc(clean)}">${esc(word)}</span>`;
+    }
+    return hit ? `<span class="${markCls}">${esc(word)}</span>` : esc(word);
+  });
+}
+
+function spScorePillHtml(score5){
+  if(!Number.isInteger(score5)) return `<span class="sp-score-pill">⏳ проверяется</span>`;
+  const band = ETS_CHECK.formatPracticeBand(score5, 5, "S");
+  const cls = score5 >= 4 ? "ok" : (score5 === 3 ? "warn" : "bad");
+  return `<span class="sp-score-pill ${cls}">${score5}/5 · ${band}</span>`;
+}
+
+function renderSpeechCompareBlock({ kind, promptText, transcript, diff, wpm, pending }){
+  const isLnr = kind === "lnr";
+  const missed = diff?.missed || [];
+  const extra = diff?.extra || [];
+  const spoken = String(transcript || "").trim();
+  const spokenWc = spoken ? spoken.split(/\s+/).filter(Boolean).length : 0;
+  const origBox = promptText ? `<div class="sp-cmp-box orig">
+    <div class="sp-cmp-lbl">
+      <span>${isLnr ? "🎯 Оригинал (как нужно было повторить)" : "❓ Вопрос интервьюера"}</span>
+      ${isLnr && missed.length ? `<span style="color:var(--bad-ink);text-transform:none;font-weight:700">красным — пропущено (${missed.length})</span>` : ""}
     </div>
-    ${res.transcript?`<div class="note" style="margin-bottom:6px"><b style="color:var(--ink)">Твоя речь:</b> «${esc(res.transcript)}»</div>`:""}
+    <div class="sp-cmp-txt">${renderSpeechTokens(promptText, isLnr ? missed : [], "sp-miss", true)}</div>
+  </div>` : "";
+  const saidBox = pending ? `<div class="sp-cmp-box said">
+    <div class="sp-cmp-lbl"><span>${isLnr ? "🎙 Как ты повторил" : "🎙 Как ты ответил"}</span></div>
+    <div class="sp-cmp-txt"><span class="sub">⏳ Расшифровываю запись (Whisper)…</span></div>
+  </div>` : `<div class="sp-cmp-box said${spoken ? "" : " empty"}">
+    <div class="sp-cmp-lbl">
+      <span>${isLnr ? "🎙 Как ты повторил" : "🎙 Как ты ответил"}</span>
+      <span style="text-transform:none;font-weight:700;color:var(--mut)">${isLnr
+        ? (extra.length ? `<span style="color:var(--warn-ink)">оранжевым — лишнее / замена (${extra.length})</span>` : (spoken ? `<span style="color:var(--ok-ink)">без лишних слов</span>` : ""))
+        : (spoken ? `${spokenWc} сл.${wpm ? ` · ≈${wpm} сл/мин` : ""}` : "")}</span>
+    </div>
+    <div class="sp-cmp-txt">${spoken
+      ? (isLnr ? renderSpeechTokens(spoken, extra, "sp-extra", false) : esc(spoken))
+      : `<span class="sub">Речь не распознана (тишина или слишком тихий сигнал).</span>`}</div>
+  </div>`;
+  return `<div class="sp-cmp-grid">${origBox}${saidBox}</div>`;
+}
+
+function renderSpeakingAiCard(res, promptText, kind){
+  const effectiveKind = kind || res.kind || "ti";
+  const prompt = promptText || res.prompt || res.target_text || res.question || "";
+  const cmpHtml = renderSpeechCompareBlock({
+    kind: effectiveKind,
+    promptText: prompt,
+    transcript: res.transcript || "",
+    diff: res.missed_words?.length ? { missed: res.missed_words, extra: [] } : null,
+  });
+  return `<div class="res ok" style="margin-top:6px;padding:12px">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap">
+      ${spScorePillHtml(Number.isInteger(res.score_5) ? res.score_5 : null)}
+      <span class="sub">${effectiveKind === "lnr" ? "точность повтора (AI)" : "содержание, язык и темп (AI)"}</span>
+    </div>
+    ${cmpHtml}
     <div style="margin-bottom:8px">${esc(res.verdict||"")}</div>
     <div class="kv"><span>Произношение и ритм</span><span>${esc(res.delivery?.note||"")}</span></div>
     <div class="kv"><span>Грамматика и лексика</span><span>${esc(res.language?.note||"")}</span></div>
@@ -3256,28 +3383,54 @@ const SPEECH_WARNINGS = {
   alternate_only:"Речь распознана только при повторной обработке",
 };
 
-function showSpeakingReview(out, result, confirm){
+function showSpeakingReview(out, result, confirm, promptText){
   const m = result.metrics || {};
   const notices = (m.warnings || []).map(w=>SPEECH_WARNINGS[w]).filter(Boolean);
   const diff = result.diff;
   const feedback = result.feedback;
-  out.innerHTML = `<div class="res">
-    ${Number.isInteger(result.score_5) ? `<p><b>Тренировочная оценка: ${ETS_CHECK.formatPracticeBand(result.score_5,5,"S")}</b> · ${result.kind==="lnr"?"точность повтора":"содержание, язык и темп"}</p>` : `<p><b>Оценка отложена</b></p>`}
-    <div class="row"><b>${result.reviewed?"Сверено вручную":"Автоматическая расшифровка"}</b>
-      <span class="sub">${m.wpm!=null ? `≈${m.wpm} слов/мин` : ""}</span></div>
-    ${notices.length ? `<p class="note">${esc(notices.join(" · "))}</p>` : ""}
-    ${m.alternative ? `<p class="note">Вторая расшифровка: ${esc(m.alternative)}</p>` : ""}
-    ${m.unsure_words?.length ? `<p class="note">Слова для сверки: ${esc(m.unsure_words.join(", "))}</p>` : ""}
-    <label>После прослушивания укажи, что ты действительно произнёс.
-      <textarea data-reviewed-text rows="2" spellcheck="false">${esc(result.transcript || "")}</textarea>
-    </label>
-    <button type="button" class="sm ghost" data-confirm-transcript>Применить сверенную расшифровку</button>
-    ${diff?.missed.length ? `<p>Нет в расшифровке: ${esc(diff.missed.join(", "))}</p>` : ""}
-    ${diff?.extra.length ? `<p>Лишние в расшифровке: ${esc(diff.extra.join(", "))}</p>` : ""}
-    ${feedback ? `<p>${esc(feedback.verdict || "")}</p>
-      ${(feedback.errors || []).map(e=>`<p class="note">${esc(e.said || "")} → ${esc(e.better || "")}. ${esc(e.tip || "")}</p>`).join("")}
-      <p class="note">${esc(feedback.next_step || "")}</p>` : ""}
-    ${result.reason ? `<p class="note">${esc(result.reason)}</p>` : ""}
+  const prompt = promptText || result.prompt || result.target_text || result.question || "";
+  const isLnr = result.kind === "lnr";
+  const metaParts = [];
+  if(isLnr && diff && Number.isFinite(diff.match_pct)) metaParts.push(`${diff.match_pct}% совпад.`);
+  if(m.wpm != null) metaParts.push(`≈${m.wpm} сл/мин`);
+  if(result.reviewed) metaParts.push("✓ сверено вручную");
+  const cmpHtml = renderSpeechCompareBlock({
+    kind: result.kind || "ti",
+    promptText: prompt,
+    transcript: result.transcript || "",
+    diff,
+    wpm: m.wpm,
+  });
+  const needEditOpen = !String(result.transcript || "").trim();
+  out.innerHTML = `<div class="res" style="padding:12px">
+    <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+      <div class="row" style="gap:8px;align-items:center">
+        ${spScorePillHtml(result.score_5)}
+        <span class="sub">${isLnr ? "точность повтора" : "содержание, язык и темп"}</span>
+      </div>
+      ${metaParts.length ? `<span class="sub">${esc(metaParts.join(" · "))}</span>` : ""}
+    </div>
+    ${cmpHtml}
+    ${diff?.missed?.length ? `<div class="note" style="margin-top:4px"><b style="color:var(--bad-ink)">Выпало:</b> <code>${esc(diff.missed.join(", "))}</code></div>` : ""}
+    ${diff?.extra?.length ? `<div class="note" style="margin-top:3px"><b style="color:var(--warn-ink)">Лишнее / замены:</b> <code>${esc(diff.extra.join(", "))}</code></div>` : ""}
+    ${feedback ? `<div style="margin-top:7px;font-size:13.5px;line-height:1.5;color:var(--ink)">${esc(feedback.verdict || "")}</div>
+      ${(feedback.errors || []).map(e=>`<div class="note" style="margin-top:4px">• «${esc(e.said || "")}» → <b style="color:var(--ok-ink)">«${esc(e.better || "")}»</b>${e.tip ? ` — ${esc(e.tip)}` : ""}</div>`).join("")}
+      ${feedback.next_step ? `<div class="note" style="margin-top:5px;color:var(--gold)"><b>Фокус:</b> ${esc(feedback.next_step)}</div>` : ""}` : ""}
+    ${notices.length ? `<div class="note" style="margin-top:6px;color:var(--warn-ink)">⚠️ ${esc(notices.join(" · "))}</div>` : ""}
+    <details class="sp-edit-box"${needEditOpen ? " open" : ""}>
+      <summary>✏️ Сверить / поправить расшифровку вручную${m.unsure_words?.length ? ` (сомнения: ${esc(m.unsure_words.slice(0,4).join(", "))})` : ""}</summary>
+      <div style="margin-top:6px">
+        ${m.alternative ? `<p class="note">Вторая расшифровка: ${esc(m.alternative)}</p>` : ""}
+        ${m.unsure_words?.length ? `<p class="note">Слова для сверки: ${esc(m.unsure_words.join(", "))}</p>` : ""}
+        <label class="sub" style="display:block;margin-top:4px">Если Whisper ослышался, поправь текст и пересчитай балл:
+          <textarea data-reviewed-text rows="2" spellcheck="false" style="margin-top:4px">${esc(result.transcript || "")}</textarea>
+        </label>
+        <div class="row" style="margin-top:6px;gap:8px;align-items:center">
+          <button type="button" class="sm ghost" data-confirm-transcript>Применить и пересчитать</button>
+          ${result.reason ? `<span class="sub">${esc(result.reason)}</span>` : ""}
+        </div>
+      </div>
+    </details>
   </div>`;
   out.querySelector("[data-confirm-transcript]").onclick = ()=>{
     const text = out.querySelector("[data-reviewed-text]").value.trim();
@@ -3484,21 +3637,75 @@ function renderSpeechToast(mode, job, summary, scores){
 
 function paintSpeechAnswer(box,job,index){
   const answer=job.answers[index];
+  const promptText=job.prompts?.[index] || "";
   box.replaceChildren();
-  if(!answer){ box.textContent="В очереди на проверку."; return; }
+  if(!answer){
+    box.innerHTML = `<div class="res" style="padding:11px">${renderSpeechCompareBlock({
+      kind: job.kind, promptText, pending: true
+    })}</div>`;
+    return;
+  }
   if(answer.review){
-    showSpeakingReview(box,answer.review,text=>void ETS_SPEECH_QUEUE.retry(job.key,index,text));
+    showSpeakingReview(box, answer.review, text=>void ETS_SPEECH_QUEUE.retry(job.key,index,text), promptText);
   }else if(answer.feedback){
-    box.innerHTML=renderSpeakingAiCard(answer.feedback);
+    box.innerHTML=renderSpeakingAiCard(answer.feedback, promptText, job.kind);
   }else {
-    const note=document.createElement("p");
-    note.textContent=answer.error;
+    const wrap=document.createElement("div");
+    wrap.className="res";
+    wrap.style.padding="11px";
+    wrap.innerHTML = (promptText ? renderSpeechCompareBlock({ kind: job.kind, promptText, transcript: "" }) : "")
+      + `<p class="note" style="margin:6px 0">${esc(answer.error || "Проверка записи недоступна.")}</p>`;
     const retry=document.createElement("button");
     retry.className="sm ghost";
     retry.textContent="Проверить ещё раз";
     retry.onclick=()=>void ETS_SPEECH_QUEUE.retry(job.key,index);
-    box.append(note,retry);
+    wrap.append(retry);
+    box.append(wrap);
   }
+}
+
+function mountSpeechJobItems(container, job){
+  container.querySelectorAll("audio").forEach(a => { try{ if(a.src && a.src.startsWith("blob:")) URL.revokeObjectURL(a.src); }catch(_){} });
+  container.replaceChildren();
+  const isLnr = job.kind === "lnr";
+  for(const [index] of (job.prompts || []).entries()){
+    if(!job.blobs?.[index]?.size) continue;
+    const wrapper=document.createElement("div");
+    wrapper.className="sp-review-item";
+    const top=document.createElement("div");
+    top.className="sp-review-top";
+    top.innerHTML=`<b style="font-size:13.5px;color:var(--gold)">${isLnr ? "Фраза" : "Вопрос"} #${index+1} из ${job.prompts.length}</b>`;
+    const audioRow=document.createElement("div");
+    audioRow.className="sp-review-audio";
+    const audio=document.createElement("audio");
+    audio.controls=true; audio.preload="none"; audio.src=URL.createObjectURL(job.blobs[index]);
+    const download=document.createElement("a");
+    download.className="sub";
+    download.href=audio.src; download.download="toefl-"+job.kind+"-"+(index+1)+(job.blobs[index].type.includes("mp4")?".m4a":".webm");
+    download.textContent="⬇ Скачать";
+    audioRow.append(audio, download);
+    const feedback=document.createElement("div");
+    feedback.dataset.speechAnswer=index;
+    paintSpeechAnswer(feedback, job, index);
+    feedback.lastAnswer=job.answers[index];
+    wrapper.append(top, audioRow, feedback);
+    container.append(wrapper);
+  }
+}
+
+function renderLiveSpeechReview(liveBox, job){
+  if(!liveBox || !job) return;
+  const isLnr = job.kind === "lnr";
+  liveBox.hidden = false;
+  liveBox.dataset.speechLive = job.key;
+  liveBox.className = "sp-live-wrap";
+  liveBox.innerHTML = `<div class="sp-live-head">
+    <b style="font-size:13.5px;color:var(--gold)">${isLnr ? "📝 Проверка по фразам: оригинал vs как ты повторил" : "📝 Проверка интервью: вопрос и твой ответ"}</b>
+    <span class="pill p-acc" data-speech-status="${esc(job.key)}">${esc(queuedSpeechStatus(job))}</span>
+  </div>
+  <div data-speech-live-list></div>`;
+  const listEl = liveBox.querySelector("[data-speech-live-list]");
+  mountSpeechJobItems(listEl, job);
 }
 
 function drawSpeakingHistory(){
@@ -3529,28 +3736,12 @@ function drawSpeakingHistory(){
       const detail=row.querySelector("[data-speech-detail]");
       row.ontoggle=()=>{
         if(!row.open){
-          detail.querySelectorAll("audio").forEach(audio=>URL.revokeObjectURL(audio.src));
+          detail.querySelectorAll("audio").forEach(audio=>{ try{ URL.revokeObjectURL(audio.src); }catch(_){} });
           detail.replaceChildren();
           return;
         }
         const current=ETS_SPEECH_QUEUE.list().find(entry=>entry.key===job.key);
-        for(const [index,prompt] of current.prompts.entries()){
-          if(!current.blobs[index]?.size) continue;
-          const wrapper=document.createElement("div");
-          const label=document.createElement("p");
-          label.textContent=(index+1)+". "+prompt;
-          const audio=document.createElement("audio");
-          audio.controls=true; audio.preload="none"; audio.src=URL.createObjectURL(current.blobs[index]);
-          const download=document.createElement("a");
-          download.href=audio.src; download.download="toefl-"+current.kind+"-"+(index+1)+(current.blobs[index].type.includes("mp4")?".m4a":".webm");
-          download.textContent="Скачать запись";
-          const feedback=document.createElement("div");
-          feedback.dataset.speechAnswer=index;
-          paintSpeechAnswer(feedback,current,index);
-          feedback.lastAnswer=current.answers[index];
-          wrapper.append(label,audio,download,feedback);
-          detail.append(wrapper);
-        }
+        if(current) mountSpeechJobItems(detail, current);
       };
       if(retryBar) retryBar.after(row); else root.prepend(row);
     }
@@ -3624,10 +3815,11 @@ function syncQueuedSpeaking(job){
     }
   }
   drawSpeakingHistory();
-  const row=document.querySelector('[data-queued-job="'+job.key+'"]');
-  row?.querySelectorAll("[data-speech-answer]").forEach(box=>{
-    const answer=job.answers[Number(box.dataset.speechAnswer)];
-    if(box.lastAnswer!==answer){ paintSpeechAnswer(box,job,Number(box.dataset.speechAnswer)); box.lastAnswer=answer; }
+  document.querySelectorAll('[data-queued-job="'+job.key+'"], [data-speech-live="'+job.key+'"]').forEach(container=>{
+    container.querySelectorAll("[data-speech-answer]").forEach(box=>{
+      const answer=job.answers[Number(box.dataset.speechAnswer)];
+      if(box.lastAnswer!==answer){ paintSpeechAnswer(box,job,Number(box.dataset.speechAnswer)); box.lastAnswer=answer; }
+    });
   });
   document.querySelectorAll('[data-speech-status="'+job.key+'"]').forEach(el=>{el.textContent=queuedSpeechStatus(job);});
   const report = document.querySelector('[data-speech-summary="'+job.kind+'"]');
@@ -3789,6 +3981,7 @@ function mountSpeakingSet(box, kind, item){
   const spkLabel = repeat ? "Listen & Repeat" : "Take an Interview";
   const spkRole = repeat ? "Speaker" : "Interviewer";
   const spkIcon = repeat ? "🎧" : "🎙";
+  box.querySelectorAll("audio").forEach(a => { try{ if(a.src && a.src.startsWith("blob:")) URL.revokeObjectURL(a.src); }catch(_){} });
   box.innerHTML=`<div class="ets-bar" style="margin-bottom:10px">
       <div class="ets-bar-left">
         <span class="ets-bar-sec">${spkLabel}</span>
@@ -3817,6 +4010,7 @@ function mountSpeakingSet(box, kind, item){
       </div>
       <p class="sub" data-speaking-status aria-live="polite" style="margin:0;text-align:center">Запись начнётся автоматически сразу после аудио (без времени на подготовку — как на TOEFL 2026).</p>
     </div>`+
+    (mock?"":'<div data-speaking-live-box hidden></div>')+
     tiCoachHtml+
     '<details data-mic-panel style="margin-top:8px"><summary class="sub" style="cursor:pointer">🎤 Проверить микрофон</summary><div class="row" style="margin-top:6px"><select aria-label="Микрофон" style="width:auto"><option value="">Системный микрофон</option></select><button type="button" class="sm ghost" data-mic-test>Записать 5 секунд</button><span data-mic-time class="sub"></span></div><p class="sub" data-mic-status aria-live="polite"></p><audio controls hidden></audio></details>'+
     (mock?"":'<details style="margin-top:6px"><summary class="sub" style="cursor:pointer">Загрузить сделанные раньше записи</summary><p class="sub">Выбери исходный набор и файлы в порядке реплик. Они попадут в очередь проверки.</p><select aria-label="Исходный набор" data-speaking-import-set>'+bank.map((entry,index)=>'<option value="'+index+'" '+(entry===item?"selected":"")+'>'+esc(entry.src||entry.scenario)+'</option>').join("")+'</select><input type="file" data-speaking-import accept="audio/*,.webm,.m4a,.wav,.mp3" multiple></details>');
@@ -3869,6 +4063,7 @@ function mountSpeakingSet(box, kind, item){
   const spkTlbl=find("[data-spk-tlbl]");
   const spkBar=find("[data-speaking-bar]");
   const spkQ=find("[data-speaking-q]");
+  const liveBox=find("[data-speaking-live-box]");
   const micPanel=find("[data-mic-panel]");
   const micButton=find("[data-mic-test]");
   const files=find("[data-speaking-import]");
@@ -3928,8 +4123,9 @@ function mountSpeakingSet(box, kind, item){
       if(mock && RUN===mock){ (mock.speechJobs ||= {})[kind]=job.key; saveActiveRun(); }
       if(box.isConnected){
         status.dataset.speechStatus=job.key;
-        status.textContent="Запись сохранена. Проверяется в фоне.";
+        status.textContent="Запись сохранена. Проверяется ниже по каждой фразе…";
         if(files) files.closest("details").hidden=true;
+        if(liveBox && !mock) renderLiveSpeechReview(liveBox, job);
         ready();
       }
     }catch(error){
@@ -5154,6 +5350,33 @@ function viewRunSummary(t){
       const pending = ETS_SPEECH_QUEUE ? ETS_SPEECH_QUEUE.getPendingStats().pendingItems : 0;
       const lnrSum = sRec.lnrSummary;
       const tiSum = sRec.tiSummary;
+      const renderMockSpeechDetails = (jobKey, titleLabel, kindCode) => {
+        if(!jobKey || !window.ETS_SPEECH_QUEUE) return "";
+        const rec = ETS_SPEECH_QUEUE.list().find(j => j.key === jobKey);
+        if(!rec || !rec.prompts?.length) return "";
+        const itemsHtml = rec.prompts.map((promptText, idx) => {
+          const ans = rec.answers?.[idx];
+          const rev = ans?.review;
+          const fb = ans?.feedback || rev?.feedback;
+          const sc = Number.isInteger(ans?.score) ? ans.score : null;
+          const tr = rev?.transcript || fb?.transcript || "";
+          return `<div class="sp-review-item">
+            <div class="sp-review-top">
+              <b style="font-size:13px;color:var(--gold)">${kindCode==="lnr"?"Фраза":"Вопрос"} #${idx+1}</b>
+              ${spScorePillHtml(sc)}
+            </div>
+            ${renderSpeechCompareBlock({
+              kind: kindCode, promptText, transcript: tr,
+              diff: rev?.diff || (fb?.missed_words?.length ? { missed: fb.missed_words, extra: [] } : null),
+              wpm: rev?.metrics?.wpm, pending: ans === null
+            })}
+            ${fb?.verdict ? `<div class="note" style="margin-top:4px;color:var(--ink)">${esc(fb.verdict)}</div>` : ""}
+          </div>`;
+        }).join("");
+        return `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">${titleLabel}</summary>${itemsHtml}</details>`;
+      };
+      const lnrJobKey = RUN.speechJobs?.lnr || sRec.speechJobs?.lnr;
+      const tiJobKey = RUN.speechJobs?.ti || sRec.speechJobs?.ti;
       return `<div class="card">
         <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
           <div>
@@ -5173,7 +5396,9 @@ function viewRunSummary(t){
         ${lnrSum?.missedTop?.length ? `<div class="note" style="margin-top:8px"><b>Выпавшие слова в Listen & Repeat:</b> <code>${esc(lnrSum.missedTop.join(", "))}</code></div>` : ""}
         ${tiSum?.mainVerdict ? `<div class="note" style="margin-top:6px"><b>Вердикт по Interview:</b> ${esc(tiSum.mainVerdict)}</div>` : ""}
         ${tiSum?.mainTip ? `<div class="note" style="margin-top:4px"><b>Главный фокус Speaking:</b> ${esc(tiSum.mainTip)}</div>` : ""}
-        <div class="note" style="margin-top:8px">Подробные расшифровки и прослушивание каждой из 11 записей доступны во вкладке <b>«Speaking → Записи и проверка»</b>.</div>
+        ${renderMockSpeechDetails(lnrJobKey, "🎧 Разбор Listen & Repeat: оригинал vs как ты повторил (7 фраз)", "lnr")}
+        ${renderMockSpeechDetails(tiJobKey, "🎙 Разбор Take an Interview: вопрос и твой ответ (4 вопроса)", "ti")}
+        <div class="note" style="margin-top:8px">Аудиозаписи и ручная правка расшифровки также доступны во вкладке <b>«Speaking → Записи и проверка»</b>.</div>
         <div class="row" style="margin-top:14px;gap:8px">
           <button class="sm" id="runBack">← К сводке всех 4 секций</button>
           <button class="sm ghost" data-go="speaking">🎤 Открыть записи Speaking</button>
@@ -6463,7 +6688,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Проверка обновлений: НИКОГДА не перезагружает страницу сама за спиной — только аккуратная золотая кнопка «Обновить» сверху! */
-const APP_VERSION = "20261224e";
+const APP_VERSION = "20261224f";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{
