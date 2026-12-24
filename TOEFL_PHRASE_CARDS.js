@@ -14,13 +14,22 @@ window.ETS_PHRASE_CARDS = (() => {
     ["s10","speaking","Последствие","That made it easier for everyone to take part.","Благодаря этому всем стало проще участвовать."],
     ["s11","speaking","Альтернатива","If that wasn't possible, I'd try a different approach.","Если бы это было невозможно, я бы попробовал другой подход."],
     ["s12","speaking","Вывод","That's why I'd make the same choice again.","Вот почему я бы снова сделал тот же выбор."],
-    ["s13","speaking","Interview Q1–Q2 · Взрослый старт","Thinking about my own experience, I would definitely lean toward…","Если опираться на мой собственный опыт, я бы однозначно склонился к…"],
-    ["s14","speaking","Interview Q1–Q2 · Выбор в жизни","When I look at how this plays out in everyday life, I tend to prefer…","Если посмотреть, как это работает в обычной жизни, я склоняюсь к…"],
-    ["s15","speaking","Interview Q3–Q4 · Взвешенный старт","There are clearly valid arguments on both sides, but overall I'd say that…","У обеих сторон явно есть веские аргументы, но в целом я бы сказал, что…"],
-    ["s16","speaking","Interview Q4 · Широкий взгляд","Looking at the bigger picture, I think the more practical approach here is…","Если смотреть на картину шире, думаю, более практичный подход здесь — это…"],
-    ["s17","speaking","Interview · Спасатель (+5 сек!)","I haven't actually given this much thought before, so off the top of my head I'd say…","Честно говоря, я особо не задумывался об этом раньше, так что навскидку я бы сказал…"],
-    ["s18","speaking","Interview · Блок 2 (причина)","The primary reason I see it that way is simply that…","Главная причина, по которой я так это вижу, просто в том, что…"],
-    ["s19","speaking","Interview · Блок 4 (взрослая точка)","So all things considered, that's why I feel this approach works best.","Так что, с учётом всего сказанного, именно поэтому такой подход работает лучше всего."],
+    ["s13","speaking","Блок 1 · Intro (личный опыт)","Thinking about my own experience, I would definitely lean toward…","Если опираться на мой опыт, я бы однозначно склонился к…",true],
+    ["s14","speaking","Interview Q1–Q2 · Выбор в жизни","When I look at how this plays out in everyday life, I tend to prefer…","Если посмотреть, как это работает в обычной жизни, я склоняюсь к…",false],
+    ["s15","speaking","Блок 1 · Intro (спор / общество)","There are clearly valid arguments on both sides, but overall I'd say that…","У обеих сторон есть аргументы, но в целом я бы сказал, что…",true],
+    ["s16","speaking","Interview Q4 · Широкий взгляд","Looking at the bigger picture, I think the more practical approach here is…","Если смотреть на картину шире, думаю, более практичный подход здесь — это…",false],
+    ["s17","speaking","Блок 1 · Intro (аварийная, +5 с)","I haven't actually given this much thought before, so off the top of my head I'd say…","Особо не думал об этом раньше, так что навскидку скажу…",true],
+    ["s18","speaking","Блок 2 · Main Reason (№1)","The primary reason I see it that way is simply that…","Главная причина, почему я так считаю, просто в том, что…",true],
+    ["s19","speaking","Блок 4 · Conclusion (№1)","So all things considered, that's why I feel this approach works best.","С учётом всего сказанного, именно поэтому этот подход работает лучше всего.",true],
+    ["s20","speaking","Блок 1 · Intro (выбор A / B)","If I had to choose, I would definitely prefer to…","Если бы пришлось выбирать, я бы точно предпочёл… (+Second Conditional)",true],
+    ["s21","speaking","Блок 2 · Main Reason (плюс)","The way I see it, the biggest advantage here is that…","Как я это вижу, самое большое преимущество здесь в том, что…",true],
+    ["s22","speaking","Блок 2 · Main Reason (усиление)","On top of that, what really makes a difference for me is…","Кроме того, что для меня реально решает, так это…",true],
+    ["s23","speaking","Блок 3 · Example (из жизни)","A good example from my own routine is when I had to…","Хороший пример из моей практики — когда мне пришлось…",true],
+    ["s24","speaking","Блок 3 · Example (2-я часть)","As for the second part of your question, I would say that…","Что касается второй части вашего вопроса, я бы сказал, что…",true],
+    ["s25","speaking","Блок 3 · Example (мысль кончилась)","Actually, come to think of it, there is another important reason why…","Вообще-то, если подумать, есть ещё одна важная причина…",true],
+    ["s26","speaking","Блок 3 · Example (забыл слово)","To put it another way, it makes the whole process much smoother.","Другими словами, это делает процесс намного проще.",true],
+    ["s27","speaking","Блок 4 · Conclusion (спор Q3–Q4)","At the end of the day, what matters most is finding a balance.","В конечном счёте важнее всего найти баланс.",true],
+    ["s28","speaking","Блок 4 · Conclusion (после истории)","Looking back on it, that experience really taught me how to…","Оглядываясь назад, этот опыт реально научил меня тому, как…",true],
     ["w01","writing","Discussion · позиция","I would support this policy because it gives students more flexibility.","Я бы поддержал это правило, потому что оно даёт студентам больше гибкости."],
     ["w02","writing","Discussion · ответ на аргумент","I agree with Maya that cost matters, but access is just as important.","Я согласен с Майей, что стоимость важна, но доступность не менее важна."],
     ["w03","writing","Discussion · развитие мысли","Another benefit is that more students could take part.","Ещё одно преимущество в том, что участвовать смогло бы больше студентов."],
@@ -33,12 +42,20 @@ window.ETS_PHRASE_CARDS = (() => {
     ["w10","writing","Email · уточнение","Could you let me know what I should bring?","Не могли бы вы сказать, что мне нужно взять с собой?"],
     ["w11","writing","Email · следующий шаг","If that time doesn't work, I'm happy to suggest another option.","Если это время вам не подходит, я могу предложить другой вариант."],
     ["w12","writing","Email · завершение","Thank you for your time. I look forward to hearing from you.","Спасибо за уделённое время. Буду ждать вашего ответа."],
-  ].map(([id, group, usage, en, ru]) => ({id, group, usage, en, ru}));
+  ].map(([id, group, usage, en, ru, core14]) => ({id, group, usage, en, ru, core14: !!core14}));
 
   const day = 86400000;
   const intervals = [1, 3, 7, 14, 30];
-  const groups = [["all","Все"],["speaking","Speaking"],["writing","Writing"]];
-  const session = {group:"all", reverse:false, queue:null, shown:false, reviewing:false, done:new Set(), audio:null};
+  const groups = [["core14","🧱 4 блока (14 фраз)"],["speaking","Speaking"],["writing","Writing"],["all","Все"]];
+  const session = {group:"core14", reverse:false, queue:null, shown:false, reviewing:false, done:new Set(), audio:null};
+
+  function openGroup(groupId){
+    if(groups.some(([k])=>k===groupId)){
+      session.group = groupId;
+      session.queue = null;
+      session.shown = false;
+    }
+  }
 
   function stopAudio(){
     session.audio?.abort();
@@ -47,10 +64,11 @@ window.ETS_PHRASE_CARDS = (() => {
 
   function schedule(progress, force=false){
     const now=Date.now();
-    const pool=entries.filter(card=>session.group==="all" || card.group===session.group);
+    const pool=entries.filter(card=>session.group==="all" || (session.group==="core14" ? card.core14 : card.group===session.group));
     const due=pool.filter(card=>force || (progress[card.id]?.due || 0)<=now);
     due.sort((a,b)=>(progress[a.id]?.due ?? now)-(progress[b.id]?.due ?? now));
-    const first=due.slice(0,8);
+    const limit = session.group==="core14" ? 14 : 8;
+    const first=due.slice(0,limit);
     if(session.group==="all" && first.length===8 && first.every(card=>card.group===first[0].group)){
       const other=due.filter(card=>card.group!==first[0].group).slice(0,4);
       if(other.length) first.splice(8-other.length,other.length,...other);
@@ -140,5 +158,5 @@ window.ETS_PHRASE_CARDS = (() => {
       finally{if(session.audio===controller) session.audio=null; button.disabled=false;}
     };
   }
-  return {view,wire,stopAudio};
+  return {view,wire,stopAudio,openGroup};
 })();

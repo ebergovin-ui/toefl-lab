@@ -1120,7 +1120,7 @@ window.ETS_STUDIOS = (function () {
   /* =========================================================================
      4. PHRASEBANK + ТРЕНАЖЁР «36 ФРАЗ-СПАСАТЕЛЕЙ (+10 СЛОВ)»
      ========================================================================= */
-  const PS = { tab: "anchors", anchorCat: "email", anchorMode: "playbook", drillLvl: 1, drillIdx: 0, drillAns: null, drillQueue: [], cat: "ALL", q: "" };
+  const PS = { tab: "anchors", anchorCat: "email", anchorMode: "playbook", drillLvl: 1, drillIdx: 0, drillAns: null, drillQueue: [], onlyCore14: true, cat: "ALL", q: "" };
 
   function loadPhraseMastery() {
     try {
@@ -1146,18 +1146,71 @@ window.ETS_STUDIOS = (function () {
       .replace(/\s+/g, " ")
       .trim();
   }
-  function startAnchorDrill(cat, lvl) {
+  function startAnchorDrill(cat, lvl, onlyCore14) {
     const A = window.ETS_ANCHORS;
     if (!A) return;
     PS.anchorMode = "drill";
     PS.drillLvl = lvl || PS.drillLvl || 1;
+    if (typeof onlyCore14 === "boolean") PS.onlyCore14 = onlyCore14;
     PS.drillIdx = 0;
     PS.drillAns = null;
     const pm = loadPhraseMastery();
-    const pool = A.list.filter((x) => cat === "all" || x.cat === cat).slice();
+    let pool = A.list.filter((x) => cat === "all" || x.cat === cat).slice();
+    // Для Speaking по умолчанию тренируем компактный набор из 14 главных фраз (4 блока), чтобы не распыляться на 32!
+    if (cat === "speaking" && PS.onlyCore14 && Array.isArray(A.CORE_14_IDS) && A.CORE_14_IDS.length) {
+      const coreSet = new Set(A.CORE_14_IDS);
+      pool = pool.filter((x) => coreSet.has(x.id));
+    }
     // Сначала строго абсолютно новые (streak = 0), затем начатые (1), и только потом выученные (2+)
     pool.sort((a, b) => Number(pm[a.id] || 0) - Number(pm[b.id] || 0) || (Math.random() - 0.5));
     PS.drillQueue = pool;
+  }
+
+  function renderSpeakingMatrixHtml(pm) {
+    const A = window.ETS_ANCHORS;
+    if (!A || !Array.isArray(A.SPEAKING_CORE_14)) return "";
+    const coreIds = A.CORE_14_IDS || [];
+    const done14 = coreIds.filter((id) => Number((pm || {})[id] || 0) >= 1).length;
+    const mastered14 = coreIds.filter((id) => Number((pm || {})[id] || 0) >= 2).length;
+    return `<div class="qbox" style="margin-bottom:14px;border:1.5px solid var(--gold);background:var(--bg-card)">
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <div>
+          <b style="color:var(--gold);font-size:15.5px">🧱 Универсальный конструктор Take an Interview · 14 главных фраз (4 блока)</b>
+          <div class="sub">Минимум фраз, которые подходят под 100% любых тем Q1–Q4 — просто собирай по 1 фразе из каждого блока как Lego!</div>
+        </div>
+        <div class="row" style="gap:6px;flex-wrap:wrap">
+          <span class="pill ${mastered14 === coreIds.length ? "p-ok" : "p-acc"}">В базе: ${done14}/14 · На автомате: ${mastered14}/14</span>
+          <button class="sm" data-core14-drill="1">✍️ Учить только эти 14 (Ур. 1)</button>
+          <button class="sm ghost" data-core14-drill="2">🔥 По памяти (Ур. 2)</button>
+        </div>
+      </div>
+      <div class="grid g2" style="gap:10px">
+        ${A.SPEAKING_CORE_14.map((blk) => `<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface-sub);display:flex;flex-direction:column;gap:7px">
+          <div class="row" style="justify-content:space-between;align-items:center;gap:6px">
+            <b style="color:var(--ink);font-size:13.5px">${esc(blk.title)}</b>
+            <span class="pill p-acc" style="font-size:11px">${esc(blk.time)}</span>
+          </div>
+          <div class="sub" style="font-size:11.5px;color:var(--warn-ink)">${esc(blk.rule)}</div>
+          <div style="display:grid;gap:6px">
+            ${blk.items.map((it) => {
+              const st = Number((pm || {})[it.id] || 0);
+              const ok2 = st >= 2;
+              return `<div style="border:1px solid ${ok2 ? "var(--ok-border)" : "var(--line)"};background:${ok2 ? "var(--ok-bg)" : "var(--bg-card)"};border-radius:8px;padding:7px 9px">
+                <div class="row" style="justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px">
+                  <span style="font-size:11px;font-weight:700;color:${ok2 ? "var(--ok-ink)" : "var(--gold)"}">${ok2 ? "✓ " : ""}${esc(it.when)}</span>
+                  <div class="row" style="gap:4px">
+                    <button class="sm ghost" style="padding:1px 7px;min-height:24px;font-size:11.5px" data-sayphrase="${esc(it.en)}">▶︎</button>
+                    ${ok2 ? `<span class="pill p-ok" style="font-size:10px;padding:1px 6px">Выучена</span>` : `<button class="sm ghost" style="padding:1px 7px;min-height:24px;font-size:11px" data-amark="${esc(it.id)}">✓ Знаю</button>`}
+                  </div>
+                </div>
+                <div style="font-size:13px;font-weight:700;color:var(--ink);line-height:1.4">${esc(it.en)}</div>
+                <div class="sub" style="font-size:11.5px">${esc(it.ru)}</div>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>`).join("")}
+      </div>
+    </div>`;
   }
 
   function viewPlaybookHtml(cat) {
@@ -1173,7 +1226,9 @@ window.ETS_STUDIOS = (function () {
     }).join("");
     const plainOf = (parts) => (parts || []).map(([, txt]) => txt).join("").replace(/\s+/g, " ").trim();
 
+    const pm = loadPhraseMastery();
     return `
+      ${key === "speaking" ? renderSpeakingMatrixHtml(pm) : ""}
       <div class="qbox-gold" style="margin-bottom:12px">
         <div style="font-weight:800;color:var(--gold);font-size:15.5px;margin-bottom:8px">⏱ ${esc(pb.title)}</div>
         <div style="display:grid;gap:6px">
@@ -1253,11 +1308,12 @@ window.ETS_STUDIOS = (function () {
         </div>
         <ol style="margin:6px 0 0 18px;padding:0;color:var(--ink);font-size:13px;line-height:1.55">${recipe.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
       </div>` : ""}
-      <div class="row" style="margin-bottom:12px">
-        <button class="sm ${PS.anchorMode === "playbook" ? "" : "ghost"}" data-amode="playbook">🏆 Примеры 6.0 + лайфхаки</button>
-        <button class="sm ${PS.anchorMode === "cards" ? "" : "ghost"}" data-amode="cards">👀 Карточки и озвучка</button>
-        <button class="sm ${PS.anchorMode === "drill" && PS.drillLvl === 1 ? "" : "ghost"}" data-adrill="1">✍️ Тренажёр · Уровень 1 (пропуски)</button>
-        <button class="sm ${PS.anchorMode === "drill" && PS.drillLvl === 2 ? "" : "ghost"}" data-adrill="2">🔥 Тренажёр · Уровень 2 (с нуля по памяти)</button>
+      <div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:6px">
+        <button class="sm ${PS.anchorMode === "playbook" ? "" : "ghost"}" data-amode="playbook">🏆 Примеры 6.0 + 4 блока</button>
+        <button class="sm ${PS.anchorMode === "cards" ? "" : "ghost"}" data-amode="cards">🧱 Таблица фраз и озвучка</button>
+        <button class="sm ${PS.anchorMode === "drill" && PS.drillLvl === 1 ? "" : "ghost"}" data-adrill="1">✍️ Тренажёр · Ур. 1 (пропуски)</button>
+        <button class="sm ${PS.anchorMode === "drill" && PS.drillLvl === 2 ? "" : "ghost"}" data-adrill="2">🔥 Тренажёр · Ур. 2 (по памяти)</button>
+        ${PS.anchorCat === "speaking" && PS.anchorMode === "drill" ? `<button class="sm ${PS.onlyCore14 ? "" : "ghost"}" data-toggle-core14>${PS.onlyCore14 ? "🧱 Режим: 14 главных (4 блока)" : "📚 Режим: все 32 фразы"}</button>` : ""}
       </div>`;
 
     if (PS.anchorMode === "playbook") {
@@ -1308,6 +1364,33 @@ window.ETS_STUDIOS = (function () {
         </div>
         <button id="anNext" style="margin-top:10px">${PS.drillIdx + 1 >= PS.drillQueue.length ? "Итоги круга →" : "Следующая фраза →"}</button>` : ""}
       </div>`;
+    }
+
+    if (PS.anchorCat === "speaking") {
+      const coreSet = new Set(A.CORE_14_IDS || []);
+      const extraList = catList.filter((it) => !coreSet.has(it.id));
+      const renderCardItem = (it) => {
+        const streak = Number(pm[it.id] || 0);
+        const done = streak >= 2;
+        return `<div class="qbox" style="margin:0;display:flex;flex-direction:column;gap:6px;${done ? "border:1.5px solid var(--ok-border);background:var(--ok-bg)" : ""}">
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <span class="sub" style="color:${done ? "var(--ok-ink)" : "var(--gold)"};font-weight:700">${done ? "✓ " : ""}${esc(it.role)}</span>
+            <div class="row" style="gap:5px">
+              <span class="pill p-acc">+${it.words} слов</span>
+              ${done ? `<span class="pill p-ok">Выучена</span>` : ""}
+            </div>
+          </div>
+          <div style="font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.45">${esc(it.en)}</div>
+          <div class="sub">${esc(it.ru)}</div>
+          <div class="sub" style="font-size:11.5px;opacity:.85">${esc(it.tip)}</div>
+          <div class="row" style="margin-top:4px;gap:6px">
+            <button class="sm ghost" style="padding:3px 9px" data-sayphrase="${esc(it.en.replace(/\[Name\]/g, "Maya"))}">▶︎ Слушать</button>
+            <button class="sm ghost" style="padding:3px 9px" data-copyphrase="${esc(it.en)}">📋 Копировать</button>
+            ${done ? "" : `<button class="sm ghost" style="padding:3px 9px" data-amark="${esc(it.id)}">✓ Знаю</button>`}
+          </div>
+        </div>`;
+      };
+      return header + renderSpeakingMatrixHtml(pm) + (extraList.length ? `<details style="margin-top:8px"><summary class="sub" style="cursor:pointer;font-weight:700;padding:8px 2px">📚 Показать ещё ${extraList.length} дополнительных фраз Speaking (по желанию)</summary><div class="grid g2" style="margin-top:8px">${extraList.map(renderCardItem).join("")}</div></details>` : "");
     }
 
     return header + `<div class="grid g2">${catList.map((it) => {
@@ -1406,15 +1489,23 @@ window.ETS_STUDIOS = (function () {
     document.querySelectorAll("[data-adrill]").forEach((b) => {
       b.onclick = () => { startAnchorDrill(PS.anchorCat, Number(b.dataset.adrill)); rerender(); };
     });
+    document.querySelectorAll("[data-core14-drill]").forEach((b) => {
+      b.onclick = () => { PS.anchorCat = "speaking"; startAnchorDrill("speaking", Number(b.dataset.core14Drill) || 1, true); rerender(); window.scrollTo(0, 0); };
+    });
+    document.querySelectorAll("[data-toggle-core14]").forEach((b) => {
+      b.onclick = () => { startAnchorDrill("speaking", PS.drillLvl, !PS.onlyCore14); rerender(); };
+    });
     document.querySelectorAll("[data-amark]").forEach((b) => {
       b.onclick = () => { savePhraseMastery(b.dataset.amark, true); savePhraseMastery(b.dataset.amark, true); rerender(); };
     });
     document.querySelectorAll("[data-pbdone]").forEach((b) => {
       b.onclick = () => {
         const key = b.dataset.pbdone || "email";
-        recordStudio("playbook_" + key, "done", 1, 1);
+        // Фиксируем прохождение Playbook в studioLog (раньше падало из-за опечатки recordStudio!)
+        logStudio("playbook_" + key, "done", { correct: 1, max: 1, complete: true });
+        window.ETS_REFRESH_BANNER?.();
         PS.anchorCat = key;
-        startAnchorDrill(key, 1);
+        startAnchorDrill(key, 1, key === "speaking");
         rerender();
         window.scrollTo(0, 0);
       };

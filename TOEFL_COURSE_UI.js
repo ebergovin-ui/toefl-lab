@@ -414,6 +414,14 @@ window.ETS_COURSE = (function () {
         const addCnt = (Array.isArray(lab.vocab) ? lab.vocab : []).filter((x) => x && !x.deleted && isoOfTs(x.ts) === day).length;
         cur = revCnt + addCnt;
       }
+      else if (g.k === "phrase_cards") {
+        const pc = (lab && lab.phraseCards) || {};
+        cur = Object.entries(pc).filter(([id, card]) => {
+          if (!card || isoOfTs(card.updatedAt) !== day) return false;
+          if (g.group === "speaking") return id.startsWith("s");
+          return true;
+        }).length;
+      }
       else if (g.k.startsWith("anchors_")) {
         const cat = g.k.slice(8); // email | disc | speaking | all
         const pm = (lab && lab.phraseMastery) || {};
@@ -963,9 +971,9 @@ window.ETS_COURSE = (function () {
           step("s1-pb", "phrases", "S", 20, "🏆 Разбор эталонов Speaking 6.0 + тактика 4 блоков (Playbook)",
             "Прослушай живые эталоны на 6.0, обрати внимание на ритм (120 сл/мин), переходы и закрытие обеих частей вопроса.",
             { k: "playbook_speaking", need: 1 }, { anchorCat: "speaking", anchorMode: "playbook" }),
-          step("s1-cards", "cards", "S", 15, "🃏 Карточки Speaking SRS (взрослые старты и связки по памяти)",
-            "Прогони карточки вслух — фразы должны вылетать за 0.5 секунды без перевода в голове.",
-            null),
+          step("s1-cards", "cards", "S", 15, "🃏 Карточки SRS: 14 главных фраз Speaking (4 блока по памяти)",
+            "Прогони 14 универсальных фраз (Intro · Main Reason · Example · Conclusion) вслух — зачтётся автоматически от 6+ карточек!",
+            { k: "phrase_cards", need: 6 }, { cardsGroup: "core14" }),
           step("s1-lnr", "speaking", "S", 25, "🎤 Deep Drill · Listen & Repeat (4 свежих сета = 28 фраз · ~6 мин/сет)",
             "Главный прорыв дня (без наушников, звук через динамики + маркерная доска или лист в прозрачном файле!): довести метод первых букв до автоматизма. Цель: ≥ 23/35!",
             { k: "lnr", need: 4, distinct: true }, { submode: "lnr", fresh: true }),

@@ -698,7 +698,7 @@ code{background:var(--gold-soft);color:var(--gold-matte);padding:2px 6px;border-
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v7.6 · ETS 2026</div>
+        <div class="brand-sub">v7.7 · ETS 2026</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -816,29 +816,29 @@ code{background:var(--gold-soft);color:var(--gold-matte);padding:2px 6px;border-
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261223k"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261223k"></script>
-<script src="TOEFL_MOCK_22.js?v=20261223k"></script>
-<script src="TOEFL_MOCK_23.js?v=20261223k"></script>
-<script src="TOEFL_CHECK.js?v=20261223k"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261223k"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261223k"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261223k"></script>
-<script src="TOEFL_SPRINT_BANK.js?v=20261223k"></script>
-<script src="TOEFL_TIPS.js?v=20261223k"></script>
-<script src="TOEFL_SPEECH_QUEUE.js?v=20261223k"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261223k"></script>
-<script src="TOEFL_ANCHORS.js?v=20261223k"></script>
-<script src="TOEFL_PHRASE_CARDS.js?v=20261223k"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261223k"></script>
-<script src="TOEFL_VOCAB.js?v=20261223k"></script>
-<script src="TOEFL_WALK_BANK.js?v=20261223k"></script>
-<script src="TOEFL_BAS_GENERATOR.js?v=20261223k"></script>
-<script src="TOEFL_STUDIOS.js?v=20261223k"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261223k"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261223k"></script>
-<script src="TOEFL_MASCOTS.js?v=20261223k"></script>
-<script src="TOEFL_SYNC.js?v=20261223k"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261224a"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261224a"></script>
+<script src="TOEFL_MOCK_22.js?v=20261224a"></script>
+<script src="TOEFL_MOCK_23.js?v=20261224a"></script>
+<script src="TOEFL_CHECK.js?v=20261224a"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261224a"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261224a"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261224a"></script>
+<script src="TOEFL_SPRINT_BANK.js?v=20261224a"></script>
+<script src="TOEFL_TIPS.js?v=20261224a"></script>
+<script src="TOEFL_SPEECH_QUEUE.js?v=20261224a"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261224a"></script>
+<script src="TOEFL_ANCHORS.js?v=20261224a"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261224a"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261224a"></script>
+<script src="TOEFL_VOCAB.js?v=20261224a"></script>
+<script src="TOEFL_WALK_BANK.js?v=20261224a"></script>
+<script src="TOEFL_BAS_GENERATOR.js?v=20261224a"></script>
+<script src="TOEFL_STUDIOS.js?v=20261224a"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261224a"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261224a"></script>
+<script src="TOEFL_MASCOTS.js?v=20261224a"></script>
+<script src="TOEFL_SYNC.js?v=20261224a"></script>
 <script>
 (function(){
 "use strict";
@@ -1459,6 +1459,10 @@ function launchPlanStep(step){
       window.scrollTo(0,0);
     }
     return;
+  }
+  if(step.tab==="cards"){
+    if(step.cardsGroup && window.ETS_PHRASE_CARDS && ETS_PHRASE_CARDS.openGroup) ETS_PHRASE_CARDS.openGroup(step.cardsGroup);
+    TAB = "cards"; render(); window.scrollTo(0,0); return;
   }
   if(step.tab==="vocab"){
     if(window.ETS_VOCAB && ETS_VOCAB.openReview) ETS_VOCAB.openReview("cards");
@@ -3792,14 +3796,14 @@ function mountSpeakingSet(box, kind, item){
   }
   const ADULT_TI_OPENERS = [
     `"Thinking about my own experience, I would definitely lean toward…"`,
-    `"When I look at how this plays out in everyday life, I tend to prefer…"`,
+    `"If I had to choose, I would definitely prefer to…"`,
     `"There are clearly valid arguments on both sides, but overall I'd say that…"`,
-    `"Looking at the bigger picture, I think the more practical approach here is…"`
+    `"I haven't actually given this much thought before, so off the top of my head I'd say…"`
   ];
   const paintTiCoach = (phase, elapsed, qIndex = 0) => {
     if(!coachBody || coachBody.hidden) return;
     if(phase === "listen"){
-      coachBody.innerHTML = `<b style="color:var(--gold)">👂 Вопрос ${qIndex+1}/4 — слушай ОБЕ части!</b> <span class="sub">Сразу готовь взрослый старт ниже, без «interesting question».</span>`;
+      coachBody.innerHTML = `<b style="color:var(--gold)">👂 Вопрос ${qIndex+1}/4 — слушай ОБЕ части!</b> <span class="sub">Готовь Блок 1 (Introduction) + СРАЗУ назови прямой выбор (A или B)!</span>`;
       return;
     }
     if(phase === "idle"){
@@ -3808,16 +3812,16 @@ function mountSpeakingSet(box, kind, item){
     }
     let stageHtml = "";
     const opener = ADULT_TI_OPENERS[qIndex % ADULT_TI_OPENERS.length];
-    if(elapsed < 6){
-      stageHtml = `<b style="color:var(--ok-ink)">🟢 0–6 с · ВЗРОСЛЫЙ СТАРТ + ПОЗИЦИЯ:</b> <i>${opener}</i>`;
+    if(elapsed < 7){
+      stageHtml = `<b style="color:var(--ok-ink)">🟢 Блок 1 · Introduction (0–7 с) + СРАЗУ выбор:</b> <i>${opener}</i>`;
     } else if(elapsed < 18){
-      stageHtml = `<b style="color:var(--warn-ink)">🟡 6–18 с · ПРИЧИНА:</b> <i>"The primary reason I see it that way is simply that…"</i> <span class="sub">(НЕ перезапускай фразы!)</span>`;
-    } else if(elapsed < 35){
-      stageHtml = `<b style="color:var(--info-ink)">🔵 18–35 с · ПРИМЕР + 2-Я ЧАСТЬ:</b> <i>"A good example from my own routine is when…"</i> / <i>"As for the second part…"</i>`;
+      stageHtml = `<b style="color:var(--warn-ink)">🟡 Блок 2 · Main Reason (7–18 с):</b> <i>"The primary reason I see it that way is simply that…"</i> / <i>"The way I see it, the biggest advantage here is…"</i>`;
+    } else if(elapsed < 37){
+      stageHtml = `<b style="color:var(--info-ink)">🔵 Блок 3 · Example & 2nd Part (18–37 с):</b> <i>"A good example from my own routine is when I had to…"</i> · <i>"As for the second part of your question…"</i>`;
     } else {
-      stageHtml = `<b style="color:var(--gold)">🟣 35–45 с · ВЗРОСЛАЯ ТОЧКА:</b> <i>"So all things considered, that's why I feel this approach works best."</i>`;
+      stageHtml = `<b style="color:var(--gold)">🟣 Блок 4 · Conclusion (37–45 с · точка!):</b> <i>"So all things considered, that is why I feel this approach works best."</i> / <i>"At the end of the day, what matters most is finding a balance."</i>`;
     }
-    coachBody.innerHTML = `${stageHtml}<div class="sub" style="margin-top:3px">Неожиданный вопрос? → <i>"I haven't given this much thought before, so off the top of my head…"</i> · Забыл слово? → <i>"To put it another way…"</i></div>`;
+    coachBody.innerHTML = `${stageHtml}<div class="sub" style="margin-top:3px">Мысль кончилась? → <i>"Actually, come to think of it, there is another important reason why…"</i> · Забыл слово? → <i>"To put it another way, it makes the whole process much smoother."</i></div>`;
   };
   const find=selector=>box.querySelector(selector);
   const start=find("[data-speaking-start]");
@@ -6405,7 +6409,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Автопроверка обновлений: если на сервере или GitHub Pages вышла новая версия — обновляет открытую вкладку сама (или показывает золотую полосу, если сейчас печатаешь) */
-const APP_VERSION = "20261223k";
+const APP_VERSION = "20261224a";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{

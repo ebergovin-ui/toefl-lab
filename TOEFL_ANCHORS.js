@@ -371,5 +371,56 @@ window.ETS_ANCHORS = (function () {
     },
   };
 
-  return { list, RECIPES, wc };
+  // Универсальный минимальный конструктор Take an Interview (45 с): строго 14 главных фраз в 4 блока (4 + 3 + 4 + 3)
+  const SPEAKING_CORE_14 = [
+    {
+      block: 1,
+      title: "Блок 1 · Introduction (старт + СРАЗУ прямой выбор!)",
+      time: "0–7 с",
+      rule: "На 5–6-й секунде ОБЯЗАТЕЛЬНО назови прямой выбор (A или B / да или нет), не зависай в общих словах.",
+      items: [
+        { id: "as01", when: "Q1–Q2 · личный опыт", en: "Thinking about my own experience, I would definitely lean toward…", ru: "Если опираться на мой опыт, я бы однозначно склонился к…" },
+        { id: "as02", when: "Q1–Q2 · выбор A или B", en: "If I had to choose, I would definitely prefer to…", ru: "Если бы пришлось выбирать, я бы точно предпочёл… (+Second Conditional)" },
+        { id: "as27", when: "Q3–Q4 · спор / общество", en: "There are clearly valid arguments on both sides, but overall I would say that…", ru: "У обеих сторон есть аргументы, но в целом я бы сказал, что…" },
+        { id: "as29", when: "Аварийная (+5 сек)", en: "I have not actually given this much thought before, so off the top of my head I would say…", ru: "Особо не думал об этом раньше, так что навскидку скажу…" }
+      ]
+    },
+    {
+      block: 2,
+      title: "Блок 2 · Main Reason (1 чёткая причина)",
+      time: "7–18 с",
+      rule: "Дай одну ясную причину простыми словами и НЕ перезапускай предложение из-за мелкой оговорки.",
+      items: [
+        { id: "as30", when: "Универсальная №1", en: "The primary reason I see it that way is simply that…", ru: "Главная причина, почему я так считаю, просто в том, что…" },
+        { id: "as23", when: "Про главный плюс", en: "The way I see it, the biggest advantage here is that…", ru: "Как я это вижу, самое большое преимущество здесь в том, что…" },
+        { id: "as20", when: "Усиление (+аргумент)", en: "On top of that, what really makes a difference for me is…", ru: "Кроме того, что для меня реально решает, так это…" }
+      ]
+    },
+    {
+      block: 3,
+      title: "Блок 3 · Example & 2nd Part (пример + 2-я часть)",
+      time: "18–37 с",
+      rule: "Вставляй 1 из 3 дежурных историй (учёба / робототехника / плавание) и закрывай 2-ю часть вопроса.",
+      items: [
+        { id: "as31", when: "Пример из практики", en: "A good example from my own routine is when I had to…", ru: "Хороший пример из моей практики — когда мне пришлось…" },
+        { id: "as13", when: "2-я часть вопроса", en: "As for the second part of your question, I would say that…", ru: "Что касается второй части вашего вопроса, я бы сказал, что…" },
+        { id: "as18", when: "Мысль кончилась на 22 с", en: "Actually, come to think of it, there is another important reason why…", ru: "Вообще-то, если подумать, есть ещё одна важная причина…" },
+        { id: "as19", when: "Забыл слово / дожать", en: "To put it another way, it makes the whole process much smoother.", ru: "Другими словами, это делает процесс намного проще." }
+      ]
+    },
+    {
+      block: 4,
+      title: "Блок 4 · Conclusion (уверенная точка без обрыва)",
+      time: "37–45 с",
+      rule: "На 38–40-й секунде спокойно ставь точку — никогда не обрывайся на полуслове.",
+      items: [
+        { id: "as32", when: "Универсальная точка №1", en: "So all things considered, that is why I feel this approach works best.", ru: "С учётом всего сказанного, именно поэтому этот подход работает лучше всего." },
+        { id: "as25", when: "Для спорных тем Q3–Q4", en: "At the end of the day, what matters most is finding a balance.", ru: "В конечном счёте важнее всего найти баланс." },
+        { id: "as22", when: "После личной истории", en: "Looking back on it, that experience really taught me how to…", ru: "Оглядываясь назад, этот опыт реально научил меня тому, как…" }
+      ]
+    }
+  ];
+  const CORE_14_IDS = SPEAKING_CORE_14.flatMap((b) => b.items.map((x) => x.id));
+
+  return { list, RECIPES, SPEAKING_CORE_14, CORE_14_IDS, wc };
 })();

@@ -92,16 +92,20 @@
             "35–45 с + СТОП-ОГОВОРКИ: не говори «much more easier» (просто «much easier») и «simple exam» (чётко «example»!). Тренируй технику 3-2-1 (45 с → 35 с → 25 с), чтобы поднять темп с 85–95 до 115–130 сл/мин. На 40-й секунде точка: «So all things considered, that's why I feel this approach works best.»"
           ],
           phrases: [
-            ["0–6 с · Q1–Q2 (личный опыт)", "Thinking about my own experience, I would definitely lean toward…", "Взрослый естественный заход (10 слов = +3.5 сек на формулировку мысли)."],
-            ["0–6 с · Q1–Q2 (привычка/выбор)", "When I look at how this plays out in everyday life, I tend to prefer…", "Длинный плавный старт (15 слов = +4.5 сек без ступора и клише)."],
-            ["0–6 с · Q3–Q4 (мнение/общество)", "There are clearly valid arguments on both sides, but overall I'd say that…", "Уровень студента канадского вуза — сразу задаёт аналитический тон 5.5–6.0."],
-            ["0–6 с · Q4 (широкий вывод)", "Looking at the bigger picture, I think the more practical approach here is…", "Идеально для финального 4-го вопроса про будущее, технологии или общество."],
-            ["Если сложный/странный вопрос", "I haven't actually given this much thought before, so off the top of my head I'd say…", "17 естественных слов — покупает 5 секунд времени без пауз и мычания!"],
-            ["18–35 с · Разворот / дотянуть", "Actually, come to think of it, another big factor here is that…", "Если мысль кончилась на 22-й секунде — мгновенно открывает 2-й аргумент!"],
-            ["18–35 с · 2-я часть вопроса", "As for the second part of your question, I'd say that…", "Закрывает главную ловушку 2-частных вопросов TOEFL 2026!"],
-            ["18–35 с · Живой пример", "A good example from my own routine is when… / Just last month, for instance…", "Автоматически запускает конкретную историю на 15 секунд."],
-            ["Забыл слово? Обход без паузы!", "To put it another way, what I'm getting at is…", "Обходит забытое слово без паузы и «эээ»."],
-            ["35–45 с · Взрослая точка", "So all things considered, that's why I feel this approach works best.", "Ровный финал на 40-й секунде без обрыва."]
+            ["Блок 1 · Intro (0–7 с · личный опыт)", "Thinking about my own experience, I would definitely lean toward…", "Сразу после фразы на 5–6-й с ОБЯЗАТЕЛЬНО назови прямой выбор!"],
+            ["Блок 1 · Intro (0–7 с · выбор A / B)", "If I had to choose, I would definitely prefer to…", "Даёт Second Conditional и чёткий выбор за 4 секунды."],
+            ["Блок 1 · Intro (0–7 с · спор Q3–Q4)", "There are clearly valid arguments on both sides, but overall I'd say that…", "Задаёт академический тон 5.5–6.0 — сразу назови свою сторону!"],
+            ["Блок 1 · Intro (аварийная · +5 с!)", "I haven't actually given this much thought before, so off the top of my head I'd say…", "Если вопрос странный/сложный — покупает 5 секунд без пауз и мычания!"],
+            ["Блок 2 · Main Reason (7–18 с · №1)", "The primary reason I see it that way is simply that…", "Универсальная связка для 1-й главной причины под любую тему."],
+            ["Блок 2 · Main Reason (главный плюс)", "The way I see it, the biggest advantage here is that…", "Живой нативный переход к главной выгоде."],
+            ["Блок 2 · Main Reason (усиление)", "On top of that, what really makes a difference for me is…", "Если 1-я причина вышла короткой — сразу усиливает аргумент."],
+            ["Блок 3 · Example (18–37 с · история)", "A good example from my own routine is when I had to…", "Запускает 1 из 3 дежурных историй (учёба / робототехника / плавание)."],
+            ["Блок 3 · Example (2-я часть вопроса)", "As for the second part of your question, I would say that…", "Закрывает главную ловушку 2-частных вопросов TOEFL 2026!"],
+            ["Блок 3 · Example (мысль кончилась)", "Actually, come to think of it, there is another important reason why…", "Если идея закончилась на 22-й секунде — мгновенно открывает 2-й аргумент."],
+            ["Блок 3 · Example (забыл слово)", "To put it another way, it makes the whole process much smoother.", "Обходит забытое слово без паузы и перезапуска предложения."],
+            ["Блок 4 · Conclusion (37–45 с · №1)", "So all things considered, that is why I feel this approach works best.", "Спокойная точка на 38–40-й секунде — без обрыва записи!"],
+            ["Блок 4 · Conclusion (спор Q3–Q4)", "At the end of the day, what matters most is finding a balance.", "Универсальная взрослая концовка для тем про общество/технологии."],
+            ["Блок 4 · Conclusion (после истории)", "Looking back on it, that experience really taught me how to…", "Связывает твою микроисторию с финальным выводом."]
           ],
           check: "Цель темпа: 90–110 слов за 45 с (115–135 сл/мин), ноль пауз дольше 2 секунд, закрыты ОБЕ части вопроса!"
         }
