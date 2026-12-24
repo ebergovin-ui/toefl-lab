@@ -183,6 +183,29 @@ window.ETS_SYNC = (function () {
     (Array.isArray(R.vocab) ? R.vocab : []).forEach(putV);
     (Array.isArray(L.vocab) ? L.vocab : []).forEach(putV);
     merged.vocab = Array.from(vMap.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    // Синхронизируем безлимитные огоньки и серию дней TOEFL Cards между телефоном и ноутбуком
+    const lm = (L.vocabMeta && typeof L.vocabMeta === "object") ? L.vocabMeta : {};
+    const rm = (R.vocabMeta && typeof R.vocabMeta === "object") ? R.vocabMeta : {};
+    const mergedFlames = {};
+    const allFlameDays = new Set([...Object.keys(rm.flamesByDate || {}), ...Object.keys(lm.flamesByDate || {})]);
+    allFlameDays.forEach((dk) => {
+      mergedFlames[dk] = Math.max(Number((rm.flamesByDate || {})[dk] || 0), Number((lm.flamesByDate || {})[dk] || 0));
+    });
+    const lStTs = Number(lm.streakUpdatedAt || 0);
+    const rStTs = Number(rm.streakUpdatedAt || 0);
+    const lGoalTs = Number(lm.goalUpdatedAt || 0);
+    const rGoalTs = Number(rm.goalUpdatedAt || 0);
+    const sumFlames = Object.values(mergedFlames).reduce((a, b) => a + (Number(b) || 0), 0);
+    merged.vocabMeta = {
+      flamesByDate: mergedFlames,
+      streakOffset: lStTs >= rStTs ? Number(lm.streakOffset || 0) : Number(rm.streakOffset || 0),
+      streakAnchorDate: lStTs >= rStTs ? String(lm.streakAnchorDate || "") : String(rm.streakAnchorDate || ""),
+      streakUpdatedAt: Math.max(lStTs, rStTs),
+      dailyGoal: lGoalTs >= rGoalTs ? Number(lm.dailyGoal || rm.dailyGoal || 50) : Number(rm.dailyGoal || lm.dailyGoal || 50),
+      goalUpdatedAt: Math.max(lGoalTs, rGoalTs),
+      totalReviews: Math.max(Number(lm.totalReviews || 0), Number(rm.totalReviews || 0), sumFlames),
+      updatedAt: Math.max(Number(lm.updatedAt || 0), Number(rm.updatedAt || 0)),
+    };
     // Синхронизируем результаты раздельных полных секционных пробников (по самому свежему ts)
     const sm = {};
     const allSmIds = new Set([...Object.keys(R.sectionMocks || {}), ...Object.keys(L.sectionMocks || {})]);

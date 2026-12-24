@@ -449,8 +449,131 @@ window.ETS_VOCAB = (function () {
     writeVocabRaw(raw);
   }
 
+  function localDateKey(ts) {
+    const d = ts ? new Date(ts) : new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function shiftDateKey(key, deltaDays) {
+    const [y, m, d] = String(key).split("-").map(Number);
+    const dt = new Date(y, (m || 1) - 1, (d || 1) + deltaDays);
+    return localDateKey(dt.getTime());
+  }
+
+  function readVocabMeta() {
+    try {
+      const lab = JSON.parse(localStorage.getItem(LAB_KEY) || "{}");
+      const m = lab.vocabMeta && typeof lab.vocabMeta === "object" ? lab.vocabMeta : {};
+      return {
+        flamesByDate: m.flamesByDate && typeof m.flamesByDate === "object" ? Object.assign({}, m.flamesByDate) : {},
+        streakOffset: Number(m.streakOffset || 0),
+        streakAnchorDate: String(m.streakAnchorDate || ""),
+        streakUpdatedAt: Number(m.streakUpdatedAt || 0),
+        dailyGoal: Number(m.dailyGoal || 50),
+        goalUpdatedAt: Number(m.goalUpdatedAt || 0),
+        totalReviews: Number(m.totalReviews || 0),
+        updatedAt: Number(m.updatedAt || 0),
+      };
+    } catch (e) {
+      return { flamesByDate: {}, streakOffset: 0, streakAnchorDate: "", streakUpdatedAt: 0, dailyGoal: 50, goalUpdatedAt: 0, totalReviews: 0, updatedAt: 0 };
+    }
+  }
+
+  function writeVocabMeta(meta) {
+    try {
+      const lab = JSON.parse(localStorage.getItem(LAB_KEY) || "{}");
+      lab.vocabMeta = Object.assign({}, meta, { updatedAt: Date.now() });
+      localStorage.setItem(LAB_KEY, JSON.stringify(lab));
+    } catch (e) {}
+    if (typeof _onChanged === "function") {
+      try { _onChanged(readVocabRaw()); } catch (e) {}
+    } else if (window.ETS_SYNC && typeof window.ETS_SYNC.schedulePush === "function") {
+      try { window.ETS_SYNC.schedulePush(); } catch (e) {}
+    }
+  }
+
+  function computeStreak(meta) {
+    const m = meta || readVocabMeta();
+    const fl = m.flamesByDate || {};
+    const todayKey = localDateKey();
+    const yestKey = shiftDateKey(todayKey, -1);
+    let cursor = (Number(fl[todayKey] || 0) > 0) ? todayKey : yestKey;
+    let chain = 0;
+    let touchesAnchor = false;
+    const anchor = m.streakAnchorDate || "";
+    while (Number(fl[cursor] || 0) > 0 && chain < 2000) {
+      if (anchor && cursor === anchor) touchesAnchor = true;
+      chain++;
+      cursor = shiftDateKey(cursor, -1);
+    }
+    if (anchor && (touchesAnchor || anchor === todayKey || anchor === yestKey)) {
+      return chain + Math.max(0, Number(m.streakOffset || 0));
+    }
+    return chain;
+  }
+
+  function recordFlame(delta) {
+    const inc = Math.max(1, Number(delta || 1));
+    const meta = readVocabMeta();
+    const todayKey = localDateKey();
+    meta.flamesByDate[todayKey] = (Number(meta.flamesByDate[todayKey] || 0)) + inc;
+    meta.totalReviews = Math.max(Number(meta.totalReviews || 0) + inc, Object.values(meta.flamesByDate).reduce((a, b) => a + (Number(b) || 0), 0));
+    writeVocabMeta(meta);
+    return meta;
+  }
+
+  function setTransferredStreak(days) {
+    const target = Math.max(0, Math.min(3650, Math.floor(Number(days) || 0)));
+    const meta = readVocabMeta();
+    const todayKey = localDateKey();
+    const fl = meta.flamesByDate || {};
+    let cur = (Number(fl[todayKey] || 0) > 0) ? todayKey : shiftDateKey(todayKey, -1);
+    let rawChain = 0;
+    while (Number(fl[cur] || 0) > 0 && rawChain < 2000) {
+      rawChain++;
+      cur = shiftDateKey(cur, -1);
+    }
+    meta.streakOffset = Math.max(0, target - rawChain);
+    meta.streakAnchorDate = todayKey;
+    meta.streakUpdatedAt = Date.now();
+    writeVocabMeta(meta);
+    return computeStreak(meta);
+  }
+
+  function setDailyGoal(goal) {
+    const g = Math.max(10, Math.min(1000, Math.floor(Number(goal) || 50)));
+    const meta = readVocabMeta();
+    meta.dailyGoal = g;
+    meta.goalUpdatedAt = Date.now();
+    writeVocabMeta(meta);
+    return g;
+  }
+
+  function getVocabStats() {
+    const meta = readVocabMeta();
+    const todayKey = localDateKey();
+    const all = activeItems();
+    const now = Date.now();
+    const last7 = [];
+    for (let i = 6; i >= 0; i--) {
+      const k = shiftDateKey(todayKey, -i);
+      last7.push({ date: k, label: k.slice(8, 10) + "." + k.slice(5, 7), flames: Number((meta.flamesByDate || {})[k] || 0) });
+    }
+    return {
+      flamesToday: Number((meta.flamesByDate || {})[todayKey] || 0),
+      streak: computeStreak(meta),
+      dailyGoal: meta.dailyGoal || 50,
+      totalReviews: meta.totalReviews || 0,
+      totalWords: all.length,
+      dueWords: all.filter((x) => isDue(x, now)).length,
+      learnedWords: all.filter((x) => (Number(x.box) || 0) >= 3).length,
+      laptopWords: all.filter((x) => !x.deck && !String(x.src || "").startsWith("Колода:") && String(x.src || "") !== "Топ-60 TOEFL 2026").length,
+      last7,
+    };
+  }
+
   function gradeWord(id, rating) {
-    // rating: "again" | "hard" | "good"
+    // rating: "again" | "hard" | "good" | "easy"
     const raw = readVocabRaw();
     const idx = raw.findIndex((x) => x && x.id === id);
     if (idx < 0) return;
@@ -465,6 +588,10 @@ window.ETS_VOCAB = (function () {
       it.box = Math.max(0, Math.min(curBox, 1));
       it.ok = (it.ok || 0) + 1;
       it.due = now + 12 * 3600 * 1000; // через 12 часов
+    } else if (rating === "easy") {
+      it.box = Math.min(INTERVALS_DAYS.length - 1, Math.max(3, curBox + 2));
+      it.ok = (it.ok || 0) + 1;
+      it.due = now + INTERVALS_DAYS[it.box] * 86400 * 1000;
     } else {
       it.box = Math.min(INTERVALS_DAYS.length - 1, curBox + 1);
       it.ok = (it.ok || 0) + 1;
@@ -473,6 +600,7 @@ window.ETS_VOCAB = (function () {
     it.updatedAt = now;
     raw[idx] = it;
     writeVocabRaw(raw);
+    recordFlame(1);
     // Фиксируем каждый повтор слова в studioLog (для точного delta-счётчика в плане дня и Доп-раунде!)
     try {
       const lab = JSON.parse(localStorage.getItem(LAB_KEY) || "{}");
@@ -603,6 +731,9 @@ window.ETS_VOCAB = (function () {
   }
 
   function speakFallback(text) {
+    if (window.AndroidLab && typeof window.AndroidLab.speak === "function") {
+      try { window.AndroidLab.speak(String(text || "")); return; } catch (e) {}
+    }
     if (window.ETS_STUDIOS && typeof ETS_STUDIOS.speakNeural === "function") {
       try { ETS_STUDIOS.speakNeural(text, "en-US-JennyNeural", "-4%"); return; } catch (e) {}
     }
@@ -982,11 +1113,163 @@ window.ETS_VOCAB = (function () {
     return added;
   }
 
+  function deckWordIndex() {
+    const map = new Map();
+    const decks = Array.isArray(window.ETS_CARDS_DECKS) ? window.ETS_CARDS_DECKS : [];
+    for (const d of decks) {
+      for (const row of (d.words || [])) {
+        const k = normKey(row[0]);
+        if (k && !map.has(k)) map.set(k, { ru: row[1], pos: row[2] || "", ctx: row[3] || "" });
+      }
+    }
+    return map;
+  }
+
+  function importDeck(deckId) {
+    const decks = Array.isArray(window.ETS_CARDS_DECKS) ? window.ETS_CARDS_DECKS : [];
+    const deck = decks.find((d) => d.id === deckId);
+    if (!deck) return { added: 0, total: 0, title: "" };
+    const existing = new Set(activeItems().map((x) => normKey(x.en)));
+    let added = 0;
+    const raw = readVocabRaw();
+    const now = Date.now();
+    for (let i = 0; i < (deck.words || []).length; i++) {
+      const [en, ru, pos, ctx] = deck.words[i];
+      const k = normKey(en);
+      if (!k || existing.has(k)) continue;
+      existing.add(k);
+      const prevIdx = raw.findIndex((x) => x && normKey(x.en) === k);
+      const entry = {
+        id: prevIdx >= 0 ? raw[prevIdx].id : ("v_" + now.toString(36) + "_" + i + "_" + Math.random().toString(36).slice(2, 5)),
+        en: normEn(en),
+        ru: String(ru || "").trim(),
+        ipa: "",
+        pos: String(pos || "").trim(),
+        audio: "",
+        ctx: String(ctx || "").trim().slice(0, 180),
+        src: "Колода: " + deck.title,
+        deck: deck.id,
+        box: 0,
+        due: now,
+        ok: 0,
+        bad: 0,
+        deleted: false,
+        ts: now + i,
+        updatedAt: now + i,
+      };
+      if (prevIdx >= 0) raw[prevIdx] = entry;
+      else raw.push(entry);
+      added++;
+    }
+    if (added > 0) writeVocabRaw(raw);
+    return { added, total: (deck.words || []).length, title: deck.title };
+  }
+
+  function parseImportLines(rawText) {
+    const lines = String(rawText || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const parsed = [];
+    for (const line of lines) {
+      // Пропускаем заголовки таблиц типа "English\tЗначение" или строки разделителей Markdown
+      if (/^\|?[\s:-]+\|/.test(line) || /^(english|word|front|термин)\s*[\t,;|]/i.test(line)) continue;
+      let clean = line.replace(/^[-*•\d.)]+\s+/, "").trim();
+      let en = "", ru = "", ctx = "";
+      if (clean.includes("\t")) {
+        const parts = clean.split("\t").map((s) => s.trim());
+        en = parts[0] || ""; ru = parts[1] || ""; ctx = parts[2] || "";
+      } else if (clean.startsWith("|") && clean.endsWith("|")) {
+        const parts = clean.slice(1, -1).split("|").map((s) => s.trim());
+        en = parts[0] || ""; ru = parts[1] || ""; ctx = parts[2] || "";
+      } else if (/\s+[—–-]\s+/.test(clean)) {
+        const parts = clean.split(/\s+[—–-]\s+/);
+        en = parts[0].trim(); ru = parts.slice(1).join(" — ").trim();
+      } else if (clean.includes(";")) {
+        const parts = clean.split(";").map((s) => s.trim());
+        en = parts[0] || ""; ru = parts[1] || ""; ctx = parts[2] || "";
+      } else if (clean.includes(",") && /[А-Яа-яЁё]/.test(clean.slice(clean.indexOf(",")))) {
+        const i = clean.indexOf(",");
+        en = clean.slice(0, i).trim(); ru = clean.slice(i + 1).trim();
+      } else {
+        en = clean;
+      }
+      en = en.replace(/^["'`]+|["'`]+$/g, "").trim();
+      ru = ru.replace(/^["'`]+|["'`]+$/g, "").trim();
+      if (en && /[A-Za-z]/.test(en) && en.length <= 100) {
+        parsed.push({ en, ru, ctx });
+      }
+    }
+    return parsed;
+  }
+
+  async function importBulkText(rawText, sourceLabel) {
+    const rows = parseImportLines(rawText);
+    if (!rows.length) return { added: 0, skipped: 0, translated: 0 };
+    const existing = new Set(activeItems().map((x) => normKey(x.en)));
+    const deckIdx = deckWordIndex();
+    const raw = readVocabRaw();
+    const now = Date.now();
+    let added = 0, skipped = 0, translated = 0;
+    const needNet = [];
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const k = normKey(r.en);
+      if (!k || existing.has(k)) { skipped++; continue; }
+      existing.add(k);
+      let ru = r.ru;
+      let pos = "";
+      let ctx = r.ctx || "";
+      if (!ru) {
+        const b = BUILTIN[k] || deckIdx.get(k);
+        if (b && b.ru) { ru = b.ru; pos = b.pos || ""; if (!ctx && b.ctx) ctx = b.ctx; translated++; }
+      }
+      const prevIdx = raw.findIndex((x) => x && normKey(x.en) === k);
+      const item = {
+        id: prevIdx >= 0 ? raw[prevIdx].id : ("v_" + now.toString(36) + "_imp_" + i),
+        en: normEn(r.en),
+        ru: ru || "",
+        ipa: "",
+        pos,
+        audio: "",
+        ctx: String(ctx || "").slice(0, 180),
+        src: sourceLabel || "Импорт Anki / DuoCards",
+        box: 0,
+        due: now,
+        ok: 0,
+        bad: 0,
+        deleted: false,
+        ts: now + i,
+        updatedAt: now + i,
+      };
+      if (prevIdx >= 0) raw[prevIdx] = item;
+      else raw.push(item);
+      if (!item.ru) needNet.push(item);
+      added++;
+    }
+    if (added > 0) writeVocabRaw(raw);
+    // Допереводим до 25 слов без перевода в фоне через встроенный lookupTranslation
+    for (const item of needNet.slice(0, 25)) {
+      try {
+        const res = await lookupTranslation(item.en);
+        if (res && res.ru) {
+          upsertWord({ en: item.en, ru: res.ru, ipa: res.ipa, pos: res.pos, audio: res.audio, src: item.src });
+          translated++;
+        }
+      } catch (e) {}
+    }
+    return { added, skipped, translated };
+  }
+
+  function exportTsv() {
+    return activeItems().map((x) => [x.en, x.ru || "", x.ctx || ""].join("\t")).join("\n");
+  }
+
   function viewVocab() {
     const all = activeItems();
     const now = Date.now();
     const due = all.filter((x) => isDue(x, now));
     const learned = all.filter((x) => (Number(x.box) || 0) >= 3);
+    const stats = getVocabStats();
+    const decks = Array.isArray(window.ETS_CARDS_DECKS) ? window.ETS_CARDS_DECKS : [];
+    const savedKeys = savedKeySet();
 
     const subTabs = [
       ["list", `📋 Список (${all.length})`],
@@ -1004,6 +1287,16 @@ window.ETS_VOCAB = (function () {
       if (ql) list = list.filter((x) => x.en.toLowerCase().includes(ql) || (x.ru || "").toLowerCase().includes(ql));
 
       body = `
+        <div class="qbox" style="margin-bottom:12px;border-color:var(--gold-border);background:var(--gold-soft)">
+          <div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <div style="font-size:14.5px;font-weight:800;color:var(--ink)">🔥 TOEFL Cards · Безлимитные карточки (синхронизировано с Pixel)</div>
+              <div class="sub" style="margin-top:2px">Сегодня: <b style="color:var(--gold)">🔥 ${stats.flamesToday} / ∞</b> · Серия: <b style="color:var(--ok-ink)">☀️ ${stats.streak} дн.</b> · С ноута: <b>${stats.laptopWords}</b> сл. · Каждое слово отсюда автоматически попадает в приложение на телефоне!</div>
+            </div>
+            <a href="cards.html" class="sm" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;background:var(--gold);color:#141517;font-weight:800;text-decoration:none">📱 Открыть TOEFL Cards</a>
+          </div>
+        </div>
+
         <div class="qbox" style="margin-bottom:12px">
           <div style="font-size:13px;font-weight:700;color:var(--gold);margin-bottom:8px">+ Добавить слово вручную</div>
           <div class="row" style="gap:8px;align-items:stretch">
@@ -1012,8 +1305,35 @@ window.ETS_VOCAB = (function () {
             <input id="vAddRu" placeholder="Перевод на русский" style="flex:1;min-width:170px">
             <button type="button" class="sm" id="vAddSaveBtn">Добавить</button>
           </div>
-          <div class="sub" style="margin-top:6px">Во всех текстах (Reading, Listening, субтитры Walk Mode и образцы Writing) сложные слова TOEFL автоматически подчёркнуты: <b class="vw vw-hard" style="pointer-events:none">красным</b> (сложные C1), <b class="vw vw-mid" style="pointer-events:none">жёлтым</b> (важные B2) и <b class="vw vw-saved" style="pointer-events:none">зелёным</b> (уже в твоём словаре). Кликни любое слово → перевод и «+ В словарь»!</div>
+          <div class="sub" style="margin-top:6px">Во всех текстах (Reading, Listening, Speaking, субтитры Walk Mode) сложные слова TOEFL подчёркнуты: <b class="vw vw-hard" style="pointer-events:none">красным</b> (C1), <b class="vw vw-mid" style="pointer-events:none">жёлтым</b> (B2) и <b class="vw vw-saved" style="pointer-events:none">зелёным</b> (в словаре). Кликни слово → оно улетит и на телефон!</div>
         </div>
+
+        ${decks.length ? `<details style="margin-bottom:12px;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--surface-sub)">
+          <summary style="cursor:pointer;font-weight:700;color:var(--gold);font-size:13.5px">📚 Колоды слов TOEFL iBT 2026 (${decks.reduce((a, d) => a + (d.words || []).length, 0)} слов и фраз) — добавить в 1 клик</summary>
+          <div style="display:grid;gap:8px;margin-top:10px">
+            ${decks.map((d) => {
+              const total = (d.words || []).length;
+              const have = (d.words || []).filter((w) => savedKeys.has(normKey(w[0]))).length;
+              return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg-card)">
+                <div style="min-width:0;flex:1">
+                  <div style="font-weight:700;font-size:13.5px;color:var(--ink)">${d.icon} ${esc(d.title)} <span class="pill" style="font-size:10.5px;margin-left:4px">${have}/${total}</span></div>
+                  <div class="sub" style="margin-top:2px">${esc(d.desc)}</div>
+                </div>
+                <button type="button" class="sm ${have >= total ? "ghost" : ""}" data-vdeck="${esc(d.id)}">${have >= total ? "✓ Все добавлены" : `+ Добавить (${total - have})`}</button>
+              </div>`;
+            }).join("")}
+          </div>
+        </details>` : ""}
+
+        <details style="margin-bottom:12px;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--surface-sub)">
+          <summary style="cursor:pointer;font-weight:700;color:var(--ink);font-size:13.5px">📥 Импорт своих слов из Anki / DuoCards (списком или файлом)</summary>
+          <div class="sub" style="margin:6px 0">Вставь слова в любом формате: <code>word[TAB]перевод</code>, <code>word — перевод</code> или просто по одному английскому слову в строке (переведу сам!).</div>
+          <textarea id="vBulkText" rows="4" placeholder="mitigate — смягчать, ослаблять&#10;prerequisite&#9;обязательное условие&#10;fluctuate" style="width:100%"></textarea>
+          <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">
+            <button type="button" class="sm" id="vBulkRun">📥 Импортировать и синхронизировать</button>
+            <label class="sm ghost" style="display:inline-flex;align-items:center;cursor:pointer;padding:6px 12px;border-radius:9px;border:1px solid var(--line-strong)">📂 Из .txt / .csv / .tsv<input type="file" id="vBulkFile" accept=".txt,.csv,.tsv" hidden></label>
+          </div>
+        </details>
 
         <div class="row" style="justify-content:space-between;gap:8px;margin-bottom:10px">
           <input id="vSearch" value="${esc(VS.q)}" placeholder="🔍 Поиск по словарю…" style="max-width:260px">
@@ -1255,6 +1575,37 @@ window.ETS_VOCAB = (function () {
         : "Все 60 базовых академических слов TOEFL 2026 уже есть в твоём словаре ✓";
       rerender();
     };
+    document.querySelectorAll("[data-vdeck]").forEach((b) => {
+      b.onclick = () => {
+        const res = importDeck(b.dataset.vdeck);
+        VS.importMsg = res.added > 0
+          ? `Колода «${res.title}»: добавлено ${res.added} слов (уже синхронизируется с TOEFL Cards на телефоне!).`
+          : `Все слова из колоды «${res.title}» уже есть в твоём словаре ✓`;
+        rerender();
+      };
+    });
+    const bulkBtn = document.getElementById("vBulkRun");
+    if (bulkBtn) bulkBtn.onclick = async () => {
+      const ta = document.getElementById("vBulkText");
+      const txt = (ta ? ta.value : "").trim();
+      if (!txt) return;
+      bulkBtn.disabled = true;
+      bulkBtn.textContent = "⏳ Импортирую…";
+      const res = await importBulkText(txt, "Импорт Anki / DuoCards");
+      VS.importMsg = `Импортировано: +${res.added} слов (дублей пропущено: ${res.skipped}${res.translated ? `, автопереведено: ${res.translated}` : ""}) — синхронизируется с телефоном!`;
+      rerender();
+    };
+    const bulkFile = document.getElementById("vBulkFile");
+    if (bulkFile) bulkFile.onchange = () => {
+      const f = bulkFile.files && bulkFile.files[0];
+      if (!f) return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        const ta = document.getElementById("vBulkText");
+        if (ta) ta.value = String(fr.result || "");
+      };
+      fr.readAsText(f);
+    };
 
     // Список: озвучка, правка, удаление
     document.querySelectorAll("[data-vspeak]").forEach((b) => {
@@ -1385,10 +1736,23 @@ window.ETS_VOCAB = (function () {
     lookupTranslation,
     upsertWord,
     removeWord,
+    gradeWord,
+    activeItems,
+    readVocabRaw,
+    isDue,
+    speakWord,
+    getVocabStats,
+    setTransferredStreak,
+    setDailyGoal,
+    recordFlame,
+    importDeck,
+    importBulkText,
+    exportTsv,
     dueCount,
     totalCount,
     invalidateCache,
     setOnChanged: (fn) => { _onChanged = fn; },
     hidePopover,
+    BUILTIN,
   };
 })();
