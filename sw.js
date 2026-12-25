@@ -1,7 +1,7 @@
 /* sw.js — Service Worker для офлайн-работы BERNETICS TOEFL Lab (в метро и на прогулке)
    при сохранении единого origin (https://ebergovin-ui.github.io/toefl-lab/) и автосинхронизации. */
-const CACHE_NAME = "toefl-lab-v2026-12-25-v80";
-const LNR_WALK_CACHE = "toefl-lnr-walk-audio-v1";
+const CACHE_NAME = "toefl-lab-v2026-12-25-v81";
+const LNR_WALK_CACHE = "toefl-lnr-walk-audio-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",

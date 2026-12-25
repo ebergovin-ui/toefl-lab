@@ -7,7 +7,7 @@ window.ETS_LNR_WALK = (function () {
   "use strict";
 
   const STATE_KEY = "toefl_lnr_walk_v2";
-  const CACHE_PREFIX = "toefl-lnr-walk-audio-v1";
+  const CACHE_PREFIX = "toefl-lnr-walk-audio-v2";
   const STYLE_ID = "etsLnrWalkStyle";
 
   const esc = (s) =>
@@ -55,14 +55,27 @@ window.ETS_LNR_WALK = (function () {
   background:var(--surface-sub)!important;color:var(--ink)!important;border:1px solid var(--line-strong)!important;
   font-size:18px!important;display:inline-flex;align-items:center;justify-content:center;box-shadow:none!important;
 }
-.lw-text-box{
-  margin:12px auto 0;padding:10px 13px;border-radius:12px;background:var(--bg-card);
-  border:1px solid var(--line);font-size:14.5px;line-height:1.5;color:var(--ink);font-weight:600;text-align:left;
+.lw-sub-panel{
+  margin-top:12px;padding:13px 15px;border-radius:16px;
+  background:var(--bg-card);border:1.5px solid var(--line-strong);
+  text-align:left;box-shadow:0 3px 12px rgba(15,23,42,.05);
 }
-.lw-peek{
-  margin-top:12px;background:transparent!important;color:var(--mut)!important;border:0!important;
-  box-shadow:none!important;font-size:12.5px!important;font-weight:600!important;padding:4px 10px!important;min-height:30px!important;
+.lw-sub-hdr{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin-bottom:6px;
 }
+.lw-sub-main{
+  font-size:17px;line-height:1.5;font-weight:700;color:var(--ink);word-break:break-word;
+}
+.lw-sub-ru{font-size:12.5px;color:var(--mut);margin-top:5px;line-height:1.4}
+.lw-sub-chunks{display:grid;gap:4px;margin-bottom:7px;font-size:13px;color:var(--mut)}
+.lw-sub-chunks .act{color:var(--ets-teal,#005F6B);font-weight:800}
+[data-theme="dark"] .lw-sub-chunks .act{color:var(--gold,#FFD000)}
+.lw-sub-prev{
+  margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);
+  font-size:13px;line-height:1.42;color:var(--mut);
+}
+.lw-sub-prev b{color:var(--ink-soft,var(--mut));font-weight:700}
 .lw-settings{
   margin-top:10px;background:var(--bg-card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;
 }
@@ -142,7 +155,7 @@ window.ETS_LNR_WALK = (function () {
           mode: "echo",       // "echo" | "chunks" | "exam" | "top10" | "ti432"
           pauseScale: 1.0,
           rate: 1.0,
-          hideText: true,
+          showSubtitles: true, // по умолчанию субтитры ВСЕГДА видны снизу (можно нажать на любое слово для перевода!)
           doneLines: [],      // "<sceneId>:<idx>" — пройденные фразы LnR (строго без повторов!)
           doneChunks: [],     // "chk01" .. "chk30"
           doneTop: [],        // "top01" .. "top10"
@@ -157,7 +170,7 @@ window.ETS_LNR_WALK = (function () {
       );
     } catch (_) {
       return {
-        mode: "echo", pauseScale: 1.0, rate: 1.0, hideText: true,
+        mode: "echo", pauseScale: 1.0, rate: 1.0, showSubtitles: true,
         doneLines: [], doneChunks: [], doneTop: [], doneTi: [],
         curLineKey: "", curChunkId: "", curTopId: "", curTiId: "", totalHeard: 0,
       };
@@ -173,8 +186,9 @@ window.ETS_LNR_WALK = (function () {
   let runToken = 0;
   let phaseLabel = "Нажми «Начать»";
   let phaseKind = "idle";
+  let activeChunkStep = 0; // 0=все, 1=чанк 1, 2=чанк 2
   let countdownSec = 0;
-  let tempRevealText = false;
+  let prevSentenceText = "";
   let mainAudio = null;
   let keepAliveAudio = null;
   let silentWavUrl = null;
@@ -287,7 +301,6 @@ window.ETS_LNR_WALK = (function () {
       const cand = info.list[(Math.max(0, curPos) + step) % info.list.length];
       if (!doneSet.has(cand.id)) { next = cand; break; }
     }
-    tempRevealText = false;
     if (!next) {
       // Весь банк режима пройден целиком!
       ST[info.curField] = "";
@@ -533,9 +546,11 @@ window.ETS_LNR_WALK = (function () {
     while (playing && token === runToken) {
       const target = getCurrentTarget();
       if (!target) { stopPlayback(); return; }
-      updateMediaSession(target.title, target.sub);
+      activeChunkStep = 0;
+      // В медиа-уведомлении на экране блокировки показываем саму фразу — можно подсмотреть даже не разблокируя Pixel!
+      updateMediaSession(target.text, `${target.title} · ${target.sub}`);
       if (window.AndroidLab && typeof window.AndroidLab.setCoachKeepAlive === "function") {
-        try { window.AndroidLab.setCoachKeepAlive(true, target.title); } catch (_) {}
+        try { window.AndroidLab.setCoachKeepAlive(true, target.text); } catch (_) {}
       }
       updateUi();
 
@@ -560,18 +575,21 @@ window.ETS_LNR_WALK = (function () {
 
         } else if (ST.mode === "chunks") {
           const c = target.item;
+          activeChunkStep = 1;
           phaseLabel = "🧩 1-я половина"; phaseKind = "chunk"; countdownSec = 0; updateUi();
           if (!(await playMp3(c.a1, ST.rate, token))) return;
           await playCue("beep");
           const p1Sec = Math.max(3.0, (c.p1.split(/\s+/).length * 0.55 + 1.6) * ST.pauseScale);
           if (!(await waitPause(p1Sec, "🎤 Повтори 1-ю половину", "speak", token))) return;
 
+          activeChunkStep = 2;
           phaseLabel = "🧩 2-я половина"; phaseKind = "chunk"; countdownSec = 0; updateUi();
           if (!(await playMp3(c.a2, ST.rate, token))) return;
           await playCue("beep");
           const p2Sec = Math.max(3.0, (c.p2.split(/\s+/).length * 0.55 + 1.6) * ST.pauseScale);
           if (!(await waitPause(p2Sec, "🎤 Повтори 2-ю половину", "speak", token))) return;
 
+          activeChunkStep = 0;
           await playCue("echo");
           phaseLabel = "🎧 Вся фраза целиком"; phaseKind = "listen"; countdownSec = 0; updateUi();
           if (!(await playMp3(c.aFull, ST.rate, token))) return;
@@ -612,6 +630,7 @@ window.ETS_LNR_WALK = (function () {
       }
 
       if (!playing || token !== runToken) return;
+      prevSentenceText = target.text || "";
       ST.totalHeard = (ST.totalHeard || 0) + 1;
       if (typeof onLoggedCallback === "function") {
         onLoggedCallback({ mode: ST.mode, sceneId: target.id, title: target.title, count: 1 });
@@ -662,6 +681,8 @@ window.ETS_LNR_WALK = (function () {
   }
 
   function skipItem() {
+    const cur = getCurrentTarget();
+    if (cur && cur.text) prevSentenceText = cur.text;
     const wasPlaying = playing;
     if (wasPlaying) {
       runToken++;
@@ -685,11 +706,20 @@ window.ETS_LNR_WALK = (function () {
     if (!["echo", "chunks", "exam", "top10", "ti432"].includes(m)) return;
     if (playing) stopPlayback();
     ST.mode = m;
-    tempRevealText = false;
+    prevSentenceText = "";
+    activeChunkStep = 0;
     phaseLabel = "Нажми «Начать»";
     phaseKind = "idle";
     savePrefs();
     updateUi();
+  }
+
+  function formatSubtitleHtml(text) {
+    if (!text) return "";
+    if (window.ETS_VOCAB && typeof ETS_VOCAB.wrapWords === "function") {
+      try { return ETS_VOCAB.wrapWords(text); } catch (_) {}
+    }
+    return esc(text);
   }
 
   function renderHtml() {
@@ -705,7 +735,7 @@ window.ETS_LNR_WALK = (function () {
       ["ti432", "🎙 4/3/2"],
     ];
     const stageCls = phaseKind !== "idle" ? `st-${phaseKind}` : "";
-    const showTxt = !ST.hideText || tempRevealText;
+    const showSubs = ST.showSubtitles !== false;
     const remain = target ? Math.max(0, target.total - target.doneCount) : 0;
 
     return `<div class="lw-wrap" id="lnrWalkCard">
@@ -729,20 +759,28 @@ window.ETS_LNR_WALK = (function () {
           <button type="button" class="lw-main-btn" id="lwPlayBtn">${playing ? "⏸ Пауза" : "▶ Начать"}</button>
           <button type="button" class="lw-ico-btn" id="lwNextBtn" title="Следующая непройденная">⏭</button>
         </div>
-
-        ${target ? (showTxt
-          ? `<div class="lw-text-box">
-              ${ST.mode === "chunks" && target.p1 ? `<div class="sub" style="font-size:11.5px;margin-bottom:4px">1) ${esc(target.p1)} · 2) ${esc(target.p2)}</div>` : ""}
-              <div>${esc(target.text)}</div>
-              ${target.ru ? `<div class="sub" style="margin-top:4px;font-size:12px">${esc(target.ru)}</div>` : ""}
-            </div>
-            ${ST.hideText ? `<button type="button" class="lw-peek" id="lwHidePeek">Скрыть текст</button>` : ""}`
-          : `<button type="button" class="lw-peek" id="lwPeekText">👁 Подсмотреть фразу</button>`) : ""}
       </div>
+
+      ${target && showSubs ? `
+        <div class="lw-sub-panel" id="lwSubPanel" data-vocab-src="Speaking · В наушниках">
+          <div class="lw-sub-hdr">
+            <span>💬 Субтитры</span>
+            <span>тап на слово → перевод</span>
+          </div>
+          ${ST.mode === "chunks" && target.p1 ? `
+            <div class="lw-sub-chunks">
+              <div class="${activeChunkStep === 1 ? "act" : ""}">1) ${formatSubtitleHtml(target.p1)}</div>
+              <div class="${activeChunkStep === 2 ? "act" : ""}">2) ${formatSubtitleHtml(target.p2)}</div>
+            </div>` : ""}
+          <div class="lw-sub-main">${formatSubtitleHtml(target.text)}</div>
+          ${target.ru ? `<div class="lw-sub-ru">${esc(target.ru)}</div>` : ""}
+          ${prevSentenceText && prevSentenceText !== target.text ? `
+            <div class="lw-sub-prev"><b>Прошлая:</b> ${formatSubtitleHtml(prevSentenceText)}</div>` : ""}
+        </div>` : ""}
 
       <details class="lw-settings">
         <summary>
-          <span>⚙ Настройки · ${ST.rate}× · ${bundled || (cacheStatus.cachedCount >= totalFiles && totalFiles > 0) ? `✓ ${totalFiles} MP3 офлайн` : `кэш ${cacheStatus.cachedCount || 0}/${totalFiles}`}</span>
+          <span>⚙ Настройки · ${ST.rate}× · ${bundled || (cacheStatus.cachedCount >= totalFiles && totalFiles > 0) ? `✓ ${totalFiles} MP3 HD` : `кэш ${cacheStatus.cachedCount || 0}/${totalFiles}`}</span>
           <span>▾</span>
         </summary>
         <div class="lw-set-body">
@@ -762,15 +800,15 @@ window.ETS_LNR_WALK = (function () {
           </div>
           <div class="lw-set-row">
             <label class="row" style="gap:6px;cursor:pointer;margin:0">
-              <input type="checkbox" id="lwHideTxt" ${ST.hideText ? "checked" : ""} style="width:auto">
-              <span>Скрывать текст (только ухо)</span>
+              <input type="checkbox" id="lwShowSubs" ${showSubs ? "checked" : ""} style="width:auto">
+              <span>Субтитры снизу всегда на виду</span>
             </label>
             <button type="button" class="sm ghost" id="lwResetQueue">↺ Сбросить очередь</button>
           </div>
           ${!bundled ? `<div class="lw-set-row">
-            <span>${cacheStatus.running ? `Загрузка MP3: ${cacheStatus.done}/${cacheStatus.total}…` : `Офлайн-MP3 в браузере: ${cacheStatus.cachedCount || 0}/${totalFiles}`}</span>
+            <span>${cacheStatus.running ? `Загрузка HD MP3: ${cacheStatus.done}/${cacheStatus.total}…` : `Офлайн-MP3 в браузере: ${cacheStatus.cachedCount || 0}/${totalFiles}`}</span>
             <button type="button" class="sm ghost" id="lwDownloadOffline" ${cacheStatus.running ? "disabled" : ""}>📥 Загрузить все MP3</button>
-          </div>` : `<div class="sub" style="font-size:12px">✓ Все ${totalFiles} живых MP3 (US/UK/CA/AU) уже вшиты в приложение — работают в метро без интернета.</div>`}
+          </div>` : `<div class="sub" style="font-size:12px">✓ Все ${totalFiles} MP3 в студийной чёткости (44.1 кГц · 96 кбит/с · -15 LUFS) вшиты прямо в приложение.</div>`}
         </div>
       </details>
     </div>`;
@@ -795,10 +833,8 @@ window.ETS_LNR_WALK = (function () {
     root.querySelectorAll("[data-lw-rate]").forEach((b) => {
       b.onclick = () => { ST.rate = Number(b.dataset.lwRate) || 1.0; savePrefs(); updateUi(); };
     });
-    const ht = root.querySelector("#lwHideTxt");
-    if (ht) ht.onchange = () => { ST.hideText = !!ht.checked; tempRevealText = false; savePrefs(); updateUi(); };
-    root.querySelector("#lwPeekText")?.addEventListener("click", () => { tempRevealText = true; updateUi(); });
-    root.querySelector("#lwHidePeek")?.addEventListener("click", () => { tempRevealText = false; updateUi(); });
+    const ss = root.querySelector("#lwShowSubs");
+    if (ss) ss.onchange = () => { ST.showSubtitles = !!ss.checked; savePrefs(); updateUi(); };
     root.querySelector("#lwPlayBtn")?.addEventListener("click", () => (playing ? stopPlayback() : startPlayback()));
     root.querySelector("#lwRepeatBtn")?.addEventListener("click", () => repeatCurrent());
     root.querySelector("#lwNextBtn")?.addEventListener("click", () => skipItem());
