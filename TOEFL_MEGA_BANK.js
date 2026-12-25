@@ -3586,15 +3586,15 @@ window.ETS_MEGA = {
       "id": "mega-b001",
       "test": "Mega Drill · косвенный вопрос",
       "n": 1,
-      "ctx": "Excuse me, I'm looking for the robotics lab.",
+      "ctx": "Excuse me, I'm trying to find the campus bookstore.",
       "tpl": "Could you tell me {5}?",
       "chunks": [
-        "the",
-        "lab",
+        "is",
         "does",
-        "robotics",
+        "the",
+        "campus",
         "where",
-        "is"
+        "bookstore"
       ],
       "sizes": [
         5
@@ -3603,12 +3603,12 @@ window.ETS_MEGA = {
         [
           "where",
           "the",
-          "robotics",
-          "lab",
+          "campus",
+          "bookstore",
           "is"
         ]
       ],
-      "answer": "Could you tell me where the robotics lab is?",
+      "answer": "Could you tell me where the campus bookstore is?",
       "tags": [
         "косвенный вопрос"
       ],
@@ -3949,15 +3949,15 @@ window.ETS_MEGA = {
       "id": "mega-b012",
       "test": "Mega Drill · косвенный вопрос",
       "n": 12,
-      "ctx": "The sensor reading jumped suddenly.",
+      "ctx": "The subway service slowed down all morning.",
       "tpl": "We need to figure out {5}.",
       "chunks": [
-        "caused",
-        "sudden",
-        "what",
-        "the",
         "did",
-        "spike"
+        "delay",
+        "the",
+        "caused",
+        "what",
+        "morning"
       ],
       "sizes": [
         5
@@ -3967,11 +3967,11 @@ window.ETS_MEGA = {
           "what",
           "caused",
           "the",
-          "sudden",
-          "spike"
+          "morning",
+          "delay"
         ]
       ],
-      "answer": "We need to figure out what caused the sudden spike.",
+      "answer": "We need to figure out what caused the morning delay.",
       "tags": [
         "косвенный вопрос"
       ],
@@ -4213,14 +4213,14 @@ window.ETS_MEGA = {
       "id": "mega-b020",
       "test": "Mega Drill · косвенный вопрос",
       "n": 20,
-      "ctx": "We ordered parts online.",
+      "ctx": "We ordered new uniforms online last week.",
       "tpl": "Could you confirm {5}?",
       "chunks": [
+        "does",
+        "the",
         "arrive",
         "when",
         "will",
-        "the",
-        "does",
         "package"
       ],
       "sizes": [
@@ -4246,15 +4246,15 @@ window.ETS_MEGA = {
       "id": "mega-b021",
       "test": "Mega Drill · относительное придаточное",
       "n": 21,
-      "ctx": "Who designed the apple sorter?",
-      "tpl": "The student {5} won gold.",
+      "ctx": "Who painted the mural in the main lobby?",
+      "tpl": "The student {5} first prize.",
       "chunks": [
-        "the",
         "who",
-        "arm",
+        "won",
+        "mural",
+        "that",
         "which",
-        "built",
-        "robotic"
+        "painted"
       ],
       "sizes": [
         5
@@ -4262,13 +4262,13 @@ window.ETS_MEGA = {
       "expected": [
         [
           "who",
-          "built",
-          "the",
-          "robotic",
-          "arm"
+          "painted",
+          "that",
+          "mural",
+          "won"
         ]
       ],
-      "answer": "The student who built the robotic arm won gold.",
+      "answer": "The student who painted that mural won first prize.",
       "tags": [
         "относительное придаточное"
       ],
@@ -4345,29 +4345,29 @@ window.ETS_MEGA = {
       "id": "mega-b024",
       "test": "Mega Drill · относительное придаточное",
       "n": 24,
-      "ctx": "Who is Dr. Lin?",
-      "tpl": "She is the researcher {5}.",
+      "ctx": "Who is Professor Morales?",
+      "tpl": "She is the {5} yesterday.",
       "chunks": [
-        "discussed",
-        "who",
-        "paper",
-        "yesterday",
         "we",
-        "whose"
+        "author",
+        "who",
+        "novel",
+        "whose",
+        "discussed"
       ],
       "sizes": [
         5
       ],
       "expected": [
         [
+          "author",
           "whose",
-          "paper",
+          "novel",
           "we",
-          "discussed",
-          "yesterday"
+          "discussed"
         ]
       ],
-      "answer": "She is the researcher whose paper we discussed yesterday.",
+      "answer": "She is the author whose novel we discussed yesterday.",
       "tags": [
         "относительное придаточное"
       ],
@@ -4411,29 +4411,29 @@ window.ETS_MEGA = {
       "id": "mega-b026",
       "test": "Mega Drill · относительное придаточное",
       "n": 26,
-      "ctx": "Why did you pick that sensor?",
-      "tpl": "It's the only model {5}.",
+      "ctx": "Why did you pick that apartment?",
+      "tpl": "It is the only {5}.",
       "chunks": [
-        "our",
-        "who",
         "fits",
+        "our",
         "budget",
         "that",
-        "within"
+        "place",
+        "what"
       ],
       "sizes": [
         5
       ],
       "expected": [
         [
+          "place",
           "that",
           "fits",
-          "within",
           "our",
           "budget"
         ]
       ],
-      "answer": "It's the only model that fits within our budget.",
+      "answer": "It is the only place that fits our budget.",
       "tags": [
         "относительное придаточное"
       ],
@@ -4477,29 +4477,29 @@ window.ETS_MEGA = {
       "id": "mega-b028",
       "test": "Mega Drill · относительное придаточное",
       "n": 28,
-      "ctx": "Where did you buy those parts?",
-      "tpl": "From a supplier {5}.",
+      "ctx": "Where did you buy those coffee beans?",
+      "tpl": "From a local {5} every week.",
       "chunks": [
-        "directly",
+        "fresh",
+        "who",
+        "shop",
         "that",
-        "where",
-        "students",
-        "ships",
-        "to"
+        "them",
+        "roasts"
       ],
       "sizes": [
         5
       ],
       "expected": [
         [
+          "shop",
           "that",
-          "ships",
-          "directly",
-          "to",
-          "students"
+          "roasts",
+          "them",
+          "fresh"
         ]
       ],
-      "answer": "From a supplier that ships directly to students.",
+      "answer": "From a local shop that roasts them fresh every week.",
       "tags": [
         "относительное придаточное"
       ],
@@ -4675,29 +4675,29 @@ window.ETS_MEGA = {
       "id": "mega-b034",
       "test": "Mega Drill · пассив",
       "n": 34,
-      "ctx": "Why is the lab closed?",
-      "tpl": "New cameras {5}.",
+      "ctx": "Why is the art gallery closed today?",
+      "tpl": "New {5} this afternoon.",
       "chunks": [
-        "installed",
         "are",
-        "afternoon",
-        "installing",
-        "this",
-        "being"
+        "being",
+        "inside",
+        "lights",
+        "installed",
+        "installing"
       ],
       "sizes": [
         5
       ],
       "expected": [
         [
+          "lights",
           "are",
           "being",
           "installed",
-          "this",
-          "afternoon"
+          "inside"
         ]
       ],
-      "answer": "New cameras are being installed this afternoon.",
+      "answer": "New lights are being installed inside this afternoon.",
       "tags": [
         "пассив"
       ],
@@ -4774,15 +4774,15 @@ window.ETS_MEGA = {
       "id": "mega-b037",
       "test": "Mega Drill · перфект",
       "n": 37,
-      "ctx": "How long have you studied Python?",
-      "tpl": "I {5}.",
+      "ctx": "How long have you played the violin?",
+      "tpl": "I {5} six years.",
       "chunks": [
         "for",
-        "since",
-        "used",
-        "three years",
         "have",
-        "Python"
+        "the",
+        "played",
+        "violin",
+        "playing"
       ],
       "sizes": [
         5
@@ -4790,13 +4790,13 @@ window.ETS_MEGA = {
       "expected": [
         [
           "have",
-          "used",
-          "Python",
-          "for",
-          "three years"
+          "played",
+          "the",
+          "violin",
+          "for"
         ]
       ],
-      "answer": "I have used Python for three years.",
+      "answer": "I have played the violin for six years.",
       "tags": [
         "перфект"
       ],
@@ -4840,15 +4840,15 @@ window.ETS_MEGA = {
       "id": "mega-b039",
       "test": "Mega Drill · перфект",
       "n": 39,
-      "ctx": "Did you finish the prototype?",
-      "tpl": "We {5} all week.",
+      "ctx": "Is the theater group ready for opening night?",
+      "tpl": "They {5}.",
       "chunks": [
+        "all",
         "been",
-        "the",
-        "tested",
-        "grippers",
         "have",
-        "testing"
+        "week",
+        "rehearsed",
+        "rehearsing"
       ],
       "sizes": [
         5
@@ -4857,12 +4857,12 @@ window.ETS_MEGA = {
         [
           "have",
           "been",
-          "testing",
-          "the",
-          "grippers"
+          "rehearsing",
+          "all",
+          "week"
         ]
       ],
-      "answer": "We have been testing the grippers all week.",
+      "answer": "They have been rehearsing all week.",
       "tags": [
         "перфект"
       ],
@@ -4873,15 +4873,15 @@ window.ETS_MEGA = {
       "id": "mega-b040",
       "test": "Mega Drill · перфект",
       "n": 40,
-      "ctx": "Have you visited Canada before?",
-      "tpl": "I {5} outside Europe.",
+      "ctx": "Have you ever visited Canada before?",
+      "tpl": "I {5} before.",
       "chunks": [
-        "never",
-        "to",
+        "Europe",
         "have",
-        "North America",
-        "did",
-        "traveled"
+        "never",
+        "outside",
+        "traveled",
+        "traveling"
       ],
       "sizes": [
         5
@@ -4891,11 +4891,11 @@ window.ETS_MEGA = {
           "have",
           "never",
           "traveled",
-          "to",
-          "North America"
+          "outside",
+          "Europe"
         ]
       ],
-      "answer": "I have never traveled to North America outside Europe.",
+      "answer": "I have never traveled outside Europe before.",
       "tags": [
         "перфект"
       ],
@@ -5039,28 +5039,28 @@ window.ETS_MEGA = {
       "test": "Mega Drill · условное",
       "n": 45,
       "ctx": "Why didn't your study group get the quiet room?",
-      "tpl": "If we {5} we would have got it.",
+      "tpl": "If we {5} have gotten it.",
       "chunks": [
-        "had booked",
-        "the",
-        "room",
-        "earlier",
-        "yesterday",
-        "booked"
+        "had",
+        "we",
+        "booked",
+        "booked",
+        "would",
+        "earlier,"
       ],
       "sizes": [
         5
       ],
       "expected": [
         [
-          "had booked",
-          "the",
-          "room",
-          "earlier",
-          "yesterday"
+          "had",
+          "booked",
+          "earlier,",
+          "we",
+          "would"
         ]
       ],
-      "answer": "If we had booked the room earlier yesterday we would have got it.",
+      "answer": "If we had booked earlier, we would have gotten it.",
       "tags": [
         "условное"
       ],
@@ -5071,15 +5071,15 @@ window.ETS_MEGA = {
       "id": "mega-b046",
       "test": "Mega Drill · условное",
       "n": 46,
-      "ctx": "Can we finish by Friday?",
+      "ctx": "Can we finish decorating the hall by Friday?",
       "tpl": "We can finish {5}.",
       "chunks": [
-        "up",
-        "bug",
+        "late",
+        "the",
+        "arrives",
+        "delivery",
         "unless",
-        "if",
-        "another",
-        "shows"
+        "will arrive"
       ],
       "sizes": [
         5
@@ -5087,13 +5087,13 @@ window.ETS_MEGA = {
       "expected": [
         [
           "unless",
-          "another",
-          "bug",
-          "shows",
-          "up"
+          "the",
+          "delivery",
+          "arrives",
+          "late"
         ]
       ],
-      "answer": "We can finish unless another bug shows up.",
+      "answer": "We can finish unless the delivery arrives late.",
       "tags": [
         "условное"
       ],
@@ -5137,15 +5137,15 @@ window.ETS_MEGA = {
       "id": "mega-b048",
       "test": "Mega Drill · условное",
       "n": 48,
-      "ctx": "Will she join the lab?",
-      "tpl": "She will join {5}.",
+      "ctx": "Will Claire join the hiking club?",
+      "tpl": "She will join {5} it.",
       "chunks": [
-        "that",
-        "allows it",
-        "unless",
         "her",
+        "allows",
+        "that",
         "provided",
-        "schedule"
+        "schedule",
+        "will allow"
       ],
       "sizes": [
         5
@@ -5156,7 +5156,7 @@ window.ETS_MEGA = {
           "that",
           "her",
           "schedule",
-          "allows it"
+          "allows"
         ]
       ],
       "answer": "She will join provided that her schedule allows it.",
@@ -5203,15 +5203,15 @@ window.ETS_MEGA = {
       "id": "mega-b050",
       "test": "Mega Drill · инфинитив/герундий",
       "n": 50,
-      "ctx": "I'm excited about the trip.",
+      "ctx": "I'm really excited about our weekend trip.",
       "tpl": "I look forward {5}.",
       "chunks": [
-        "visiting",
-        "robotics",
-        "visit",
-        "the",
         "to",
-        "museum"
+        "the",
+        "coastal",
+        "museum",
+        "to visit",
+        "visiting"
       ],
       "sizes": [
         5
@@ -5221,11 +5221,11 @@ window.ETS_MEGA = {
           "to",
           "visiting",
           "the",
-          "robotics",
+          "coastal",
           "museum"
         ]
       ],
-      "answer": "I look forward to visiting the robotics museum.",
+      "answer": "I look forward to visiting the coastal museum.",
       "tags": [
         "инфинитив/герундий"
       ],
@@ -5269,29 +5269,29 @@ window.ETS_MEGA = {
       "id": "mega-b052",
       "test": "Mega Drill · инфинитив/герундий",
       "n": 52,
-      "ctx": "How did you learn OpenCV?",
-      "tpl": "I practiced {5} every evening.",
+      "ctx": "How did you get so good at baking bread?",
+      "tpl": "I practiced {5} evening.",
       "chunks": [
-        "vision",
-        "to write",
-        "alone",
-        "writing",
-        "scripts",
-        "small"
+        "Sunday",
+        "every",
+        "loaves",
+        "small",
+        "making",
+        "to make"
       ],
       "sizes": [
         5
       ],
       "expected": [
         [
-          "writing",
+          "making",
           "small",
-          "vision",
-          "scripts",
-          "alone"
+          "loaves",
+          "every",
+          "Sunday"
         ]
       ],
-      "answer": "I practiced writing small vision scripts alone every evening.",
+      "answer": "I practiced making small loaves every Sunday evening.",
       "tags": [
         "инфинитив/герундий"
       ],
@@ -5302,15 +5302,15 @@ window.ETS_MEGA = {
       "id": "mega-b053",
       "test": "Mega Drill · инфинитив/герундий",
       "n": 53,
-      "ctx": "Did he agree to help?",
-      "tpl": "He offered {5} our slides.",
+      "ctx": "Did Daniel agree to help with the presentation?",
+      "tpl": "He offered {5} slides.",
       "chunks": [
+        "all",
         "of",
         "to",
-        "the slides",
+        "our",
         "review",
-        "reviewing",
-        "all"
+        "reviewing"
       ],
       "sizes": [
         5
@@ -5321,10 +5321,10 @@ window.ETS_MEGA = {
           "review",
           "all",
           "of",
-          "the slides"
+          "our"
         ]
       ],
-      "answer": "He offered to review all of the slides our slides.",
+      "answer": "He offered to review all of our slides.",
       "tags": [
         "инфинитив/герундий"
       ],
@@ -5366,15 +5366,15 @@ window.ETS_MEGA = {
       "id": "mega-b055",
       "test": "Mega Drill · модальный глагол",
       "n": 55,
-      "ctx": "The lights are off in the lab.",
-      "tpl": "Everyone {5} home already.",
+      "ctx": "The lights are already off in the library.",
+      "tpl": "Everyone {5}.",
       "chunks": [
-        "have",
-        "to",
-        "must",
         "gone",
-        "can",
-        "back"
+        "have",
+        "home",
+        "must",
+        "already",
+        "went"
       ],
       "sizes": [
         5
@@ -5384,11 +5384,11 @@ window.ETS_MEGA = {
           "must",
           "have",
           "gone",
-          "back",
-          "to"
+          "home",
+          "already"
         ]
       ],
-      "answer": "Everyone must have gone back to home already.",
+      "answer": "Everyone must have gone home already.",
       "tags": [
         "модальный глагол"
       ],
@@ -5399,29 +5399,29 @@ window.ETS_MEGA = {
       "id": "mega-b056",
       "test": "Mega Drill · модальный глагол",
       "n": 56,
-      "ctx": "Can I borrow a camera?",
-      "tpl": "Would it {5} one tomorrow?",
+      "ctx": "Can I borrow your travel umbrella?",
+      "tpl": "Would it be {5}?",
       "chunks": [
-        "possible",
+        "it",
+        "to",
         "borrow",
-        "be",
-        "the",
-        "is",
-        "to"
+        "borrowing",
+        "possible",
+        "tomorrow"
       ],
       "sizes": [
         5
       ],
       "expected": [
         [
-          "be",
           "possible",
           "to",
           "borrow",
-          "the"
+          "it",
+          "tomorrow"
         ]
       ],
-      "answer": "Would it be possible to borrow the one tomorrow?",
+      "answer": "Would it be possible to borrow it tomorrow?",
       "tags": [
         "модальный глагол"
       ],
@@ -5432,15 +5432,15 @@ window.ETS_MEGA = {
       "id": "mega-b057",
       "test": "Mega Drill · модальный глагол",
       "n": 57,
-      "ctx": "I forgot to save my draft.",
-      "tpl": "You {5} backed it up.",
+      "ctx": "I forgot to save my final essay draft.",
+      "tpl": "You {5} copy.",
       "chunks": [
-        "copy",
-        "saved",
-        "should",
-        "must",
         "a",
-        "have"
+        "have",
+        "backup",
+        "saved",
+        "saving",
+        "should"
       ],
       "sizes": [
         5
@@ -5451,10 +5451,10 @@ window.ETS_MEGA = {
           "have",
           "saved",
           "a",
-          "copy"
+          "backup"
         ]
       ],
-      "answer": "You should have saved a copy backed it up.",
+      "answer": "You should have saved a backup copy.",
       "tags": [
         "модальный глагол"
       ],
@@ -5465,15 +5465,15 @@ window.ETS_MEGA = {
       "id": "mega-b058",
       "test": "Mega Drill · модальный глагол",
       "n": 58,
-      "ctx": "Why didn't Alex reply?",
-      "tpl": "He {5} seen your email.",
+      "ctx": "Why hasn't Alex replied to my message?",
+      "tpl": "He {5} email yet.",
       "chunks": [
-        "read",
-        "might",
-        "it yet",
+        "not",
         "have",
-        "can",
-        "not"
+        "seen",
+        "might",
+        "your",
+        "seeing"
       ],
       "sizes": [
         5
@@ -5483,11 +5483,11 @@ window.ETS_MEGA = {
           "might",
           "not",
           "have",
-          "read",
-          "it yet"
+          "seen",
+          "your"
         ]
       ],
-      "answer": "He might not have read it yet seen your email.",
+      "answer": "He might not have seen your email yet.",
       "tags": [
         "модальный глагол"
       ],
@@ -5498,29 +5498,29 @@ window.ETS_MEGA = {
       "id": "mega-b059",
       "test": "Mega Drill · будущее время",
       "n": 59,
-      "ctx": "What are your plans for January?",
-      "tpl": "I {5} the TOEFL exam.",
+      "ctx": "What are your main plans for next month?",
+      "tpl": "I am {5} in January.",
       "chunks": [
+        "exam",
         "to",
-        "am",
-        "take",
-        "will to",
+        "the",
         "going",
-        "the test"
+        "take",
+        "taking"
       ],
       "sizes": [
         5
       ],
       "expected": [
         [
-          "am",
           "going",
           "to",
           "take",
-          "the test"
+          "the",
+          "exam"
         ]
       ],
-      "answer": "I am going to take the test the TOEFL exam.",
+      "answer": "I am going to take the exam in January.",
       "tags": [
         "будущее время"
       ],
@@ -5567,10 +5567,10 @@ window.ETS_MEGA = {
         "id": "lc1",
         "prompt": "Excuse me, do you know if the science library stays open past nine on Fridays?",
         "options": [
-          "I returned those books last Friday.",
+          "I returned those books Friday.",
           "Actually, it closes at seven on Fridays.",
-          "The library is on the second floor.",
-          "Yes, I really enjoyed the science lecture."
+          "The reading room is on floor two.",
+          "Yes, I really enjoyed the afternoon history lecture."
         ],
         "ans": 1,
         "why": "Прямой ответ на вопрос о времени закрытия. Варианты 2–4 — классическая 'Echo Trap' (повторяют слова science / library / Friday не по смыслу)."
@@ -5579,10 +5579,10 @@ window.ETS_MEGA = {
         "id": "lc2",
         "prompt": "I'm really sorry, but I won't be able to make it to our study session tonight.",
         "options": [
-          "Yes, tonight's weather looks clear.",
-          "The study room was very loud yesterday.",
-          "No worries, we can review the notes together tomorrow.",
-          "I made it myself for the physics lab."
+          "Yes, tonight's weather looks pretty clear.",
+          "The study room on floor three was loud.",
+          "No worries—we can go over the notes together tomorrow.",
+          "I finished those slides right before class."
         ],
         "ans": 2,
         "why": "Естественная реакция на извинение и отмену встречи. 'made it myself' — ловушка на созвучии make it."
@@ -5591,10 +5591,10 @@ window.ETS_MEGA = {
         "id": "lc3",
         "prompt": "Would you mind lowering the volume? I'm trying to record my speaking practice.",
         "options": [
-          "Oh, sorry about that—I'll put my headphones on.",
-          "My speaking score improved last month.",
-          "The volume of the cylinder is ten liters.",
-          "No, I don't mind recording it for you."
+          "Oh, sorry—I'll switch to headphones now.",
+          "My speaking practice went well.",
+          "The next room is empty after four.",
+          "No, I don't mind lending you my voice recorder for class."
         ],
         "ans": 0,
         "why": "Просьба убавить звук ('Would you mind...?'). Вариант 3 путает смысл 'mind' и 'recording'."
@@ -5603,70 +5603,70 @@ window.ETS_MEGA = {
         "id": "lc4",
         "prompt": "Have you had a chance to look over the draft I emailed you this morning?",
         "options": [
-          "No, I didn't send an email today.",
-          "Not yet, but I'll read it right after lunch.",
-          "Yes, the morning email was very fast.",
-          "I have a chance to visit the campus."
+          "No, I haven't emailed anyone.",
+          "Not yet, I'll read it right after lunch.",
+          "Yes, the campus email server was working much faster today.",
+          "I toured the library this morning."
         ],
         "ans": 1,
         "why": "Вежливый ответ о статусе проверки черновика."
       },
       {
         "id": "lc5",
-        "prompt": "Why don't we test the camera outdoors where the lighting is stronger?",
+        "prompt": "Why don't we take our portrait photos outdoors where the light is softer?",
         "options": [
-          "Yes, we tested it in the gym.",
-          "Because the camera is stronger than the light.",
-          "I don't know why it rained outdoors.",
-          "That's a good idea—let's grab an extension cord first."
+          "We took portraits last week.",
+          "The lens is heavier than the tripod.",
+          "I didn't notice how cloudy it got outside this afternoon.",
+          "Good idea—let's grab the spare battery first."
         ],
         "ans": 3,
-        "why": "'Why don't we...?' — это предложение (suggestion), а не вопрос 'почему'!"
+        "why": "Предложение ('Why don't we...?') → естественное согласие и следующий логичный шаг."
       },
       {
         "id": "lc6",
         "prompt": "You wouldn't happen to have a spare USB-C cable I could borrow, would you?",
         "options": [
-          "Sure, there's an extra one in the front pocket of my backpack.",
-          "I borrowed it from my sister.",
-          "Yes, it happened in the computer lab.",
-          "No, I wouldn't buy a new laptop."
+          "Sure, there's an extra one in the front pocket of my bag.",
+          "I borrowed a charger from my sister.",
+          "Yes, the library front desk lends adapters.",
+          "No, I don't need a new laptop."
         ],
         "ans": 0,
         "why": "Вежливая просьба одолжить кабель. 'happened' — ловушка на фразе 'wouldn't happen to'."
       },
       {
         "id": "lc7",
-        "prompt": "I heard the robotics workshop was moved to Thursday afternoon.",
+        "prompt": "I heard the architecture workshop was moved to Thursday afternoon.",
         "options": [
-          "Really? Thanks for telling me—I was about to go today.",
-          "Thursday is my favorite day of the week.",
-          "I heard the music from the workshop.",
-          "Yes, the robot moved very smoothly."
+          "Really? Good thing you told me!",
+          "Thursday is usually my lightest class day of the week.",
+          "I heard the guest speaker graduated from this school.",
+          "Yes, the studio desks were moved across the hallway."
         ],
         "ans": 0,
-        "why": "Естественная реакция на неожиданное изменение расписания."
+        "why": "Естественная реакция благодарности на важное изменение расписания."
       },
       {
         "id": "lc8",
-        "prompt": "How did your interview with the summer research program go?",
+        "prompt": "How did your interview for the summer museum internship go?",
         "options": [
-          "I went there by metro and bus.",
-          "Yes, I interviewed three students.",
-          "The program starts in early July.",
-          "Pretty well, I think—they asked a lot about my sorting project."
+          "I took the metro straight there.",
+          "Yes, the coordinator interviewed three students before lunch.",
+          "The internship begins in July.",
+          "Pretty well—they asked about my volunteer work."
         ],
         "ans": 3,
-        "why": "'How did ... go?' спрашивает о результате/впечатлении, а не о транспорте ('by metro' — ловушка!)."
+        "why": "Вопрос 'How did ... go?' требует оценки, как прошло собеседование."
       },
       {
         "id": "lc9",
         "prompt": "Could you remind me when the scholarship application portal closes?",
         "options": [
-          "Yes, the portal is very easy to use.",
-          "No, I didn't close the door.",
-          "I reminded him to apply yesterday.",
-          "It closes on December twentieth at midnight."
+          "Yes, the online scholarship portal is pretty easy to navigate.",
+          "No, the office closes at five.",
+          "I reminded him yesterday.",
+          "It closes at midnight on December twentieth."
         ],
         "ans": 3,
         "why": "Конкретный ответ на запрос дедлайна."
@@ -5675,34 +5675,34 @@ window.ETS_MEGA = {
         "id": "lc10",
         "prompt": "I can't believe how fast the semester went by.",
         "options": [
-          "I believe the exam is on Tuesday.",
-          "No, I can't run that fast.",
-          "Yes, the bus went by too fast.",
-          "I know—it feels like we just had orientation last week."
+          "I believe our final history exam is next Tuesday.",
+          "No, the express campus shuttle can't run that fast.",
+          "Yes, the fall term started a bit earlier this year.",
+          "I know—orientation feels like last week!"
         ],
         "ans": 3,
         "why": "Поддержка разговорной реплики о быстро пролетевшем семестре."
       },
       {
         "id": "lc11",
-        "prompt": "Do you think we should order the replacement motors today or wait for the advisor's reply?",
+        "prompt": "Should we order the club T-shirts today or wait for the treasurer's reply?",
         "options": [
-          "No, we didn't order lunch yet.",
-          "Let's wait until noon—if she doesn't reply, we'll order them.",
-          "Yes, the motors are very fast.",
-          "I think the advisor is in her office."
+          "No, we haven't ordered lunch yet.",
+          "Let's wait until noon—if she hasn't replied, we'll order.",
+          "Yes, the blue shirts look nicer.",
+          "I think the treasurer is in seminar."
         ],
         "ans": 1,
-        "why": "Конкретный ответ на выбор между двумя вариантами."
+        "why": "Выбор между двумя вариантами ('today or wait') → компромиссный план действий."
       },
       {
         "id": "lc12",
         "prompt": "Is this seat taken, or may I sit here?",
         "options": [
-          "Go right ahead, nobody's sitting there.",
-          "Yes, I took the exam here.",
-          "I'll take it to the front desk.",
-          "No, the seat is made of plastic."
+          "Go right ahead—nobody is sitting there.",
+          "Yes, I took my morning psychology quiz in this very hall.",
+          "I'll return the extra handouts.",
+          "No, the chairs were replaced."
         ],
         "ans": 0,
         "why": "Разговорная формула 'Go right ahead' = 'Пожалуйста, садитесь'."
@@ -5711,10 +5711,10 @@ window.ETS_MEGA = {
         "id": "lc13",
         "prompt": "I'm having trouble connecting my laptop to the projector.",
         "options": [
-          "The laptop is on the table.",
-          "Yes, the lecture was very interesting.",
-          "Try switching the input source to HDMI two.",
-          "I had trouble waking up today."
+          "The laptop is on the back table.",
+          "Yes, the professor's slides were really clear and helpful.",
+          "Try switching the screen input to HDMI two.",
+          "I couldn't find a power outlet."
         ],
         "ans": 2,
         "why": "Практический совет в ответ на техническую проблему."
@@ -5723,10 +5723,10 @@ window.ETS_MEGA = {
         "id": "lc14",
         "prompt": "Thanks so much for proofreading my motivation letter on such short notice.",
         "options": [
-          "Yes, the letter is two pages long.",
-          "No, I didn't read the short story.",
-          "Happy to help! Let me know if you get an interview.",
-          "The notice was posted on the board."
+          "Yes, the personal statement is supposed to be two pages.",
+          "No, I didn't see the notice posted on the hall board.",
+          "Happy to help—let me know how it goes!",
+          "The application deadline is posted outside the office."
         ],
         "ans": 2,
         "why": "Естественный ответ на благодарность ('Happy to help!')."
@@ -5735,46 +5735,46 @@ window.ETS_MEGA = {
         "id": "lc15",
         "prompt": "Did you manage to get a refund for the canceled train ticket?",
         "options": [
-          "The train usually arrives at platform four.",
-          "No, I don't manage the train station.",
-          "Yes, they credited it back to my card this morning.",
-          "I bought two tickets for the concert."
+          "The train departs from platform four.",
+          "No, I don't manage the station.",
+          "Yes, they credited the full refund back to my card today.",
+          "I bought two concert tickets yesterday."
         ],
         "ans": 2,
         "why": "'manage to' = 'удалось ли', а не 'управлять станцией'."
       },
       {
         "id": "lc16",
-        "prompt": "What's the quickest way to get from the engineering building to the gym?",
+        "prompt": "What's the quickest way to walk from the library to the recreation center?",
         "options": [
-          "The gym opens at six in the morning.",
-          "Cut through the courtyard—it'll save you five minutes.",
-          "It's the quickest computer in the lab.",
-          "I study engineering on Mondays."
+          "The gym opens at six.",
+          "Cut through the courtyard—it saves five minutes.",
+          "The library express printer is much quicker than the upstairs one.",
+          "I walk to the bookstore often."
         ],
         "ans": 1,
-        "why": "Ответ с маршрутом ('Cut through' = 'срежь через')."
+        "why": "Вопрос о кратчайшем маршруте → прямой совет, как срезать путь."
       },
       {
         "id": "lc17",
-        "prompt": "Are you still planning to join the weekend hackathon?",
+        "prompt": "Are you still planning to join the campus volunteer clean-up this Saturday?",
         "options": [
-          "No, the weekend is two days long.",
-          "I'd love to, as long as I finish my lab report by Friday.",
-          "I joined the swimming club last fall.",
-          "Yes, the plan is on the whiteboard."
+          "No, spring break is next week.",
+          "I'd love to, if I finish my essay by Friday.",
+          "I joined the photography club.",
+          "Yes, the event schedule is posted on the cafeteria whiteboard."
         ],
         "ans": 1,
-        "why": "Условное подтверждение участия."
+        "why": "Ответ на вопрос о планах с естественным условием."
       },
       {
         "id": "lc18",
         "prompt": "Sorry to bother you, but is Professor Grant in his office right now?",
         "options": [
-          "Yes, the grant covers tuition.",
-          "He just stepped out for coffee, but he should be back in ten minutes.",
-          "No, you didn't bother the students.",
-          "His office has a nice window."
+          "Yes, the grant covers airfare too.",
+          "He stepped out for coffee, but he'll be back in ten minutes.",
+          "No, you didn't interrupt us.",
+          "His office overlooks the courtyard."
         ],
         "ans": 1,
         "why": "'stepped out' = 'вышел на минутку'; ловушка на слове Grant (фамилия vs грант)."
@@ -5783,10 +5783,10 @@ window.ETS_MEGA = {
         "id": "lc19",
         "prompt": "I left my water bottle in the lecture hall—have you seen it?",
         "options": [
-          "I left right after the bell.",
-          "Was it a dark blue metal one? Someone handed it to the front desk.",
-          "Yes, the lecture hall was full.",
-          "No, I don't drink much water."
+          "I left right after the lecture.",
+          "A blue metal one? Someone turned it in downstairs.",
+          "Yes, almost every row in the lecture hall was completely full.",
+          "No, the fountain works again."
         ],
         "ans": 1,
         "why": "Уточнение и полезная наводка о пропавшей вещи."
@@ -5795,10 +5795,10 @@ window.ETS_MEGA = {
         "id": "lc20",
         "prompt": "Do you prefer working on group projects or solo assignments?",
         "options": [
-          "We worked in the library yesterday.",
-          "Yes, the project is due next week.",
-          "Usually solo, unless everyone in the group communicates clearly.",
-          "I prefer the blue group over the red one."
+          "We studied together in the library basement yesterday.",
+          "Yes, the final research assignment is due Wednesday.",
+          "Solo, unless everyone communicates clearly.",
+          "I prefer the Tuesday discussion section over Monday's."
         ],
         "ans": 2,
         "why": "Прямой и естественный ответ на вопрос о предпочтении."
@@ -5807,10 +5807,10 @@ window.ETS_MEGA = {
         "id": "lc21",
         "prompt": "Do you happen to know where I can get my student ID card replaced?",
         "options": [
-          "I replaced the battery yesterday.",
-          "Yes, I know the student very well.",
-          "Head to the Registrar's Office on the first floor—it takes five minutes.",
-          "My ID card is blue and white."
+          "I replaced the ink cartridge in my printer yesterday.",
+          "Yes, I know several transfer students from that dorm.",
+          "Try the Registrar's Office on floor one.",
+          "My new student ID card has a dark blue top stripe."
         ],
         "ans": 2,
         "why": "Прямой ответ с местом и сроком. Вариант 4 — Echo Trap на слове replaced."
@@ -5819,46 +5819,46 @@ window.ETS_MEGA = {
         "id": "lc22",
         "prompt": "I'm afraid all the quiet study rooms are fully booked until four o'clock.",
         "options": [
-          "That's okay—is there a quiet corner on the fourth floor instead?",
-          "The study room has a big window.",
-          "Yes, I read four books this week.",
-          "Don't be afraid of the dark room."
+          "That's fine—is there a quiet corner on the fourth floor instead?",
+          "The study room has wide windows.",
+          "Yes, I borrowed four history books.",
+          "The library stays open until midnight."
         ],
         "ans": 0,
         "why": "'I'm afraid...' = вежливое 'к сожалению', а не 'я боюсь' (ловушка в варианте 2!)."
       },
       {
         "id": "lc23",
-        "prompt": "Could you give me a hand carrying these sensor boxes up to the lab?",
+        "prompt": "Could you give me a hand carrying these book boxes upstairs to the lounge?",
         "options": [
-          "The sensor measures air pressure.",
-          "I washed my hands before lunch.",
-          "Yes, the lab is on the third floor.",
-          "Sure thing—grab that end and I'll take the heavy one."
+          "The book fair is next Tuesday.",
+          "I washed my hands right before sitting down for lunch today.",
+          "Yes, the lounge is upstairs.",
+          "Sure—grab that end and I'll take this side."
         ],
         "ans": 3,
-        "why": "'give me a hand' = 'помочь', а не буквально 'рука'."
+        "why": "Просьба помочь ('give me a hand') → согласие помочь."
       },
       {
         "id": "lc24",
-        "prompt": "What did you think of Dr. Patel's guest lecture on soft robotics?",
+        "prompt": "What did you think of Dr. Patel's guest lecture on marine ecosystems?",
         "options": [
           "The lecture started at two thirty.",
-          "Yes, I bought a soft jacket.",
-          "I think Dr. Patel is in his office.",
-          "The live gripper demo was awesome, though the math part went a bit fast."
+          "Yes, I picked up a couple of books on marine life last week.",
+          "Dr. Patel is in his office.",
+          "Great underwater footage, though the end felt rushed."
         ],
         "ans": 3,
-        "why": "'What did you think of...?' спрашивает оценку/мнение."
+        "why": "Вопрос 'What did you think of...?' требует личного впечатления о лекции."
       },
       {
         "id": "lc25",
         "prompt": "I've been trying to reach the housing office all morning, and nobody picks up.",
         "options": [
-          "I reached the top floor by stairs.",
-          "The housing office is next to the cafeteria.",
-          "Yes, I picked up my groceries this morning.",
-          "They usually answer emails much faster than the phone during move-in week."
+          "I walked up to the top floor.",
+          "The office is beside the dining hall.",
+          "Yes, I picked up groceries earlier.",
+          "Try emailing them—they reply much faster than by phone."
         ],
         "ans": 3,
         "why": "Практический совет; 'picked up groceries' и 'reached the top floor' — Echo Traps!"
@@ -5867,10 +5867,10 @@ window.ETS_MEGA = {
         "id": "lc26",
         "prompt": "Let's grab a quick coffee before the afternoon workshop starts.",
         "options": [
-          "Sounds great—I definitely need one to stay awake.",
-          "I grabbed my backpack from the chair.",
-          "The workshop is about academic writing.",
-          "No, coffee grows in warm climates."
+          "Sounds great—I need one to wake up.",
+          "I grabbed my backpack from the front row seat earlier.",
+          "The afternoon workshop focuses on academic writing.",
+          "No, the upstairs coffee kiosk ran out of paper cups."
         ],
         "ans": 0,
         "why": "Естественное согласие на приглашение ('Sounds great')."
@@ -5879,49 +5879,49 @@ window.ETS_MEGA = {
         "id": "lc27",
         "prompt": "Did the bakery remember to make the birthday cake nut-free?",
         "options": [
-          "No, the bakery closes at seven.",
-          "Yes, the manager showed me the allergen label on the box.",
-          "I remember my friend's birthday is in May.",
-          "Yes, I love chocolate cake."
+          "No, the bakery closes early.",
+          "Yes, the manager showed me the allergen label.",
+          "I remember my cousin's birthday falls right in the middle of May.",
+          "Yes, everyone likes chocolate."
         ],
         "ans": 1,
         "why": "Точное подтверждение по сути вопроса."
       },
       {
         "id": "lc28",
-        "prompt": "I'm thinking about switching my major from physics to robotics engineering.",
+        "prompt": "I'm thinking about switching my major from history to urban economics.",
         "options": [
-          "Physics exams are usually in June.",
-          "I switched off the lights in the lab.",
-          "Before you decide, have you talked to an advisor about which credits transfer?",
-          "Yes, I think about robots often."
+          "Modern history final exams are normally held in June.",
+          "I switched my afternoon seminar to a morning section.",
+          "Have you asked which credits transfer?",
+          "Yes, the economics department moved to the new wing."
         ],
         "ans": 2,
-        "why": "Умный логичный ответ на важное решение; 'switched off' — Echo Trap."
+        "why": "Логичный практический совет при смене специальности — уточнить перенос кредитов."
       },
       {
         "id": "lc29",
         "prompt": "Sorry I'm five minutes late—the Green Line metro was stuck between stations.",
         "options": [
-          "No problem at all, we literally just opened the slides.",
-          "Five minutes is three hundred seconds.",
-          "I like the green notebook better.",
-          "The metro ticket costs two dollars."
+          "No problem at all—we literally just opened the first slide.",
+          "The train runs every fifteen minutes.",
+          "I bought the green spiral notebook.",
+          "A metro ticket costs two dollars."
         ],
         "ans": 0,
         "why": "Вежливая реакция на небольшое опоздание."
       },
       {
         "id": "lc30",
-        "prompt": "Would it make sense to run one more full mock test before booking the real exam?",
+        "prompt": "Would it make sense to do a practice run before our final presentation?",
         "options": [
-          "Definitely—that way you'll know for sure whether every section is above four.",
-          "The real exam is on a computer.",
-          "Yes, it makes two hundred dollars.",
-          "I ran five kilometers this morning."
+          "Definitely—let's check our timing.",
+          "The final presentation is in the main auditorium.",
+          "Yes, our slideshow makes more sense with big charts.",
+          "I went for a five-kilometer run around the park today."
         ],
         "ans": 0,
-        "why": "'make sense' = 'имеет смысл'; 'ran 5 km' — Echo Trap на глаголе run."
+        "why": "Вопрос о целесообразности репетиции → согласие с практической причиной."
       }
     ],
     "announcements": [
@@ -5934,9 +5934,9 @@ window.ETS_MEGA = {
           {
             "q": "Why is the third-floor study wing closing?",
             "options": [
-              "To upgrade the lighting",
-              "To replace the carpet",
-              "To install new printers",
+              "To upgrade the overhead lights",
+              "To replace worn carpet",
+              "To install new self-service color printers",
               "To host a book fair"
             ],
             "ans": 0,
@@ -5947,7 +5947,7 @@ window.ETS_MEGA = {
             "options": [
               "In the Humanities Building, Room 110",
               "In the campus gym",
-              "At the ground-floor printing kiosk",
+              "By the ground-floor kiosk",
               "On the third floor"
             ],
             "ans": 0,
@@ -5957,31 +5957,31 @@ window.ETS_MEGA = {
       },
       {
         "id": "la2",
-        "title": "Robotics Lab Safety Update",
+        "title": "Campus Print Center Update",
         "voice": "en-US-ChristopherNeural",
-        "script": "Quick reminder for everyone using the Mechanical Prototyping Lab. Starting Monday, no 3D print job longer than four hours may be started after 5 p.m. unless you have registered it on the overnight log sheet and received approval from a lab technician. Last week, two unattended prints failed overnight and clogged the extruders. Short prints under two hours remain walk-in with no prior approval required.",
+        "script": "Quick reminder for everyone using the Campus Copy and Print Center. Starting Monday, any large-format poster order over ten copies cannot be started after 5 p.m. unless you submit an online request form and receive confirmation from a print coordinator. Last week, two rush evening orders jammed the wide-format rollers and delayed morning pickups. Standard black-and-white document printing under fifty pages remains walk-in with no prior approval required.",
         "questions": [
           {
-            "q": "What caused the new policy?",
+            "q": "What caused the new printing policy?",
             "options": [
-              "A power outage in the building",
-              "Two unattended overnight prints clogged the extruders",
-              "Students forgetting to pay for prints",
-              "A shortage of plastic filament"
+              "A brief building power outage",
+              "Two evening rush orders jammed the poster rollers",
+              "Students forgot to pay for posters",
+              "The print center ran out of wide glossy paper rolls"
             ],
             "ans": 1,
-            "why": "Причина: 'two unattended prints failed overnight and clogged the extruders'."
+            "why": "Два срочных вечерних заказа замяли ролики широкоформатного принтера и сорвали утреннюю выдачу."
           },
           {
-            "q": "Which prints still require NO prior approval?",
+            "q": "Which print jobs still require NO prior approval?",
             "options": [
-              "All prints started before noon",
-              "Weekend prints only",
-              "Short prints under two hours",
-              "Prints on metal machines"
+              "Any color poster order submitted before noon",
+              "All student print requests placed on weekends",
+              "Standard copies under fifty pages",
+              "Large banners printed on heavy canvas paper"
             ],
             "ans": 2,
-            "why": "'Short prints under two hours remain walk-in with no prior approval required'."
+            "why": "Обычная чёрно-белая печать до 50 страниц остаётся без предварительной заявки (walk-in)."
           }
         ]
       },
@@ -5994,10 +5994,10 @@ window.ETS_MEGA = {
           {
             "q": "How often will Green Line trains run until 3 p.m.?",
             "options": [
-              "Not at all",
-              "Every 6 minutes",
-              "Every 12 minutes",
-              "Every 3 minutes"
+              "Suspended all day",
+              "Every six minutes",
+              "Every twelve minutes",
+              "Every three minutes during rush hour"
             ],
             "ans": 2,
             "why": "Интервал увеличен с 6 до 12 минут до 15:00."
@@ -6005,10 +6005,10 @@ window.ETS_MEGA = {
           {
             "q": "Who can ride the express shuttle bus for free?",
             "options": [
-              "Only university professors",
-              "Anyone with a valid metro pass",
-              "Only evening commuters",
-              "Passengers without a ticket"
+              "Only university faculty",
+              "Anyone holding a valid metro pass",
+              "Evening rush commuters",
+              "Riders without a ticket"
             ],
             "ans": 1,
             "why": "'free of charge for anyone holding a valid metro pass'."
@@ -6017,31 +6017,31 @@ window.ETS_MEGA = {
       },
       {
         "id": "la4",
-        "title": "Museum Exhibition Notice",
+        "title": "Museum Planetarium Notice",
         "voice": "en-GB-SoniaNeural",
-        "script": "Welcome to the Science and Design Museum. Please note that the live autonomous-drone demonstration originally scheduled for 2 p.m. in the East Atrium has been moved to 3:15 p.m. in the Main Auditorium to accommodate a larger crowd. Visitors who already reserved seats for the 2 p.m. showing will automatically have priority entry at 3:00 p.m. Meanwhile, the interactive sensor gallery on Level 2 is open immediately.",
+        "script": "Welcome to the Natural History Museum. Please note that the live planetarium sky show originally scheduled for 2 p.m. in the East Dome has been moved to 3:15 p.m. in the Main Auditorium to accommodate a larger crowd. Visitors who already reserved seats for the 2 p.m. showing will automatically have priority entry at 3:00 p.m. Meanwhile, the meteorite and mineral gallery on Level 2 is open immediately.",
         "questions": [
           {
-            "q": "Why was the drone demonstration moved to the Main Auditorium?",
+            "q": "Why was the sky show moved to the Main Auditorium?",
             "options": [
-              "Because of a technical failure",
-              "Because the speaker arrived late",
-              "Because the East Atrium is under repair",
-              "To fit a larger audience"
+              "Because the dome projector needed an urgent repair",
+              "Because the guest astronomer arrived late to the museum",
+              "Because the East Dome is closed for ceiling maintenance",
+              "To seat a larger audience"
             ],
             "ans": 3,
-            "why": "'to accommodate a larger crowd'."
+            "why": "Показ перенесли в главный зал, чтобы вместить больше посетителей ('to accommodate a larger crowd')."
           },
           {
             "q": "What benefit do visitors with 2 p.m. reservations receive?",
             "options": [
-              "A private tour of Level 2",
+              "A free tour of Level 2",
               "A full ticket refund",
-              "Free entry to the cafe",
+              "A voucher for the museum cafe",
               "Priority entry at 3:00 p.m."
             ],
             "ans": 3,
-            "why": "'will automatically have priority entry at 3:00 p.m.'."
+            "why": "Зрители с бронью на 14:00 получают приоритетный вход в 15:00."
           }
         ]
       },
@@ -6055,9 +6055,9 @@ window.ETS_MEGA = {
             "q": "When is the deadline for the professor's recommendation letter?",
             "options": [
               "January 22",
-              "Immediately upon registration",
-              "January 15",
-              "February 1"
+              "Immediately upon creating a portal profile",
+              "January 15 along with the student form",
+              "February 1 after final interviews"
             ],
             "ans": 0,
             "why": "Основная заявка — 15 января, рекомендация — до 22 января."
@@ -6065,10 +6065,10 @@ window.ETS_MEGA = {
           {
             "q": "How should professors submit their letters?",
             "options": [
-              "By handing in a paper envelope",
-              "By uploading it to the student's account",
+              "By mailing a paper letter",
+              "Inside the student's account",
               "Through an automatic link sent by the portal",
-              "By emailing a PDF to the office"
+              "By emailing a PDF attachment"
             ],
             "ans": 2,
             "why": "'our system sends them a private upload link automatically'."
@@ -6084,10 +6084,10 @@ window.ETS_MEGA = {
           {
             "q": "What will be available right at 7:30 a.m.?",
             "options": [
-              "Only cold drinks",
+              "Only cold juices",
               "Fresh pastries and drip coffee",
-              "Espresso and hot sandwiches",
-              "Full lunch menu"
+              "Espresso and toasted sandwiches",
+              "The full hot lunch menu"
             ],
             "ans": 1,
             "why": "'fresh pastries and drip coffee will be ready right at 7:30'."
@@ -6095,9 +6095,9 @@ window.ETS_MEGA = {
           {
             "q": "Why aren't espresso drinks served at 7:30 a.m.?",
             "options": [
-              "The barista arrives later",
-              "Students don't order espresso early",
-              "The milk delivery comes at 8:00",
+              "The barista arrives at eight",
+              "Students skip early espresso",
+              "The local dairy delivery arrives right at eight",
               "The espresso machines are warming up"
             ],
             "ans": 3,
@@ -6109,51 +6109,51 @@ window.ETS_MEGA = {
     "conversations": [
       {
         "id": "lv1",
-        "title": "Lab Booking Conflict",
+        "title": "Study Room Booking Conflict",
         "turns": [
           {
             "voice": "en-US-GuyNeural",
-            "text": "Hi, Ms. Bennett? I booked workbench four in the robotics lab for two o'clock, but there's a freshman class using the room right now."
+            "text": "Hi, Ms. Bennett? I reserved Media Room 4 for two o'clock to edit my documentary, but there's a freshman seminar still using the room right now."
           },
           {
             "voice": "en-US-JennyNeural",
-            "text": "Oh, I'm so sorry—Professor Lin's section ran over because their power supply tripped. They'll be wrapping up in about fifteen minutes."
+            "text": "Oh, I'm so sorry—Professor Lin's section ran over because the ceiling projector froze during their film clip. They'll be wrapping up in about fifteen minutes."
           },
           {
             "voice": "en-US-GuyNeural",
-            "text": "Fifteen minutes is totally fine, except I need the high-speed camera calibrated before my four o'clock seminar."
+            "text": "Fifteen minutes is usually fine, except I need to export the final audio track before my four o'clock journalism class."
           },
           {
             "voice": "en-US-JennyNeural",
-            "text": "Tell you what—you can set up your camera on the spare optical table in Room 208 right now, and I'll unlock the cabinet so you don't lose any time."
+            "text": "Tell you what—you can use the spare editing desk in Room 208 right now, and I'll unlock the cabinet so you don't lose any time."
           },
           {
             "voice": "en-US-GuyNeural",
-            "text": "That would be huge. Thanks so much!"
+            "text": "That would be a huge help. Thanks so much!"
           }
         ],
         "questions": [
           {
-            "q": "Why is the student's reserved workbench occupied?",
+            "q": "Why is the student's reserved room still occupied?",
             "options": [
-              "The room is being painted",
-              "Another student took his spot by mistake",
-              "A previous class ran late due to a power supply issue",
-              "He booked the wrong day"
+              "Staff are painting the back wall",
+              "Another student booked that hour",
+              "An earlier class ran late after a projector froze",
+              "He wrote down the wrong day"
             ],
             "ans": 2,
-            "why": "У предыдущей группы сработал блок питания ('power supply tripped'), поэтому занятие затянулось."
+            "why": "У предыдущей группы завис проектор, поэтому занятие затянулось на 15 минут."
           },
           {
             "q": "How does Ms. Bennett solve the student's problem?",
             "options": [
-              "She reschedules his booking to tomorrow",
-              "She lets him use a spare table in Room 208 immediately",
-              "She asks the freshman class to leave right away",
-              "She cancels his seminar"
+              "She moves his booking to tomorrow",
+              "She offers a spare editing desk in Room 208",
+              "She asks Professor Lin's freshman seminar to leave right away",
+              "She excuses him from journalism"
             ],
             "ans": 1,
-            "why": "Она предлагает сразу развернуть камеру на запасном столе в Room 208."
+            "why": "Она сразу открывает для него запасной стол в Room 208."
           }
         ]
       },
@@ -6163,43 +6163,43 @@ window.ETS_MEGA = {
         "turns": [
           {
             "voice": "en-US-AriaNeural",
-            "text": "Hey Liam, did you decide between Computer Vision and Embedded Control for next semester?"
+            "text": "Hey Liam, did you decide between Urban Photography and Media History for next semester?"
           },
           {
             "voice": "en-CA-LiamNeural",
-            "text": "I'm torn. Computer Vision fits my portfolio really well, but the lab is at eight in the morning on Mondays."
+            "text": "I'm torn. Urban Photography fits my design portfolio really well, but the studio workshop meets at eight in the morning on Mondays."
           },
           {
             "voice": "en-US-AriaNeural",
-            "text": "True, early labs are rough, but Dr. Chen teaches Vision and he actually helps students publish their final projects."
+            "text": "True, early mornings are rough, but Dr. Chen teaches that workshop and he actually helps students exhibit their final portfolios at the city gallery."
           },
           {
             "voice": "en-CA-LiamNeural",
-            "text": "Wait, seriously? That completely changes things. I can survive an eight a.m. lab if I get a real project out of it."
+            "text": "Wait, seriously? That completely changes things. I can survive an eight a.m. Monday if my work ends up in a real exhibition."
           }
         ],
         "questions": [
           {
-            "q": "Why was Liam hesitant about Computer Vision?",
+            "q": "Why was Liam hesitant about Urban Photography?",
             "options": [
-              "The lab meets at 8 a.m. on Mondays",
-              "It doesn't fit his portfolio",
-              "It has no final project",
-              "He dislikes Dr. Chen"
+              "The studio meets at 8 a.m. Mondays",
+              "The course does not match his design portfolio goals",
+              "Students do not get to complete a final project",
+              "He had a difficult semester with Dr. Chen last fall"
             ],
             "ans": 0,
-            "why": "Его смущала ранняя лаба в 8 утра по понедельникам."
+            "why": "Его смущало раннее занятие в 8 утра по понедельникам."
           },
           {
-            "q": "What convinces Liam to take Computer Vision?",
+            "q": "What convinces Liam to enroll in the course?",
             "options": [
-              "Aria is taking the same class",
+              "Aria is taking the same section",
               "There is no final exam",
-              "The lab time was changed",
-              "Dr. Chen helps students publish their final projects"
+              "The department recently moved the studio to the afternoon",
+              "Dr. Chen helps students exhibit their work"
             ],
             "ans": 3,
-            "why": "'he actually helps students publish their final projects'."
+            "why": "Доктор Чен помогает студентам выставить финальные работы в городской галерее."
           }
         ]
       },
@@ -6209,7 +6209,7 @@ window.ETS_MEGA = {
         "turns": [
           {
             "voice": "en-GB-SoniaNeural",
-            "text": "Hi, I'm picking up a box of twenty croissants under the name Biarhovin—I called yesterday to switch half of them to almond."
+            "text": "Hi, I'm picking up a box of twenty croissants under the name Carter—I called yesterday to switch half of them to almond."
           },
           {
             "voice": "en-US-ChristopherNeural",
@@ -6228,10 +6228,10 @@ window.ETS_MEGA = {
           {
             "q": "What went wrong with the bakery order?",
             "options": [
-              "The pickup time was wrong",
-              "The request for ten almond croissants wasn't passed to the baker",
+              "He arrived an hour early",
+              "The almond change wasn't sent to the baker",
               "The croissants were burned",
-              "The order was lost completely"
+              "The bakery staff misplaced the entire seminar order receipt"
             ],
             "ans": 1,
             "why": "Заметка про миндальные круассаны не дошла до пекаря."
@@ -6239,10 +6239,10 @@ window.ETS_MEGA = {
           {
             "q": "What does the staff member offer?",
             "options": [
-              "To swap ten almond croissants in 5 minutes plus a 20% discount",
-              "Free coffee instead",
-              "A full refund and no croissants",
-              "To deliver them tomorrow"
+              "Ten fresh almond croissants in 5 minutes plus 20% off",
+              "Free hot coffee for the guests",
+              "A full refund with no pastries",
+              "Free morning delivery tomorrow"
             ],
             "ans": 0,
             "why": "Поменять 10 круассанов через 5 минут и сделать скидку 20%."
@@ -6275,9 +6275,9 @@ window.ETS_MEGA = {
             "q": "What two documents will the student receive?",
             "options": [
               "A passport copy and visa form",
-              "An English test certificate and diploma",
-              "A stamped transcript and a graduation-date certificate",
-              "Two recommendation letters"
+              "A sealed English test score report and a school diploma",
+              "A stamped transcript and graduation letter",
+              "Two faculty letters"
             ],
             "ans": 2,
             "why": "Заверенную выписку оценок и справку об ожидаемом окончании в июне 2027."
@@ -6285,9 +6285,9 @@ window.ETS_MEGA = {
           {
             "q": "When will the documents be ready?",
             "options": [
-              "Tomorrow morning",
-              "Next month",
-              "Immediately",
+              "Tomorrow morning at nine",
+              "Early next month by mail",
+              "Immediately at the desk",
               "Tuesday afternoon"
             ],
             "ans": 3,
@@ -6299,42 +6299,42 @@ window.ETS_MEGA = {
     "talks": [
       {
         "id": "lt1",
-        "title": "Soft Pneumatic Muscles in Robotics",
+        "title": "How Beavers Reshape Wetland Ecosystems",
         "voice": "en-US-ChristopherNeural",
-        "script": "Traditional industrial robots use rigid metal arms and electric motors, which are wonderfully precise but heavy and dangerous near humans. That is why many engineers are studying pneumatic artificial muscles—often called McKibben actuators. Picture a flexible rubber bladder wrapped inside a braided mesh sleeve. When you pump compressed air inside, the bladder expands radially, and because the braided fibers cannot stretch in length, the sleeve shortens—just like a biological muscle contracting. The major advantage is an extraordinary force-to-weight ratio and natural compliance: if the arm bumps into a delicate fruit or a person, it yields gently. The main engineering challenge, however, is hysteresis—friction between the braided threads means the muscle behaves slightly differently while inflating versus deflating, making precise position control much harder than with rigid servos.",
+        "script": "Ecologists often call the North American beaver an ecosystem engineer, because few animals alter their surroundings so dramatically. By felling streamside saplings and packing mud and branches into a dam, a single beaver family can turn a fast, narrow creek into a broad, calm pond within weeks. That pond acts like a natural sponge: during heavy spring snowmelt, it slows down rushing water and lowers flood peaks downstream, while during dry late summers, the stored water keeps soils moist and sustains surrounding meadows.\n\nThe ecological benefits ripple outward quickly. Slower water drops suspended silt to the pond floor, improving clarity for fish and amphibians further downstream. Fallen branches create sheltered habitats for insects, songbirds, and young salmon. However, beaver dams can also flood low-lying farm roads or clog drainage culverts, forcing local managers to balance wildlife benefits with infrastructure protection. Today, instead of removing the animals, many towns install simple flow pipes through dams so water stays at a safe height while the wetland keeps thriving.",
         "questions": [
           {
-            "q": "Why does a McKibben muscle shorten when filled with air?",
+            "q": "How do beaver ponds help nearby areas during both wet and dry seasons?",
             "options": [
-              "The braided sleeve expands radially while its fibers keep constant length",
-              "Gravity compresses the tube",
-              "An internal electric motor pulls it",
-              "The rubber melts slightly"
+              "They slow spring floods and store water for dry summers",
+              "They speed up streams toward the sea",
+              "They block rainwater from nearby meadows",
+              "They send mountain creeks underground"
             ],
             "ans": 0,
-            "why": "Воздух расширяет камеру вширь, а нерастяжимая оплётка вынуждена укорачиваться."
+            "why": "Весной пруд сдерживает паводки, а сухим летом отдаёт накопленную влагу почве и лугам."
           },
           {
-            "q": "What is mentioned as the main engineering challenge?",
+            "q": "Why do beaver ponds improve water clarity downstream?",
             "options": [
-              "Hysteresis caused by friction between braided threads",
-              "Inability to lift small objects",
-              "Excessive weight",
-              "High electricity consumption"
+              "Slower water lets suspended silt settle",
+              "Beavers filter muddy leaves out of the creek by hand",
+              "Pond water freezes solid and traps fine gravel inside",
+              "Fast rapids wash all sediment away from the dam walls"
             ],
             "ans": 0,
-            "why": "Главная сложность — гистерезис из-за трения нитей оплётки при накачке и сдувании."
+            "why": "Замедление течения позволяет взвешенному илу осесть на дно пруда."
           },
           {
-            "q": "Why are soft actuators safer near humans or delicate fruit?",
+            "q": "How do many towns today handle beaver dams near roads?",
             "options": [
-              "They do not use air pressure",
-              "They are made of solid aluminum",
-              "They have natural compliance and yield gently on contact",
-              "They move extremely slowly"
+              "Relocating every beaver colony",
+              "Building tall concrete barriers around every woodland creek",
+              "Installing flow pipes to cap water height",
+              "Clearing all saplings near roads"
             ],
             "ans": 2,
-            "why": "'natural compliance: if the arm bumps into a delicate fruit or a person, it yields gently'."
+            "why": "Вместо переселения животных города ставят переливные трубы сквозь плотину для контроля уровня воды."
           }
         ]
       },
@@ -6347,10 +6347,10 @@ window.ETS_MEGA = {
           {
             "q": "What are the two main causes of the urban heat island effect?",
             "options": [
-              "Cars and factories only",
-              "Underground metro tunnels",
-              "Tall buildings blocking rain",
-              "Heat-absorbing dark surfaces and lack of cooling vegetation"
+              "Car exhaust and factory smoke",
+              "Deep underground metro tunnels",
+              "Tall glass skyscrapers blocking cool summer rainstorms",
+              "Dark heat-trapping surfaces and sparse trees"
             ],
             "ans": 3,
             "why": "Тёмный асфальт/бетон, накапливающий тепло, и нехватка деревьев (evapotranspiration)."
@@ -6359,9 +6359,9 @@ window.ETS_MEGA = {
             "q": "How far can a large city park cool nearby streets?",
             "options": [
               "Up to 300 meters downwind",
-              "Only inside the park fence",
-              "Across the entire country",
-              "Only during winter"
+              "Strictly within the fenced park boundary",
+              "Across the entire surrounding metro region",
+              "Only during cloudy winter afternoons"
             ],
             "ans": 0,
             "why": "'neighboring streets up to three hundred meters downwind'."
@@ -6377,10 +6377,10 @@ window.ETS_MEGA = {
           {
             "q": "Why does spaced retrieval strengthen memory more than rereading?",
             "options": [
-              "It eliminates the need for sleep",
-              "The effort of retrieving a nearly forgotten memory reinforces neural pathways",
-              "It takes more total hours",
-              "Highlighting damages concentration"
+              "It removes the need for sleep",
+              "Effortful recall reinforces neural pathways",
+              "It requires far more total hours of textbook highlighting",
+              "Rereading weakens focus"
             ],
             "ans": 1,
             "why": "Усилие активного припоминания на грани забывания укрепляет нейронные связи."
@@ -6390,8 +6390,8 @@ window.ETS_MEGA = {
             "options": [
               "Group study vs. solo study",
               "Morning study vs. midnight study",
-              "Reading vs. watching videos",
-              "Four 30-minute sessions across a week vs. one 2-hour session"
+              "Video lectures vs. written notes",
+              "Four 30-minute sessions vs. one 2-hour block"
             ],
             "ans": 3,
             "why": "Четыре сессии по 30 минут за неделю стабильно бьют один 2-часовой марафон."
@@ -6407,10 +6407,10 @@ window.ETS_MEGA = {
           {
             "q": "How does bioluminescence differ from a standard lightbulb?",
             "options": [
-              "It is much dimmer than moonlight",
-              "It produces almost no wasted heat ('cold light')",
-              "It only works in fresh water",
-              "It requires sunlight to recharge"
+              "It is dimmer than moonlight",
+              "It emits cold light with almost no wasted heat",
+              "It happens only in shallow freshwater lakes and rivers",
+              "It needs sunlight to recharge"
             ],
             "ans": 1,
             "why": "Биолюминесценция — почти 100% эффективный «холодный свет» без потерь на тепло."
@@ -6418,10 +6418,10 @@ window.ETS_MEGA = {
           {
             "q": "What is 'counter-illumination'?",
             "options": [
-              "Blinding a predator with a bright flash",
-              "Signaling to mates during winter",
-              "Glowing on the underside to erase a fish's silhouette from below",
-              "Using a glowing lure to hunt"
+              "Flashing brightly to startle predators",
+              "Sending green pulses to mates in winter",
+              "Glowing underneath to erase a fish's silhouette",
+              "Dangling a bright glowing lure to attract nearby smaller prey"
             ],
             "ans": 2,
             "why": "Мягкая подсветка брюшка маскирует силуэт рыбы на фоне света сверху."
@@ -6486,30 +6486,30 @@ window.ETS_MEGA = {
     "daily": [
       {
         "id": "rd1",
-        "title": "Email · Lab Equipment Policy",
-        "text": "From: Engineering Equipment Desk\nSubject: End-of-Term Return Reminder\n\nAll cameras, microcontrollers, and sensor kits borrowed during the Fall semester must be returned to Room 104 by Friday, December 18 at 4:00 p.m. Students who need hardware over winter break may apply for a Winter Extension online no later than Wednesday, December 16. Please note that late returns without an approved extension incur a $10 daily fee and temporarily block Spring course registration.",
+        "title": "Email · Campus Media Center Policy",
+        "text": "From: Campus Media Lending Desk\nSubject: End-of-Term Return Reminder\n\nAll digital cameras, tripods, and audio recorders borrowed during the Fall semester must be returned to Room 104 by Friday, December 18 at 4:00 p.m. Students who need gear over winter break may apply for a Winter Extension online no later than Wednesday, December 16. Please note that late returns without an approved extension incur a $10 daily fee and temporarily place a hold on Spring course registration.",
         "questions": [
           {
             "q": "What must a student do to keep a camera over winter break?",
             "options": [
               "Email their professor on Dec 19",
-              "Pay a $10 fee in Room 104",
-              "Return it on Dec 18 and re-borrow it",
-              "Apply for a Winter Extension by Dec 16"
+              "Pay a $10 renewal fee in Room 104",
+              "Return the camera and borrow it again",
+              "Submit an online Winter Extension request by Dec 16"
             ],
             "ans": 3,
-            "why": "Заявку на Winter Extension нужно подать онлайн не позднее 16 декабря."
+            "why": "По условию нужно оформить Winter Extension онлайн не позже среды, 16 декабря."
           },
           {
             "q": "What happens if equipment is returned late without approval?",
             "options": [
-              "Room 104 refuses to accept it",
-              "The student must buy a new kit",
+              "The media desk stops accepting late returns",
+              "The student must pay full retail replacement cost for the camera",
               "A $10 daily fee applies and Spring registration is blocked",
-              "Nothing happens until January"
+              "No penalty is charged until Spring classes start in January"
             ],
             "ans": 2,
-            "why": "Штраф $10/день + временная блокировка регистрации на весенние курсы."
+            "why": "Без одобренного продления начисляется штраф $10/день и ставится блок на регистрацию на весну."
           }
         ]
       },
@@ -6521,10 +6521,10 @@ window.ETS_MEGA = {
           {
             "q": "Can a walk-in customer buy a sandwich at 1:00 p.m. on Dec 24?",
             "options": [
-              "Yes, until 2:00 p.m.",
-              "No, after noon it is pre-ordered cake pickup only",
-              "Yes, with a 50% deposit",
-              "No, the bakery is closed all day on Dec 24"
+              "Yes, walk-in customers can order until 2:00 p.m.",
+              "No, after noon the bakery only handles pre-ordered cake pickups",
+              "Yes, with a 50% cash deposit at the front desk",
+              "No, the bakery stays closed all day on Dec 24"
             ],
             "ans": 1,
             "why": "24 декабря после 12:00 — выдача ТОЛЬКО предзаказанных тортов."
@@ -6532,8 +6532,8 @@ window.ETS_MEGA = {
           {
             "q": "When is the deadline to order a custom cake for Dec 24?",
             "options": [
-              "Dec 23 at 7:00 p.m.",
-              "Dec 20 at 5:00 p.m.",
+              "Dec 23 at 7:00 p.m. by phone",
+              "Dec 20 before 5:00 p.m.",
               "Dec 21 at noon",
               "Dec 24 at 7:30 a.m."
             ],
@@ -6544,30 +6544,30 @@ window.ETS_MEGA = {
       },
       {
         "id": "rd3",
-        "title": "Email · Hackathon Check-In",
-        "text": "Hi Hackers,\nDoors open Saturday at 8:30 a.m. at the Innovation Hub (North Entrance). Bring a valid student ID and your own laptop charger—power strips are provided at every table. Breakfast is served until 9:15 a.m., and the opening pitch begins promptly at 9:30 a.m. Teams may have up to four members; solo participants can join our quick team-matching mixer at 9:45 a.m. in Room B.",
+        "title": "Email · Campus Film Festival Check-In",
+        "text": "Hi Participants,\n\nDoors open Saturday at 8:30 a.m. at the Student Arts Center (North Entrance). Bring a valid student ID and your own laptop charger—power strips are provided at every editing table. Breakfast is served until 9:15 a.m., and the opening briefing begins promptly at 9:30 a.m. Crews may have up to four members; solo participants can join our quick crew-matching mixer at 9:45 a.m. in Room B.",
         "questions": [
           {
-            "q": "Where should solo participants go to find a team?",
+            "q": "Where should solo participants go to find a group?",
             "options": [
               "Room B at 9:45 a.m.",
-              "North Entrance at 8:30 a.m.",
-              "The breakfast table at 9:15 a.m.",
-              "Online before Friday"
+              "The North Entrance check-in desk at 8:30 a.m.",
+              "The breakfast tables near the lobby at 9:15 a.m.",
+              "The online registration portal before Friday"
             ],
             "ans": 0,
-            "why": "Team-matching mixer пройдёт в 9:45 в Room B."
+            "why": "В тексте указано: solo participants can join our quick crew-matching mixer at 9:45 a.m. in Room B."
           },
           {
             "q": "What must participants bring themselves?",
             "options": [
-              "Power strips",
-              "Student ID and laptop charger",
-              "A pre-formed team of four",
-              "Breakfast"
+              "Extra power strips",
+              "A valid student ID and laptop charger",
+              "A pre-formed crew of four registered students",
+              "Morning breakfast and drinks"
             ],
             "ans": 1,
-            "why": "Удлинители дают на месте, а с собой нужны студенческий ID и зарядка."
+            "why": "Удлинители (power strips) и завтрак предоставляются, а вот student ID и laptop charger нужны свои."
           }
         ]
       },
@@ -6579,10 +6579,10 @@ window.ETS_MEGA = {
           {
             "q": "Can a student host an overnight guest on Dec 18 if their roommate agrees?",
             "options": [
-              "Yes, only on weekends",
-              "Only in the basement lounge",
-              "No, overnight guests are prohibited during exam period",
-              "Yes, if they sign in before 9 p.m."
+              "Yes, but only on Friday and Saturday nights",
+              "Yes, if the guest sleeps in the basement lounge",
+              "No, overnight guests are prohibited throughout the exam period",
+              "Yes, if they sign in at the desk before 9 p.m."
             ],
             "ans": 2,
             "why": "Во время экзаменов ночёвка гостей запрещена даже при согласии соседа."
@@ -6590,10 +6590,10 @@ window.ETS_MEGA = {
           {
             "q": "What is required for a daytime visitor?",
             "options": [
-              "Signing in at the front desk with photo ID between 9 a.m. and 9 p.m.",
-              "Roommate's written letter",
-              "A $10 deposit",
-              "Enrolling in the same dorm"
+              "Signing in at the desk with photo ID (9 a.m.–9 p.m.)",
+              "A written permission letter from both roommates",
+              "A refundable ten-dollar visitor deposit",
+              "Enrolling in the same campus residence hall for the term"
             ],
             "ans": 0,
             "why": "Регистрация на ресепшене с удостоверением личности с фото с 9:00 до 21:00."
@@ -6603,14 +6603,14 @@ window.ETS_MEGA = {
       {
         "id": "rd5",
         "title": "Receipt · Online Textbook Order",
-        "text": "BOOKWORLD ORDER #BW-88412\nItem: Fundamentals of Robotics (5th Ed.) — $64.00\nShipping: Standard (3–5 business days) — FREE (orders over $50)\nReturn Policy: Unopened books or wrong editions may be returned within 30 days for a full refund. Return shipping is free ONLY if BookWorld made an error; otherwise, a $6.50 return label fee is deducted from the refund.",
+        "text": "BOOKWORLD ORDER #BW-88412\nItem: Principles of Urban Geography (5th Ed.) — $64.00\nShipping: Standard (3–5 business days) — FREE (orders over $50)\nReturn Policy: Unopened books or wrong editions may be returned within 30 days for a full refund. Return shipping is free ONLY if BookWorld made an error; otherwise, a $6.50 return label fee is deducted from the refund.",
         "questions": [
           {
             "q": "Under what condition is return shipping completely free?",
             "options": [
               "On all orders over $50",
-              "Never—$6.50 is always deducted",
-              "If the student returns the book within 5 days",
+              "Never—$6.50 is always deducted from refunds",
+              "Whenever a book is mailed back within five days",
               "Only if BookWorld made an error"
             ],
             "ans": 3,
@@ -6619,10 +6619,10 @@ window.ETS_MEGA = {
           {
             "q": "Why was standard shipping free on this order?",
             "options": [
-              "Because the student used a coupon",
-              "Because it is a 5th edition",
-              "Because delivery takes 30 days",
-              "Because the order exceeded $50"
+              "The buyer applied a student discount code",
+              "Fifth-edition books always ship free",
+              "Standard shipping takes thirty days",
+              "The order exceeded $50"
             ],
             "ans": 3,
             "why": "Бесплатная доставка действует на заказы свыше $50 ($64 > $50)."
@@ -6637,10 +6637,10 @@ window.ETS_MEGA = {
           {
             "q": "What is required for the application to enter scholarship committee review?",
             "options": [
-              "A paper letter mailed by the student",
-              "An in-person interview before Dec 31",
-              "Both official transcript and official English score by Jan 31",
-              "Only an unofficial PDF upload"
+              "A paper form mailed by the student",
+              "An online video interview completed with the committee by Dec 31",
+              "Both official transcript and test scores by Jan 31",
+              "An unofficial PDF upload on the portal"
             ],
             "ans": 2,
             "why": "Оба официальных документа (выписка и тест) должны поступить до 31 января."
@@ -6649,9 +6649,9 @@ window.ETS_MEGA = {
             "q": "How must English test scores be delivered?",
             "options": [
               "Sent directly from ETS or Duolingo",
-              "Uploaded as a screenshot",
-              "Attached to an email by the student",
-              "Signed by a high-school teacher"
+              "Uploaded as a clear screenshot on the student portal",
+              "Attached as an official PDF to an email from the applicant",
+              "Stamped and mailed by a high-school guidance counselor"
             ],
             "ans": 0,
             "why": "'must be sent directly from the testing agency (ETS or Duolingo)'."
@@ -6662,41 +6662,41 @@ window.ETS_MEGA = {
     "academic": [
       {
         "id": "ra1",
-        "title": "Biomimetic Grippers in Agriculture",
-        "text": "Harvesting soft fruits such as apples, tomatoes, and peaches has long resisted full automation. Traditional industrial robots rely on rigid metal jaws designed for uniform car parts; when applied to irregular produce, even a slight force error bruises the skin and ruins shelf life. Over the past decade, agricultural engineers have turned to soft, biomimetic grippers inspired by octopus tentacles and human fingers.\n\nInstead of high-precision force sensors on every joint, these grippers use compliant silicone chambers or tendon-driven fingers that naturally wrap around uneven shapes. Combined with lightweight computer-vision models running on edge processors, a sorting arm can classify color, detect surface defects in milliseconds, and adjust its grasp angle before contact. Field trials show that compliant grippers cut fruit bruising by more than sixty percent compared with rigid clamps, although wear and tear on silicone surfaces still requires periodic replacement.",
+        "title": "Ancient Water Harvesting in Petra",
+        "text": "Two thousand years ago, the Nabataean kingdom built the thriving desert city of Petra in what is now southern Jordan, where annual rainfall rarely exceeds fifteen centimeters. Sustaining tens of thousands of residents and visiting caravan merchants required more than a few natural springs. Nabataean engineers turned the surrounding sandstone canyons into a vast water-collection network. Whenever brief winter storms struck the hills, carved rock channels diverted flash floods away from narrow streets and guided the runoff into deep underground cisterns.\n\nTo prevent precious water from evaporating under the desert sun, builders covered the cisterns with tight stone slabs and coated the interior walls with waterproof lime plaster. They also laid kilometers of sealed clay pipes along carefully calculated slopes so gravity maintained steady pressure without bursting the joints. Even though earthquakes eventually damaged sections of the system, archaeologists still marvel at how these low-maintenance structures turned an arid valley into a reliable oasis.",
         "questions": [
           {
-            "q": "Why have rigid metal grippers struggled with harvesting soft fruits?",
+            "q": "Why did Nabataean builders carve rock channels across the canyons?",
             "options": [
-              "They cannot operate outdoors",
-              "They are too slow to classify colors",
-              "They require too much electricity",
-              "Small force errors easily bruise irregular fruit"
-            ],
-            "ans": 3,
-            "why": "Абзац 1: 'when applied to irregular produce, even a slight force error bruises the skin'."
-          },
-          {
-            "q": "How do biomimetic grippers handle uneven shapes?",
-            "options": [
-              "By cutting the fruit into uniform pieces",
-              "Through compliant materials that naturally wrap around the shape",
-              "By freezing the fruit first",
-              "By using heavier steel clamps"
+              "To shade walkways for passing merchants",
+              "To direct winter storm runoff into underground cisterns",
+              "To drain natural springs before they flooded nearby city streets",
+              "To carry sandstone blocks into the valley"
             ],
             "ans": 1,
-            "why": "Абзац 2: 'compliant silicone chambers or tendon-driven fingers that naturally wrap around uneven shapes'."
+            "why": "Каналы в скалах перенаправляли паводковые воды зимних бурь с улиц в глубокие подземные цистерны."
           },
           {
-            "q": "What limitation of silicone grippers is mentioned at the end?",
+            "q": "How did the engineers reduce water loss inside the storage cisterns?",
             "options": [
-              "They are heavier than metal clamps",
-              "They cannot work with computer vision",
-              "They bruise 60% of apples",
-              "Silicone surfaces wear out and need periodic replacement"
+              "By pumping water through open surface canals",
+              "By sealing them with stone slabs and waterproof lime plaster",
+              "By planting shade trees along the canyon",
+              "By collecting water only in mid-winter"
             ],
-            "ans": 3,
-            "why": "Последняя фраза: 'wear and tear on silicone surfaces still requires periodic replacement'."
+            "ans": 1,
+            "why": "Цистерны накрывали плотными каменными плитами и покрывали изнутри водонепроницаемой известковой штукатуркой."
+          },
+          {
+            "q": "Why were the clay pipes laid along carefully calculated slopes?",
+            "options": [
+              "To keep gravity pressure steady without bursting joints",
+              "To filter fine desert sand out of drinking water",
+              "To let workers replace broken tiles quickly",
+              "To keep frequent earthquakes from shifting the sandstone cliffs"
+            ],
+            "ans": 0,
+            "why": "Выверенный уклон позволял гравитации поддерживать стабильное давление, не разрывая стыки труб."
           }
         ]
       },
@@ -6708,10 +6708,10 @@ window.ETS_MEGA = {
           {
             "q": "How does a honeybee indicate the direction of a food source?",
             "options": [
-              "Through the angle of its central run relative to gravity",
-              "By leaving a scent trail on the ground",
-              "By buzzing at a higher pitch",
-              "By flying in circles outside the hive"
+              "Through the central run's angle to gravity",
+              "By leaving a strong floral scent trail along the ground",
+              "By vibrating its wings at a much higher pitch inside the hive",
+              "By flying in wide repeated circles directly outside the entrance"
             ],
             "ans": 0,
             "why": "Абзац 1: 'The angle of the bee's central run relative to vertical gravity corresponds to the angle of the food source relative to the sun'."
@@ -6720,9 +6720,9 @@ window.ETS_MEGA = {
             "q": "What does a longer waggle duration signal?",
             "options": [
               "A greater distance to the flowers",
-              "A sweeter type of nectar",
-              "A larger number of predators",
-              "Approaching bad weather"
+              "Sweeter flower nectar",
+              "A larger threat from nearby hive predators",
+              "Approaching rainy weather"
             ],
             "ans": 0,
             "why": "Абзац 2: 'Distance is encoded in the duration of the waggle phase'."
@@ -6730,10 +6730,10 @@ window.ETS_MEGA = {
           {
             "q": "How do nestmates read the dance inside a dark hive?",
             "options": [
-              "Using night vision",
-              "By watching the dancer's shadow",
+              "By relying on infrared night vision",
+              "By watching shadows near the hive entrance",
               "By sensing vibrations with antennae and tasting nectar samples",
-              "By waiting until sunrise"
+              "By waiting until morning sunlight enters"
             ],
             "ans": 2,
             "why": "Последняя фраза абзаца 2."
@@ -6748,10 +6748,10 @@ window.ETS_MEGA = {
           {
             "q": "What was the surprising result of the jam experiment?",
             "options": [
-              "Both displays sold the exact same amount",
-              "The 6-jam display led to a much higher purchase rate (30% vs. 3%)",
-              "Shoppers preferred cheaper jam",
-              "Nobody stopped at the 24-jam display"
+              "Both tasting tables sold the same amount",
+              "The six-jam display produced a much higher purchase rate",
+              "Shoppers strongly preferred cheaper fruit jams",
+              "Almost nobody stopped to sample at the 24-jam tasting booth"
             ],
             "ans": 1,
             "why": "Большой стенд привлёк больше взглядов, но купили 3% против 30% у стенда с 6 вариантами."
@@ -6760,9 +6760,9 @@ window.ETS_MEGA = {
             "q": "Which two mental factors cause choice overload?",
             "options": [
               "Comparison effort and fear of regret",
-              "High prices and poor lighting",
-              "Lack of time and hunger",
-              "Brand loyalty and advertising"
+              "High shelf prices and bright overhead store lighting",
+              "Short shopping trips and strong afternoon hunger",
+              "Habitual brand loyalty and aggressive store advertising"
             ],
             "ans": 0,
             "why": "'the effort of comparing many similar attributes and the fear of post-decision regret'."
@@ -6770,10 +6770,10 @@ window.ETS_MEGA = {
           {
             "q": "When is broad selection actually helpful according to later studies?",
             "options": [
-              "When buyers are rushed",
-              "Only when items are free",
-              "When buyers are experts who already know their exact criteria",
-              "Never"
+              "When shoppers are in a hurry",
+              "Only when stores hand out free samples beside the shelf",
+              "When buyers already know their exact criteria",
+              "Never, because extra options lower sales"
             ],
             "ans": 2,
             "why": "Последнее предложение: эксперты, знающие свои критерии, выигрывают от широкого выбора."
@@ -6822,9 +6822,9 @@ window.ETS_MEGA = {
       ],
       "speaker": {
         "voice": "en-US-ChristopherNeural",
-        "name": "Prof. Marcus Vance",
-        "role": "Robotics Lab Safety Briefing",
-        "accent": "US · Academic",
+        "name": "Marcus Vance",
+        "role": "Campus Cafe Manager",
+        "accent": "US · Conversational",
         "initials": "MV",
         "hue": "#38BDF8"
       }
@@ -7083,19 +7083,19 @@ window.ETS_MEGA = {
     },
     {
       "id": "mega-i2",
-      "src": "Robotics & Automation in Everyday Life",
+      "src": "Public Transportation & City Commuting",
       "official": false,
-      "scenario": "A technology journalist is interviewing you about robots in everyday environments.",
+      "scenario": "An urban planning researcher is interviewing you about how people travel around cities.",
       "questions": [
-        "Thanks for speaking with me. I'm researching public attitudes toward everyday robots. Have you ever built, programmed, or interacted closely with a robot or automated machine?",
-        "Great. Some people are excited about delivery robots and automated cafés, while others prefer human service. Which do you prefer in daily life, and why?",
-        "Got it. Next, some critics argue that automation will eliminate too many entry-level jobs for young people. Do you agree with that concern? Why or why not?",
-        "Good points. Finally, if you could design one affordable robot to solve an everyday problem at home or school, what would it do and who would it help?"
+        "Thanks for speaking with me today. I'm studying how residents get around busy cities. First, how do you usually travel to school or work, and what do you like or dislike about that commute?",
+        "I see. Some commuters prefer driving their own cars for comfort, while others rely on buses, subways, or bikes to avoid traffic. Which option do you think works better in a big city, and why?",
+        "Got it. Next, some city officials propose charging drivers a daily fee to enter downtown areas in order to fund public transit. Do you agree with that policy? Why or why not?",
+        "Good points. Finally, if your city could make one practical improvement to public transportation next year, what change would help residents the most?"
       ],
       "speaker": {
         "voice": "en-US-GuyNeural",
         "name": "David Brooks",
-        "role": "Robotics & Automation in Everyday Life",
+        "role": "Public Transportation & City Commuting",
         "accent": "US · Conversational",
         "initials": "DB",
         "hue": "#FB7185"

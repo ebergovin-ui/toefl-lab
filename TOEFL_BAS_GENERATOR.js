@@ -113,7 +113,7 @@ window.ETS_BAS_GEN = (function () {
       ["Could the library extend its hours?", "If the library", ["stayed", "open until", "midnight", "fewer students", "would crowd"], "the café.", "would stay", "Second Conditional: If + stayed, ... would crowd."],
       ["Why didn't you apply for the grant?", "If I", ["had seen", "the notice", "in time", "I would", "have applied"], ".", "saw", "Third Conditional: If + had seen, ... would have applied."],
       ["Would you buy an electric bicycle?", "If the hills", ["were not", "so steep", "I would", "ride one", "to class"], ".", "would not", "Second Conditional: If + were not, ... would ride."],
-      ["Why did the experiment take two days?", "It would have taken", ["half", "the time", "if we", "had prepared", "the samples"], "in advance.", "prepared", "Third Conditional: would have taken ... if + had prepared."],
+      ["Why did the move take two full days?", "It would have taken", ["half", "the time", "if we", "had packed", "the boxes"], "in advance.", "packed", "Third Conditional: would have taken ... if + had packed."],
       ["Would you take that elective course?", "Only if", ["it fit", "into my", "afternoon", "schedule", "without"], "a conflict.", "would fit", "Second Conditional: if + Past Simple (fit), без would."],
     ];
     for (const row of [...cond1, ...cond2]) add("условное", ...row);
@@ -178,13 +178,13 @@ window.ETS_BAS_GEN = (function () {
       ["What did the guide warn us about?", "She warned us", ["not to", "touch", "the painted", "wooden", "statues"], ".", "touching", "Warn + кого + NOT to + V1 (not перед to!)."],
       ["Do you mind if I open the window?", "Not at all,", ["I don't", "mind", "sitting", "near the", "fresh air"], ".", "to sit", "После mind всегда герундий (sitting)."],
       ["Why did you join the debate club?", "I wanted", ["to practice", "speaking", "clearly", "in front of", "a crowd"], ".", "to speak", "После practice всегда герундий (practice speaking)!"],
-      ["Have you finished your lab report?", "I still", ["need", "to finish", "writing", "the final", "summary"], ".", "to write", "Need + to V1 (to finish), а после finish — герундий (writing)!"],
+      ["Have you finished your book review?", "I still", ["need", "to finish", "writing", "the final", "summary"], ".", "to write", "Need + to V1 (to finish), а после finish — герундий (writing)!"],
       ["How did you learn about the grant?", "A friend", ["encouraged", "me", "to apply", "before the", "winter deadline"], ".", "applying", "Encourage + кого + to + V1 (encouraged me to apply)."],
       ["Why did the committee postpone the vote?", "They decided", ["to delay", "making", "a final", "choice", "until May"], ".", "to make", "Decide + to V1 (to delay), а после delay — герундий (making)!"],
       ["Is it easy to find parking downtown?", "It is", ["difficult", "to find", "a free", "space", "after nine"], ".", "finding", "Прилагательное + to V1: It is difficult to find."],
       ["Why did you stop at the bakery?", "I stopped", ["to buy", "a box", "of fresh", "almond", "pastries"], ".", "buying", "Stop + to V1 = остановился, ЧТОБЫ купить (цель!)."],
       ["Do you still drink coffee at night?", "No, I", ["stopped", "drinking", "caffeine", "after", "five p.m."], ".", "to drink", "Stop + V-ing = перестал, бросил делать что-то."],
-      ["Did you remember to lock the lab?", "Yes, I clearly", ["remember", "locking", "the side", "door", "before leaving"], ".", "to lock", "Remember + V-ing = помнить факт, который уже случился в прошлом."],
+      ["Did you remember to lock the studio?", "Yes, I clearly", ["remember", "locking", "the side", "door", "before leaving"], ".", "to lock", "Remember + V-ing = помнить факт, который уже случился в прошлом."],
       ["Don't forget your student ID!", "Thanks, I will", ["remember", "to bring", "it to", "the morning", "check-in"], ".", "bringing", "Remember + to V1 = не забыть сделать что-то в будущем."],
       ["Why did the speaker pause?", "He paused", ["to let", "the audience", "read", "the chart", "on screen"], ".", "to read", "Let + кого + V1 БЕЗ to: let the audience read."],
       ["What kept you at the office?", "The manager", ["asked", "our team", "to review", "the budget", "one more time"], ".", "reviewing", "Ask + кого + to V1 (asked our team to review)."],
@@ -213,8 +213,8 @@ window.ETS_BAS_GEN = (function () {
       ["Who runs the evening workshop?", "A tutor", ["who has", "taught", "academic", "writing", "for ten years"], ".", "have", "A tutor (ед. ч.) → who has taught."],
       ["What happened to the old cinema?", "The building", ["where", "we used", "to watch", "films", "became a bookstore"], ".", "which", "Where = in which (в котором мы смотрели фильмы)."],
       ["Did you enjoy the hiking trail?", "The path", ["that leads", "to the", "northern", "overlook", "was breathtaking"], ".", "lead", "The path (ед. ч.) → that leads (не забудь -s!)."],
-      ["Who are the photos on the wall of?", "They show", ["the researchers", "whose", "expedition", "mapped", "the glacier"], ".", "who", "Чья экспедиция = whose expedition."],
-      ["Which lab has the microscope?", "Room 304", ["is the", "only room", "that has", "an updated", "camera"], ".", "have", "The only room (ед. ч.) → that has."],
+      ["Who are the photos on the wall of?", "They show", ["the climbers", "whose", "expedition", "crossed", "the glacier"], ".", "who", "Чья экспедиция = whose expedition."],
+      ["Which room has the grand piano?", "Room 304", ["is the", "only room", "that has", "a concert", "piano"], ".", "have", "The only room (ед. ч.) → that has."],
     ];
     for (const row of rels) add("относительное придаточное", ...row);
 
@@ -252,7 +252,7 @@ window.ETS_BAS_GEN = (function () {
       ["When was the observatory built?", "The main dome", ["was constructed", "more than", "eighty", "years", "ago"], ".", "constructed", "Past Simple Passive: was + V3 (was constructed)."],
       ["Were the students notified?", "All applicants", ["will be", "sent", "an email", "before", "Friday"], ".", "sending", "Future Passive: will be + V3 (sent)."],
       ["Why were the benches moved?", "The courtyard", ["was being", "repaved", "all", "morning", "yesterday"], ".", "repaving", "Past Continuous Passive: was being + V3."],
-      ["How are lab rooms assigned?", "Workstations", ["are assigned", "in the", "order", "requests", "arrive"], ".", "assigning", "Present Simple Passive: are + V3 (assigned)."],
+      ["How are study rooms assigned?", "Study rooms", ["are assigned", "in the", "order", "requests", "arrive"], ".", "assigning", "Present Simple Passive: are + V3 (assigned)."],
       ["Did the board accept the plan?", "The final", ["budget", "has just", "been approved", "by the", "council"], ".", "approved", "Present Perfect Passive: has just been + V3."],
       ["What happens to unclaimed items?", "Lost coats", ["are donated", "to a", "local", "charity", "each month"], ".", "donating", "Present Simple Passive: are + V3."],
       ["Why isn't the form working?", "The portal", ["is currently", "being", "updated", "by IT", "staff"], ".", "updating", "Present Continuous Passive: is + currently + being + V3."],
@@ -356,46 +356,118 @@ window.ETS_BAS_GEN = (function () {
       const wc = String(it.answer || "").split(/\s+/).length;
       return wc <= 12 && !/\bto whom\b/i.test(String(it.answer || ""));
     });
-    const combined = [...officialFirst, ...megaRest, ...cleanGen];
+    const rawCombined = [...officialFirst, ...megaRest, ...cleanGen];
+
+    const normAns = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9'\s]/g, "").replace(/\s+/g, " ").trim();
+
+    // Фильтр: только нейтральные кампусные/бытовые темы TOEFL (без роботов, лаб, датчиков, программирования и исследований)
     const neutral = (it) => {
       const p = [it.ctx, it.answer, it.tpl].join(" ");
-      return !/\b(?:robot\w*|3\s*[-–]?\s*d\b|computer vision|fishing reels?|pneumatic|oscilloscope|soldering|servo|pcb|lipo|filament|breadboard|technopark|ICYS|BERETS|raspberry pi)\b/i.test(p);
+      return !/\b(?:robot\w*|3\s*[-–]?\s*d\b|computer vision|fishing reels?|pneumatic|oscilloscope|soldering|servo|pcb|lipo|filament|breadboard|technopark|ICYS|BERETS|raspberry pi|researcher\w*|laboratory|microscope|prototype|sensor\w*|gripper\w*|opencv|python|arduino|experiment\w*|lab\s+report)\b/i.test(p);
     };
+
+    // Карта уже виденных предложений по тексту ответа (убивает повторы дублей из ETS_DATA с разными id!)
+    const seenAnswers = new Set();
+    const lastSeenIdx = new Map();
+    const allHist = Array.isArray(basHistory) ? basHistory : [];
+    const byId = new Map();
+    for (const it of rawCombined) {
+      if (it && it.id) byId.set(it.id, it);
+    }
+    allHist.forEach((r, idx) => {
+      const item = byId.get(r.id);
+      const ak = item ? normAns(item.answer) : "";
+      if (ak) {
+        seenAnswers.add(ak);
+        lastSeenIdx.set(ak, idx);
+      }
+    });
+    (Array.isArray(studioLog) ? studioLog : []).forEach((r, idx) => {
+      if (r.kind !== "seen_bas") return;
+      const item = byId.get(r.id);
+      const ak = item ? normAns(item.answer) : "";
+      if (ak) {
+        seenAnswers.add(ak);
+        if (!lastSeenIdx.has(ak)) lastSeenIdx.set(ak, idx);
+      }
+    });
+
+    // Глобальная дедупликация банка по нормализованному ответу (приоритет: officialFirst -> megaRest -> cleanGen)
+    const dedupMap = new Map();
+    for (const it of rawCombined) {
+      if (!it || !neutral(it)) continue;
+      const ak = normAns(it.answer);
+      if (!ak || dedupMap.has(ak)) continue;
+      dedupMap.set(ak, it);
+    }
+    const combined = Array.from(dedupMap.values());
+
     const normTag = (t) => (t === "герундий / инфинитив" ? "инфинитив/герундий" : t);
     const hasTag = (it, tg) => (it.tags || []).some((t) => normTag(t) === tg);
+    const isSeen = (it) => seenIds.has(it.id) || seenAnswers.has(normAns(it.answer));
 
-    const pickFrom = (tg, need) => {
-      const pool = combined.filter((it) => neutral(it) && hasTag(it, tg));
-      const freshOff = pool.filter((it) => !seenIds.has(it.id) && it.official === true).sort(() => Math.random() - 0.5);
-      const freshOther = pool.filter((it) => !seenIds.has(it.id) && it.official !== true).sort(() => Math.random() - 0.5);
-      const seenPool = pool.filter((it) => seenIds.has(it.id)).sort(() => Math.random() - 0.5);
-      const ordered = [...freshOff, ...freshOther, ...seenPool];
+    const usedAns = new Set();
+    const takeFresh = (pool, limit) => {
+      const freshOff = pool.filter((it) => !isSeen(it) && it.official === true).sort(() => Math.random() - 0.5);
+      const freshOther = pool.filter((it) => !isSeen(it) && it.official !== true).sort(() => Math.random() - 0.5);
       const out = [];
-      const usedAns = new Set();
-      for (const it of ordered) {
-        const key = String(it.answer || "").toLowerCase();
-        if (usedAns.has(key)) continue;
-        usedAns.add(key);
+      for (const it of [...freshOff, ...freshOther]) {
+        const ak = normAns(it.answer);
+        if (usedAns.has(ak)) continue;
+        usedAns.add(ak);
         out.push(it);
-        if (out.length >= need) break;
+        if (out.length >= limit) break;
       }
       return out;
     };
 
-    // 8 заданий строго в целевую слабую тему + 2 контрастных из второй слабой (если режим auto)
+    // 1) Сначала берём ТОЛЬКО свежие задания целевого тега (8 шт) + второго слабого тега (2 шт)
     const primaryNeed = opts.tag && opts.tag !== "auto" ? count : Math.max(1, Math.round(count * 0.8));
     const secondaryNeed = count - primaryNeed;
     const set = [
-      ...pickFrom(focusTag, primaryNeed),
-      ...(secondaryNeed > 0 ? pickFrom(secondTag, secondaryNeed) : []),
-    ].sort(() => Math.random() - 0.5);
+      ...takeFresh(combined.filter((it) => hasTag(it, focusTag)), primaryNeed),
+      ...(secondaryNeed > 0 ? takeFresh(combined.filter((it) => hasTag(it, secondTag)), secondaryNeed) : []),
+    ];
+
+    // 2) Если в целевом теге кончились свежие — добираем свежие из следующих слабых тегов (без повторов!)
+    if (set.length < count) {
+      for (const rTag of ranked) {
+        if (set.length >= count) break;
+        const extra = takeFresh(combined.filter((it) => hasTag(it, rTag.tag)), count - set.length);
+        set.push(...extra);
+      }
+    }
+
+    // 3) Если вообще остались свежие задания в банке — добираем их прежде, чем что-либо повторять
+    if (set.length < count) {
+      set.push(...takeFresh(combined, count - set.length));
+    }
+
+    // 4) Только если ВЕСЬ банк (250+ уникальных предложений) полностью пройден — возвращаем самые давние задания целевого тега
+    if (set.length < count) {
+      const oldestFirst = combined
+        .filter((it) => !usedAns.has(normAns(it.answer)))
+        .sort((a, b) => {
+          const aMatch = hasTag(a, focusTag) ? 0 : 1;
+          const bMatch = hasTag(b, focusTag) ? 0 : 1;
+          if (aMatch !== bMatch) return aMatch - bMatch;
+          return (lastSeenIdx.get(normAns(a.answer)) ?? -1) - (lastSeenIdx.get(normAns(b.answer)) ?? -1);
+        });
+      for (const it of oldestFirst) {
+        const ak = normAns(it.answer);
+        if (usedAns.has(ak)) continue;
+        usedAns.add(ak);
+        set.push(it);
+        if (set.length >= count) break;
+      }
+    }
 
     return {
       focusTag,
       secondTag,
       guide: TAG_GUIDE[focusTag] || null,
       ranked,
-      items: set.slice(0, count),
+      items: set.sort(() => Math.random() - 0.5).slice(0, count),
     };
   }
 
