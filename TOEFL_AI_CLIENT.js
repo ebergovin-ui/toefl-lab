@@ -95,22 +95,23 @@ window.ETS_AI = (function () {
   }
 
   /* ---------- Прямой вызов Gemini из браузера (работает даже из file:// и с телефона!) ---------- */
-  const WRITING_SYS = `Apply the 2026 TOEFL iBT writing task rubric. Return ONLY valid JSON with Russian feedback and natural English in model_rewrite/upgrades/model_fillers:
+  const WRITING_SYS = `You are an objective ETS TOEFL iBT (2026) certified Writing rater. Score strictly by the official ETS 0-5 Scoring Guide (allow 0.5 increments like 3.5 or 4.5 for borderline responses, matching the ETS AI + human rater average). NEVER inflate and NEVER unfairly penalize.
+Return ONLY valid JSON with concise Russian feedback and natural English in upgrades/model_rewrite:
 {
-  "raw_5": 4,
-  "verdict": "1-2 честных предложения на русском",
+  "raw_5": 3.5,
+  "verdict": "1-2 честных предложения на русском: почему именно эта оценка по ETS и что мешает +0.5–1.0.",
   "next_step": "Один конкретный фокус на следующую попытку",
-  "bullet_check": [{"requirement": "требование задания", "status": "done|partial|missing", "note": "пояснение на русском"}],
+  "bullet_check": [{"requirement": "требование задания (только для Email; для Discussion верни [])", "status": "done|partial|missing", "note": "пояснение на русском"}],
   "errors": [{"original": "точная короткая фраза из текста ученика", "fix": "исправление", "reason": "причина на русском"}],
   "upgrades": [{"after": "короткая фраза из текста или пустая строка", "add": "английская фраза (+балл)", "tip": "почему это поднимает балл"}],
-  "model_rewrite": "Полный идеальный ответ уровня Band 6.0 (115-135 слов для Email с приветствием/подписью, или 125-145 слов для Discussion с реакцией на студента и конкретным примером), с естественными нативными филлерами-связками.",
-  "model_fillers": [{"phrase": "точная английская связка/филлер из model_rewrite", "role": "как этот филлер/приём поднимает балл до 6.0 (по-русски)"}]
+  "model_rewrite": "Полный идеальный ответ уровня 5/5 (110-130 слов) НА ОСНОВЕ ПОЗИЦИИ И ИДЕЙ САМОГО УЧЕНИКА (сохрани его выбор и пример, просто исправь ошибки и углуби аргументацию!)."
 }
-5: full and effective, well supported, precise varied language, almost no errors.
-4: generally effective and clear, adequate support and vocabulary, few errors.
-3: partially effective, some unclear or incomplete ideas or noticeable errors.
-2: weakly developed and difficult to follow; 1: minimal attempt; 0: blank/off-topic.
-Email: attend to purpose, all bullets, concrete details, and appropriate register. Discussion: attend to relevance, engaging the class, concrete example, and language accuracy. Always provide model_rewrite and 3-4 model_fillers.`;
+Official ETS 2026 levels:
+5: Fully successful, well elaborated, precise varied language, almost no errors except rare timed typos.
+4: Generally successful, adequate elaboration, varied appropriate language, few errors, ideas easily understood.
+3: Partially successful, some underdeveloped explanation/bullet/example or noticeable errors in structure/word form/spelling/idioms.
+2: Mostly unsuccessful, weak elaboration or accumulated errors making ideas hard to follow. 1: minimal; 0: blank/off-topic.
+Keep errors <= 5, upgrades <= 2. Never flip the student's stance in model_rewrite!`;
 
   const SPEAKING_SYS = `Give TOEFL iBT 2026 Speaking practice feedback. Use an integer score_5 (0–5) for the single response.
 Listen carefully to the student's audio recording and evaluate accurately:

@@ -414,6 +414,9 @@ window.ETS_COURSE = (function () {
         const addCnt = (Array.isArray(lab.vocab) ? lab.vocab : []).filter((x) => x && !x.deleted && isoOfTs(x.ts) === day).length;
         cur = revCnt + addCnt;
       }
+      else if (g.k === "vocab_rev") {
+        cur = onDay(lab.studioLog).filter((x) => x.kind === "vocab_rev" && x.complete !== false).length;
+      }
       else if (g.k === "phrase_cards") {
         const pc = (lab && lab.phraseCards) || {};
         cur = Object.entries(pc).filter(([id, card]) => {
@@ -1034,7 +1037,35 @@ window.ETS_COURSE = (function () {
             { k: "disc", at: 1 }, { fresh: true }),
           step("s2-cards", "vocab", "V", 20, "🔥 Блок 5 (перед сном / в дороге) · 60 свайпов в TOEFL Cards + колода «Кампус»",
             "Добавь в TOEFL Cards на Pixel колоду «🏛 Кампус и быт» (55 слов — закроет kiosk/receipt/syllabus/stipend в Listen & Repeat!) и прогони 45 свайпов + 15 слов в режиме C-Test.",
-            { k: "vocab_rev", need: 60 })
+            { k: "vocab_rev", need: 60 }),
+          // === ВЕЧЕРНИЙ МАРАФОН 25.12 (после ванны · 3 ч 50 мин · 9 точечных блоков на рост баллов) ===
+          step("s2-eve-lnr", "speaking", "S", 35, "🌙 Вечер #1 · Speaking · Listen & Repeat (+3 новых сета на новом ETS-экране)",
+            "Главная точка роста сейчас (2.5–3.0 → 4.0)! #1–#4: тихий шепот без записей (цель 4–5/5). #5–#7: 3 чанка + первые буквы 4–6 ключевых слов + значки ←/→/✕ (цель 3/5). Пробиваем 21–23/35!",
+            { k: "lnr", need: 3, distinct: true, base: 9 }, { submode: "lnr", fresh: true }),
+          step("s2-eve-ti", "speaking", "S", 30, "🌙 Вечер #2 · Speaking · Take an Interview (+2 свежих сета × 45 с)",
+            "Поднимаем с 11/20 (3.0) до 13–14/20 (3.5–4.0): держи темп 115–125 wpm, не обрывай предложения, закрывай ОБЕ части вопроса по таблице 4 блоков.",
+            { k: "ti", need: 2, base: 3 }, { submode: "ti", fresh: true }),
+          step("s2-eve-ctw", "reading", "R", 40, "🌙 Вечер #3 (голос отдыхает) · Reading C-Test (+4 свежих калиброванных ETS-текста из v9.2)",
+            "В v9.2 удалены все редкие заумные слова — тексты откалиброваны 1-в-1 под 14 официальных ETS (B1–B2, 5.25 букв). Цель: поднять с 6/10 (4.0) до стабильных 7–8/10 (4.5–5.0)!",
+            { k: "read_ctw", need: 4, base: 5 }, { submode: "ctw" }),
+          step("s2-eve-acad", "reading", "R", 20, "🌙 Вечер #4 · Reading · Academic Passages (+2 текста в таймере 5:30)",
+            "Закрепляем 4.5–5.0 в Academic Reading (днём уже взял 3/3 = 6.0!). Незнакомые академические слова кликай прямо в Словарь.",
+            { k: "read_academic", need: 2, base: 2 }, { submode: "academic" }),
+          step("s2-eve-bas", "bas", "W", 35, "🌙 Вечер #5 · Writing · Build a Sentence (+30 калиброванных ETS-заданий = 3 сета)",
+            "В v9.2 первыми идут 70 официальных заданий ETS + короткие прямые вопросы (без монстров на 13 слов). Цель: с 6/10 выйти на 8–9/10 (4.5–5.0) быстрее 35 с/предложение!",
+            { k: "bas", need: 30, base: 20 }, { basDeep: true }),
+          step("s2-eve-email", "email", "W", 15, "🌙 Вечер #6 · Writing · Боевой Email #2 (7:00 + 60 с чистки опечаток + быстрый AI)",
+            "AI-оценщик починен (убрали 502/таймаут, ответ за ~30–45 с)! Раскрой все 3 пункта конкретно (не общими фразами!), на 6:00 проверь опечатки и артикли. Цель: ≥ 3.5–4.0/5 (4.5–5.0/6).",
+            { k: "email", at: 2 }, { fresh: true }),
+          step("s2-eve-disc", "disc", "W", 20, "🌙 Вечер #7 · Writing · Боевой Academic Discussion #2 (10:00 + 90 с чистки + быстрый AI)",
+            "Сверхважно: на СВОЮ позицию напиши минимум 2–3 содержательных предложения (не только филлеры!), точку поставь на 8:30 и 90 с вычитывай опечатки/артикли (a/an/the). Цель: ≥ 3.5–4.0/5 (4.5–5.0/6)!",
+            { k: "disc", at: 2 }, { fresh: true }),
+          step("s2-eve-talks", "listening", "L", 25, "🌙 Вечер #8 · Listening · Academic Talks (+2 лекции с файлом и маркером!)",
+            "Днём Talks уже взлетели до 5.0–6.0 (3/4, 4/4, 3/4)! Закрепи 4 колонки на листе в прозрачном файле с маркером и зафиксируй Listening на 4.5–5.0+.",
+            { k: "list_talks", need: 2, base: 4 }, { submode: "talks" }),
+          step("s2-eve-cards", "vocab", "V", 10, "🌙 Вечер #9 (перед сном) · +40 свайпов в TOEFL Cards",
+            "Финальное закрепление слов дня на ночь (+40 свайпов к 121 дневным — память за ночь разложит всё по полкам).",
+            { k: "vocab_rev", need: 40, base: 121 })
         );
       } else if (main === "R") {
         deepSteps.push(
@@ -1108,16 +1139,18 @@ window.ETS_COURSE = (function () {
       });
       const titlesBySlot = {
         S1: "🔥 48-ч Прорыв Speaking · День 1 (2.5 → 4.0)",
-        S2: "🔥 48-ч Прорыв Speaking · День 2 + Контроль (→ 4.0)",
+        S2: "🔥 25.12 · День выполнен ✓ + 🌙 Вечерний марафон (3 ч 50 мин)",
         R: "🔥 Удар по красной дыре #2: Reading (CTW + Academic)",
         W: "🔥 Удар по красной дыре #3: Writing (BaS + Disc + Email)",
         L: "🔥 Удар по красной дыре #4: Listening (Talks + Announcements)",
       };
       const namesDeep = { R: "Reading", L: "Listening", W: "Writing", S: "Speaking" };
       const deepTitle = titlesBySlot[slot] || `🔥 Блок-фокус: ${namesDeep[main]}`;
-      const whyDeep = slot === "S1" || slot === "S2"
-        ? "Все силы на 48 часов в главную дыру — Speaking (не разбрасываемся!). Как только пробиваем 4.0, идём по очереди: Reading CTW → Writing → Listening Talks."
-        : `Точечный удар по слабым подмодулям ${namesDeep[main]} (${radar.sec[main].band.toFixed(1)}/6 · ${radar.sec[main].weakLabel}) без траты времени на уже закрытые блоки + 25 мин поддержания Speaking.`;
+      const whyDeep = slot === "S2"
+        ? "✓ Дневные 10 блоков закрыты! На вечер (после ванны, 3 ч 50 мин) загружены 9 точечных блоков на рост баллов: Speaking LnR/Interview → Reading CTW v9.2 → BaS ETS → боевые Email + Discussion с починенным AI → Listening Talks с файлом и маркером → Cards."
+        : (slot === "S1"
+          ? "Все силы на 48 часов в главную дыру — Speaking (не разбрасываемся!). Как только пробиваем 4.0, идём по очереди: Reading CTW → Writing → Listening Talks."
+          : `Точечный удар по слабым подмодулям ${namesDeep[main]} (${radar.sec[main].band.toFixed(1)}/6 · ${radar.sec[main].weakLabel}) без траты времени на уже закрытые блоки + 25 мин поддержания Speaking.`);
       return plan(deepTitle, whyDeep, [...deepSteps, ...grammarTail], {
         focusMain: main,
         focusSupport: support,

@@ -791,7 +791,7 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v9.2 · ETS 2026</div>
+        <div class="brand-sub">v9.3 · ETS 2026</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -909,31 +909,31 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261225f"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261225f"></script>
-<script src="TOEFL_MOCK_22.js?v=20261225f"></script>
-<script src="TOEFL_MOCK_23.js?v=20261225f"></script>
-<script src="TOEFL_CHECK.js?v=20261225f"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261225f"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261225f"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261225f"></script>
-<script src="TOEFL_SPRINT_BANK.js?v=20261225f"></script>
-<script src="TOEFL_LNR_SCENES.js?v=20261225f"></script>
-<script src="TOEFL_TIPS.js?v=20261225f"></script>
-<script src="TOEFL_SPEECH_QUEUE.js?v=20261225f"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261225f"></script>
-<script src="TOEFL_ANCHORS.js?v=20261225f"></script>
-<script src="TOEFL_PHRASE_CARDS.js?v=20261225f"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261225f"></script>
-<script src="TOEFL_CARDS_DECKS.js?v=20261225f"></script>
-<script src="TOEFL_VOCAB.js?v=20261225f"></script>
-<script src="TOEFL_WALK_BANK.js?v=20261225f"></script>
-<script src="TOEFL_BAS_GENERATOR.js?v=20261225f"></script>
-<script src="TOEFL_STUDIOS.js?v=20261225f"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261225f"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261225f"></script>
-<script src="TOEFL_MASCOTS.js?v=20261225f"></script>
-<script src="TOEFL_SYNC.js?v=20261225f"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261225g"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261225g"></script>
+<script src="TOEFL_MOCK_22.js?v=20261225g"></script>
+<script src="TOEFL_MOCK_23.js?v=20261225g"></script>
+<script src="TOEFL_CHECK.js?v=20261225g"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261225g"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261225g"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261225g"></script>
+<script src="TOEFL_SPRINT_BANK.js?v=20261225g"></script>
+<script src="TOEFL_LNR_SCENES.js?v=20261225g"></script>
+<script src="TOEFL_TIPS.js?v=20261225g"></script>
+<script src="TOEFL_SPEECH_QUEUE.js?v=20261225g"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261225g"></script>
+<script src="TOEFL_ANCHORS.js?v=20261225g"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261225g"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261225g"></script>
+<script src="TOEFL_CARDS_DECKS.js?v=20261225g"></script>
+<script src="TOEFL_VOCAB.js?v=20261225g"></script>
+<script src="TOEFL_WALK_BANK.js?v=20261225g"></script>
+<script src="TOEFL_BAS_GENERATOR.js?v=20261225g"></script>
+<script src="TOEFL_STUDIOS.js?v=20261225g"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261225g"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261225g"></script>
+<script src="TOEFL_MASCOTS.js?v=20261225g"></script>
+<script src="TOEFL_SYNC.js?v=20261225g"></script>
 <script>
 (function(){
 "use strict";
@@ -2546,7 +2546,7 @@ function renderWriteToast(tab, it, idx, entry){
     el.id = "writeToast";
     document.body.appendChild(el);
   }
-  const b6 = Number.isInteger(entry.raw5) ? ETS_CHECK.practiceBand(entry.raw5, 5, "W") : (Number.isFinite(entry.band) ? entry.band : null);
+  const b6 = isValidRaw5(entry.raw5) ? ETS_CHECK.practiceBand(entry.raw5, 5, "W") : (Number.isFinite(entry.band) ? entry.band : null);
   const title = tab === "email" ? "Write an Email" : "Academic Discussion";
   el.className = "speech-toast done";
   el.style.bottom = document.getElementById("speechToast") ? "170px" : "20px";
@@ -2575,11 +2575,20 @@ function renderWriteToast(tab, it, idx, entry){
     }
   };
 }
+/* Проверка валидности сырого балла Writing ETS 0..5 (разрешён шаг 0.5, как среднее e-rater + human rater) */
+function isValidRaw5(v){
+  return typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 5 && Math.abs(v * 2 - Math.round(v * 2)) < 1e-6;
+}
+function fmtRaw5(v){
+  if(!isValidRaw5(v)) return "";
+  return Number.isInteger(v) ? String(v) : v.toFixed(1);
+}
 /* Подбирает или генерирует эталонный Band 6.0 текст + список филлеров и подсвечивает их прямо в тексте */
 function resolveIdealForRec(tab, it, rec){
+  const isAi = !!(rec && rec.ai);
   let text = String((rec && (rec.modelRewrite || rec.model_rewrite || rec.model_answer)) || "").trim();
   let fillers = Array.isArray(rec && (rec.modelFillers || rec.model_fillers)) ? (rec.modelFillers || rec.model_fillers).filter(f => f && f.phrase) : [];
-  let source = text ? "AI (под твою тему)" : "Эталон Band 6.0 под тему";
+  let source = (isAi && text) ? "AI (переписано на основе твоих идей до 5/5)" : "Общий шаблон (офлайн — нажми «Перепроверить через AI», чтобы улучшить именно твой текст)";
   if(!text && window.ETS_ADAPTIVE && ETS_ADAPTIVE.buildIdealSample && it){
     const built = ETS_ADAPTIVE.buildIdealSample(tab, it);
     text = built.text || "";
@@ -2624,7 +2633,7 @@ function bestWritingRawById(tab){
   (S[tab]||[]).forEach(x=>{
     if(!x || !x.id) return;
     const b = x.raw5;
-    if(!Number.isInteger(b)) return;
+    if(!isValidRaw5(b)) return;
     if(map[x.id]==null || b > map[x.id]) map[x.id] = b;
   });
   return map;
@@ -2827,7 +2836,7 @@ function latestSavedForPrompt(tab, id){
 
 function buildWriteResultHtml(tab, it, rawRec, isFresh){
   const rec = enrichWriteRec(tab, it, rawRec) || rawRec;
-  const raw = Number.isInteger(rec.raw5) ? rec.raw5 : null;
+  const raw = isValidRaw5(rec.raw5) ? rec.raw5 : null;
   const wBand = raw !== null ? ETS_CHECK.practiceBand(raw, 5, "W") : (Number.isFinite(rec.band) ? rec.band : (rec.text && it ? ETS_CHECK.checkWriting(rec.text, it, tab).band : null));
   const tier = bandTier(wBand);
   const isAi = !!rec.ai;
@@ -2868,7 +2877,7 @@ function buildWriteResultHtml(tab, it, rawRec, isFresh){
            <button type="button" class="sm" id="axRetryAi">↻ Перепроверить через AI</button>`}
     </div>
   </div>
-  ${window.ETS_SECTION_SCORE_CARD("W", wBand, (tab==="email"?"Email":"Discussion") + (raw!==null?` · сырой ${raw}/5`:" · офлайн"))}`;
+  ${window.ETS_SECTION_SCORE_CARD("W", wBand, (tab==="email"?"Email":"Discussion") + (raw!==null?` · сырой ${fmtRaw5(raw)}/5`:" · офлайн-потолок 3.5"))}`;
 
   const easyHtml = easyWins.length ? `<div class="qbox-gold" style="margin-bottom:12px">
     <b style="color:var(--gold);font-size:13.5px">Что улучшить в ответе</b>
@@ -2888,8 +2897,9 @@ function buildWriteResultHtml(tab, it, rawRec, isFresh){
     <div class="w-annot">${annotated}</div>
   </div>` : "";
 
-  const offlineWarn = !isAi ? `<div class="qbox" style="margin-bottom:12px;border-color:var(--warn-border)">
-    ${rec.reason ? `<div class="note" style="color:var(--warn-ink);margin-bottom:8px">${esc(rec.reason.replace(/bernetics(?:[ -]125b)?/gi,"").replace(/ {2,}/g," "))}</div>` : ""}
+  const offlineWarn = !isAi ? `<div class="qbox" style="margin-bottom:12px;border:1.5px solid var(--warn-border);background:var(--warn-bg)">
+    <div style="font-weight:800;color:var(--warn-ink);font-size:13.5px;margin-bottom:4px">⚠ Внимание: сработала офлайн-заглушка (жёсткий потолок 3.5 / 6)</div>
+    <div class="note" style="color:var(--ink);margin-bottom:8px">Офлайн-алгоритм НЕ умеет оценивать смысл и аргументацию выше 3.5/6, а ниже показывает общий шаблон вместо разбора твоих идей.${rec.reason ? ` Причина сбоя AI: <b>${esc(rec.reason.replace(/bernetics(?:[ -]125b)?/gi,"").replace(/ {2,}/g," "))}</b>.` : ""} Нажми «↻ Перепроверить через AI» справа вверху, чтобы получить настоящую оценку по рубрике ETS 2026 (1.0–6.0).</div>
     <div class="row" style="gap:8px">
       <button type="button" class="sm ghost" id="openAiFromRes">⚙ Настройки AI / Gemini</button>
       <button type="button" class="sm ghost" id="copyAntigravity">📋 Скопировать на разбор в Antigravity</button>
@@ -3008,14 +3018,15 @@ function writeHistoryHtml(tab){
         const ref = list.find(o=>o.id===rawX.id);
         const x = enrichWriteRec(tab, ref, rawX) || rawX;
         const title = x.subject || (ref && (ref.subject || ref.question)) || x.id || "Без темы";
-        const b = Number.isInteger(x.raw5) ? x.raw5 : null;
-        const tier = bandTier(b);
+        const b = isValidRaw5(x.raw5) ? x.raw5 : null;
+        const b6Hist = b !== null ? ETS_CHECK.practiceBand(b, 5, "W") : (Number.isFinite(x.band) ? x.band : null);
+        const tier = bandTier(b6Hist);
         const hasAnn = (Array.isArray(x.errList) && x.errList.length) || (Array.isArray(x.upgrades) && x.upgrades.length) || (Array.isArray(x.bulletCheck) && x.bulletCheck.length);
         return `<details style="padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--surface-sub)" ${hi===0?"open":""}>
           <summary style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
             <span style="font-size:13px;color:var(--ink)"><span class="sub">${esc(fmtShortDt(x.ts))}</span> · <b>${esc(String(title).slice(0,68))}</b></span>
             <span class="row" style="gap:6px">
-              <span class="pill" style="font-size:12px;font-weight:800;padding:3px 10px;${tier.pill}">${ETS_CHECK.formatPracticeBand(b,5,"W")}</span>
+              <span class="pill" style="font-size:12px;font-weight:800;padding:3px 10px;${tier.pill}">${ETS_CHECK.formatBand(b6Hist)}</span>
               <span class="sub" style="font-size:11.5px">${x.words||0} сл. · ${x.errors||0} ош. · ${x.ai?"🤖 AI":"⚠ офлайн"}</span>
             </span>
           </summary>
@@ -4592,11 +4603,11 @@ function recentExercisesFeed(){
     feed.push({ts: r.ts || 0, sec: m[0], label: m[1], detail: `${r.correct}/${r.max}`, band: b6});
   });
   (S.email || []).forEach(r => {
-    const b6 = Number.isInteger(r.raw5) ? ETS_CHECK.practiceBand(r.raw5, 5, "W") : (Number.isFinite(r.band) ? r.band : null);
+    const b6 = isValidRaw5(r.raw5) ? ETS_CHECK.practiceBand(r.raw5, 5, "W") : (Number.isFinite(r.band) ? r.band : null);
     if(b6 !== null) feed.push({ts: r.ts || 0, sec: "W", label: "Write an Email", detail: `${r.words||0} сл.`, band: b6});
   });
   (S.disc || []).forEach(r => {
-    const b6 = Number.isInteger(r.raw5) ? ETS_CHECK.practiceBand(r.raw5, 5, "W") : (Number.isFinite(r.band) ? r.band : null);
+    const b6 = isValidRaw5(r.raw5) ? ETS_CHECK.practiceBand(r.raw5, 5, "W") : (Number.isFinite(r.band) ? r.band : null);
     if(b6 !== null) feed.push({ts: r.ts || 0, sec: "W", label: "Academic Discussion", detail: `${r.words||0} сл.`, band: b6});
   });
   (S.lnr || []).forEach(r => {
@@ -4757,7 +4768,7 @@ function viewAnalytics(){
     const rev = (arr || []).slice().reverse();
     for(const x of rev){
       if(!x) continue;
-      if(Number.isInteger(x[key])) return ETS_CHECK.practiceBand(x[key], max, secCode);
+      if(key === "raw5" ? isValidRaw5(x[key]) : Number.isInteger(x[key])) return ETS_CHECK.practiceBand(x[key], max, secCode);
       if(Number.isFinite(x.band6)) return x.band6;
       if(Number.isFinite(x.band)) return x.band;
     }
@@ -5395,8 +5406,8 @@ function viewTestList(){
 
 function computeWritingMockBand(basOk, emailRaw, discRaw, emailBand, discBand){
   const basR = Number.isFinite(basOk) ? Math.max(0, Math.min(1, basOk / 10)) : null;
-  const emR = Number.isInteger(emailRaw) ? emailRaw / 5 : (Number.isFinite(emailBand) ? emailBand / 6 : null);
-  const dcR = Number.isInteger(discRaw) ? discRaw / 5 : (Number.isFinite(discBand) ? discBand / 6 : null);
+  const emR = isValidRaw5(emailRaw) ? emailRaw / 5 : (Number.isFinite(emailBand) ? emailBand / 6 : null);
+  const dcR = isValidRaw5(discRaw) ? discRaw / 5 : (Number.isFinite(discBand) ? discBand / 6 : null);
   if(basR === null && emR === null && dcR === null) return { ratio: null, band6: null };
   // Официальные веса TOEFL iBT 2026 Writing: 35% Build a Sentence + 30% Email + 35% Academic Discussion
   let num = 0, den = 0;
@@ -5511,12 +5522,12 @@ function viewTests(){
       WD.t0=t.privateMock?RUN.t0:Date.now();
       WD.onSave=()=>{
         if(RUN.phase==="email"){
-          RUN.emailRaw = Number.isInteger(WD.lastRaw5) ? WD.lastRaw5 : null;
+          RUN.emailRaw = isValidRaw5(WD.lastRaw5) ? WD.lastRaw5 : null;
           RUN.emailBand = Number.isFinite(WD.lastScore) ? WD.lastScore : null;
           RUN.emailWords = WD.lastEntry?.words || 0;
           nextPhase("disc");
         } else {
-          RUN.discRaw = Number.isInteger(WD.lastRaw5) ? WD.lastRaw5 : null;
+          RUN.discRaw = isValidRaw5(WD.lastRaw5) ? WD.lastRaw5 : null;
           RUN.discBand = Number.isFinite(WD.lastScore) ? WD.lastScore : null;
           RUN.discWords = WD.lastEntry?.words || 0;
           if(RUN.onlySection === "w"){
@@ -5579,7 +5590,7 @@ function viewRunSummary(t){
     const targetId = kind === "email" ? (t.email?.id || t.id+"-email") : (t.discussion?.id || t.id+"-disc");
     const entry = (S[kind]||[]).findLast(item=>item.id===targetId || item.id===t.id+"-"+kind);
     if(!entry) return "";
-    return `<details open style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">${label} (${entry.words||0} слов · ${Number.isInteger(entry.raw5)?entry.raw5+"/5":"офлайн"})</summary>
+    return `<details open style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">${label} (${entry.words||0} слов · ${isValidRaw5(entry.raw5)?fmtRaw5(entry.raw5)+"/5":"офлайн"})</summary>
       ${entry.verdict?`<div class="note" style="margin:6px 0;color:var(--ink)"><b>Вердикт AI:</b> ${esc(entry.verdict)}</div>`:""}
       <div class="w-annot" style="margin-top:6px">${renderAnnotatedText(entry.text||"", entry.errList||[], entry.upgrades||[], entry.bulletCheck||[])}</div>
       ${entry.nextStep?`<p class="note"><b>Главный фокус:</b> ${esc(entry.nextStep)}</p>`:""}
@@ -6373,7 +6384,9 @@ function wireWrite(){
       upgrades = (r.upgrades || []).slice(0, 5);
       bulletCheck = (r.bullet_check || []).slice(0, 6);
       axes = r.axes || null;
-      raw5 = Number.isInteger(r.raw_5) && r.raw_5>=0 && r.raw_5<=5 ? r.raw_5 : null;
+      const rNum = Number(r.raw_5);
+      const rStep = Number.isFinite(rNum) && rNum >= 0 && rNum <= 5 ? Math.round(rNum * 2) / 2 : null;
+      raw5 = isValidRaw5(rStep) ? rStep : null;
       bandVal = raw5 !== null ? ETS_CHECK.practiceBand(raw5, 5, "W") : ETS_CHECK.checkWriting(answer, it, tab).band;
       provider = r.provider || "Тренировочная проверка AI";
       modelRewrite = String(r.model_rewrite || r.model_answer || "").trim();
@@ -6990,7 +7003,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Проверка обновлений: НИКОГДА не перезагружает страницу сама за спиной — только аккуратная золотая кнопка «Обновить» сверху! */
-const APP_VERSION = "20261225f";
+const APP_VERSION = "20261225g";
 // Выход из полноэкранного режима реального TOEFL по клавише Esc
 document.addEventListener("keydown", (ev) => {
   if(ev.key === "Escape" && document.body.classList.contains("ets-fullscreen")){
