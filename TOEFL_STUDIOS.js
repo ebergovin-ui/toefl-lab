@@ -202,7 +202,7 @@ window.ETS_STUDIOS = (function () {
     reset(0);
   }
 
-  /* Чистая карточка спикера в стиле TOEFL iBT 2026 + englishexam.net */
+  /* Официальная фотореалистичная карточка спикера TOEFL iBT 2026 (1-в-1 как ETS Overview pp. 9–10) */
   function speakerCardHtml(mode, isPlaying, compact) {
     const meta = {
       choose: { icon: "🎧", role: "Campus Speaker", sub: "Choose the best response" },
@@ -210,6 +210,15 @@ window.ETS_STUDIOS = (function () {
       conversations: { icon: "🗣️", role: "Two Speakers", sub: "Campus Conversation" },
       talks: { icon: "🎓", role: "Professor", sub: "Academic Micro-Lecture" },
     }[mode] || { icon: "🎧", role: "Speaker", sub: "TOEFL Listening" };
+    if (window.ETS_SPEAKING_SCENES && window.ETS_SPEAKING_SCENES.renderListeningPortrait) {
+      return `<div class="ets-speaker-photo-card ${compact ? "compact" : ""} ${isPlaying ? "playing" : ""}">
+        ${window.ETS_SPEAKING_SCENES.renderListeningPortrait(mode, isPlaying)}
+        <div class="ets-speaker-meta">
+          <b>${meta.role}</b>
+          <span>${isPlaying ? "● Audio playing (1×)" : meta.sub}</span>
+        </div>
+      </div>`;
+    }
     return `<div class="ets-speaker-box ${compact ? "compact" : ""} ${isPlaying ? "playing" : ""}">
       <div style="font-size:${compact ? "42px" : "52px"};line-height:1">${meta.icon}</div>
       <div style="font-weight:800;font-size:14px;color:var(--ink)">${meta.role}</div>

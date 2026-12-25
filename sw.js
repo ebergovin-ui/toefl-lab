@@ -1,6 +1,6 @@
 /* sw.js — Service Worker для офлайн-работы BERNETICS TOEFL Lab (в метро и на прогулке)
    при сохранении единого origin (https://ebergovin-ui.github.io/toefl-lab/) и автосинхронизации. */
-const CACHE_NAME = "toefl-lab-v2026-12-25-v67";
+const CACHE_NAME = "toefl-lab-v2026-12-25-v69";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -9,6 +9,19 @@ const CORE_ASSETS = [
   "./manifest-cards.json",
   "./icon-cards-192.png",
   "./icon-cards-512.png",
+  "./assets/scenes/career_fair.jpg",
+  "./assets/scenes/greenhouse.jpg",
+  "./assets/scenes/campus_gym.jpg",
+  "./assets/scenes/library_advising.jpg",
+  "./assets/scenes/lab_studio.jpg",
+  "./assets/scenes/dining_bakery.jpg",
+  "./assets/scenes/hotel_museum.jpg",
+  "./assets/scenes/transit_hub.jpg",
+  "./assets/scenes/zoo_park.jpg",
+  "./assets/scenes/interviewer_f_idle.jpg",
+  "./assets/scenes/interviewer_f_talk.jpg",
+  "./assets/scenes/interviewer_m_idle.jpg",
+  "./assets/scenes/interviewer_m_talk.jpg",
   "./TOEFL_LAB_DATA.js",
   "./TOEFL_MOCK_FRESH.js",
   "./TOEFL_MOCK_22.js",
@@ -18,6 +31,7 @@ const CORE_ASSETS = [
   "./TOEFL_AI_CLIENT.js",
   "./TOEFL_MEGA_BANK.js",
   "./TOEFL_SPRINT_BANK.js",
+  "./TOEFL_LNR_SCENES.js",
   "./TOEFL_SPEECH_QUEUE.js",
   "./TOEFL_TIPS.js",
   "./TOEFL_TIPS.css",
