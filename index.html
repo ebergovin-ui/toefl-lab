@@ -842,7 +842,7 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v11.0 · ETS 2026</div>
+        <div class="brand-sub">v11.1 · ETS 2026</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -960,32 +960,34 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261225m"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261225m"></script>
-<script src="TOEFL_MOCK_22.js?v=20261225m"></script>
-<script src="TOEFL_MOCK_23.js?v=20261225m"></script>
-<script src="TOEFL_CHECK.js?v=20261225m"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261225m"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261225m"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261225m"></script>
-<script src="TOEFL_SPRINT_BANK.js?v=20261225m"></script>
-<script src="TOEFL_LNR_SCENES.js?v=20261225m"></script>
-<script src="TOEFL_TIPS.js?v=20261225m"></script>
-<script src="TOEFL_HACKS.js?v=20261225m"></script>
-<script src="TOEFL_SPEECH_QUEUE.js?v=20261225m"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261225m"></script>
-<script src="TOEFL_ANCHORS.js?v=20261225m"></script>
-<script src="TOEFL_PHRASE_CARDS.js?v=20261225m"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261225m"></script>
-<script src="TOEFL_CARDS_DECKS.js?v=20261225m"></script>
-<script src="TOEFL_VOCAB.js?v=20261225m"></script>
-<script src="TOEFL_WALK_BANK.js?v=20261225m"></script>
-<script src="TOEFL_BAS_GENERATOR.js?v=20261225m"></script>
-<script src="TOEFL_STUDIOS.js?v=20261225m"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261225m"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261225m"></script>
-<script src="TOEFL_MASCOTS.js?v=20261225m"></script>
-<script src="TOEFL_SYNC.js?v=20261225m"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261225n"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261225n"></script>
+<script src="TOEFL_MOCK_22.js?v=20261225n"></script>
+<script src="TOEFL_MOCK_23.js?v=20261225n"></script>
+<script src="TOEFL_CHECK.js?v=20261225n"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261225n"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261225n"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261225n"></script>
+<script src="TOEFL_SPRINT_BANK.js?v=20261225n"></script>
+<script src="TOEFL_LNR_SCENES.js?v=20261225n"></script>
+<script src="TOEFL_LNR_WALK_DATA.js?v=20261225n"></script>
+<script src="TOEFL_LNR_WALK.js?v=20261225n"></script>
+<script src="TOEFL_TIPS.js?v=20261225n"></script>
+<script src="TOEFL_HACKS.js?v=20261225n"></script>
+<script src="TOEFL_SPEECH_QUEUE.js?v=20261225n"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261225n"></script>
+<script src="TOEFL_ANCHORS.js?v=20261225n"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261225n"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261225n"></script>
+<script src="TOEFL_CARDS_DECKS.js?v=20261225n"></script>
+<script src="TOEFL_VOCAB.js?v=20261225n"></script>
+<script src="TOEFL_WALK_BANK.js?v=20261225n"></script>
+<script src="TOEFL_BAS_GENERATOR.js?v=20261225n"></script>
+<script src="TOEFL_STUDIOS.js?v=20261225n"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261225n"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261225n"></script>
+<script src="TOEFL_MASCOTS.js?v=20261225n"></script>
+<script src="TOEFL_SYNC.js?v=20261225n"></script>
 <script>
 (function(){
 "use strict";
@@ -3543,7 +3545,7 @@ function studioCardHtml(speaker, studioId, subtitle){
   </div>`;
 }
 
-let SPEAKING_SUB = "lnr"; // "lnr" | "ti" | "history" — раздельные экраны 1-в-1 как на TOEFL 2026!
+let SPEAKING_SUB = "lnr"; // "lnr" | "ti" | "walk" | "history" — раздельные экраны 1-в-1 как на TOEFL 2026 + режим в наушниках
 
 function viewSpeaking(){
   const pendingCnt = window.ETS_SPEECH_QUEUE ? ETS_SPEECH_QUEUE.list().filter(r=>r.status==="queued"||r.status==="grading").length : 0;
@@ -3552,12 +3554,14 @@ function viewSpeaking(){
     <div class="spk-seg" role="tablist" aria-label="Задания Speaking">
       <button type="button" role="tab" class="${SPEAKING_SUB==="lnr"?"on":""}" data-spk-sub="lnr">1. Listen and Repeat (7 фраз)</button>
       <button type="button" role="tab" class="${SPEAKING_SUB==="ti"?"on":""}" data-spk-sub="ti">2. Take an Interview (4 × 45 с)</button>
+      <button type="button" role="tab" class="${SPEAKING_SUB==="walk"?"on":""}" data-spk-sub="walk">🎧 В наушниках (LnR)</button>
       <button type="button" role="tab" class="${SPEAKING_SUB==="history"?"on":""}" data-spk-sub="history">📋 Записи и разбор${histBadge}</button>
     </div>
     <button type="button" class="sm ghost" id="spkQuickFs" title="Развернуть чистый экран реального TOEFL без боковой панели">⛶ Режим реального TOEFL</button>
   </div>
   ${SPEAKING_SUB==="lnr" ? `<div id="lnrBox"></div>` : ""}
   ${SPEAKING_SUB==="ti" ? `<div id="tiBox"></div>` : ""}
+  ${SPEAKING_SUB==="walk" ? `<div id="lnrWalkBox"></div>` : ""}
   ${SPEAKING_SUB==="history" ? `<div class="card"><h2>Записи и проверка Speaking</h2><div id="speakingHistory"></div></div>` : ""}`;
 }
 
@@ -6434,6 +6438,11 @@ function wireTests(){
 /* ---------- сборка ---------- */
 function render(){
   if(TAB!=="cards") window.ETS_PHRASE_CARDS?.stopAudio();
+  const inLnrWalk = (TAB==="speaking" && SEC_VIEW.speaking==="practice" && SPEAKING_SUB==="walk");
+  if(!inLnrWalk) window.ETS_LNR_WALK?.unmount();
+  // Останавливаем наушниковый LnR только при входе в задания с микрофоном или другим живым аудио
+  const collidesAudio = (TAB==="listening") || (TAB==="tests" && !!RUN) || (TAB==="speaking" && SEC_VIEW.speaking==="practice" && (SPEAKING_SUB==="lnr" || SPEAKING_SUB==="ti"));
+  if(collidesAudio) window.ETS_LNR_WALK?.stop();
   activeSpeaking?.abort();
   clearTimeout(objectiveTimer);
   objectiveAudio?.abort();
@@ -6525,11 +6534,14 @@ function render(){
         <div class="sec-sub-seg" role="tablist" aria-label="Задания Speaking">
           <button type="button" role="tab" class="${SPEAKING_SUB==="lnr"?"on":""}" data-spk-sub="lnr">1. Listen &amp; Repeat (7 фраз)</button>
           <button type="button" role="tab" class="${SPEAKING_SUB==="ti"?"on":""}" data-spk-sub="ti">2. Take an Interview (4 × 45 с)</button>
+          <button type="button" role="tab" class="${SPEAKING_SUB==="walk"?"on":""}" data-spk-sub="walk">🎧 В наушниках (LnR)</button>
           <button type="button" role="tab" class="${SPEAKING_SUB==="history"?"on":""}" data-spk-sub="history">📋 Записи и разбор${histBadge}</button>
         </div>
       </div>`;
       const bodyHtml = SPEAKING_SUB==="lnr" ? `<div id="lnrBox"></div>`
-        : (SPEAKING_SUB==="ti" ? `<div id="tiBox"></div>` : `<div class="card"><h2>Записи и проверка Speaking</h2><div id="speakingHistory"></div></div>`);
+        : (SPEAKING_SUB==="ti" ? `<div id="tiBox"></div>`
+          : (SPEAKING_SUB==="walk" ? `<div id="lnrWalkBox"></div>`
+            : `<div class="card"><h2>Записи и проверка Speaking</h2><div id="speakingHistory"></div></div>`));
       v.innerHTML = bar + subBar + bodyHtml;
       wireSectionTopBar(v, "speaking");
       v.querySelectorAll("[data-spk-sub]").forEach(b=>b.onclick=()=>{
@@ -6540,6 +6552,16 @@ function render(){
       if(qfs) qfs.onclick=()=>{ document.body.classList.toggle("ets-fullscreen"); };
       if(SPEAKING_SUB==="lnr") lnrRender();
       else if(SPEAKING_SUB==="ti") tiRender();
+      else if(SPEAKING_SUB==="walk"){
+        const box = $("lnrWalkBox");
+        if(box && window.ETS_LNR_WALK){
+          window.ETS_LNR_WALK.mount(box, (meta)=>{
+            if(!Array.isArray(S.studioLog)) S.studioLog = [];
+            S.studioLog.push({ kind: "lnr_walk", id: meta?.sceneId || meta?.mode || "walk", mode: meta?.mode || "echo", count: meta?.count || 1, ts: Date.now() });
+            save();
+          });
+        }
+      }
       else drawSpeakingHistory();
     }
   }
@@ -7612,7 +7634,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Проверка обновлений: НИКОГДА не перезагружает страницу сама за спиной — только аккуратная золотая кнопка «Обновить» сверху! */
-const APP_VERSION = "20261225m";
+const APP_VERSION = "20261225n";
 // Выход из полноэкранного режима реального TOEFL по клавише Esc
 document.addEventListener("keydown", (ev) => {
   if(ev.key === "Escape" && document.body.classList.contains("ets-fullscreen")){
@@ -7625,7 +7647,8 @@ async function forceReloadVersion(ver){
   try{
     if("caches" in window){
       const ks = await caches.keys();
-      await Promise.all(ks.map(k=>caches.delete(k)));
+      // Сохраняем скачанный офлайн-пакет MP3 для прогулок и метро при обновлении приложения
+      await Promise.all(ks.filter(k=>k!=="toefl-lnr-walk-audio-v1").map(k=>caches.delete(k)));
     }
   }catch(e){}
   location.replace(location.pathname + "?u=" + encodeURIComponent(ver || Date.now()));

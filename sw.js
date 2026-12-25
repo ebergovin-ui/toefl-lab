@@ -1,6 +1,7 @@
 /* sw.js — Service Worker для офлайн-работы BERNETICS TOEFL Lab (в метро и на прогулке)
    при сохранении единого origin (https://ebergovin-ui.github.io/toefl-lab/) и автосинхронизации. */
-const CACHE_NAME = "toefl-lab-v2026-12-25-v77";
+const CACHE_NAME = "toefl-lab-v2026-12-25-v78";
+const LNR_WALK_CACHE = "toefl-lnr-walk-audio-v1";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -32,6 +33,8 @@ const CORE_ASSETS = [
   "./TOEFL_MEGA_BANK.js",
   "./TOEFL_SPRINT_BANK.js",
   "./TOEFL_LNR_SCENES.js",
+  "./TOEFL_LNR_WALK_DATA.js",
+  "./TOEFL_LNR_WALK.js",
   "./TOEFL_SPEECH_QUEUE.js",
   "./TOEFL_TIPS.js",
   "./TOEFL_HACKS.js",
@@ -61,7 +64,8 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      // Сохраняем офлайн-кэш живых MP3 для режима в наушниках при обновлениях приложения
+      Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== LNR_WALK_CACHE).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
@@ -71,6 +75,22 @@ self.addEventListener("fetch", (e) => {
   // Никогда не кэшируем внешние API (GitHub Gist, Gemini, локальный /api/), version.json и daily_overrides.json
   if (url.origin !== location.origin || url.pathname.includes("/api/") || url.pathname.endsWith("/version.json") || url.pathname.endsWith("/daily_overrides.json")) return;
   if (e.request.method !== "GET") return;
+
+  // Cache-first для живых MP3 режима «Listen & Repeat · В наушниках» (мгновенный старт в метро и без задержек!)
+  if (url.pathname.includes("/audio/lnr-walk/")) {
+    e.respondWith(
+      caches.open(LNR_WALK_CACHE).then((cache) =>
+        cache.match(e.request, { ignoreSearch: true }).then((hit) => {
+          if (hit) return hit;
+          return fetch(e.request).then((resp) => {
+            if (resp && resp.status === 200) cache.put(e.request, resp.clone()).catch(() => {});
+            return resp;
+          });
+        })
+      )
+    );
+    return;
+  }
 
   // Network-first для HTML/JS (всегда свежая версия), с мгновенным откатом в кэш в метро!
   e.respondWith(
