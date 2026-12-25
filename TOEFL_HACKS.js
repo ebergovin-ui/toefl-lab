@@ -39,6 +39,30 @@ window.ETS_HACKS = (function () {
     { tag: "Чистая точка (38–42 с)", en: "So overall, that's why I feel this approach works best for me.", ru: "Так что в целом именно поэтому этот подход работает для меня лучше всего." },
   ];
 
+  /* Универсальный каркас Write an Email (8 блоков · подходит на 100% писем TOEFL 2026) */
+  const EMAIL_TOP8 = [
+    { tag: "1. Приветствие", en: "Dear Professor [Name], / Dear [Coordinator / Team],", trap: "Всегда запятая в конце! Не пиши 'Hello' без имени.", ru: "Уважаемый(ая)… (формальное приветствие)." },
+    { tag: "2. Цель (запрос / проблема)", en: "I am writing to ask whether it would be possible to [action]. / I am writing to let you know about a brief issue with [topic].", trap: "whether + прямой порядок слов (без does/did!)", ru: "Пишу, чтобы спросить, возможно ли… / сообщить о небольшой проблеме с…" },
+    { tag: "3. Буллет #1 · Конкретика", en: "First, I wanted to share one specific detail regarding [topic]: [fact / date / example].", trap: "Всегда 1 конкретный факт (дата, время, деталь), без общих слов!", ru: "Во-первых, хочу поделиться конкретной деталью по…" },
+    { tag: "4. Буллет #2 · Предложение", en: "In addition, I would like to suggest [specific idea], as it would [clear benefit].", trap: "would like to + V1 · as = потому что (уровень B2+)", ru: "Кроме того, я хотел бы предложить…, поскольку это даст…" },
+    { tag: "5. Буллет #3 · Вежливый вопрос", en: "Could you please let me know whether [subject + verb]?", trap: "Прямой порядок слов + знак '?' в самом конце!", ru: "Не могли бы вы сообщить, [подлежащее + глагол]?" },
+    { tag: "6. Гибкость / альтернатива", en: "If that option does not fit your schedule, I would be happy to adjust to another time.", trap: "If + Present Simple (без will!) → would be happy to", ru: "Если этот вариант не подходит, я с радостью подстроюсь." },
+    { tag: "7. Финал + благодарность", en: "Thank you very much for your time and help. I look forward to hearing from you soon.", trap: "look forward to HEARING (-ing! НЕ 'to hear'!)", ru: "Большое спасибо за ваше время и помощь. Буду ждать вашего ответа." },
+    { tag: "8. Подпись", en: "Best regards, (новая строка) Yahor", trap: "Запятая после Best regards, имя с новой строки без точки.", ru: "С уважением, Егор." },
+  ];
+
+  /* Универсальный каркас Academic Discussion (8 блоков · 110–140 слов · подходит на 100% тем) */
+  const DISC_TOP8 = [
+    { tag: "1. Позиция + студент", en: "In my view, [clear stance], so I strongly agree with [Name]'s point about [their idea].", trap: "Или контраст: While [Name] raises a fair concern about [X], I believe [stance] is more practical.", ru: "На мой взгляд…, поэтому я полностью согласен с точкой зрения [Имя] о…" },
+    { tag: "2. Свой аргумент (ключ к 5/5!)", en: "Building on that, one crucial factor that has not been mentioned yet is that [my new reason].", trap: "ETS снижает балл, если просто пересказать студента — добавь СВОЙ фактор!", ru: "Развивая эту мысль, важный неупомянутый фактор в том, что…" },
+    { tag: "3. Механизм / раскрытие", en: "In practical terms, this means that [group] can [concrete effect] without [drawback].", trap: "Раскрывай причину в 2–3 фразах, не бросай её одной строкой!", ru: "На практике это означает, что [группа] сможет… без…" },
+    { tag: "4. Живой пример", en: "For instance, when [specific group] [concrete action], the result is [clear outcome].", trap: "Проверяй орфографию: For instance (НЕ 'instanse')!", ru: "Например, когда… делают…, результатом становится…" },
+    { tag: "5. Ответ оппоненту", en: "Admittedly, [Name] is right that [their point]; however, this issue can be minimized by [simple fix].", trap: "Точка с запятой перед however + запятая после (; however,)", ru: "Нужно признать, [Имя] прав(а) в том, что…; однако эту проблему легко снизить…" },
+    { tag: "6. Условие / оговорка (C1)", en: "This approach works especially well provided that [clear condition].", trap: "provided that = при условии что (+ Present Simple, без will!)", ru: "Такой подход работает особенно хорошо при условии, что…" },
+    { tag: "7. Эффект / следствие", en: "As a result, [main group] benefits both in the short term and in the long run.", trap: "both ... and ... — чистая параллельная конструкция!", ru: "В результате [группа] выигрывает как сразу, так и в перспективе." },
+    { tag: "8. Чистая точка (на 8:30!)", en: "Therefore, I firmly believe that [short stance] is the most effective way forward.", trap: "Стоп ровно на 8:30 → 90 секунд ТОЛЬКО на чистку опечаток и артиклей!", ru: "Поэтому я твёрдо уверен, что… — наиболее эффективный путь." },
+  ];
+
   const renderPhraseRow = (item, idx, prefix) => `
     <div class="hk-row">
       <div class="hk-row-main">
@@ -252,53 +276,76 @@ window.ETS_HACKS = (function () {
       <div class="hk-banner">
         <div>
           <div class="hk-kicker">ЦЕЛЬ WRITING: 4.5 / 6</div>
-          <div class="hk-big">Главный резерв +0.5–1.0 балла — <b>последние 60–90 с на чистку опечаток и артиклей</b> + BaS ≥ 8/10</div>
+          <div class="hk-big">Универсальный каркас (8 + 8 фраз) + <b>60–90 с вычитки в конце</b> + BaS ≥ 8/10</div>
           <div class="sub" style="margin-top:3px">Опечатка в ключевом слове (вроде <i>impotite</i> вместо <i>impolite</i>) ломает смысл для AI-оценщика ETS и режет сразу целый балл.</div>
+        </div>
+        <div class="row" style="gap:6px">
+          <button type="button" class="sm" data-hk-cards="email_top8">🃏 Карточки Email (8)</button>
+          <button type="button" class="sm ghost" data-hk-cards="disc_top8">🃏 Карточки Discussion (8)</button>
         </div>
       </div>
 
       <div class="hk-grid2">
         <div class="card hk-card">
           <div class="hk-head">
-            <h2>1. Build a Sentence (6:00 · 10 заданий)</h2>
-            <span class="pill p-acc">35% веса · 36 с/пункт</span>
+            <h2>1. Write an Email · Формула 7:00</h2>
+            <span class="pill p-ok">30% веса · 110–140 слов</span>
           </div>
-          <ul class="hk-list">
-            <li><b>Сначала ядро:</b> найди <code>Кто + Глагол</code>, затем хвост (<code>где / когда</code>).</li>
-            <li><b>Главная ловушка #1 — Косвенный вопрос:</b> после <code>Do you know / Could you tell me / I wonder + if / whether / when / where / why</code> <b>ВСЕГДА прямой порядок слов</b> (<code>where the lab is</code>, НЕ <code>where is the lab</code> и БЕЗ <code>does</code>!).</li>
-            <li><b>Пассив:</b> <code>be + V3</code> (<code>was built / will be posted</code>).</li>
-            <li><b>После предлога → -ing:</b> <code>interested in joining</code>, <code>look forward to hearing</code>.</li>
-            <li><b>Таймер не ждёт:</b> кнопки Back нет — не сиди над одним пунктом дольше 45 с.</li>
+          <div class="hk-timeline">
+            <div><b>0:00–0:45</b><span>Прочитать 3 пункта</span></div>
+            <div><b>0:45–3:00</b><span>Opening + Буллет #1</span></div>
+            <div><b>3:00–6:00</b><span>Буллеты #2, #3 + финал</span></div>
+            <div><b>6:00–7:00</b><span>ТОЛЬКО вычитка!</span></div>
+          </div>
+          <ul class="hk-list" style="margin-top:10px">
+            <li><b>Конкретика в КАЖДОМ пункте:</b> назови 1 деталь (дату, время, имя, причину) — общие фразы режут балл до 3/5.</li>
+            <li><b>Регистр и знаки:</b> запятая после <code>Dear …,</code> и <code>Best regards,</code>; знак <code>?</code> в конце вежливого вопроса.</li>
           </ul>
         </div>
 
         <div class="card hk-card">
           <div class="hk-head">
-            <h2>2. Write an Email (7:00 · 110–140 слов)</h2>
-            <span class="pill p-ok">30% веса · 3 пункта</span>
+            <h2>2. Academic Discussion · Формула 10:00</h2>
+            <span class="pill p-acc">35% веса · 110–140 слов</span>
           </div>
-          <ul class="hk-list">
-            <li><b>Тайминг:</b> <code>0:00–0:45</code> прочитать 3 пункта → <code>0:45–6:00</code> написать → <b><code>6:00–7:00</code> ТОЛЬКО вычитка!</b></li>
-            <li><b>Конкретика в КАЖДОМ пункте:</b> нельзя писать общо <i>«Your product is interesting»</i> — назови 1 конкретную деталь (дату, время, функцию, имя).</li>
-            <li><b>Регистр и пунктуация:</b> запятая после <code>Dear Professor Smith,</code> и <code>Best regards,</code>; знак <code>?</code> в конце вежливого вопроса <code>Could you let me know whether…?</code>.</li>
+          <div class="hk-timeline">
+            <div><b>1. Позиция</b><span>Чёткий выбор + имя</span></div>
+            <div><b>2. Свой довод</b><span>2–3 фр. (главный вес!)</span></div>
+            <div><b>3. Пример</b><span>Факт + результат</span></div>
+            <div><b>8:30 Стоп!</b><span>90 с вычитка</span></div>
+          </div>
+          <ul class="hk-list" style="margin-top:10px">
+            <li><b>Правило 25/75:</b> максимум 25–30% текста — связки-рамки из таблицы ниже, минимум <b>70% — конкретика по теме</b>.</li>
+            <li><b>Чек-лист 8:30–10:00:</b> 1) опечатки (<code>whether / through / instance</code>), 2) артикли <code>a/an/the</code>, 3) <code>I</code> заглавной, 4) точка в конце.</li>
           </ul>
         </div>
       </div>
 
       <div class="card hk-card">
         <div class="hk-head">
-          <h2>3. Academic Discussion (10:00 · 110–140 слов · 35% веса)</h2>
-          <span class="sub">Точка ровно на 8:30 → 90 секунд чистки!</span>
+          <h2>✉️ Сводная таблица · Write an Email (8 универсальных блоков)</h2>
+          <span class="sub">Закрывают 100% писем ETS · нажми 🔊 чтобы запомнить ритм</span>
         </div>
-        <div class="hk-timeline">
-          <div><b>1. Позиция (1 фр.)</b><span>Чёткий выбор + имя студента</span></div>
-          <div><b>2. Свой довод (2–3 фр.)</b><span>НЕ 1 строка! Главный вес ответа</span></div>
-          <div><b>3. Пример (1–2 фр.)</b><span>Живой факт + результат</span></div>
-          <div><b>4. Оговорка + точка</b><span>8:30 стоп → 90 с вычитка</span></div>
+        <div class="hk-rows">${EMAIL_TOP8.map((it, i) => renderPhraseRow(it, i, "em")).join("")}</div>
+      </div>
+
+      <div class="card hk-card">
+        <div class="hk-head">
+          <h2>💬 Сводная таблица · Academic Discussion (8 универсальных блоков)</h2>
+          <span class="sub">Подставляй свою тему в [скобки] — готовый ответ уровня 4.5–5.0 / 5</span>
         </div>
-        <ul class="hk-list" style="margin-top:10px">
-          <li><b>Правило 25% филлеров:</b> красивые связки-рамки помогают, но минимум <b>70–75% текста должно быть про саму тему</b>, а не <i>«Looking at the bigger picture…»</i>.</li>
-          <li><b>Чек-лист вычитки (8:30–10:00):</b> 1) опечатки (<code>whether / through / instance / for</code>), 2) артикли <code>a / an / the</code> перед исчисляемыми в ед. ч., 3) <code>I</code> заглавной, 4) нет обрыва в конце!</li>
+        <div class="hk-rows">${DISC_TOP8.map((it, i) => renderPhraseRow(it, i, "ds")).join("")}</div>
+      </div>
+
+      <div class="card hk-card">
+        <div class="hk-head">
+          <h2>3. Build a Sentence (6:00 · 10 заданий · 35% веса)</h2>
+          <span class="sub">36 с/пункт · без кнопки Back</span>
+        </div>
+        <ul class="hk-list">
+          <li><b>Сначала ядро:</b> найди <code>Кто + Глагол</code>, затем хвост (<code>где / когда</code>).</li>
+          <li><b>Ловушка #1 — Косвенный вопрос:</b> после <code>Do you know / Could you tell me / I wonder + if / whether / when / where / why</code> <b>ВСЕГДА прямой порядок слов</b> (<code>where the bookstore is</code>, БЕЗ <code>does/did</code>!).</li>
+          <li><b>Пассив и герундий:</b> <code>be + V3</code> (<code>will be posted</code>); после предлога → <code>-ing</code> (<code>look forward to hearing</code>).</li>
         </ul>
       </div>
     </div>`;
@@ -339,5 +386,5 @@ window.ETS_HACKS = (function () {
     });
   }
 
-  return { view, wire, LNR_TOP10, TI_TOP10 };
+  return { view, wire, LNR_TOP10, TI_TOP10, EMAIL_TOP8, DISC_TOP8 };
 })();

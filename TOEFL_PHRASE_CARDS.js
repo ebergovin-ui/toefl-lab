@@ -62,6 +62,22 @@ window.ETS_PHRASE_CARDS = (() => {
     ["ti08","ti_top10","2-я часть вопроса (25 с)","As for the second part, one challenge is that it takes some discipline at first.","Что касается второй части, сложность в том, что сначала нужна дисциплина."],
     ["ti09","ti_top10","Спасатель при запинке","What I mean is, basically, it makes everyday life much more convenient.","Я имею в виду — проще говоря, это делает повседневную жизнь гораздо удобнее."],
     ["ti10","ti_top10","Чистая точка (38–42 с)","So overall, that's why I feel this approach works best for me.","Так что в целом именно поэтому этот подход работает для меня лучше всего."],
+    ["em01","email_top8","Email #1 · Приветствие","Dear Professor Smith, / Dear Admissions Coordinator,","Уважаемый профессор Смит, / Уважаемый координатор,"],
+    ["em02","email_top8","Email #2 · Цель письма","I am writing to ask whether it would be possible to reschedule our appointment.","Пишу, чтобы узнать, можно ли перенести нашу встречу."],
+    ["em03","email_top8","Email #3 · Буллет #1 (деталь)","First, I wanted to share one specific detail regarding our Friday schedule.","Во-первых, хочу поделиться одной конкретной деталью по расписанию на пятницу."],
+    ["em04","email_top8","Email #4 · Буллет #2 (предложение)","In addition, I would like to suggest extending the deadline, as it would improve quality.","Кроме того, хотел бы предложить продлить дедлайн, так как это повысит качество."],
+    ["em05","email_top8","Email #5 · Буллет #3 (вопрос)","Could you please let me know whether any additional forms are required?","Не могли бы вы сообщить, требуются ли какие-либо дополнительные формы?"],
+    ["em06","email_top8","Email #6 · Гибкость","If that time does not fit your schedule, I would be happy to adjust to another slot.","Если это время вам не подходит, я с радостью подстроюсь под другое окно."],
+    ["em07","email_top8","Email #7 · Финал (+V-ing!)","Thank you very much for your time and help. I look forward to hearing from you soon.","Большое спасибо за ваше время и помощь. Буду ждать вашего ответа."],
+    ["em08","email_top8","Email #8 · Подпись","Best regards, / Sincerely, (с новой строки имя)","С уважением, / Искренне ваш, (запятая обязательна!)"],
+    ["ds01","disc_top8","Discussion #1 · Позиция + студент","In my view, this policy makes sense, so I strongly agree with Maya's point.","На мой взгляд, это правило разумно, поэтому я полностью согласен с Майей."],
+    ["ds02","disc_top8","Discussion #2 · Свой новый довод","Building on that, one crucial factor that has not been mentioned yet is long-term cost.","Развивая эту мысль, важный неупомянутый фактор — это долгосрочная стоимость."],
+    ["ds03","disc_top8","Discussion #3 · Раскрытие (механизм)","In practical terms, this means that students can save time without losing quality.","На практике это означает, что студенты могут экономить время без потери качества."],
+    ["ds04","disc_top8","Discussion #4 · Живой пример","For instance, when campuses offer evening hours, working students attend far more often.","Например, когда кампусы работают вечером, работающие студенты ходят гораздо чаще."],
+    ["ds05","disc_top8","Discussion #5 · Ответ оппоненту","Admittedly, Alex is right about the initial cost; however, it can be minimized gradually.","Нужно признать, Алекс прав насчёт стартовых затрат; однако их можно снизить постепенно."],
+    ["ds06","disc_top8","Discussion #6 · Условие (C1)","This approach works especially well provided that clear guidelines are shared upfront.","Такой подход работает особенно хорошо при условии, что чёткие правила даны заранее."],
+    ["ds07","disc_top8","Discussion #7 · Итог / эффект","As a result, the whole community benefits both in the short term and in the long run.","В результате всё сообщество выигрывает как сразу, так и в долгосрочной перспективе."],
+    ["ds08","disc_top8","Discussion #8 · Чистая точка (8:30)","Therefore, I firmly believe that this approach is the most effective way forward.","Поэтому я твёрдо уверен, что такой подход — наиболее эффективный путь вперёд."],
   ].map(([id, group, usage, en, ru, core14]) => ({id, group, usage, en, ru, core14: !!core14}));
 
   const day = 86400000;
@@ -69,8 +85,10 @@ window.ETS_PHRASE_CARDS = (() => {
   const groups = [
     ["lnr_top10","🎤 Топ-10 Listen & Repeat"],
     ["ti_top10","🎙 Топ-10 Interview"],
-    ["core14","🧱 4 блока (14 фраз)"],
-    ["writing","✍️ Writing"],
+    ["email_top8","✉️ Email · 8 блоков"],
+    ["disc_top8","💬 Discussion · 8 блоков"],
+    ["core14","🧱 Speaking 4 блока (14)"],
+    ["writing","✍️ Writing (база)"],
     ["all","Все"],
   ];
   const session = {group:"lnr_top10", reverse:false, queue:null, shown:false, reviewing:false, done:new Set(), audio:null};
