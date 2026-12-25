@@ -791,7 +791,7 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v9.0 · ETS 2026</div>
+        <div class="brand-sub">v9.1 · ETS 2026</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -909,31 +909,31 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261225d"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261225d"></script>
-<script src="TOEFL_MOCK_22.js?v=20261225d"></script>
-<script src="TOEFL_MOCK_23.js?v=20261225d"></script>
-<script src="TOEFL_CHECK.js?v=20261225d"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261225d"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261225d"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261225d"></script>
-<script src="TOEFL_SPRINT_BANK.js?v=20261225d"></script>
-<script src="TOEFL_LNR_SCENES.js?v=20261225d"></script>
-<script src="TOEFL_TIPS.js?v=20261225d"></script>
-<script src="TOEFL_SPEECH_QUEUE.js?v=20261225d"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261225d"></script>
-<script src="TOEFL_ANCHORS.js?v=20261225d"></script>
-<script src="TOEFL_PHRASE_CARDS.js?v=20261225d"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261225d"></script>
-<script src="TOEFL_CARDS_DECKS.js?v=20261225d"></script>
-<script src="TOEFL_VOCAB.js?v=20261225d"></script>
-<script src="TOEFL_WALK_BANK.js?v=20261225d"></script>
-<script src="TOEFL_BAS_GENERATOR.js?v=20261225d"></script>
-<script src="TOEFL_STUDIOS.js?v=20261225d"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261225d"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261225d"></script>
-<script src="TOEFL_MASCOTS.js?v=20261225d"></script>
-<script src="TOEFL_SYNC.js?v=20261225d"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261225e"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261225e"></script>
+<script src="TOEFL_MOCK_22.js?v=20261225e"></script>
+<script src="TOEFL_MOCK_23.js?v=20261225e"></script>
+<script src="TOEFL_CHECK.js?v=20261225e"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261225e"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261225e"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261225e"></script>
+<script src="TOEFL_SPRINT_BANK.js?v=20261225e"></script>
+<script src="TOEFL_LNR_SCENES.js?v=20261225e"></script>
+<script src="TOEFL_TIPS.js?v=20261225e"></script>
+<script src="TOEFL_SPEECH_QUEUE.js?v=20261225e"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261225e"></script>
+<script src="TOEFL_ANCHORS.js?v=20261225e"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261225e"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261225e"></script>
+<script src="TOEFL_CARDS_DECKS.js?v=20261225e"></script>
+<script src="TOEFL_VOCAB.js?v=20261225e"></script>
+<script src="TOEFL_WALK_BANK.js?v=20261225e"></script>
+<script src="TOEFL_BAS_GENERATOR.js?v=20261225e"></script>
+<script src="TOEFL_STUDIOS.js?v=20261225e"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261225e"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261225e"></script>
+<script src="TOEFL_MASCOTS.js?v=20261225e"></script>
+<script src="TOEFL_SYNC.js?v=20261225e"></script>
 <script>
 (function(){
 "use strict";
@@ -1056,7 +1056,7 @@ function tagStats(){
 function neutralStudyItem(item){
   const prompt = [item.ctx,item.answer,item.subject,item.situation,item.question,item.scenario,
     ...(item.lines||[]), ...(item.questions||[]), ...(item.comments||[])].join(" ");
-  return !/\b(?:robot\w*|3\s*[-–]?\s*d\b|three[- ]d\b|computer vision|fishing reels?|pneumatic muscles?|ICYS|BERETS|raspberry pi)\b/i.test(prompt);
+  return !/\b(?:robot\w*|3\s*[-–]?\s*d\b|three[- ]d\b|computer vision|fishing reels?|pneumatic|feedback loops?|oscilloscope|soldering|servo|pcb|lipo|filament|breadboard|technopark|serial timeout|laser[- ]cutter|battery voltage|mechanical modeling|actuator|microcontroller|arduino|sensor array|ICYS|BERETS|raspberry pi)\b/i.test(prompt);
 }
 function adaptiveSet(n){
   const st = tagStats();
@@ -3454,9 +3454,9 @@ function renderSpeechTokens(rawText, markList, markCls, allowVocab){
 
 function spScorePillHtml(score5){
   if(!Number.isInteger(score5)) return `<span class="sp-score-pill">⏳ проверяется</span>`;
-  const band = ETS_CHECK.formatPracticeBand(score5, 5, "S");
+  const labels = {5:"Точный повтор / отлично", 4:"Хорошо (уровень 4.5)", 3:"Основной смысл", 2:"Большие пропуски", 1:"Мало слов", 0:"Нет ответа"};
   const cls = score5 >= 4 ? "ok" : (score5 === 3 ? "warn" : "bad");
-  return `<span class="sp-score-pill ${cls}" title="ETS 2026: каждое задание оценивается 0–5, затем переводится в итоговую шкалу 1–6">${score5}/5 <span style="opacity:.8;font-weight:600">(≈ ${band})</span></span>`;
+  return `<span class="sp-score-pill ${cls}" title="Официальная шкала ETS 2026: каждая реплика получает 0–5 баллов, затем сумма всех реплик переводится один раз в секционный балл 1.0–6.0">${score5} / 5 <span style="opacity:.82;font-weight:600">· ${labels[score5]||""}</span></span>`;
 }
 
 function renderSpeechCompareBlock({ kind, promptText, transcript, diff, wpm, pending }){
@@ -3639,7 +3639,17 @@ function queuedSpeechStatus(job){
   if(scored===job.prompts.length){
     const sum=job.answers.reduce((a,x)=>a+(x?.score||0),0);
     const b6=ETS_CHECK.practiceBand(sum, maxTotal, "S");
-    return `✓ TOEFL: ${b6!==null?b6.toFixed(1):"?"} / 6 (${sum}/${maxTotal})`;
+    let nextHint = "";
+    if(b6 !== null && b6 < 6.0){
+      for(let s = sum + 1; s <= maxTotal; s++){
+        const nb = ETS_CHECK.practiceBand(s, maxTotal, "S");
+        if(nb !== null && nb > b6){
+          nextHint = ` · до ${nb.toFixed(1)} не хватило +${s - sum} бал.`;
+          break;
+        }
+      }
+    }
+    return `✓ TOEFL: ${b6!==null?b6.toFixed(1):"?"} / 6 (сумма ${sum}/${maxTotal}${nextHint})`;
   }
   if(scored > 0){
     const sum=job.answers.reduce((a,x)=>a+(Number.isInteger(x?.score)?x.score:0),0);
@@ -3775,6 +3785,7 @@ function renderSpeechToast(mode, job, summary, scores){
   };
   $("spToastOpen").onclick = () => {
     el.remove();
+    SPEAKING_SUB = "history";
     TAB = "speaking"; render();
     setTimeout(() => {
       const target = document.querySelector('[data-queued-job="'+job.key+'"]');
@@ -6978,7 +6989,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Проверка обновлений: НИКОГДА не перезагружает страницу сама за спиной — только аккуратная золотая кнопка «Обновить» сверху! */
-const APP_VERSION = "20261225d";
+const APP_VERSION = "20261225e";
 // Выход из полноэкранного режима реального TOEFL по клавише Esc
 document.addEventListener("keydown", (ev) => {
   if(ev.key === "Escape" && document.body.classList.contains("ets-fullscreen")){

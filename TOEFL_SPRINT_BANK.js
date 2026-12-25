@@ -144,23 +144,23 @@
       "The plants that need extra shade are marked with a blue label.",
       "If you are unsure how much water to use, check the instructions posted beside the door."
     ]),
-    repeat("repeat-2","University radio station","You are training at a university radio station. Listen to the producer and repeat each sentence.",[
-      "The studio is upstairs.",
-      "Keep your phone on silent during the show.",
-      "The spare headphones are in the bottom drawer.",
-      "Please send the recording before you leave this evening.",
-      "The news team will share the studio with us on Thursdays.",
-      "Guests should wait in the hallway until the previous interview has ended.",
-      "If the sound drops suddenly, check whether the cable is connected before adjusting the volume."
+    repeat("repeat-2","City Wildlife Zoo Guide","You are learning to guide new visitors through the city zoo. Listen to the supervisor and repeat each sentence.",[
+      "The zoo opens at nine.",
+      "Please stay behind the wooden fences.",
+      "Giraffes and rhinos live along the left path.",
+      "No outside snacks or drinks are allowed near the enclosures.",
+      "Bears, lions, and gray wolves can be seen across the bridge.",
+      "Children registered for summer camp should meet beside the tent before ten.",
+      "If you need a printed park map or lost item help, visit the information booth near the gate."
     ]),
-    repeat("repeat-3","Outdoor film screening","You are helping to run an outdoor film screening. Listen to the organizer and repeat each sentence.",[
-      "The screening begins at dusk.",
-      "Please keep this walkway clear.",
-      "Extra blankets are available near the main gate.",
-      "People with reserved seats should use the entrance on the left.",
-      "Put any lost property in the box beneath the ticket table.",
-      "The volunteers who arrive early will help move the chairs into rows.",
-      "If it starts raining before the film ends, direct everyone to the Hall Street entrance."
+    repeat("repeat-3","Campus Botanical Park Tour","You are helping welcome guests to the campus botanical garden. Listen to the guide and repeat each sentence.",[
+      "The garden gate opens early.",
+      "Notice boards are posted by the entrance.",
+      "Please leave empty flower pots beside the sink.",
+      "Young seedlings are arranged neatly on the wooden shelving rack.",
+      "You can pick up free maps and gardening gloves at the desk.",
+      "Wooden supply crates along the stone walkway will be collected later this afternoon.",
+      "Visitors looking for a quiet rest may sit on the benches surrounding the central stone fountain."
     ]),
     repeat("repeat-4","City Art Museum Guided Tour","You are training as a volunteer at the city art museum. Listen to the guide and repeat each sentence.",[
       "The museum closes at six.",
@@ -225,12 +225,12 @@
       "Because registration week fills up quickly, book your thirty-minute advising appointment early next month.",
       "If you need permission to enroll in an advanced seminar without the prerequisite, email the department chair directly."
     ]),
-    repeat("repeat-11","Student Computer Lab","You are orienting students in the engineering computer lab. Listen to the lab coordinator and repeat each sentence.",[
+    repeat("repeat-11","Student Computer Lab","You are orienting students in the campus computer lab. Listen to the coordinator and repeat each sentence.",[
       "Log in with your email.",
       "Headphones are required for all video clips.",
       "Color printing costs ten cents per single page.",
       "Please save your files before shutting down the desktop computer.",
-      "Workstations in the back row have specialized software for three-D mechanical modeling.",
+      "Workstations in the back row have updated software for video and graphic editing.",
       "Never leave personal flash drives unattended when stepping away for a short coffee break.",
       "If a monitor goes blank or freezes during an assignment, note the station number and inform the assistant."
     ]),
@@ -243,14 +243,14 @@
       "Because parking near the field fills early, fans are encouraged to take the free shuttle.",
       "In the event of heavy lightning, remain calm and wait for announcements inside the covered concrete concourse."
     ]),
-    repeat("repeat-13","Art & Design Studio","You are assisting at the campus art and design studio. Listen to the studio technician and repeat each sentence.",[
+    repeat("repeat-13","Art & Design Studio","You are assisting at the campus art and design studio. Listen to the coordinator and repeat each sentence.",[
       "Wash brushes before you leave.",
       "Cutting mats are stored under the counter.",
       "Spray paint may only be used outside today.",
-      "Heavy ceramic pieces need three full days to dry completely.",
-      "Students may reserve the photography lighting booth for two hours each afternoon.",
+      "Heavy clay bowls need three full days to dry completely.",
+      "Students may reserve the photography lighting area for two hours each afternoon.",
       "Please label every unfinished sculpture clearly with your full name and course section number.",
-      "Before locking the studio doors at ten o'clock, switch off the kiln ventilator and check every water tap."
+      "Before locking the studio doors at ten o'clock, switch off the overhead lights and check every water tap."
     ])
   );
 

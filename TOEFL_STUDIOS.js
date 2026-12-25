@@ -162,7 +162,7 @@ window.ETS_STUDIOS = (function () {
     let log=[];
     try{ log=JSON.parse(localStorage.getItem("toefl_lab_v1") || "{}").studioLog || []; }catch(e){}
     const kind=(type==="reading"?"read_":"list_")+mode;
-    const isNeutral = (item) => !/\b(?:robot\w*|3d|three-d|computer vision|fishing reels?|ICYS|BERETS)\b/i.test(
+    const isNeutral = (item) => !/\b(?:robot\w*|3\s*[-–]?\s*d\b|three[- ]d\b|computer vision|fishing reels?|pneumatic|feedback loops?|oscilloscope|soldering|servo|pcb|lipo|filament|breadboard|technopark|ICYS|BERETS|raspberry pi|actuator|microcontroller|arduino)\b/i.test(
       [item.title,item.text,item.prompt,item.script,...(item.turns||[]).map(turn=>turn.text)].join(" ")
     );
     const relevant = log.filter(row=>row && (row.kind===kind || row.kind==="seen_"+kind));

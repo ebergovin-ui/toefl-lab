@@ -135,11 +135,12 @@ window.ETS_SPEAKING_SCENES = (function () {
     "mega-l4":               { scene: "career_fair",      seq: ["entrance", "reception", "booths", "resume_stairs", "auditorium", "aisle_line", "interview_rooms"] },
 
     "sprint-repeat-1":       { scene: "greenhouse",       seq: ["dome", "sink", "seedlings", "gloves_desk", "crates", "blue_tags", "door_sign"] },
+    "sprint-repeat-2":       { scene: "zoo_park",         seq: ["entrance", "rhino", "giraffe", "nofood", "bears", "kids", "visitor"] },
+    "sprint-repeat-3":       { scene: "greenhouse",       seq: ["door_sign", "door_sign", "sink", "seedlings", "gloves_desk", "crates", "fountain"] },
     "sprint-repeat-6":       { scene: "greenhouse",       seq: ["dome", "stone_path", "gloves_desk", "blue_tags", "fountain", "fountain", "door_sign"] },
 
     "pt1-l0":                { scene: "zoo_park",         seq: ["giraffe", "bears", "path", "nofood", "rhino", "kids", "visitor"] },
-    "tt4-l0":                { scene: "zoo_park",         seq: ["entrance", "path", "kids", "visitor", "giraffe", "nofood", "bears"] },
-    "sprint-repeat-3":       { scene: "zoo_park",         seq: ["entrance", "path", "visitor", "rhino", "nofood", "kids", "entrance"] },
+    "tt4-l0":                { scene: "greenhouse",       seq: ["door_sign", "stone_path", "fountain", "gloves_desk", "dome", "door_sign", "blue_tags"] },
 
     "pt2-l0":                { scene: "campus_gym",       seq: ["entrance_desk", "cardio", "weights", "lockers", "studio", "studio", "entrance_desk"] },
     "tt5-l0":                { scene: "campus_gym",       seq: ["cardio", "weights", "studio", "pool", "cardio", "lockers", "studio"] },
@@ -148,14 +149,13 @@ window.ETS_SPEAKING_SCENES = (function () {
     "tt2-l0":                { scene: "library_advising", seq: ["entrance_kiosk", "entrance_kiosk", "entrance_kiosk", "help_desk", "shelves", "group_tables", "return_bin"] },
     "mega-l1":               { scene: "library_advising", seq: ["entrance_kiosk", "silent_rooms", "group_tables", "shelves", "group_tables", "help_desk", "silent_rooms"] },
     "mega-l11":              { scene: "library_advising", seq: ["entrance_kiosk", "shelves", "return_bin", "help_desk", "shelves", "return_bin", "advising"] },
-    "mega-l12":              { scene: "library_advising", seq: ["entrance_kiosk", "entrance_kiosk", "help_desk", "advising", "advising", "help_desk", "silent_rooms"] },
+    "mega-l12":              { scene: "library_advising", seq: ["entrance_kiosk", "advising", "help_desk", "advising", "advising", "help_desk", "silent_rooms"] },
     "sprint-repeat-10":      { scene: "library_advising", seq: ["entrance_kiosk", "advising", "group_tables", "help_desk", "advising", "advising", "silent_rooms"] },
 
     "battle_20261219-l0":    { scene: "lab_studio",       seq: ["door_goggles", "door_goggles", "tech_desk", "printers3d", "workbench", "tech_desk", "planetarium"] },
-    "mega-l2":               { scene: "lab_studio",       seq: ["door_goggles", "door_goggles", "door_goggles", "workbench", "printers3d", "printers3d", "workbench"] },
+    "mega-l2":               { scene: "dining_bakery",    seq: ["entrance_cashier", "espresso", "bakery_case", "salad_station", "conveyor", "patio", "fridge_cakes"] },
     "mega-l16":              { scene: "lab_studio",       seq: ["tech_desk", "computers", "computers", "tech_desk", "computers", "computers", "tech_desk"] },
     "diag_20261223_b-lnr":   { scene: "lab_studio",       seq: ["door_goggles", "tech_desk", "planetarium", "planetarium", "art_sink", "tech_desk", "printers3d"] },
-    "sprint-repeat-2":       { scene: "lab_studio",       seq: ["door_goggles", "tech_desk", "tech_desk", "computers", "planetarium", "door_goggles", "workbench"] },
     "sprint-repeat-7":       { scene: "lab_studio",       seq: ["planetarium", "door_goggles", "planetarium", "computers", "tech_desk", "planetarium", "printers3d"] },
     "sprint-repeat-11":      { scene: "lab_studio",       seq: ["computers", "tech_desk", "computers", "computers", "printers3d", "computers", "tech_desk"] },
     "sprint-repeat-13":      { scene: "lab_studio",       seq: ["art_sink", "workbench", "door_goggles", "art_sink", "planetarium", "art_sink", "art_sink"] },
