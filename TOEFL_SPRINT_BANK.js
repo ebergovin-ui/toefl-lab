@@ -206,6 +206,51 @@
       "Temporary visitor parking permits are valid only in the west garage until Friday.",
       "Because of road construction on Oak Avenue, the morning shuttle will depart five minutes earlier.",
       "If you leave an umbrella or notebook on the bus, check the lost items shelf behind the main desk."
+    ]),
+    repeat("repeat-9","Campus Dining Hall","You are training as a student host at the university dining hall. Listen to the manager and repeat each sentence.",[
+      "Hot breakfast ends at ten.",
+      "Please return your tray to the conveyor.",
+      "Vegetarian meals are prepared at the middle station.",
+      "Students with food allergies can check every ingredient list online.",
+      "Reusable coffee cups earn a small discount at the espresso counter daily.",
+      "During busy lunch hours, extra seating is open on the covered outdoor patio upstairs.",
+      "If you would like to add dining dollars to your meal plan, visit the cashier desk near the exit."
+    ]),
+    repeat("repeat-10","Academic Advising Office","You are helping new freshmen check in at the advising center. Listen to the advisor and repeat each sentence.",[
+      "Walk-in hours start at nine.",
+      "Please sign in on the front tablet.",
+      "Your assigned advisor is listed on your portal.",
+      "Course drop forms must be signed before the Friday deadline.",
+      "Students planning to switch majors should bring a draft four-year study schedule.",
+      "Because registration week fills up quickly, book your thirty-minute advising appointment early next month.",
+      "If you need permission to enroll in an advanced seminar without the prerequisite, email the department chair directly."
+    ]),
+    repeat("repeat-11","Student Computer Lab","You are orienting students in the engineering computer lab. Listen to the lab coordinator and repeat each sentence.",[
+      "Log in with your email.",
+      "Headphones are required for all video clips.",
+      "Color printing costs ten cents per single page.",
+      "Please save your files before shutting down the desktop computer.",
+      "Workstations in the back row have specialized software for three-D mechanical modeling.",
+      "Never leave personal flash drives unattended when stepping away for a short coffee break.",
+      "If a monitor goes blank or freezes during an assignment, note the station number and inform the assistant."
+    ]),
+    repeat("repeat-12","University Sports Stadium","You are volunteering as an usher at a campus stadium event. Listen to the supervisor and repeat each sentence.",[
+      "Gate B opens at five.",
+      "Student seating is located in Section Twelve.",
+      "Large backpacks are not permitted inside the stadium.",
+      "Refillable water bottles can be filled near the south entrance.",
+      "First-aid staff are stationed directly behind the main scoreboard during every game.",
+      "Because parking near the field fills early, fans are encouraged to take the free shuttle.",
+      "In the event of heavy lightning, remain calm and wait for announcements inside the covered concrete concourse."
+    ]),
+    repeat("repeat-13","Art & Design Studio","You are assisting at the campus art and design studio. Listen to the studio technician and repeat each sentence.",[
+      "Wash brushes before you leave.",
+      "Cutting mats are stored under the counter.",
+      "Spray paint may only be used outside today.",
+      "Heavy ceramic pieces need three full days to dry completely.",
+      "Students may reserve the photography lighting booth for two hours each afternoon.",
+      "Please label every unfinished sculpture clearly with your full name and course section number.",
+      "Before locking the studio doors at ten o'clock, switch off the kiln ventilator and check every water tap."
     ])
   );
 

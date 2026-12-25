@@ -722,7 +722,7 @@ code{background:var(--gold-soft);color:var(--gold-matte);padding:2px 6px;border-
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v8.6 · ETS 2026</div>
+        <div class="brand-sub">v8.7 · ETS 2026</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -840,30 +840,30 @@ code{background:var(--gold-soft);color:var(--gold-matte);padding:2px 6px;border-
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261225a"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261225a"></script>
-<script src="TOEFL_MOCK_22.js?v=20261225a"></script>
-<script src="TOEFL_MOCK_23.js?v=20261225a"></script>
-<script src="TOEFL_CHECK.js?v=20261225a"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261225a"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261225a"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261225a"></script>
-<script src="TOEFL_SPRINT_BANK.js?v=20261225a"></script>
-<script src="TOEFL_TIPS.js?v=20261225a"></script>
-<script src="TOEFL_SPEECH_QUEUE.js?v=20261225a"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261225a"></script>
-<script src="TOEFL_ANCHORS.js?v=20261225a"></script>
-<script src="TOEFL_PHRASE_CARDS.js?v=20261225a"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261225a"></script>
-<script src="TOEFL_CARDS_DECKS.js?v=20261225a"></script>
-<script src="TOEFL_VOCAB.js?v=20261225a"></script>
-<script src="TOEFL_WALK_BANK.js?v=20261225a"></script>
-<script src="TOEFL_BAS_GENERATOR.js?v=20261225a"></script>
-<script src="TOEFL_STUDIOS.js?v=20261225a"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261225a"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261225a"></script>
-<script src="TOEFL_MASCOTS.js?v=20261225a"></script>
-<script src="TOEFL_SYNC.js?v=20261225a"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261225b"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261225b"></script>
+<script src="TOEFL_MOCK_22.js?v=20261225b"></script>
+<script src="TOEFL_MOCK_23.js?v=20261225b"></script>
+<script src="TOEFL_CHECK.js?v=20261225b"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261225b"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261225b"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261225b"></script>
+<script src="TOEFL_SPRINT_BANK.js?v=20261225b"></script>
+<script src="TOEFL_TIPS.js?v=20261225b"></script>
+<script src="TOEFL_SPEECH_QUEUE.js?v=20261225b"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261225b"></script>
+<script src="TOEFL_ANCHORS.js?v=20261225b"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261225b"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261225b"></script>
+<script src="TOEFL_CARDS_DECKS.js?v=20261225b"></script>
+<script src="TOEFL_VOCAB.js?v=20261225b"></script>
+<script src="TOEFL_WALK_BANK.js?v=20261225b"></script>
+<script src="TOEFL_BAS_GENERATOR.js?v=20261225b"></script>
+<script src="TOEFL_STUDIOS.js?v=20261225b"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261225b"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261225b"></script>
+<script src="TOEFL_MASCOTS.js?v=20261225b"></script>
+<script src="TOEFL_SYNC.js?v=20261225b"></script>
 <script>
 (function(){
 "use strict";
@@ -3453,7 +3453,17 @@ function getSpeakingPractice(kind){
   const used=new Set(pool.filter(item=>seen.has(item.id)).flatMap(item=>prompts(item)||[]).map(signature));
   const validPool = pool.filter(item=>neutralStudyItem(item) && prompts(item)?.length &&
     (kind!=="ti" || !/\b(?:exam preparation|prepare for (?:difficult |major )?exams|independent study, technology, and exams)\b/i.test([item.scenario,...prompts(item)].join(" "))));
-  const fresh = validPool.find(item=>!seen.has(item.id) && prompts(item).every(prompt=>!used.has(signature(prompt))));
+  const isStrictEtsLnr = (it) => {
+    if(kind !== "lnr" || !Array.isArray(it?.lines) || it.lines.length < 7) return true;
+    const w0 = String(it.lines[0]||"").trim().split(/\s+/).filter(Boolean).length;
+    const w1 = String(it.lines[1]||"").trim().split(/\s+/).filter(Boolean).length;
+    return w0 <= 6 && w1 <= 8;
+  };
+  // В Listen & Repeat всегда сначала подаём сеты со строгой ETS-лесенкой (#1 ≤ 6 сл., #2 ≤ 8 сл. → до 16–18 сл.!)
+  const orderedPool = kind === "lnr"
+    ? [...validPool.filter(isStrictEtsLnr), ...validPool.filter(it => !isStrictEtsLnr(it))]
+    : validPool;
+  const fresh = orderedPool.find(item=>!seen.has(item.id) && prompts(item).every(prompt=>!used.has(signature(prompt))));
   if(fresh) return fresh;
   // Умный повтор: если все свежие Speaking-сеты пройдены, берём самый давний (не сегодняшний!), чтобы кнопка никогда не зависала!
   const todayStr = new Date().toDateString();
@@ -6715,7 +6725,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Проверка обновлений: НИКОГДА не перезагружает страницу сама за спиной — только аккуратная золотая кнопка «Обновить» сверху! */
-const APP_VERSION = "20261225a";
+const APP_VERSION = "20261225b";
 async function forceReloadVersion(ver){
   try{ sessionStorage.setItem("toefl_reloaded_ver", String(ver||"")); }catch(e){}
   try{

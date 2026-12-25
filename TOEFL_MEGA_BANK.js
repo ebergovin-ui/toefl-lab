@@ -6791,13 +6791,13 @@ window.ETS_MEGA = {
    "official": false,
    "scenario": "You are welcoming new freshmen to the university library. Listen and repeat.",
    "lines": [
-    "Welcome to the main university library.",
-    "Silent study rooms are located on the third floor.",
-    "You can borrow up to ten books with your student card.",
-    "Please return borrowed laptops before eight o'clock.",
-    "Group tables can be reserved online up to a week ahead.",
-    "If you need help finding journal articles, ask at the reference desk.",
-    "During exam week, the basement lounge stays open twenty-four hours a day."
+    "Welcome to the main library.",
+    "Silent study rooms are on floor three.",
+    "Please return borrowed laptops before eight o'clock tonight.",
+    "You can borrow up to ten books with your card.",
+    "Group tables can be reserved online up to a full week ahead.",
+    "If you need help finding journal articles, just ask at the main reference desk.",
+    "During final exam week, the basement study lounge stays open twenty-four hours a day for students."
    ],
    "speaker": {
     "voice": "en-US-AriaNeural",
@@ -6814,13 +6814,13 @@ window.ETS_MEGA = {
    "official": false,
    "scenario": "Your lab manager is explaining safety rules before a workshop. Listen and repeat.",
    "lines": [
-    "Always wear safety glasses near the laser cutter.",
-    "Never leave a 3D printer running without signing the log.",
-    "Keep all food and drinks outside the electronics area.",
+    "Welcome to the robotics lab.",
+    "Always wear safety glasses near the machines.",
+    "Keep all food and drinks outside the workspace.",
     "Check the battery voltage before powering on the robot arm.",
-    "Return borrowed sensors and cables to the labeled bins.",
-    "If a motor starts overheating, press the red emergency stop immediately.",
-    "At the end of your session, clear the workbench and unplug the soldering iron."
+    "Never leave a three-D printer running without signing the safety log sheet.",
+    "If a motor starts overheating during testing, press the red emergency stop button immediately.",
+    "At the end of your lab session, clear the workbench and unplug the soldering iron before leaving."
    ],
    "speaker": {
     "voice": "en-US-ChristopherNeural",
@@ -6837,13 +6837,13 @@ window.ETS_MEGA = {
    "official": false,
    "scenario": "A bakery manager is training a new weekend assistant. Listen and repeat.",
    "lines": [
-    "Fresh croissants come out of the oven at seven thirty.",
-    "Please label every tray that contains nuts or dairy.",
-    "Custom birthday cakes are stored in the back refrigerator.",
-    "Always double-check the customer's name on the pickup slip.",
-    "Offer a paper box whenever someone orders more than four pastries.",
-    "If an item sells out early, update the chalkboard near the entrance.",
-    "Before closing at seven, wipe the counter and prepare the morning order list."
+    "Welcome to our neighborhood bakery.",
+    "Fresh croissants come out at seven thirty.",
+    "Custom birthday cakes are kept in the back fridge.",
+    "Please label every metal tray that contains nuts or dairy.",
+    "Always double-check the customer's name on the printed pickup slip before packing.",
+    "Offer a sturdy paper box whenever a customer orders more than four fresh pastries.",
+    "Before closing the shop at seven, wipe down every counter and prepare tomorrow's morning order list."
    ],
    "speaker": {
     "voice": "en-CA-LiamNeural",
@@ -6860,13 +6860,13 @@ window.ETS_MEGA = {
    "official": false,
    "scenario": "You are volunteering at a student science conference. Listen and repeat.",
    "lines": [
-    "Good morning, welcome to the annual robotics symposium.",
-    "Please show your photo ID to collect your name badge.",
-    "The opening keynote begins at nine thirty in the main hall.",
-    "Poster boards are numbered along the east corridor.",
-    "Lunch vouchers are included inside your conference folder.",
-    "Free Wi-Fi login details are printed on the back of your badge.",
-    "If you have any technical issues with your slides, visit the media desk right away."
+    "Welcome to the science conference.",
+    "Please show photo ID for your badge.",
+    "Poster boards are numbered along the east hallway.",
+    "Lunch vouchers are tucked inside your blue conference folder today.",
+    "The opening keynote talk begins at nine thirty in the main auditorium.",
+    "Free Wi-Fi login details are clearly printed on the back of your name badge.",
+    "If you have any technical issues with your presentation slides, visit the media desk right away."
    ],
    "speaker": {
     "voice": "en-GB-SoniaNeural",
@@ -6883,13 +6883,13 @@ window.ETS_MEGA = {
    "official": false,
    "scenario": "You are helping passengers board an international flight. Listen and repeat.",
    "lines": [
-    "Boarding for Flight 402 begins in ten minutes.",
-    "Please have your passport and boarding pass ready.",
-    "Passengers in Group One may line up at the left lane.",
-    "Large rolling suitcases must fit inside the overhead bin.",
-    "Smaller backpacks should be placed completely under the seat ahead.",
-    "If you need assistance boarding early, please speak with the gate agent.",
-    "Once inside the cabin, fasten your seatbelt and switch phones to airplane mode."
+    "Boarding begins in ten minutes.",
+    "Have your passport and boarding pass ready.",
+    "Group One passengers may line up on the left.",
+    "Large rolling suitcases must fit cleanly inside the overhead bin.",
+    "Smaller backpacks should be placed completely underneath the seat right in front.",
+    "If you need extra assistance boarding early, please speak with the nearest gate agent.",
+    "Once you are inside the cabin, fasten your seatbelt and switch all phones to airplane mode."
    ],
    "speaker": {
     "voice": "en-US-JennyNeural",
@@ -6906,13 +6906,13 @@ window.ETS_MEGA = {
    "official": false,
    "scenario": "You are training at the campus bookstore. Listen and repeat.",
    "lines": [
-    "Textbooks are organized by department and course number.",
-    "Used copies are shelved directly below the new editions.",
-    "Students can rent selected engineering books for a single semester.",
-    "Please keep your printed receipt in case you drop a class.",
-    "Unopened lab manuals may be returned within fourteen days.",
-    "If a required title is out of stock, we can order it for pickup next week.",
-    "You can check real-time inventory on our website before visiting the store."
+    "Welcome to the campus bookstore.",
+    "Textbooks are organized by department and course.",
+    "Used copies are shelved right below new editions.",
+    "Please keep your printed receipt in case you drop class.",
+    "Students can rent selected engineering textbooks for a single fall or spring semester.",
+    "Unopened lab manuals may be returned for a full refund within fourteen calendar days.",
+    "If a required title is out of stock today, we can order it for pickup next week."
    ],
    "speaker": {
     "voice": "en-US-GuyNeural",
@@ -6929,13 +6929,13 @@ window.ETS_MEGA = {
    "official": false,
    "scenario": "A clinic receptionist is explaining check-in procedures. Listen and repeat.",
    "lines": [
-    "Welcome to the student health center.",
-    "Please swipe your student ID card at the kiosk.",
-    "Same-day appointments are reserved for urgent symptoms.",
-    "Routine vaccinations can be scheduled online two weeks ahead.",
-    "If you need a medical note for a missed exam, tell the nurse early.",
-    "Prescription refills usually take one business day to process.",
-    "After-hours advice is available through our twenty-four-hour nurse hotline."
+    "Welcome to the health center.",
+    "Swipe your student card at the kiosk.",
+    "Same-day visits are reserved for urgent health symptoms.",
+    "Prescription refills usually take one full business day to process.",
+    "Routine vaccinations can be scheduled online up to two weeks in advance.",
+    "After-hours medical advice is always available through our twenty-four-hour campus nurse hotline.",
+    "If you need an official medical note for a missed exam, tell the nurse before leaving."
    ],
    "speaker": {
     "voice": "en-US-AriaNeural",
@@ -6952,13 +6952,13 @@ window.ETS_MEGA = {
    "official": false,
    "scenario": "A hotel supervisor is training a front-desk clerk. Listen and repeat.",
    "lines": [
-    "Check-in starts at three o'clock every afternoon.",
-    "Breakfast is served in the courtyard from seven to ten.",
-    "Your key card also activates the elevator and fitness room.",
-    "High-speed Wi-Fi is complimentary throughout the building.",
-    "If you need a quiet room away from the street, let us know.",
-    "Luggage storage is free for guests who arrive before check-in.",
-    "For early morning airport taxis, please book at the desk the night before."
+    "Check-in starts at three o'clock.",
+    "High-speed Wi-Fi is free across the hotel.",
+    "Breakfast is served in the courtyard until ten.",
+    "Your key card also opens the elevator and fitness room.",
+    "Luggage storage is completely free for guests who arrive early before check-in.",
+    "If you prefer a quiet room away from the main street, please let us know.",
+    "For early morning airport taxis, please reserve a car at the front desk the night before."
    ],
    "speaker": {
     "voice": "en-US-ChristopherNeural",
@@ -6975,13 +6975,13 @@ window.ETS_MEGA = {
    "official": false,
    "scenario": "A gym coordinator is orienting new student members. Listen and repeat.",
    "lines": [
-    "The fitness center opens at six a.m. on weekdays.",
-    "Clean indoor athletic shoes are required on all workout floors.",
-    "Please wipe down each machine with a towel after use.",
-    "Day lockers are free if you bring your own padlock.",
+    "The gym opens at six.",
+    "Clean indoor shoes are required on floors.",
     "Lap swimming lanes are reserved for students until noon.",
-    "Introductory climbing classes run every Tuesday and Thursday evening.",
-    "If any equipment feels loose or damaged, report it at the front counter immediately."
+    "Please wipe down each fitness machine with a clean towel.",
+    "Day lockers are completely free if you bring your own small padlock.",
+    "Introductory climbing classes run every Tuesday and Thursday evening on the north wall.",
+    "If any gym equipment feels loose or damaged, please report it at the front counter immediately."
    ],
    "speaker": {
     "voice": "en-CA-LiamNeural",
@@ -6998,13 +6998,13 @@ window.ETS_MEGA = {
    "official": false,
    "scenario": "You are learning announcements for a downtown sightseeing bus. Listen and repeat.",
    "lines": [
-    "Welcome aboard the historic city loop bus.",
-    "Our first stop is the central market and pedestrian square.",
-    "The main science museum sits two blocks north of the bridge.",
-    "Buses depart from every stop every fifteen minutes.",
-    "Your day pass allows unlimited hops on and off until seven.",
-    "Please remain seated while the vehicle is moving through traffic.",
-    "Audio guides in six languages are available using the headphones at your seat."
+    "Welcome aboard the city bus.",
+    "Buses depart every stop every fifteen minutes.",
+    "Our first stop is the central pedestrian market.",
+    "The main science museum sits two blocks north of here.",
+    "Your day pass allows unlimited rides on and off until seven o'clock.",
+    "Please remain seated comfortably while the sightseeing bus is moving through downtown traffic.",
+    "Audio guides in six different languages are available using the headphones plugged into your seat."
    ],
    "speaker": {
     "voice": "en-GB-SoniaNeural",
@@ -7021,13 +7021,13 @@ window.ETS_MEGA = {
    "official": false,
    "scenario": "An IT lead is training student tech assistants. Listen and repeat.",
    "lines": [
-    "Always ask for the exact error message before resetting settings.",
-    "Campus Wi-Fi requires installing the updated security certificate.",
-    "Students can print up to fifty pages per week at no charge.",
-    "Loaner laptops must be returned to the media desk by Friday.",
-    "Back up your project files to cloud storage before updating the system.",
-    "If a classroom projector fails, check the HDMI input cable first.",
-    "Complex hardware repairs are logged into the ticketing system for next-day review."
+    "Welcome to the IT helpdesk.",
+    "Campus Wi-Fi needs the latest security update.",
+    "Always check the exact error message before resetting.",
+    "Loaner laptops must be returned to the desk by Friday.",
+    "Students can print up to fifty black-and-white pages per week for free.",
+    "Please back up all your project files to cloud storage before updating the system.",
+    "Complex hardware repairs are logged into our ticketing system and reviewed by technicians the next morning."
    ],
    "speaker": {
     "voice": "en-US-JennyNeural",
@@ -7044,13 +7044,13 @@ window.ETS_MEGA = {
    "official": false,
    "scenario": "A career-center coordinator is briefing student volunteers. Listen and repeat.",
    "lines": [
-    "Employer booths are arranged alphabetically around the main hall.",
-    "Students should pick up a printed company map at the entrance.",
-    "Resume review tables are located near the north staircase.",
-    "Quiet interview rooms on the second floor require a badge.",
-    "Water stations and coffee are available for recruiters behind the stage.",
-    "If a line blocks the main aisle, gently guide students along the wall.",
-    "At four o'clock, remind visitors that the panel discussion starts in Room 210."
+    "Welcome to the career fair.",
+    "Pick up a company map at reception.",
+    "Employer booths are arranged alphabetically around the hall.",
+    "Resume review tables are located right near the north stairs.",
+    "Quiet interview rooms on the second floor require a printed visitor badge.",
+    "If a long line blocks the main aisle, gently guide waiting students along the wall.",
+    "At four o'clock, please remind all visitors that the engineering panel discussion starts in Room 210."
    ],
    "speaker": {
     "voice": "en-US-GuyNeural",
