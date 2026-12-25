@@ -85,16 +85,18 @@ window.ETS_LNR_WALK = (function () {
       const raw = JSON.parse(localStorage.getItem(STATE_KEY) || "{}");
       return Object.assign(
         {
-          mode: "echo",       // "echo" | "chunks" | "exam" | "top10"
+          mode: "echo",       // "echo" | "chunks" | "exam" | "top10" | "ti432"
           pauseScale: 1.0,    // 0.85 | 1.0 | 1.3
           rate: 1.0,          // 0.92 | 1.0 | 1.08
           hideText: true,     // по умолчанию режим «только уши»
           doneScenes: [],     // ID пройденных сцен (не повторяем, пока не пройдём все 25)
           doneChunks: [],
+          doneTi: [],         // ID пройденных вопросов 4/3/2 Интервью
           sceneIdx: 0,
           lineIdx: 0,
           chunkIdx: 0,
           topIdx: 0,
+          tiIdx: 0,
           totalHeard: 0,
         },
         raw
@@ -102,7 +104,7 @@ window.ETS_LNR_WALK = (function () {
     } catch (_) {
       return {
         mode: "echo", pauseScale: 1.0, rate: 1.0, hideText: true,
-        doneScenes: [], doneChunks: [], sceneIdx: 0, lineIdx: 0, chunkIdx: 0, topIdx: 0, totalHeard: 0,
+        doneScenes: [], doneChunks: [], doneTi: [], sceneIdx: 0, lineIdx: 0, chunkIdx: 0, topIdx: 0, tiIdx: 0, totalHeard: 0,
       };
     }
   }
@@ -130,7 +132,7 @@ window.ETS_LNR_WALK = (function () {
   let cacheStatus = { running: false, done: 0, total: 0, cachedCount: null };
 
   function data() {
-    return window.ETS_LNR_WALK_DATA || { scenes: [], chunks: [], top10: [] };
+    return window.ETS_LNR_WALK_DATA || { scenes: [], chunks: [], top10: [], interviews: [] };
   }
 
   function allAudioUrls() {
@@ -143,6 +145,7 @@ window.ETS_LNR_WALK = (function () {
       if (c.aFull) set.add(c.aFull);
     });
     (d.top10 || []).forEach((t) => t.audio && set.add(t.audio));
+    (d.interviews || []).forEach((q) => q.audio && set.add(q.audio));
     return Array.from(set);
   }
 
@@ -189,8 +192,12 @@ window.ETS_LNR_WALK = (function () {
     }
   }
 
-  function ensureKeepAlive(on) {
+  function ensureKeepAlive(on, title) {
     try {
+      // Если запущено внутри нативного Android APK (TOEFL Lab на Pixel) — включаем foreground wake-lock!
+      if (window.AndroidLab && typeof window.AndroidLab.setCoachKeepAlive === "function") {
+        try { window.AndroidLab.setCoachKeepAlive(!!on, String(title || "Speaking · В наушниках")); } catch (_) {}
+      }
       if (on) {
         if (!silentWavUrl) silentWavUrl = makeSilentWavUrl();
         if (!keepAliveAudio) {
@@ -332,6 +339,23 @@ window.ETS_LNR_WALK = (function () {
         item: t,
       };
     }
+    if (ST.mode === "ti432") {
+      const arr = d.interviews || [];
+      if (!arr.length) return null;
+      const idx = ((ST.tiIdx % arr.length) + arr.length) % arr.length;
+      ST.tiIdx = idx;
+      const q = arr[idx];
+      return {
+        kind: "ti432",
+        title: `4/3/2 Интервью ${idx + 1}/${arr.length} · ${q.qtype}`,
+        sub: `${q.topic} · ${q.accent} · раунды 45с → 35с → 25с`,
+        text: q.en,
+        ru: "Каркас: " + q.hint,
+        words: q.words,
+        accent: q.accent,
+        item: q,
+      };
+    }
     // echo или exam: 25 сцен × 7 фраз по нарастающей
     const scenes = d.scenes || [];
     if (!scenes.length) return null;
@@ -367,6 +391,19 @@ window.ETS_LNR_WALK = (function () {
     } else if (ST.mode === "top10") {
       const len = (d.top10 || []).length || 1;
       ST.topIdx = (ST.topIdx + delta + len) % len;
+    } else if (ST.mode === "ti432") {
+      const arr = d.interviews || [];
+      const len = arr.length || 1;
+      const curQ = arr[ST.tiIdx % len];
+      if (delta > 0 && curQ) {
+        if (!Array.isArray(ST.doneTi)) ST.doneTi = [];
+        if (!ST.doneTi.includes(curQ.id)) ST.doneTi.push(curQ.id);
+        if (ST.doneTi.length >= len) ST.doneTi = [];
+        if (typeof onLoggedCallback === "function") {
+          onLoggedCallback({ mode: "ti432", sceneId: curQ.id, title: curQ.topic, count: 3 });
+        }
+      }
+      ST.tiIdx = (ST.tiIdx + delta + len) % len;
     } else {
       const scenes = d.scenes || [];
       if (!scenes.length) return;
@@ -400,13 +437,37 @@ window.ETS_LNR_WALK = (function () {
       if (!target) { stopPlayback(); return; }
       currentItemMeta = target;
       updateMediaSession(target.title, `${target.sub} · ${ST.mode.toUpperCase()}`);
+      if (window.AndroidLab && typeof window.AndroidLab.setCoachKeepAlive === "function") {
+        try { window.AndroidLab.setCoachKeepAlive(true, target.title); } catch (_) {}
+      }
       updateUi();
 
       const wc = Math.max(4, target.words || 8);
       const baseSpeakSec = Math.min(13, Math.max(4.0, wc * 0.54 + 2.3)) * ST.pauseScale;
 
       try {
-        if (ST.mode === "chunks") {
+        if (ST.mode === "ti432") {
+          const q = target.item;
+          // 1) Слушаем вопрос интервьюера 1 раз (живой голос носителя)
+          phaseLabel = "🎧 Слушай вопрос интервьюера"; phaseKind = "listen"; countdownSec = 0; updateUi();
+          if (!(await playMp3(q.audio, ST.rate, token))) return;
+          // Раунд 1: 45 секунд (боевой формат TOEFL)
+          await playCue("beep");
+          if (!(await waitPause(45, "🎤 Раунд 1/3 (45 с): Intro → Причина → Пример → Вывод", "speak", token))) return;
+          // Раунд 2: 35 секунд (тот же вопрос — плотнее, без «эээ» и пауз!)
+          await playCue("echo");
+          if (!(await waitPause(3.0, "⚡ Раунд 2/3: скажи ТО ЖЕ САМОЕ за 35 с — без пауз!", "verify", token))) return;
+          await playCue("beep");
+          if (!(await waitPause(35, "🎤 Раунд 2/3 (35 с): быстрее, без запинок!", "speak", token))) return;
+          // Раунд 3: 25 секунд (чистый автопилот!)
+          await playCue("echo");
+          if (!(await waitPause(2.8, "🔥 Финальный спринт 3/3: главная мысль + пример за 25 с!", "verify", token))) return;
+          await playCue("beep");
+          if (!(await waitPause(25, "🎤 Раунд 3/3 (25 с): молниеносный автопилот!", "speak", token))) return;
+          await playCue("echo");
+          if (!(await waitPause(2.0, "✓ Вопрос отработан! Следующий…", "idle", token))) return;
+
+        } else if (ST.mode === "chunks") {
           const c = target.item;
           // 1) Чанк 1
           phaseLabel = "🧩 Слушай 1-ю половину"; phaseKind = "chunk"; countdownSec = 0; updateUi();
@@ -530,7 +591,7 @@ window.ETS_LNR_WALK = (function () {
   }
 
   function setMode(m) {
-    if (!["echo", "chunks", "exam", "top10"].includes(m)) return;
+    if (!["echo", "chunks", "exam", "top10", "ti432"].includes(m)) return;
     const was = playing;
     if (was) stopPlayback();
     ST.mode = m;
@@ -558,10 +619,11 @@ window.ETS_LNR_WALK = (function () {
     const totalFiles = allAudioUrls().length;
     const doneScCnt = (ST.doneScenes || []).length;
     const modeCards = [
-      ["echo", "⚡ Эхо-контроль", "Слушай → повтор → сверка с носителем → закрепление (лучший для прогулки!)"],
+      ["echo", "⚡ Эхо-контроль", "LnR: Слушай → повтор → сверка с носителем → закрепление (лучший!)"],
       ["chunks", "🧩 Сборка #5–#7", "Длинные 11–16 сл.: 1-я часть → 2-я часть → целиком (пробивает потолок!)"],
-      ["exam", "🎯 Боевой 1×", "1-в-1 TOEFL: 1 прослушивание → BEEP → пауза → дальше без повторов сцен"],
-      ["top10", "🧱 Топ-10 каркасов", "10 самых частых конструкций TOEFL LnR за 5 минут"],
+      ["exam", "🎯 Боевой 1×", "1-в-1 TOEFL LnR: 1 прослушивание → BEEP → пауза → дальше без повторов"],
+      ["top10", "🧱 Топ-10 каркасов", "3-минутный разогрев артикуляции и слуха перед занятием/экзаменом"],
+      ["ti432", "🎙 4/3/2 Интервью", "16 вопросов TOEFL: отвечай 45 с → 35 с → 25 с подряд (убирает «эээ»!)"],
     ];
 
     const phaseBg = phaseKind === "speak"
@@ -575,13 +637,13 @@ window.ETS_LNR_WALK = (function () {
       ? `⏳ Загрузка офлайн: ${cacheStatus.done} / ${cacheStatus.total}…`
       : (cacheStatus.cachedCount >= totalFiles && totalFiles > 0
           ? `✓ Офлайн готово (${cacheStatus.cachedCount} MP3 · работает в метро)`
-          : `📥 Скачать офлайн для метро (${totalFiles} MP3 · ~6 МБ)`);
+          : `📥 Скачать офлайн для метро (${totalFiles} MP3 · ~7 МБ)`);
 
     return `<div class="card" id="lnrWalkCard">
       <div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px">
         <div>
-          <h2 style="margin:0">🎧 Listen &amp; Repeat · В наушниках (без экрана)</h2>
-          <div class="sub" style="margin-top:3px">100% живые голоса носителей TOEFL (US · UK · CA · AU) · работает с выключенным экраном и кнопок наушников · пройдено фраз: <b>${ST.totalHeard || 0}</b></div>
+          <h2 style="margin:0">🎧 Speaking · В наушниках (LnR + 4/3/2 Интервью)</h2>
+          <div class="sub" style="margin-top:3px">100% живые голоса носителей TOEFL (US · UK · CA · AU) · работает с выключенным экраном и кнопок наушников · пройдено: <b>${ST.totalHeard || 0}</b></div>
         </div>
         <button type="button" class="sm ${cacheStatus.cachedCount >= totalFiles && totalFiles > 0 ? "ghost" : ""}" id="lwDownloadOffline" ${cacheStatus.running ? "disabled" : ""}>${esc(cacheLabel)}</button>
       </div>

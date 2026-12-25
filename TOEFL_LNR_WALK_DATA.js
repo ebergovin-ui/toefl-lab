@@ -1,7 +1,7 @@
 /* TOEFL_LNR_WALK_DATA.js — манифест живой озвучки носителей (Edge Neural MP3)
-   для карманного режима «Listen & Repeat · В наушниках» (US / UK / CA / AU). */
+   для карманного режима «Speaking · В наушниках» (LnR + 4/3/2 Interview, US / UK / CA / AU). */
 window.ETS_LNR_WALK_DATA = {
-  "version": "20261225n",
+  "version": "20261225p",
   "scenes": [
     {
       "id": "mega-l1",
@@ -1801,6 +1801,184 @@ window.ETS_LNR_WALK_DATA = {
       "accent": "US · Male",
       "words": 18,
       "audio": "audio/lnr-walk/top10.mp3"
+    }
+  ],
+  "interviews": [
+    {
+      "id": "ti01",
+      "qtype": "Q1 · Рутина",
+      "topic": "Учёба и время",
+      "en": "How do you usually organize your study schedule during a busy week, and what helps you stay focused?",
+      "hint": "In my everyday routine… → Main reason → Example (last week) → So overall…",
+      "voice": "en-US-JennyNeural",
+      "accent": "US · Female",
+      "words": 18,
+      "audio": "audio/lnr-walk/ti01.mp3"
+    },
+    {
+      "id": "ti02",
+      "qtype": "Q2 · Выбор A/B",
+      "topic": "Учёба и время",
+      "en": "When preparing for an important exam, do you prefer studying alone in a quiet space or reviewing material with classmates? Why?",
+      "hint": "If I had to choose, I'd definitely go with… → saves time / better focus → For instance…",
+      "voice": "en-US-JennyNeural",
+      "accent": "US · Female",
+      "words": 21,
+      "audio": "audio/lnr-walk/ti02.mp3"
+    },
+    {
+      "id": "ti03",
+      "qtype": "Q3 · Дилемма",
+      "topic": "Учёба и время",
+      "en": "Some students prefer starting large assignments weeks early, while others work better under a close deadline. What are the advantages and risks of each approach?",
+      "hint": "There are clear benefits on both sides, but… → As for the second part… → At the end of the day…",
+      "voice": "en-US-JennyNeural",
+      "accent": "US · Female",
+      "words": 25,
+      "audio": "audio/lnr-walk/ti03.mp3"
+    },
+    {
+      "id": "ti04",
+      "qtype": "Q4 · Общество",
+      "topic": "Учёба и время",
+      "en": "Do you think schools should teach time management as a required course, or is it something students learn best through personal experience?",
+      "hint": "Looking at the bigger picture… → In the long run… → concrete example → So overall…",
+      "voice": "en-US-JennyNeural",
+      "accent": "US · Female",
+      "words": 22,
+      "audio": "audio/lnr-walk/ti04.mp3"
+    },
+    {
+      "id": "ti05",
+      "qtype": "Q1 · Опыт",
+      "topic": "Город и транспорт",
+      "en": "How do you usually travel around your city on a typical day, and what do you like or dislike about that option?",
+      "hint": "Thinking about my own experience… → reliable/convenient vs crowded → For instance…",
+      "voice": "en-GB-RyanNeural",
+      "accent": "UK · Male",
+      "words": 22,
+      "audio": "audio/lnr-walk/ti05.mp3"
+    },
+    {
+      "id": "ti06",
+      "qtype": "Q2 · Выбор A/B",
+      "topic": "Город и транспорт",
+      "en": "Would you rather live in a lively downtown neighborhood close to cafes and transit, or in a quiet residential area farther from the center?",
+      "hint": "If I had to choose… → main reason (commute vs quiet sleep) → example → So overall…",
+      "voice": "en-GB-RyanNeural",
+      "accent": "UK · Male",
+      "words": 24,
+      "audio": "audio/lnr-walk/ti06.mp3"
+    },
+    {
+      "id": "ti07",
+      "qtype": "Q3 · Дилемма",
+      "topic": "Город и транспорт",
+      "en": "Many cities are turning busy downtown streets into car-free zones for pedestrians and cyclists. How might this affect local shops and daily commuters?",
+      "hint": "Both sides have valid points… → First, for shops… → As for commuters… → balance",
+      "voice": "en-GB-RyanNeural",
+      "accent": "UK · Male",
+      "words": 24,
+      "audio": "audio/lnr-walk/ti07.mp3"
+    },
+    {
+      "id": "ti08",
+      "qtype": "Q4 · Общество",
+      "topic": "Город и транспорт",
+      "en": "Should city governments invest more money in making public transportation free, or in improving the speed and comfort of existing routes?",
+      "hint": "Looking at the bigger picture… → primary reason → practical example → In the long run…",
+      "voice": "en-GB-RyanNeural",
+      "accent": "UK · Male",
+      "words": 21,
+      "audio": "audio/lnr-walk/ti08.mp3"
+    },
+    {
+      "id": "ti09",
+      "qtype": "Q1 · Рутина",
+      "topic": "Книги и цифровые привычки",
+      "en": "How often do you read books or articles outside of school assignments, and what topics usually catch your interest?",
+      "hint": "In my everyday routine… → short articles / science / biographies → For instance…",
+      "voice": "en-CA-LiamNeural",
+      "accent": "Canada · Male",
+      "words": 19,
+      "audio": "audio/lnr-walk/ti09.mp3"
+    },
+    {
+      "id": "ti10",
+      "qtype": "Q2 · Выбор A/B",
+      "topic": "Книги и цифровые привычки",
+      "en": "When you need to learn a practical new skill, do you prefer watching short video tutorials or reading a step-by-step written guide?",
+      "hint": "If I had to choose… → visual clarity vs easy reference → For instance, when I learned…",
+      "voice": "en-CA-LiamNeural",
+      "accent": "Canada · Male",
+      "words": 24,
+      "audio": "audio/lnr-walk/ti10.mp3"
+    },
+    {
+      "id": "ti11",
+      "qtype": "Q3 · Дилемма",
+      "topic": "Книги и цифровые привычки",
+      "en": "Messaging apps make it easy to stay in touch all day, yet people sometimes feel distracted by constant notifications. How can people manage this balance?",
+      "hint": "There are clearly benefits on both sides… → practical habit (mute notifications) → result",
+      "voice": "en-CA-LiamNeural",
+      "accent": "Canada · Male",
+      "words": 25,
+      "audio": "audio/lnr-walk/ti11.mp3"
+    },
+    {
+      "id": "ti12",
+      "qtype": "Q4 · Общество",
+      "topic": "Книги и цифровые привычки",
+      "en": "As digital libraries become more popular, do you think physical public libraries will still play an important role in communities ten years from now?",
+      "hint": "Looking at the bigger picture… → quiet study space + community events → So overall…",
+      "voice": "en-CA-LiamNeural",
+      "accent": "Canada · Male",
+      "words": 24,
+      "audio": "audio/lnr-walk/ti12.mp3"
+    },
+    {
+      "id": "ti13",
+      "qtype": "Q1 · Опыт",
+      "topic": "Отдых и привычки",
+      "en": "What is one hobby or physical activity you enjoy doing in your free time, and how did you first get interested in it?",
+      "hint": "Thinking about my own experience… → how I started → how it helps me recharge",
+      "voice": "en-AU-NatashaNeural",
+      "accent": "Australia · Female",
+      "words": 23,
+      "audio": "audio/lnr-walk/ti13.mp3"
+    },
+    {
+      "id": "ti14",
+      "qtype": "Q2 · Выбор A/B",
+      "topic": "Отдых и привычки",
+      "en": "For a weekend break, would you prefer visiting a new city with museums and restaurants, or spending time outdoors in nature?",
+      "hint": "If I had to choose… → main reason (fresh air vs energy) → concrete memory → So overall…",
+      "voice": "en-AU-NatashaNeural",
+      "accent": "Australia · Female",
+      "words": 21,
+      "audio": "audio/lnr-walk/ti14.mp3"
+    },
+    {
+      "id": "ti15",
+      "qtype": "Q3 · Дилемма",
+      "topic": "Отдых и привычки",
+      "en": "Some people turn their favorite hobby into a paid side job, while others keep hobbies strictly for relaxation. What might be gained or lost by charging money for a hobby?",
+      "hint": "There are valid arguments on both sides… → extra income & skills vs extra pressure → balance",
+      "voice": "en-AU-NatashaNeural",
+      "accent": "Australia · Female",
+      "words": 30,
+      "audio": "audio/lnr-walk/ti15.mp3"
+    },
+    {
+      "id": "ti16",
+      "qtype": "Q4 · Общество",
+      "topic": "Отдых и привычки",
+      "en": "Do you think universities should require every student to participate in a sports club or community activity, or should those activities stay completely optional?",
+      "hint": "Looking at the bigger picture… → motivation matters → optional with incentives → So overall…",
+      "voice": "en-AU-NatashaNeural",
+      "accent": "Australia · Female",
+      "words": 24,
+      "audio": "audio/lnr-walk/ti16.mp3"
     }
   ]
 };

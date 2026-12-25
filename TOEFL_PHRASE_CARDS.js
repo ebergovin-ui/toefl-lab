@@ -130,8 +130,7 @@ window.ETS_PHRASE_CARDS = (() => {
     const translation=session.reverse?"ru":"en";
     return `<section class="card phrase-deck">
       <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <h1 style="margin:0">Карточки</h1>
-        <a class="sm ghost" href="cards.html" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);color:var(--ink);font-size:12.5px;font-weight:700">🃏 Карточки слов (TOEFL Cards) ↗</a>
+        <h1 style="margin:0">Каркасы и фразы TOEFL</h1>
       </div>
       <div class="phrase-controls" aria-label="Колода">
         ${groups.map(([key,label])=>`<button type="button" class="ghost" data-phrase-group="${key}" aria-pressed="${session.group===key}">${label}</button>`).join("")}
