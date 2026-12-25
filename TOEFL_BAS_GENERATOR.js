@@ -282,6 +282,19 @@ window.ETS_BAS_GEN = (function () {
       ["You look well rested today.", "", ["Did", "you get", "a chance", "to relax", "this weekend"], "?", "got", "После Did — чистый V1 (get, не got!)."],
       ["I'd like to reserve a study room.", "", ["How far", "in advance", "do we", "need to", "book"], "?", "needed", "Прямой вопрос: How far in advance + do + we + need to book?"],
       ["The concert sold out fast.", "", ["Are", "there any", "extra seats", "in the", "balcony"], "?", "Is", "Extra seats (мн. ч.) → Are there any...?"],
+      ["I need to buy a new backpack.", "", ["Which", "store", "has", "the best", "prices"], "?", null, "Прямой вопрос к подлежащему Which store → без do/does!"],
+      ["I'm thinking about joining the swim club.", "", ["Have", "you", "signed up", "for a", "class"], "yet?", null, "Present Perfect вопрос: Have + you + V3 (signed up) ... yet?"],
+      ["I'm going to the campus library now.", "", ["Do", "you", "need", "to return", "any books"], "?", null, "Прямой вопрос: Do + you + need + to return + any books?"],
+      ["I'm excited to see that new movie tonight.", "", ["Where", "is", "the movie", "showing", "tonight"], "?", null, "Present Continuous вопрос: Where + is + подлежащее + V-ing?"],
+      ["I'll be taking a cooking class next month.", "", ["What", "kind of", "dishes", "will you", "learn"], "?", null, "Future вопрос: What kind of dishes + will + you + learn?"],
+      ["We're going to the park this afternoon.", "", ["What", "is", "the weather", "going to", "be like"], "?", null, "Вопрос о погоде: What + is + the weather + going to be like?"],
+      ["I need to pick up groceries later.", "", ["Do", "you", "already have", "a shopping", "list"], "?", null, "Прямой вопрос: Do + you + already have + a shopping list?"],
+      ["My friend just opened a small café.", "", ["What", "time", "does", "the café", "open"], "?", "is", "Present Simple вопрос: What time + does + the café + open?"],
+      ["I heard there's a music festival this weekend.", "", ["How", "much", "do", "the tickets", "cost"], "?", "are", "Прямой вопрос с глаголом cost: How much + do + tickets + cost?"],
+      ["I want to visit the science museum tomorrow.", "", ["How", "long", "does it", "take", "to get there"], "?", null, "Типичный вопрос TOEFL: How long + does it + take + to get there?"],
+      ["We should meet before the morning lecture.", "", ["Which", "entrance", "should", "we", "meet at"], "?", null, "Модальный вопрос: Which entrance + should + we + meet at?"],
+      ["I'm planning to take the train home.", "", ["When", "does", "the next", "train", "leave"], "?", "leaves", "После does — чистый V1 (leave, без -s!)."],
+      ["That new restaurant looks really busy.", "", ["Did", "you", "make", "a reservation", "for dinner"], "?", "made", "После Did — чистый V1 (make, не made!)."],
     ];
     for (const row of dirQ) add("прямой вопрос", ...row);
 
@@ -335,22 +348,31 @@ window.ETS_BAS_GEN = (function () {
       ...(Array.isArray(studioLog) ? studioLog : []).filter((r) => r.kind === "seen_bas").map((r) => r.id),
     ]);
 
-    const combined = [...getBank(), ...(Array.isArray(baseBasPool) ? baseBasPool : [])];
+    // Официальные задания ETS (baseBasPool) ВСЕГДА идут в приоритете — максимально реалистичная сложность экзамена!
+    const officialFirst = (Array.isArray(baseBasPool) ? baseBasPool : []).filter((it) => it && it.official !== false);
+    const megaRest = (Array.isArray(baseBasPool) ? baseBasPool : []).filter((it) => it && it.official === false);
+    // Убираем из генератора слишком длинные/редкие конструкции (>12 слов или "to whom"), которых почти нет на TOEFL
+    const cleanGen = getBank().filter((it) => {
+      const wc = String(it.answer || "").split(/\s+/).length;
+      return wc <= 12 && !/\bto whom\b/i.test(String(it.answer || ""));
+    });
+    const combined = [...officialFirst, ...megaRest, ...cleanGen];
     const neutral = (it) => {
       const p = [it.ctx, it.answer, it.tpl].join(" ");
-      return !/\b(?:robot\w*|3\s*[-–]?\s*d\b|computer vision|fishing reels?|pneumatic muscles?|ICYS|BERETS|raspberry pi)\b/i.test(p);
+      return !/\b(?:robot\w*|3\s*[-–]?\s*d\b|computer vision|fishing reels?|pneumatic|oscilloscope|soldering|servo|pcb|lipo|filament|breadboard|technopark|ICYS|BERETS|raspberry pi)\b/i.test(p);
     };
     const normTag = (t) => (t === "герундий / инфинитив" ? "инфинитив/герундий" : t);
     const hasTag = (it, tg) => (it.tags || []).some((t) => normTag(t) === tg);
 
     const pickFrom = (tg, need) => {
       const pool = combined.filter((it) => neutral(it) && hasTag(it, tg));
-      const fresh = pool.filter((it) => !seenIds.has(it.id));
-      const src = fresh.length >= need ? fresh : [...fresh, ...pool.filter((it) => seenIds.has(it.id))];
-      const shuffled = src.slice().sort(() => Math.random() - 0.5);
+      const freshOff = pool.filter((it) => !seenIds.has(it.id) && it.official === true).sort(() => Math.random() - 0.5);
+      const freshOther = pool.filter((it) => !seenIds.has(it.id) && it.official !== true).sort(() => Math.random() - 0.5);
+      const seenPool = pool.filter((it) => seenIds.has(it.id)).sort(() => Math.random() - 0.5);
+      const ordered = [...freshOff, ...freshOther, ...seenPool];
       const out = [];
       const usedAns = new Set();
-      for (const it of shuffled) {
+      for (const it of ordered) {
         const key = String(it.answer || "").toLowerCase();
         if (usedAns.has(key)) continue;
         usedAns.add(key);

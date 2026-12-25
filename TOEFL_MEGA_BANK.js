@@ -5038,29 +5038,29 @@ window.ETS_MEGA = {
       "id": "mega-b045",
       "test": "Mega Drill · условное",
       "n": 45,
-      "ctx": "Why did the print fail?",
-      "tpl": "If we {5}, it would have worked.",
+      "ctx": "Why didn't your study group get the quiet room?",
+      "tpl": "If we {5} we would have got it.",
       "chunks": [
-        "leveled",
-        "plate",
-        "had",
+        "had booked",
         "the",
-        "leveled",
-        "build"
+        "room",
+        "earlier",
+        "yesterday",
+        "booked"
       ],
       "sizes": [
         5
       ],
       "expected": [
         [
-          "had",
-          "leveled",
+          "had booked",
           "the",
-          "build",
-          "plate"
+          "room",
+          "earlier",
+          "yesterday"
         ]
       ],
-      "answer": "If we had leveled the build plate, it would have worked.",
+      "answer": "If we had booked the room earlier yesterday we would have got it.",
       "tags": [
         "условное"
       ],
@@ -5335,29 +5335,27 @@ window.ETS_MEGA = {
       "id": "mega-b054",
       "test": "Mega Drill · инфинитив/герундий",
       "n": 54,
-      "ctx": "Are you ready for the exam?",
-      "tpl": "She suggested {5} two mock tests.",
+      "ctx": "What advice did your tutor give you?",
+      "tpl": "She {4} mock tests.",
       "chunks": [
-        "two",
-        "to take",
-        "at",
-        "full tests",
-        "least",
-        "taking"
+        "suggested",
+        "taking",
+        "at least",
+        "two full",
+        "to take"
       ],
       "sizes": [
-        5
+        4
       ],
       "expected": [
         [
+          "suggested",
           "taking",
-          "at",
-          "least",
-          "two",
-          "full tests"
+          "at least",
+          "two full"
         ]
       ],
-      "answer": "She suggested taking at least two full tests two mock tests.",
+      "answer": "She suggested taking at least two full mock tests.",
       "tags": [
         "инфинитив/герундий"
       ],
@@ -6437,52 +6435,52 @@ window.ETS_MEGA = {
       {
         "id": "rc1",
         "title": "Urban Green Spaces",
-        "text": "Modern cities are increasingly investing in small neighborhood parks to improve public health. Recent stu{dies} show that residents who live nea{r} trees report lower stress lev{els} and better sleep quality. In add{ition}, urban greenery absorbs rainw{ater}, which reduces street floo{ding} during heavy summer sto{rms}. Because land in downtown ar{eas} is expensive, some planners are tur{ning} unused rooftops into thriving com{munity} gardens."
+        "text": "Modern cities are creating small neighborhood parks to improve daily life for residents. Rec{ent} studies sh{ow} that peo{ple} who li{ve} near tr{ees} often fe{el} less str{ess} during t{he} week. Ev{en} a sh{ort} walk through a quiet green space can help workers clear their minds after a long day. Trees also provide welcome shade in summer and keep sidewalks cooler than open streets."
       },
       {
         "id": "rc2",
-        "title": "Computer Vision on Edge Devices",
-        "text": "Running neural networks directly on compact computers like a Raspberry Pi offers several clear adv{antages}. First, processing camera fra{mes} locally eliminates the del{ay} of sending video to remote ser{vers}. Second, keeping raw ima{ges} on the device protects user pri{vacy}. However, engineers must carefully opt{imize} model size and memory usa{ge} so the hardware does not over{heat} during continuous oper{ation}."
+        "title": "Public Libraries Today",
+        "text": "Public libraries have changed greatly over the past twenty years to serve modern communities. Wh{ile} many visi{tors} still co{me} to bor{row} printed bo{oks}, others u{se} free comp{uters} or att{end} local cla{sses}. Libraries al{so} offer quiet study rooms where students can prepare for exams without noise at home. In many towns, these buildings remain one of the few public places open to everyone for free."
       },
       {
         "id": "rc3",
-        "title": "Effective Email Communication",
-        "text": "Writing a clear professional email requires matching your tone to the reci{pient}. When contacting a university pro{fessor} or department coordinator, a pol{ite} greeting and a concise first sen{tence} immediately establish the pur{pose} of your message. Instead of using va{gue} phrases, provide exact da{tes}, room numbers, or file na{mes}. Finally, always proof{read} your draft to catch small gram{mar} slips before clicking send."
+        "title": "Writing Clear Emails",
+        "text": "Writing a clear email is an important skill for both college students and office workers. Bef{ore} you se{nd} a mes{sage}, check th{at} the sub{ject} line expl{ains} the ma{in} topic i{n} a f{ew} simple wo{rds}. Start with a polite greeting and state your question early so the reader saves time. Reading your message once more before sending helps you catch small spelling mistakes."
       },
       {
         "id": "rc4",
-        "title": "The Science of Sleep and Memory",
-        "text": "During deep sleep, the human brain actively consolidates information learned thro{ughout} the day. Neuroscientists have dis{covered} that memories initially sto{red} in short-term circuits are grad{ually} transferred to long-term cor{tical} networks overnight. Students who sac{rifice} sleep to cram for ex{ams} often experience slower rea{ction} times and weaker recall the foll{owing} morning, proving that rest is an ess{ential} part of learning."
+        "title": "Why Sleep Matters",
+        "text": "Getting enough sleep each night plays a major role in human memory and daily focus. Wh{ile} we re{st}, the br{ain} organizes n{ew} facts th{at} we lea{rned} during t{he} day a{nd} prepares f{or} tomorrow. Stud{ents} who stay awake too late often find it harder to solve problems or pay attention in class. Keeping a regular bedtime helps both mood and learning over time."
       },
       {
         "id": "rc5",
-        "title": "Pneumatic Artificial Muscles",
-        "text": "Soft robotics researchers often imitate biological tissues to build safer mac{hines}. A pneumatic artificial mus{cle} consists of a flexible rub{ber} tube surrounded by a bra{ided} mesh sleeve. When comp{ressed} air enters the tube, the dev{ice} expands sideways and pulls its two en{ds} closer together. This simple mec{hanism} delivers impressive lifting fo{rce} while remaining lightw{eight} and gentle around fragile objects."
+        "title": "How Birds Navigate",
+        "text": "Every autumn, millions of birds travel thousands of miles to reach warmer places for winter. Scien{tists} believe th{at} many spe{cies} use t{he} sun, st{ars}, and coast{lines} to st{ay} on t{he} right pa{th}. Young bi{rds} often learn the main route by flying alongside older members of the same group. Even during cloudy weather, these travelers rarely lose their way across oceans and mountains."
       },
       {
         "id": "rc6",
-        "title": "Public Transit and Commuting",
-        "text": "Expanding reliable rail networks can transform how residents move across a metrop{olitan} region. When trains arrive every few min{utes}, commuters are far more lik{ely} to leave private veh{icles} at home. As road traffic dec{reases}, air quality improves and acci{dent} rates drop noticeably. Although cons{truction} costs are substantial, the long-t{erm} economic gains from faster com{mutes} usually justify the initial inves{tment}."
+        "title": "City Bus Networks",
+        "text": "Reliable public buses help reduce traffic jams in growing cities around the world. Wh{en} buses arr{ive} on ti{me} and r{un} along cl{ear} routes, mo{re} residents cho{ose} to le{ave} their ca{rs} at ho{me}. Fewer private cars on the road mean cleaner air and safer streets near schools and shops. Many cities now place signs at stops to show when the next bus will arrive."
       },
       {
         "id": "rc7",
-        "title": "Why Feedback Loops Matter in Control Systems",
-        "text": "A closed-loop robot continuously measures its own performance and corrects err{ors} automatically. For exam{ple}, when a robotic arm li{fts} a heavy object, joint sen{sors} detect any slight dev{iation} from the planned path. The controller immediately adj{usts} motor torque to keep motion sm{ooth} and accurate. Without such feed{back}, even tiny friction cha{nges} would cause the mechanism to mi{ss} its target."
+        "title": "Learning a Second Language",
+        "text": "People around the world learn a second language for travel, study, or career opportunities. Rese{arch} shows th{at} practicing a little ev{ery} day wo{rks} much bet{ter} than stud{ying} only on{ce} a we{ek}. Listening t{o} short sto{ries} and speaking out loud help learners remember common phrases more easily. Making mistakes is a normal part of the process and shows that you are making progress."
       },
       {
         "id": "rc8",
-        "title": "Preparing for International University Admissions",
-        "text": "Applying to universities abroad requires careful plann{ing} months before the dead{line}. Applicants must gather official trans{cripts}, arrange teacher recommen{dations}, and verify which English tes{ts} each institution acc{epts}. Because scholarship committees often rev{iew} files earlier than general admi{ssions}, missing a single docu{ment} can disqualify an otherwise str{ong} candidate."
+        "title": "Preparing for University",
+        "text": "Applying to a university requires careful planning well before the final deadline arrives. Stud{ents} usually ne{ed} to gat{her} school rec{ords}, write a short pers{onal} essay, a{nd} request let{ters} from teac{hers}. Starting ea{rly} gives appli{cants} enough time to check every form and ask questions if something seems unclear. Organized students feel much calmer during the busy winter application season."
       },
       {
         "id": "rc9",
-        "title": "How Noise-Canceling Headphones Work",
-        "text": "Active noise-canceling headphones rely on basic wave phy{sics} to create quiet environments. Tiny micro{phones} on the outside of each ear{cup} listen to steady background sou{nds}, such as airplane engines or metro tra{ins}. An internal chip instantly gen{erates} an inverted sound wave with the opp{osite} phase. When the two waves me{et}, they cancel each other out, dramatically red{ucing} listener fatigue during long tri{ps}."
+        "title": "How Music Affects Mood",
+        "text": "Music has been part of human culture in almost every society throughout recorded history. Peo{ple} often pl{ay} fast so{ngs} while exerc{ising} because ste{ady} rhythms ma{ke} physical eff{ort} feel eas{ier}. Slower mu{sic}, on t{he} other hand, can help listeners relax after a busy afternoon at work or school. Researchers also find that singing in a group builds a strong sense of friendship."
       },
       {
         "id": "rc10",
-        "title": "The Rise of Micro-Mobility in Cities",
-        "text": "Short trips under three kilometers account for a surp{risingly} large share of urban car traf{fic}. By expanding protected bike la{nes} and shared electric bikes, cities give resi{dents} a fast, low-emission alter{native} for daily errands. However, urban plan{ners} emphasize that safety infra{structure} matters far more than simply add{ing} vehicles: riders only switch when routes feel phy{sically} separated from heavy tru{cks}."
+        "title": "Designing Walkable Streets",
+        "text": "Many towns are redesigning their central streets so that people can walk safely to local shops. Wi{de} sidewalks, bri{ght} street lig{hts}, and cl{ear} crossings ma{ke} daily err{ands} easier f{or} families a{nd} older adu{lts}. When peo{ple} walk more often, small cafés and bookstores along the street usually gain more regular customers. Adding benches and shade trees also turns ordinary roads into lively meeting places."
       }
     ],
     "daily": [
