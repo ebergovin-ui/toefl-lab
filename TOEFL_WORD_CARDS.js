@@ -1,10 +1,7 @@
 /* TOEFL_WORD_CARDS.js — минималистичный DuoCards-тренажёр слов без лимитов,
-   полностью встроенный внутрь основного приложения TOEFL Lab (вкладка «Карточки → Слова»).
-   Сохраняет 1-в-1 интерфейс и механику cards.html:
-   - безлимитные огоньки 🔥 + серия дней ☀️ + Учить / Пройдено / Выучено;
-   - свайп-карточки (◀ Ещё раз · ▲ Выучено · Знаю ▶) + режимы Слух / C-Test / Тест;
-   - Мои карточки + поиск + быстрое добавление с автопереводом + 6 колод TOEFL iBT 2026 (342 слова);
-   - полная общая база ETS_VOCAB и автосинхронизация с ноутбуком (ETS_SYNC). */
+   полностью встроенный внутрь основного приложения TOEFL Lab (вкладка «Карточки»).
+   1-в-1 интерфейс DuoCards: меню сразу при входе, безлимитные огоньки 🔥, серия ☀️,
+   Учить / Пройдено / Выучено, свайпы, C-Test, Слух, Тест, Колоды (342 слова) и Профиль. */
 window.ETS_WORD_CARDS = (function () {
   "use strict";
 
@@ -13,9 +10,10 @@ window.ETS_WORD_CARDS = (function () {
 
   const STYLE_ID = "etsWordCardsStyle";
   const CSS = `
-.wc-root{
-  --wc-bg:var(--bg-main,#F4F8FC);--wc-card:var(--bg-card,#FFFFFF);--wc-surface:var(--surface-sub,#EEF3F8);
-  --wc-line:var(--line,rgba(15,23,42,.09));--wc-ink:var(--ink,#17212F);--wc-mut:var(--mut,#7A8699);
+/* Переменные на :root (чтобы фиксированные оверлеи .wc-session / .wc-modal-bg / .wc-toast в body ВСЕГДА имели плотный фон!) */
+:root{
+  --wc-bg:#F4F8FC;--wc-card:#FFFFFF;--wc-surface:#EEF3F8;
+  --wc-line:rgba(15,23,42,.09);--wc-ink:#17212F;--wc-mut:#7A8699;
   --wc-blue:#0099F7;--wc-blue-soft:rgba(0,153,247,.12);
   --wc-green:#18A957;--wc-green-soft:rgba(24,169,87,.13);
   --wc-amber:#E68A00;--wc-amber-soft:rgba(230,138,0,.14);
@@ -23,53 +21,49 @@ window.ETS_WORD_CARDS = (function () {
   --wc-red:#E5484D;--wc-red-soft:rgba(229,72,77,.13);
   --wc-shadow:0 8px 28px rgba(15,23,42,.08);
   --wc-shadow-btn:0 8px 22px rgba(0,153,247,.32);
-  max-width:520px;margin:0 auto;padding-bottom:6px;
 }
-[data-theme="dark"] .wc-root{
+[data-theme="dark"]{
+  --wc-bg:#14161C;--wc-card:#1D2029;--wc-surface:#252A36;
+  --wc-line:rgba(255,255,255,.09);--wc-ink:#F2F5FA;--wc-mut:#94A0B4;
   --wc-blue:#21A6FF;--wc-blue-soft:rgba(33,166,255,.16);
   --wc-green:#2ECC71;--wc-green-soft:rgba(46,204,113,.16);
   --wc-amber:#FFB020;--wc-amber-soft:rgba(255,176,32,.16);
   --wc-flame:#FF7A1A;--wc-flame-soft:rgba(255,122,26,.17);
   --wc-red:#F87171;--wc-red-soft:rgba(248,113,113,.16);
-  --wc-shadow:0 12px 34px rgba(0,0,0,.38);
+  --wc-shadow:0 12px 34px rgba(0,0,0,.44);
   --wc-shadow-btn:0 8px 22px rgba(33,166,255,.28);
 }
-.wc-root button{cursor:pointer;font-family:inherit}
-.wc-root input,.wc-root textarea{width:100%;background:var(--wc-surface);border:1.5px solid var(--wc-line);border-radius:14px;padding:11px 14px;color:var(--wc-ink);outline:none;font-size:15px}
-.wc-root input:focus,.wc-root textarea:focus{border-color:var(--wc-blue);background:var(--wc-card)}
 
-.wc-subnav{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
-  background:var(--wc-card);border:1px solid var(--wc-line);border-radius:16px;padding:5px;
-  margin-bottom:14px;box-shadow:0 3px 12px rgba(15,23,42,.04);
+.wc-root{max-width:520px;margin:0 auto;padding:4px 0 74px;color:var(--wc-ink)}
+/* Жёсткий сброс глобальных стилей button из TOEFL_LAB.html внутри DuoCards-блоков и оверлеев */
+.wc-root button,.wc-session button,.wc-modal-bg button{
+  cursor:pointer;font-family:inherit;background:transparent;color:var(--wc-ink);
+  border:0;box-shadow:none;padding:0;min-height:auto;letter-spacing:normal;
 }
-.wc-nbtn{
-  border:0;background:transparent;color:var(--wc-mut);border-radius:12px;
-  padding:8px 4px;display:flex;align-items:center;justify-content:center;gap:6px;
-  font-size:12.5px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;box-shadow:none;min-height:38px;
+.wc-root button:hover,.wc-session button:hover,.wc-modal-bg button:hover{transform:none;filter:none;box-shadow:none}
+.wc-root input,.wc-root textarea,.wc-modal-bg input,.wc-modal-bg textarea{
+  width:100%;background:var(--wc-surface);border:1.5px solid var(--wc-line);
+  border-radius:14px;padding:11px 14px;color:var(--wc-ink);outline:none;font-size:15px;min-height:auto;
 }
-.wc-nbtn:hover{background:var(--wc-surface);color:var(--wc-ink);transform:none;filter:none;box-shadow:none}
-.wc-nbtn.on{background:var(--wc-blue-soft);color:var(--wc-blue);box-shadow:none}
+.wc-root input:focus,.wc-root textarea:focus,.wc-modal-bg input:focus{border-color:var(--wc-blue);background:var(--wc-card)}
 
-.wc-hero{display:flex;align-items:center;justify-content:center;gap:26px;padding:12px 0 20px}
-.wc-flame-ring{
-  width:118px;height:118px;border-radius:50%;position:relative;border:0;padding:0;
+.wc-hero{display:flex;align-items:center;justify-content:center;gap:26px;padding:10px 0 18px}
+.wc-root .wc-flame-ring{
+  width:116px;height:116px;border-radius:50%;position:relative;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:var(--wc-card);box-shadow:var(--wc-shadow);
+  background:var(--wc-card);box-shadow:var(--wc-shadow);border:1px solid var(--wc-line);
 }
-.wc-flame-ring:hover{transform:scale(1.02);filter:none}
-.wc-flame-ring svg{position:absolute;inset:0;width:118px;height:118px;transform:rotate(-90deg)}
+.wc-flame-ring svg{position:absolute;inset:0;width:116px;height:116px;transform:rotate(-90deg);pointer-events:none}
 .wc-flame-ico{font-size:30px;line-height:1}
 .wc-flame-val{font-size:17px;font-weight:900;color:var(--wc-flame);margin-top:2px;line-height:1.1}
 .wc-flame-sub{font-size:10px;font-weight:700;color:var(--wc-mut);letter-spacing:.03em}
-.wc-sun{
-  width:68px;height:68px;border-radius:50%;border:0;padding:0;
+.wc-root .wc-sun{
+  width:68px;height:68px;border-radius:50%;
   background:radial-gradient(circle,#FFE066 0%,#FFB703 78%);
   box-shadow:0 0 0 8px rgba(255,183,3,.18);
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   color:#7A4100;font-weight:900;font-size:22px;line-height:1;
 }
-.wc-sun:hover{transform:scale(1.04);filter:none}
 .wc-sun small{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-top:1px}
 
 .wc-tri{
@@ -77,11 +71,10 @@ window.ETS_WORD_CARDS = (function () {
   display:grid;grid-template-columns:repeat(3,1fr);padding:16px 8px;margin-bottom:16px;
   border:1px solid var(--wc-line);
 }
-.wc-tri-col{
-  border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;
-  position:relative;padding:4px 0;box-shadow:none;
+.wc-root .wc-tri-col{
+  display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;padding:6px 4px;border-radius:12px;
 }
-.wc-tri-col:hover{background:var(--wc-surface);border-radius:12px;transform:none;filter:none;box-shadow:none}
+.wc-root .wc-tri-col:active{background:var(--wc-surface)}
 .wc-tri-col + .wc-tri-col::before{content:"";position:absolute;left:0;top:14%;bottom:14%;width:1px;background:var(--wc-line)}
 .wc-tri-lbl{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .wc-tri-num{font-size:28px;font-weight:900;line-height:1.1}
@@ -89,45 +82,45 @@ window.ETS_WORD_CARDS = (function () {
 .wc-green{color:var(--wc-green)}
 .wc-amber{color:var(--wc-amber)}
 
-.wc-cta{
-  width:100%;height:56px;border-radius:999px;border:0;
+.wc-root .wc-cta,.wc-session .wc-cta,.wc-modal-bg .wc-cta{
+  width:100%;height:56px;min-height:56px;border-radius:999px;
   background:linear-gradient(180deg,#12A6FF,#008CE6);color:#FFFFFF;
   font-size:15.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;
   box-shadow:var(--wc-shadow-btn);display:flex;align-items:center;justify-content:center;gap:8px;
-  margin-bottom:14px;
+  margin-bottom:14px;padding:0 20px;
 }
-.wc-cta:hover{filter:brightness(1.05)}
 
 .wc-mybar{
   background:var(--wc-card);border:1px solid var(--wc-line);border-radius:18px;box-shadow:var(--wc-shadow);
   display:flex;align-items:stretch;overflow:hidden;min-height:54px;margin-bottom:14px;
 }
-.wc-mybar-left{
-  flex:1;border:0;background:transparent;display:flex;align-items:center;justify-content:space-between;
-  padding:0 18px;font-size:15.5px;font-weight:700;color:var(--wc-ink);text-align:left;box-shadow:none;
+.wc-root .wc-mybar-left{
+  flex:1;display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;font-size:15.5px;font-weight:700;color:var(--wc-ink);text-align:left;min-height:54px;
 }
-.wc-mybar-plus{
-  width:58px;border:0;border-left:1px solid var(--wc-line);background:transparent;
-  display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:400;color:var(--wc-ink);box-shadow:none;
+.wc-root .wc-mybar-plus{
+  width:58px;min-height:54px;border-left:1px solid var(--wc-line);
+  display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:400;color:var(--wc-ink);
 }
-.wc-mybar-left:hover,.wc-mybar-plus:hover{background:var(--wc-surface);transform:none;filter:none;box-shadow:none}
+.wc-root .wc-mybar-left:active,.wc-root .wc-mybar-plus:active{background:var(--wc-surface)}
 
 .wc-qstrip{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px}
-.wc-qchip{
+.wc-root .wc-qchip{
   padding:8px 13px;border-radius:999px;background:var(--wc-card);border:1px solid var(--wc-line);
   font-size:12.5px;font-weight:700;color:var(--wc-mut);box-shadow:0 2px 8px rgba(15,23,42,.04);min-height:36px;
 }
-.wc-qchip:hover{border-color:var(--wc-blue);color:var(--wc-ink);transform:none;filter:none}
 .wc-qchip b{color:var(--wc-ink)}
 
-.wc-box{background:var(--wc-card);border:1px solid var(--wc-line);border-radius:18px;padding:15px;margin-bottom:11px;box-shadow:0 3px 12px rgba(15,23,42,.04)}
+.wc-box{background:var(--wc-card);border:1px solid var(--wc-line);border-radius:18px;padding:15px;margin-bottom:11px;box-shadow:0 3px 12px rgba(15,23,42,.04);color:var(--wc-ink)}
 .wc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .wc-between{justify-content:space-between}
 .wc-sub{font-size:12.5px;color:var(--wc-mut)}
-.wc-btn-soft{border:0;padding:8px 13px;border-radius:12px;background:var(--wc-surface);color:var(--wc-ink);font-size:13px;font-weight:700;box-shadow:none;min-height:36px}
-.wc-btn-soft:hover{filter:brightness(.96);transform:none;box-shadow:none}
-.wc-btn-blue{border:0;padding:8px 14px;border-radius:12px;background:var(--wc-blue);color:#fff;font-size:13px;font-weight:800;box-shadow:none;min-height:36px}
-.wc-btn-blue:hover{filter:brightness(1.06);transform:none;box-shadow:none}
+.wc-root .wc-btn-soft,.wc-session .wc-btn-soft,.wc-modal-bg .wc-btn-soft{
+  padding:8px 13px;border-radius:12px;background:var(--wc-surface);color:var(--wc-ink);font-size:13px;font-weight:700;min-height:36px;
+}
+.wc-root .wc-btn-blue,.wc-session .wc-btn-blue,.wc-modal-bg .wc-btn-blue{
+  padding:8px 14px;border-radius:12px;background:var(--wc-blue);color:#FFFFFF;font-size:13px;font-weight:800;min-height:36px;
+}
 .wc-pbar{height:6px;border-radius:999px;background:var(--wc-surface);overflow:hidden;margin:9px 0}
 .wc-pbar i{display:block;height:100%;background:var(--wc-blue);border-radius:999px}
 
@@ -139,8 +132,8 @@ window.ETS_WORD_CARDS = (function () {
 .wc-bat.done{background:var(--wc-amber)}
 .wc-frow{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none}
 .wc-frow::-webkit-scrollbar{display:none}
-.wc-fchip{flex-shrink:0;border:0;padding:6px 12px;border-radius:999px;background:var(--wc-surface);color:var(--wc-mut);font-size:12.5px;font-weight:700;box-shadow:none;min-height:32px}
-.wc-fchip.on{background:var(--wc-blue);color:#fff}
+.wc-root .wc-fchip{flex-shrink:0;padding:6px 12px;border-radius:999px;background:var(--wc-surface);color:var(--wc-mut);font-size:12.5px;font-weight:700;min-height:32px}
+.wc-root .wc-fchip.on{background:var(--wc-blue);color:#FFFFFF}
 
 .wc-chart7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:106px;margin-top:12px;padding-top:14px}
 .wc-bcol{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
@@ -148,24 +141,46 @@ window.ETS_WORD_CARDS = (function () {
 .wc-bval{font-size:11px;font-weight:800;color:var(--wc-flame)}
 .wc-blbl{font-size:10.5px;color:var(--wc-mut)}
 
-/* Полноэкранная свайп-сессия 1-в-1 как DuoCards */
+/* Нижняя панель 1-в-1 как в DuoCards (закреплена внизу, не мешает контенту) */
+.wc-bnav{
+  position:fixed;left:0;right:0;bottom:0;z-index:90;
+  background:var(--wc-card);border-top:1px solid var(--wc-line);
+  box-shadow:0 -4px 18px rgba(15,23,42,.08);
+  padding:6px 10px max(8px,env(safe-area-inset-bottom));
+  display:flex;justify-content:center;
+}
+.wc-bnav-in{width:100%;max-width:520px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.wc-root .wc-nbtn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:5px 0;color:var(--wc-mut);font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
+}
+.wc-root .wc-nbtn span{font-size:19px;line-height:1}
+.wc-root .wc-nbtn.on{color:var(--wc-blue)}
+
+/* Полноэкранная свайп-сессия — 100% НЕПРОЗРАЧНЫЙ фон поверх всего экрана! */
 .wc-session{
-  position:fixed;inset:0;z-index:160;background:var(--wc-bg);
-  display:flex;flex-direction:column;align-items:center;
+  position:fixed;inset:0;z-index:220;background:var(--wc-bg,#F4F8FC);color:var(--wc-ink,#17212F);
+  display:flex;flex-direction:column;align-items:center;overflow:hidden;
   padding:max(12px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));
 }
 .wc-session-inner{width:100%;max-width:500px;height:100%;display:flex;flex-direction:column}
-.wc-sess-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.wc-top-icon{width:38px;height:38px;border:0;border-radius:12px;background:var(--wc-card);display:inline-flex;align-items:center;justify-content:center;font-size:18px;color:var(--wc-mut);box-shadow:none}
+.wc-sess-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-shrink:0}
+.wc-session .wc-top-icon,.wc-modal-bg .wc-top-icon{
+  width:38px;height:38px;min-height:38px;border-radius:12px;background:var(--wc-card,#FFFFFF);
+  border:1px solid var(--wc-line);display:inline-flex;align-items:center;justify-content:center;font-size:18px;color:var(--wc-mut);
+}
 .wc-sess-prog{flex:1;height:6px;border-radius:999px;background:var(--wc-surface);overflow:hidden}
 .wc-sess-prog i{display:block;height:100%;background:var(--wc-blue);border-radius:999px;transition:width .25s}
-.wc-sess-pill{padding:5px 10px;border-radius:999px;background:var(--wc-card);border:1px solid var(--wc-line);font-size:12px;font-weight:800;color:var(--wc-ink);white-space:nowrap;box-shadow:none;min-height:30px}
-.wc-sess-flame{color:var(--wc-flame);background:var(--wc-flame-soft);border-color:transparent}
+.wc-session .wc-sess-pill{
+  padding:5px 11px;border-radius:999px;background:var(--wc-card,#FFFFFF);border:1px solid var(--wc-line);
+  font-size:12px;font-weight:800;color:var(--wc-ink);white-space:nowrap;min-height:32px;
+}
+.wc-session .wc-sess-flame{color:var(--wc-flame);background:var(--wc-flame-soft);border-color:transparent;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:800}
 
 .wc-arena{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;padding:8px 0}
 .wc-fc{
-  width:100%;height:100%;max-height:470px;background:var(--wc-card);border-radius:28px;
-  border:1px solid var(--wc-line);box-shadow:var(--wc-shadow);padding:24px 22px;
+  width:100%;height:100%;max-height:470px;background:var(--wc-card,#FFFFFF);color:var(--wc-ink,#17212F);
+  border-radius:28px;border:1px solid var(--wc-line);box-shadow:var(--wc-shadow);padding:24px 22px;
   display:flex;flex-direction:column;justify-content:space-between;position:relative;
   touch-action:none;user-select:none;will-change:transform;
   transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .2s;
@@ -186,39 +201,42 @@ window.ETS_WORD_CARDS = (function () {
 .wc-fc-badge{font-size:11.5px;font-weight:700;color:var(--wc-mut);background:var(--wc-surface);padding:4px 10px;border-radius:999px;max-width:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wc-fc-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:10px 4px}
 .wc-fc-word{font-size:clamp(26px,7vw,36px);font-weight:900;line-height:1.18;color:var(--wc-ink);word-break:break-word}
-.wc-fc-speak{width:46px;height:46px;border:0;border-radius:50%;background:var(--wc-blue-soft);color:var(--wc-blue);font-size:21px;display:inline-flex;align-items:center;justify-content:center;box-shadow:none}
+.wc-session .wc-fc-speak{width:46px;height:46px;min-height:46px;border-radius:50%;background:var(--wc-blue-soft);color:var(--wc-blue);font-size:21px;display:inline-flex;align-items:center;justify-content:center}
 .wc-fc-back{width:100%;padding-top:16px;margin-top:6px;border-top:1px solid var(--wc-line);animation:wcFadeIn .16s ease}
 @keyframes wcFadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 .wc-fc-ru{font-size:22px;font-weight:800;color:var(--wc-blue);line-height:1.28}
 .wc-fc-ctx{font-size:13.5px;color:var(--wc-mut);font-style:italic;margin-top:8px;line-height:1.48}
 .wc-fc-hint{font-size:12px;color:var(--wc-mut);text-align:center}
 
-.wc-actions{display:flex;align-items:center;justify-content:center;gap:22px;padding-top:14px}
-.wc-act{width:62px;height:62px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:25px;font-weight:900;box-shadow:var(--wc-shadow);background:var(--wc-card);border:1.5px solid var(--wc-line)}
-.wc-act-no{color:var(--wc-red)}
-.wc-act-ok{color:var(--wc-green);width:70px;height:70px;font-size:29px}
-.wc-act-star{color:var(--wc-amber);width:52px;height:52px;font-size:20px}
+.wc-actions{display:flex;align-items:center;justify-content:center;gap:22px;padding-top:14px;flex-shrink:0}
+.wc-session .wc-act{width:62px;height:62px;min-height:62px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:25px;font-weight:900;box-shadow:var(--wc-shadow);background:var(--wc-card,#FFFFFF);border:1.5px solid var(--wc-line)}
+.wc-session .wc-act-no{color:var(--wc-red)}
+.wc-session .wc-act-ok{color:var(--wc-green);width:70px;height:70px;min-height:70px;font-size:29px}
+.wc-session .wc-act-star{color:var(--wc-amber);width:52px;height:52px;min-height:52px;font-size:20px}
 
 .wc-qlist{width:100%;display:grid;gap:9px;margin-top:10px}
-.wc-qopt{width:100%;text-align:left;padding:13px 15px;border-radius:14px;background:var(--wc-surface);font-size:14.5px;font-weight:700;color:var(--wc-ink);border:1.5px solid transparent;box-shadow:none}
-.wc-qopt.ok{background:var(--wc-green-soft);border-color:var(--wc-green);color:var(--wc-green)}
-.wc-qopt.bad{background:var(--wc-red-soft);border-color:var(--wc-red);color:var(--wc-red)}
+.wc-session .wc-qopt{width:100%;text-align:left;padding:13px 15px;border-radius:14px;background:var(--wc-surface);font-size:14.5px;font-weight:700;color:var(--wc-ink);border:1.5px solid transparent}
+.wc-session .wc-qopt.ok{background:var(--wc-green-soft);border-color:var(--wc-green);color:var(--wc-green)}
+.wc-session .wc-qopt.bad{background:var(--wc-red-soft);border-color:var(--wc-red);color:var(--wc-red)}
 .wc-ct-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:22px;font-weight:800}
-.wc-ct-in{width:28px!important;height:38px;padding:0!important;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:19px!important;font-weight:800;border-radius:9px!important;border:1.5px solid var(--wc-blue)!important;background:var(--wc-surface)!important}
+.wc-ct-in{width:28px!important;height:38px;min-height:38px!important;padding:0!important;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:19px!important;font-weight:800;border-radius:9px!important;border:1.5px solid var(--wc-blue)!important;background:var(--wc-surface)!important;color:var(--wc-ink)!important}
 .wc-ct-in.ok{border-color:var(--wc-green)!important;background:var(--wc-green-soft)!important;color:var(--wc-green)!important}
 .wc-ct-in.bad{border-color:var(--wc-red)!important;background:var(--wc-red-soft)!important;color:var(--wc-red)!important}
 
-.wc-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.52);z-index:180;display:flex;align-items:flex-end;justify-content:center}
-.wc-sheet{width:100%;max-width:520px;background:var(--wc-card);border-radius:24px 24px 0 0;padding:18px 18px max(22px,env(safe-area-inset-bottom));box-shadow:0 -10px 34px rgba(0,0,0,.22)}
-.wc-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:195;background:var(--wc-ink);color:var(--wc-card);padding:9px 16px;border-radius:999px;font-size:13px;font-weight:700;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.wc-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.56);z-index:240;display:flex;align-items:flex-end;justify-content:center}
+.wc-sheet{width:100%;max-width:520px;background:var(--wc-card,#FFFFFF);color:var(--wc-ink,#17212F);border-radius:24px 24px 0 0;padding:18px 18px max(22px,env(safe-area-inset-bottom));box-shadow:0 -10px 34px rgba(0,0,0,.28)}
+.wc-toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:260;background:#17212F;color:#FFFFFF;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:700;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 `;
 
   function ensureStyles() {
-    if (typeof document === "undefined" || document.getElementById(STYLE_ID)) return;
-    const st = document.createElement("style");
-    st.id = STYLE_ID;
+    if (typeof document === "undefined") return;
+    let st = document.getElementById(STYLE_ID);
+    if (!st) {
+      st = document.createElement("style");
+      st.id = STYLE_ID;
+      document.head.appendChild(st);
+    }
     st.textContent = CSS;
-    document.head.appendChild(st);
   }
 
   const ST = {
@@ -380,15 +398,15 @@ window.ETS_WORD_CARDS = (function () {
     const { all, learn, passed, learned, laptop } = buckets();
     const goal = stats.dailyGoal || 50;
     const pct = Math.min(1, stats.flamesToday / goal);
-    const circ = 2 * Math.PI * 53;
+    const circ = 2 * Math.PI * 52;
     const dash = (circ * (1 - pct)).toFixed(1);
 
     return `
       <div class="wc-hero">
         <button type="button" class="wc-flame-ring" id="wcGoProfileFlame" title="Безлимитные огоньки">
-          <svg viewBox="0 0 118 118">
-            <circle cx="59" cy="59" r="53" fill="none" stroke="var(--wc-surface)" stroke-width="6"/>
-            <circle cx="59" cy="59" r="53" fill="none" stroke="var(--wc-flame)" stroke-width="6" stroke-linecap="round"
+          <svg viewBox="0 0 116 116">
+            <circle cx="58" cy="58" r="52" fill="none" stroke="var(--wc-surface)" stroke-width="6"/>
+            <circle cx="58" cy="58" r="52" fill="none" stroke="var(--wc-flame)" stroke-width="6" stroke-linecap="round"
               stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dash}"/>
           </svg>
           <div class="wc-flame-ico">🔥</div>
@@ -460,12 +478,12 @@ window.ETS_WORD_CARDS = (function () {
           const bCls = b === 0 ? "learn" : (b <= 2 ? "pass" : "done");
           return `<div class="wc-list-item">
             <span class="wc-bat ${bCls}"></span>
-            <button type="button" style="border:0;background:transparent;font-size:17px;color:var(--wc-blue);flex-shrink:0;box-shadow:none;padding:4px" data-wc-sp="${esc(x.id)}">🔊</button>
+            <button type="button" style="font-size:17px;color:var(--wc-blue);flex-shrink:0;padding:4px" data-wc-sp="${esc(x.id)}">🔊</button>
             <div style="min-width:0;flex:1">
               <div style="font-weight:800;font-size:15px;color:var(--wc-ink)">${esc(x.en)}</div>
               <div class="wc-sub" style="font-size:13.5px">${esc(x.ru || "…")}</div>
             </div>
-            <button type="button" style="border:0;background:transparent;color:var(--wc-mut);font-size:15px;padding:6px;box-shadow:none" data-wc-del="${esc(x.id)}">✕</button>
+            <button type="button" style="color:var(--wc-mut);font-size:15px;padding:6px" data-wc-del="${esc(x.id)}">✕</button>
           </div>`;
         }).join("") || `<div class="wc-sub" style="text-align:center;padding:24px">Ничего не найдено</div>`}
       </div>`;
@@ -572,7 +590,7 @@ window.ETS_WORD_CARDS = (function () {
         <div class="wc-sess-top">
           <button type="button" class="wc-top-icon" id="wcCloseSess">✕</button>
           <div class="wc-sess-prog"><i style="width:100%"></i></div>
-          <span class="wc-sess-pill wc-sess-flame">🔥 ${stats.flamesToday}</span>
+          <span class="wc-sess-flame">🔥 ${stats.flamesToday}</span>
         </div>
         <div class="wc-arena">
           <div class="wc-box" style="width:100%;text-align:center;padding:34px 20px;border-radius:26px">
@@ -624,7 +642,7 @@ window.ETS_WORD_CARDS = (function () {
       inner = `<div class="wc-fc" style="height:auto">
         <div class="wc-fc-head">
           <span class="wc-fc-badge">⚡ Тест</span>
-          <button type="button" class="wc-fc-speak" id="wcFcSpeak" style="width:36px;height:36px;font-size:17px">🔊</button>
+          <button type="button" class="wc-fc-speak" id="wcFcSpeak" style="width:36px;height:36px;min-height:36px;font-size:17px">🔊</button>
         </div>
         <div class="wc-fc-center" style="justify-content:flex-start;padding-top:16px">
           <div class="wc-fc-word" style="font-size:26px">${esc(cur.en)}</div>
@@ -668,7 +686,7 @@ window.ETS_WORD_CARDS = (function () {
         <button type="button" class="wc-top-icon" id="wcCloseSess">✕</button>
         <div class="wc-sess-prog"><i style="width:${pct}%"></i></div>
         <button type="button" class="wc-sess-pill" id="wcCycleMode">${modeNames[ST.mode]} ▾</button>
-        <span class="wc-sess-pill wc-sess-flame">🔥 ${stats.flamesToday}</span>
+        <span class="wc-sess-flame">🔥 ${stats.flamesToday}</span>
       </div>
       <div class="wc-arena">${inner}</div>
       ${footer}
@@ -777,7 +795,6 @@ window.ETS_WORD_CARDS = (function () {
     root.querySelector("#wcQCtest")?.addEventListener("click", () => startSession("smart", "ctest"));
     root.querySelector("#wcQAudio")?.addEventListener("click", () => startSession("smart", "audio"));
 
-    // Мои карточки
     root.querySelector("#wcBackHome")?.addEventListener("click", () => { ST.tab = "home"; render(); });
     const sr = root.querySelector("#wcSearch");
     if (sr) {
@@ -796,7 +813,6 @@ window.ETS_WORD_CARDS = (function () {
       b.onclick = () => { ETS_VOCAB.removeWord(b.dataset.wcDel); toast("Удалено"); render(); };
     });
 
-    // Колоды
     root.querySelector("#wcStudyLaptop")?.addEventListener("click", () => startSession("laptop", "swipe"));
     root.querySelector("#wcSyncBtn2")?.addEventListener("click", doSync);
     root.querySelector("#wcAddAllDecks")?.addEventListener("click", () => {
@@ -818,7 +834,6 @@ window.ETS_WORD_CARDS = (function () {
       };
     });
 
-    // Профиль
     root.querySelector("#wcStSave")?.addEventListener("click", () => {
       const n = ETS_VOCAB.setTransferredStreak(Number(document.getElementById("wcStIn")?.value || 0));
       toast(`☀️ Серия: ${n} дн.`);
@@ -844,7 +859,6 @@ window.ETS_WORD_CARDS = (function () {
       setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     });
 
-    // Оверлей сессии
     if (typeof document === "undefined") return;
     const closeSess = () => { ST.session = false; render(); };
     document.getElementById("wcCloseSess")?.addEventListener("click", closeSess);
@@ -897,7 +911,6 @@ window.ETS_WORD_CARDS = (function () {
     });
     wireSwipe();
 
-    // Модалки
     const closeM = () => { ST.modal = null; render(); };
     document.getElementById("wcCloseModal")?.addEventListener("click", closeM);
     document.getElementById("wcModalBg")?.addEventListener("click", (e) => { if (e.target.id === "wcModalBg") closeM(); });
@@ -941,12 +954,14 @@ window.ETS_WORD_CARDS = (function () {
         : (ST.tab === "profile" ? renderProfile() : renderHome()));
     const navTab = ST.tab === "mycards" ? "home" : ST.tab;
     activeRoot.innerHTML = `<div class="wc-root">
-      <div class="wc-subnav" role="tablist" aria-label="Карточки слов">
-        <button type="button" class="wc-nbtn ${navTab === "home" ? "on" : ""}" data-wc-tab="home">🃏 Обучение</button>
-        <button type="button" class="wc-nbtn ${navTab === "decks" ? "on" : ""}" data-wc-tab="decks">📚 Колоды</button>
-        <button type="button" class="wc-nbtn ${navTab === "profile" ? "on" : ""}" data-wc-tab="profile">👤 Профиль</button>
-      </div>
       ${body}
+      <nav class="wc-bnav" role="tablist" aria-label="Меню DuoCards">
+        <div class="wc-bnav-in">
+          <button type="button" class="wc-nbtn ${navTab === "home" ? "on" : ""}" data-wc-tab="home"><span>🃏</span>Обучение</button>
+          <button type="button" class="wc-nbtn ${navTab === "decks" ? "on" : ""}" data-wc-tab="decks"><span>📚</span>Колоды</button>
+          <button type="button" class="wc-nbtn ${navTab === "profile" ? "on" : ""}" data-wc-tab="profile"><span>👤</span>Профиль</button>
+        </div>
+      </nav>
     </div>`;
     clearOverlays();
     if (typeof document !== "undefined" && document.body) {
@@ -962,6 +977,13 @@ window.ETS_WORD_CARDS = (function () {
     render();
   }
 
+  function goHome() {
+    ST.tab = "home";
+    ST.session = false;
+    ST.modal = null;
+    clearOverlays();
+  }
+
   function unmount() {
     ST.session = false;
     ST.modal = null;
@@ -972,6 +994,7 @@ window.ETS_WORD_CARDS = (function () {
   return {
     mount,
     unmount,
+    goHome,
     isOpenSession: () => ST.session,
     refresh: () => { if (activeRoot && activeRoot.isConnected && !ST.session) render(); },
   };

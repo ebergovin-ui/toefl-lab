@@ -1,16 +1,14 @@
-/* TOEFL_LNR_WALK.js — карманный режим «Listen & Repeat · В наушниках» (TOEFL iBT 2026).
-   100% живые голоса носителей (Edge Neural MP3: US / UK / CA / AU), ноль роботизированного TTS.
-   4 научно обоснованных режима:
-   1. echo   — Эхо-контроль: Слушай → BEEP → твой повтор → контрольный повтор эталона → закрепление (лучший для прогулки!)
-   2. chunks — Сборка длинных #5–#7 (Чанкинг): Чанк 1 → пауза → Чанк 2 → пауза → Вся фраза → BEEP → повтор → эхо
-   3. exam   — Боевой марафон 1×: 1 прослушивание → BEEP → пауза как на TOEFL → следующая фраза (без повторений сцен)
-   4. top10  — Топ-10 каркасов LnR (5-минутная разминка)
-   Работает при выключенном экране телефона (keep-alive audio + Media Session API с кнопок наушников) и офлайн в метро. */
+/* TOEFL_LNR_WALK.js — минималистичный карманный плеер «Speaking · В наушниках» (TOEFL iBT 2026).
+   100% живые голоса носителей (261 предсгенерированный Edge Neural MP3: US / UK / CA / AU).
+   Все 261 MP3 уже вшиты локально в Android APK (и кэшируются офлайн в браузере).
+   Нажимаешь «▶ Начать» → автоматически идёт очередь всех непройденных MP3 без повторов,
+   с работой на выключенном экране (Android foreground wake-lock + MediaSession с кнопок наушников). */
 window.ETS_LNR_WALK = (function () {
   "use strict";
 
-  const STATE_KEY = "toefl_lnr_walk_v1";
+  const STATE_KEY = "toefl_lnr_walk_v2";
   const CACHE_PREFIX = "toefl-lnr-walk-audio-v1";
+  const STYLE_ID = "etsLnrWalkStyle";
 
   const esc = (s) =>
     String(s == null ? "" : s)
@@ -19,7 +17,72 @@ window.ETS_LNR_WALK = (function () {
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
 
-  /* Генерация микро-WAV тишины (0.5 с, 8 кГц, 16-бит PCM) для keep-alive аудиосессии на выключенном экране Android */
+  const CSS = `
+.lw-wrap{max-width:560px;margin:0 auto}
+.lw-pills{display:flex;gap:5px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.lw-pills::-webkit-scrollbar{display:none}
+.lw-pill{
+  flex-shrink:0;padding:7px 12px!important;min-height:34px!important;border-radius:999px!important;
+  font-size:12.5px!important;font-weight:700!important;
+  background:var(--surface-sub)!important;color:var(--mut)!important;
+  border:1px solid var(--line)!important;box-shadow:none!important;
+}
+.lw-pill.on{
+  background:var(--ets-teal,#005F6B)!important;color:#FFFFFF!important;border-color:transparent!important;
+}
+[data-theme="dark"] .lw-pill.on{background:var(--gold,#FFD000)!important;color:#141517!important}
+.lw-stage{
+  background:var(--bg-card);border:1.5px solid var(--line);border-radius:20px;
+  padding:20px 16px 18px;text-align:center;box-shadow:var(--card-shadow);
+  transition:border-color .2s,background-color .2s;
+}
+.lw-stage.st-listen,.lw-stage.st-chunk{border-color:var(--info-border);background:var(--info-bg)}
+.lw-stage.st-speak{border-color:var(--ok-border);background:var(--ok-bg)}
+.lw-stage.st-verify{border-color:var(--gold-border);background:var(--gold-soft)}
+.lw-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mut);font-weight:700;margin-bottom:10px}
+.lw-title{font-size:15px;font-weight:800;color:var(--ink);line-height:1.3}
+.lw-sub{font-size:12px;color:var(--mut);margin-top:2px}
+.lw-phase{font-size:19px;font-weight:900;color:var(--ink);margin:14px 0 4px;line-height:1.25}
+.lw-timer{font-family:'JetBrains Mono',monospace;font-size:36px;font-weight:900;line-height:1.1;min-height:42px;color:var(--gold)}
+.lw-stage.st-speak .lw-timer{color:var(--ok-ink)}
+.lw-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px}
+.lw-main-btn{
+  min-width:176px;height:54px!important;min-height:54px!important;border-radius:999px!important;
+  font-size:16px!important;font-weight:900!important;letter-spacing:.03em;padding:0 24px!important;
+}
+.lw-ico-btn{
+  width:48px;height:48px!important;min-height:48px!important;padding:0!important;border-radius:50%!important;
+  background:var(--surface-sub)!important;color:var(--ink)!important;border:1px solid var(--line-strong)!important;
+  font-size:18px!important;display:inline-flex;align-items:center;justify-content:center;box-shadow:none!important;
+}
+.lw-text-box{
+  margin:12px auto 0;padding:10px 13px;border-radius:12px;background:var(--bg-card);
+  border:1px solid var(--line);font-size:14.5px;line-height:1.5;color:var(--ink);font-weight:600;text-align:left;
+}
+.lw-peek{
+  margin-top:12px;background:transparent!important;color:var(--mut)!important;border:0!important;
+  box-shadow:none!important;font-size:12.5px!important;font-weight:600!important;padding:4px 10px!important;min-height:30px!important;
+}
+.lw-settings{
+  margin-top:10px;background:var(--bg-card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;
+}
+.lw-settings summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--mut);list-style:none;display:flex;align-items:center;justify-content:space-between}
+.lw-settings summary::-webkit-details-marker{display:none}
+.lw-set-body{margin-top:12px;display:grid;gap:10px;padding-top:10px;border-top:1px solid var(--line)}
+.lw-set-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--mut)}
+`;
+
+  function ensureStyles() {
+    if (typeof document === "undefined") return;
+    let st = document.getElementById(STYLE_ID);
+    if (!st) {
+      st = document.createElement("style");
+      st.id = STYLE_ID;
+      document.head.appendChild(st);
+    }
+    st.textContent = CSS;
+  }
+
   function makeSilentWavUrl() {
     const sr = 8000, samples = 4000;
     const buf = new ArrayBuffer(44 + samples * 2);
@@ -32,7 +95,6 @@ window.ETS_LNR_WALK = (function () {
     return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
   }
 
-  /* Короткий чистый тон через Web Audio (BEEP для старта ответа, мягкий ding для контрольного эха) */
   let _audioCtx = null;
   function getAudioCtx() {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -67,36 +129,28 @@ window.ETS_LNR_WALK = (function () {
   }
 
   async function playCue(type) {
-    if (type === "beep") {
-      // Экзаменационный BEEP (как на TOEFL Speaking)
-      await playTone(880, 0.14, 0.15);
-    } else if (type === "echo") {
-      // Мягкий двойной сигнал — «сейчас слушай эталон и сверься»
-      await playTone(587, 0.09, 0.09);
-      await playTone(740, 0.11, 0.09);
-    } else if (type === "next") {
-      // Тихий мягкий переход к следующей фразе
-      await playTone(440, 0.07, 0.06);
-    }
+    if (type === "beep") await playTone(880, 0.14, 0.15);
+    else if (type === "echo") { await playTone(587, 0.09, 0.09); await playTone(740, 0.11, 0.09); }
+    else if (type === "next") await playTone(440, 0.07, 0.06);
   }
 
   function loadPrefs() {
     try {
-      const raw = JSON.parse(localStorage.getItem(STATE_KEY) || "{}");
+      const raw = JSON.parse(localStorage.getItem(STATE_KEY) || localStorage.getItem("toefl_lnr_walk_v1") || "{}");
       return Object.assign(
         {
           mode: "echo",       // "echo" | "chunks" | "exam" | "top10" | "ti432"
-          pauseScale: 1.0,    // 0.85 | 1.0 | 1.3
-          rate: 1.0,          // 0.92 | 1.0 | 1.08
-          hideText: true,     // по умолчанию режим «только уши»
-          doneScenes: [],     // ID пройденных сцен (не повторяем, пока не пройдём все 25)
-          doneChunks: [],
-          doneTi: [],         // ID пройденных вопросов 4/3/2 Интервью
-          sceneIdx: 0,
-          lineIdx: 0,
-          chunkIdx: 0,
-          topIdx: 0,
-          tiIdx: 0,
+          pauseScale: 1.0,
+          rate: 1.0,
+          hideText: true,
+          doneLines: [],      // "<sceneId>:<idx>" — пройденные фразы LnR (строго без повторов!)
+          doneChunks: [],     // "chk01" .. "chk30"
+          doneTop: [],        // "top01" .. "top10"
+          doneTi: [],         // "ti01" .. "ti16"
+          curLineKey: "",     // текущий активный элемент очереди
+          curChunkId: "",
+          curTopId: "",
+          curTiId: "",
           totalHeard: 0,
         },
         raw
@@ -104,7 +158,8 @@ window.ETS_LNR_WALK = (function () {
     } catch (_) {
       return {
         mode: "echo", pauseScale: 1.0, rate: 1.0, hideText: true,
-        doneScenes: [], doneChunks: [], doneTi: [], sceneIdx: 0, lineIdx: 0, chunkIdx: 0, topIdx: 0, tiIdx: 0, totalHeard: 0,
+        doneLines: [], doneChunks: [], doneTop: [], doneTi: [],
+        curLineKey: "", curChunkId: "", curTopId: "", curTiId: "", totalHeard: 0,
       };
     }
   }
@@ -114,14 +169,11 @@ window.ETS_LNR_WALK = (function () {
     try { localStorage.setItem(STATE_KEY, JSON.stringify(ST)); } catch (_) {}
   }
 
-  /* Состояние живого плеера */
   let playing = false;
   let runToken = 0;
-  let phaseLabel = "Готов к прогулке";
-  let phaseKind = "idle"; // idle | listen | speak | verify | chunk
+  let phaseLabel = "Нажми «Начать»";
+  let phaseKind = "idle";
   let countdownSec = 0;
-  let countdownTotal = 0;
-  let currentItemMeta = null;
   let tempRevealText = false;
   let mainAudio = null;
   let keepAliveAudio = null;
@@ -133,6 +185,11 @@ window.ETS_LNR_WALK = (function () {
 
   function data() {
     return window.ETS_LNR_WALK_DATA || { scenes: [], chunks: [], top10: [], interviews: [] };
+  }
+
+  function hasNativeBundledAudio() {
+    try { return !!(window.AndroidLab && typeof window.AndroidLab.hasBundledLnrAudio === "function" && window.AndroidLab.hasBundledLnrAudio()); }
+    catch (_) { return false; }
   }
 
   function allAudioUrls() {
@@ -149,23 +206,194 @@ window.ETS_LNR_WALK = (function () {
     return Array.from(set);
   }
 
+  /* Плоский список всех 175 фраз LnR в строгом порядке сцен (сцена 1 #1→#7, сцена 2 #1→#7, ...) */
+  function allLnRLines() {
+    const out = [];
+    const scenes = data().scenes || [];
+    scenes.forEach((sc, si) => {
+      (sc.lines || []).forEach((ln, li) => {
+        out.push({
+          key: `${sc.id}:${li}`,
+          sceneId: sc.id,
+          sceneIdx: si,
+          sceneTitle: sc.title,
+          accent: sc.accent,
+          lineNum: li + 1,
+          totalLines: sc.lines.length,
+          text: ln.text,
+          words: ln.words,
+          audio: ln.audio,
+        });
+      });
+    });
+    return out;
+  }
+
+  function getModeQueueInfo(mode) {
+    const d = data();
+    if (mode === "chunks") {
+      const list = (d.chunks || []).map((c, i) => ({ id: c.id, idx: i, item: c }));
+      const done = Array.isArray(ST.doneChunks) ? ST.doneChunks : (ST.doneChunks = []);
+      return { list, done, curField: "curChunkId" };
+    }
+    if (mode === "top10") {
+      const list = (d.top10 || []).map((t, i) => ({ id: t.id, idx: i, item: t }));
+      const done = Array.isArray(ST.doneTop) ? ST.doneTop : (ST.doneTop = []);
+      return { list, done, curField: "curTopId" };
+    }
+    if (mode === "ti432") {
+      const list = (d.interviews || []).map((q, i) => ({ id: q.id, idx: i, item: q }));
+      const done = Array.isArray(ST.doneTi) ? ST.doneTi : (ST.doneTi = []);
+      return { list, done, curField: "curTiId" };
+    }
+    // echo или exam: единая очередь из всех 175 фраз по порядку без повторений
+    const list = allLnRLines().map((l, i) => ({ id: l.key, idx: i, item: l }));
+    const done = Array.isArray(ST.doneLines) ? ST.doneLines : (ST.doneLines = []);
+    return { list, done, curField: "curLineKey" };
+  }
+
+  /* Всегда выбирает первый НЕпройденный элемент очереди (если текущий не задан или уже пройден) */
+  function pickCurrentEntry(mode) {
+    const info = getModeQueueInfo(mode);
+    if (!info.list.length) return null;
+    const doneSet = new Set(info.done);
+    if (doneSet.size >= info.list.length) {
+      info.done.length = 0;
+      doneSet.clear();
+      savePrefs();
+    }
+    const curId = ST[info.curField];
+    let hit = curId && !doneSet.has(curId) ? info.list.find((e) => e.id === curId) : null;
+    if (!hit) {
+      hit = info.list.find((e) => !doneSet.has(e.id)) || info.list[0];
+      ST[info.curField] = hit.id;
+      savePrefs();
+    }
+    return { entry: hit, total: info.list.length, doneCount: doneSet.size };
+  }
+
+  /* Отмечает элемент пройденным и переходит к следующему НЕпройденному в очереди */
+  function markDoneAndAdvance(markCurrentDone) {
+    const info = getModeQueueInfo(ST.mode);
+    if (!info.list.length) return false;
+    const curId = ST[info.curField];
+    if (markCurrentDone && curId && !info.done.includes(curId)) {
+      info.done.push(curId);
+    }
+    const doneSet = new Set(info.done);
+    const curPos = info.list.findIndex((e) => e.id === curId);
+    let next = null;
+    for (let step = 1; step <= info.list.length; step++) {
+      const cand = info.list[(Math.max(0, curPos) + step) % info.list.length];
+      if (!doneSet.has(cand.id)) { next = cand; break; }
+    }
+    tempRevealText = false;
+    if (!next) {
+      // Весь банк режима пройден целиком!
+      ST[info.curField] = "";
+      savePrefs();
+      return false;
+    }
+    ST[info.curField] = next.id;
+    savePrefs();
+    return true;
+  }
+
+  function resetCurrentModeProgress() {
+    const info = getModeQueueInfo(ST.mode);
+    info.done.length = 0;
+    ST[info.curField] = info.list[0] ? info.list[0].id : "";
+    savePrefs();
+    updateUi();
+  }
+
+  function getCurrentTarget() {
+    const picked = pickCurrentEntry(ST.mode);
+    if (!picked) return null;
+    const { entry, total, doneCount } = picked;
+    const x = entry.item;
+    if (ST.mode === "chunks") {
+      return {
+        id: entry.id,
+        pos: entry.idx + 1,
+        total,
+        doneCount,
+        title: x.scene,
+        sub: `Чанкинг #${x.lineNum} (${x.words} сл.) · ${x.accent}`,
+        text: x.full,
+        p1: x.p1,
+        p2: x.p2,
+        words: x.words,
+        item: x,
+      };
+    }
+    if (ST.mode === "top10") {
+      return {
+        id: entry.id,
+        pos: entry.idx + 1,
+        total,
+        doneCount,
+        title: x.tag,
+        sub: `${x.words} сл. · ${x.accent}`,
+        text: x.en,
+        ru: x.ru,
+        words: x.words,
+        item: x,
+      };
+    }
+    if (ST.mode === "ti432") {
+      return {
+        id: entry.id,
+        pos: entry.idx + 1,
+        total,
+        doneCount,
+        title: `${x.qtype} · ${x.topic}`,
+        sub: `${x.accent} · спринт 45 с → 35 с → 25 с`,
+        text: x.en,
+        ru: "Каркас: " + x.hint,
+        words: x.words,
+        item: x,
+      };
+    }
+    return {
+      id: entry.id,
+      pos: entry.idx + 1,
+      total,
+      doneCount,
+      title: `${x.sceneTitle}`,
+      sub: `Фраза ${x.lineNum}/${x.totalLines} (${x.words} сл.) · ${x.accent}`,
+      text: x.text,
+      words: x.words,
+      item: x,
+    };
+  }
+
   async function checkCachedCount() {
+    const urls = allAudioUrls();
+    cacheStatus.total = urls.length;
+    if (hasNativeBundledAudio()) {
+      cacheStatus.cachedCount = urls.length;
+      updateUi();
+      return;
+    }
     if (!("caches" in window)) return;
     try {
-      const urls = allAudioUrls();
       const cache = await caches.open(CACHE_PREFIX);
       const keys = await cache.keys();
-      cacheStatus.total = urls.length;
       cacheStatus.cachedCount = keys.length;
       updateUi();
+      // В обычном браузере мягко подгружаем MP3 в фоне, если кэш неполный
+      if (keys.length < urls.length && navigator.onLine && !cacheStatus.running) {
+        void downloadOfflinePack(true);
+      }
     } catch (_) {}
   }
 
-  async function downloadOfflinePack() {
-    if (cacheStatus.running || !("caches" in window)) return;
+  async function downloadOfflinePack(silent) {
+    if (cacheStatus.running || hasNativeBundledAudio() || !("caches" in window)) return;
     const urls = allAudioUrls();
     cacheStatus = { running: true, done: 0, total: urls.length, cachedCount: cacheStatus.cachedCount || 0 };
-    updateUi();
+    if (!silent) updateUi();
     try {
       const cache = await caches.open(CACHE_PREFIX);
       let idx = 0;
@@ -180,10 +408,10 @@ window.ETS_LNR_WALK = (function () {
             }
           } catch (_) {}
           cacheStatus.done++;
-          if (cacheStatus.done % 6 === 0 || cacheStatus.done === urls.length) updateUi();
+          if (!silent && (cacheStatus.done % 12 === 0 || cacheStatus.done === urls.length)) updateUi();
         }
       };
-      await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+      await Promise.all([worker(), worker(), worker(), worker()]);
       const keys = await cache.keys();
       cacheStatus.cachedCount = keys.length;
     } finally {
@@ -194,7 +422,6 @@ window.ETS_LNR_WALK = (function () {
 
   function ensureKeepAlive(on, title) {
     try {
-      // Если запущено внутри нативного Android APK (TOEFL Lab на Pixel) — включаем foreground wake-lock!
       if (window.AndroidLab && typeof window.AndroidLab.setCoachKeepAlive === "function") {
         try { window.AndroidLab.setCoachKeepAlive(!!on, String(title || "Speaking · В наушниках")); } catch (_) {}
       }
@@ -210,7 +437,7 @@ window.ETS_LNR_WALK = (function () {
           navigator.wakeLock.request("screen").then((wl) => { wakeLock = wl; }).catch(() => {});
         }
       } else {
-        if (keepAliveAudio) { keepAliveAudio.pause(); }
+        if (keepAliveAudio) keepAliveAudio.pause();
         if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
       }
     } catch (_) {}
@@ -220,15 +447,15 @@ window.ETS_LNR_WALK = (function () {
     if (!("mediaSession" in navigator)) return;
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: title || "Listen & Repeat · В наушниках",
-        artist: artist || "TOEFL iBT 2026 · Живые голоса носителей",
+        title: title || "Speaking · В наушниках",
+        artist: artist || "TOEFL iBT 2026",
         album: "BERNETICS TOEFL Lab",
         artwork: [{ src: "icon-192.png", sizes: "192x192", type: "image/png" }],
       });
       navigator.mediaSession.playbackState = playing ? "playing" : "paused";
       navigator.mediaSession.setActionHandler("play", () => startPlayback());
       navigator.mediaSession.setActionHandler("pause", () => stopPlayback());
-      navigator.mediaSession.setActionHandler("nexttrack", () => skipItem(1));
+      navigator.mediaSession.setActionHandler("nexttrack", () => skipItem());
       navigator.mediaSession.setActionHandler("previoustrack", () => repeatCurrent());
     } catch (_) {}
   }
@@ -238,8 +465,9 @@ window.ETS_LNR_WALK = (function () {
       if (token !== runToken) return resolve(false);
       let objectUrl = null;
       let playSrc = url;
-      // Сначала ищем в нашем офлайн-кэше (мгновенно в метро без сети!)
-      if ("caches" in window) {
+      // В нативном Android APK файлы /audio/lnr-walk/*.mp3 перехватываются прямо из assets/ мгновенно;
+      // в браузере сначала проверяем Cache Storage для офлайна.
+      if (!hasNativeBundledAudio() && "caches" in window) {
         try {
           const cache = await caches.open(CACHE_PREFIX);
           const hit = await cache.match(url);
@@ -263,7 +491,7 @@ window.ETS_LNR_WALK = (function () {
       mainAudio.src = playSrc;
       mainAudio.playbackRate = playbackRate || 1.0;
       mainAudio.onended = () => { cleanup(); resolve(true); };
-      mainAudio.onerror = () => { cleanup(); reject(new Error("Не удалось загрузить аудио " + url)); };
+      mainAudio.onerror = () => { cleanup(); reject(new Error("Ошибка аудио: " + url)); };
       try {
         await mainAudio.play();
       } catch (e) {
@@ -275,12 +503,11 @@ window.ETS_LNR_WALK = (function () {
 
   function waitPause(seconds, label, kind, token) {
     return new Promise((resolve) => {
-      const totalMs = Math.max(800, Math.round(seconds * 1000));
+      const totalMs = Math.max(600, Math.round(seconds * 1000));
       const start = Date.now();
       phaseLabel = label;
       phaseKind = kind;
-      countdownTotal = Math.ceil(totalMs / 1000);
-      countdownSec = countdownTotal;
+      countdownSec = Math.ceil(totalMs / 1000);
       updateUi();
 
       const step = () => {
@@ -302,141 +529,11 @@ window.ETS_LNR_WALK = (function () {
     });
   }
 
-  function getCurrentTarget() {
-    const d = data();
-    if (ST.mode === "chunks") {
-      const arr = d.chunks || [];
-      if (!arr.length) return null;
-      const idx = ((ST.chunkIdx % arr.length) + arr.length) % arr.length;
-      ST.chunkIdx = idx;
-      const c = arr[idx];
-      return {
-        kind: "chunks",
-        title: `Чанкинг #${idx + 1} из ${arr.length} · ${c.scene}`,
-        sub: `Фраза #${c.lineNum} (${c.words} сл.) · ${c.accent}`,
-        text: c.full,
-        p1: c.p1,
-        p2: c.p2,
-        words: c.words,
-        accent: c.accent,
-        item: c,
-      };
-    }
-    if (ST.mode === "top10") {
-      const arr = d.top10 || [];
-      if (!arr.length) return null;
-      const idx = ((ST.topIdx % arr.length) + arr.length) % arr.length;
-      ST.topIdx = idx;
-      const t = arr[idx];
-      return {
-        kind: "top10",
-        title: `Каркас ${idx + 1}/10 · ${t.tag}`,
-        sub: `${t.words} сл. · ${t.accent}`,
-        text: t.en,
-        ru: t.ru,
-        words: t.words,
-        accent: t.accent,
-        item: t,
-      };
-    }
-    if (ST.mode === "ti432") {
-      const arr = d.interviews || [];
-      if (!arr.length) return null;
-      const idx = ((ST.tiIdx % arr.length) + arr.length) % arr.length;
-      ST.tiIdx = idx;
-      const q = arr[idx];
-      return {
-        kind: "ti432",
-        title: `4/3/2 Интервью ${idx + 1}/${arr.length} · ${q.qtype}`,
-        sub: `${q.topic} · ${q.accent} · раунды 45с → 35с → 25с`,
-        text: q.en,
-        ru: "Каркас: " + q.hint,
-        words: q.words,
-        accent: q.accent,
-        item: q,
-      };
-    }
-    // echo или exam: 25 сцен × 7 фраз по нарастающей
-    const scenes = d.scenes || [];
-    if (!scenes.length) return null;
-    const sIdx = ((ST.sceneIdx % scenes.length) + scenes.length) % scenes.length;
-    ST.sceneIdx = sIdx;
-    const sc = scenes[sIdx];
-    const lines = sc.lines || [];
-    const lIdx = Math.max(0, Math.min(lines.length - 1, ST.lineIdx || 0));
-    ST.lineIdx = lIdx;
-    const ln = lines[lIdx];
-    return {
-      kind: ST.mode,
-      title: `${sc.title} · Фраза ${lIdx + 1}/${lines.length}`,
-      sub: `${ln.words} сл. · ${sc.accent} · сцена ${sIdx + 1}/${scenes.length}`,
-      text: ln.text,
-      scenario: sc.scenario,
-      words: ln.words,
-      lineNum: lIdx + 1,
-      totalLines: lines.length,
-      sceneId: sc.id,
-      accent: sc.accent,
-      item: ln,
-      scene: sc,
-    };
-  }
-
-  function advanceCursor(delta) {
-    const d = data();
-    tempRevealText = false;
-    if (ST.mode === "chunks") {
-      const len = (d.chunks || []).length || 1;
-      ST.chunkIdx = (ST.chunkIdx + delta + len) % len;
-    } else if (ST.mode === "top10") {
-      const len = (d.top10 || []).length || 1;
-      ST.topIdx = (ST.topIdx + delta + len) % len;
-    } else if (ST.mode === "ti432") {
-      const arr = d.interviews || [];
-      const len = arr.length || 1;
-      const curQ = arr[ST.tiIdx % len];
-      if (delta > 0 && curQ) {
-        if (!Array.isArray(ST.doneTi)) ST.doneTi = [];
-        if (!ST.doneTi.includes(curQ.id)) ST.doneTi.push(curQ.id);
-        if (ST.doneTi.length >= len) ST.doneTi = [];
-        if (typeof onLoggedCallback === "function") {
-          onLoggedCallback({ mode: "ti432", sceneId: curQ.id, title: curQ.topic, count: 3 });
-        }
-      }
-      ST.tiIdx = (ST.tiIdx + delta + len) % len;
-    } else {
-      const scenes = d.scenes || [];
-      if (!scenes.length) return;
-      const sc = scenes[ST.sceneIdx % scenes.length];
-      const maxL = (sc.lines || []).length;
-      let nextL = ST.lineIdx + delta;
-      if (nextL >= maxL) {
-        // Сцена полностью пройдена — фиксируем её и прыгаем к следующей НЕпройденной сцене!
-        if (!ST.doneScenes.includes(sc.id)) ST.doneScenes.push(sc.id);
-        if (ST.doneScenes.length >= scenes.length) ST.doneScenes = [];
-        const nextFreshIdx = scenes.findIndex((s, i) => i > ST.sceneIdx && !ST.doneScenes.includes(s.id));
-        const anyFreshIdx = scenes.findIndex((s) => !ST.doneScenes.includes(s.id));
-        ST.sceneIdx = nextFreshIdx >= 0 ? nextFreshIdx : (anyFreshIdx >= 0 ? anyFreshIdx : (ST.sceneIdx + 1) % scenes.length);
-        ST.lineIdx = 0;
-        if (typeof onLoggedCallback === "function") {
-          onLoggedCallback({ mode: ST.mode, sceneId: sc.id, title: sc.title, count: maxL });
-        }
-      } else if (nextL < 0) {
-        ST.sceneIdx = (ST.sceneIdx - 1 + scenes.length) % scenes.length;
-        ST.lineIdx = 0;
-      } else {
-        ST.lineIdx = nextL;
-      }
-    }
-    savePrefs();
-  }
-
   async function runLoop(token) {
     while (playing && token === runToken) {
       const target = getCurrentTarget();
       if (!target) { stopPlayback(); return; }
-      currentItemMeta = target;
-      updateMediaSession(target.title, `${target.sub} · ${ST.mode.toUpperCase()}`);
+      updateMediaSession(target.title, target.sub);
       if (window.AndroidLab && typeof window.AndroidLab.setCoachKeepAlive === "function") {
         try { window.AndroidLab.setCoachKeepAlive(true, target.title); } catch (_) {}
       }
@@ -448,80 +545,66 @@ window.ETS_LNR_WALK = (function () {
       try {
         if (ST.mode === "ti432") {
           const q = target.item;
-          // 1) Слушаем вопрос интервьюера 1 раз (живой голос носителя)
-          phaseLabel = "🎧 Слушай вопрос интервьюера"; phaseKind = "listen"; countdownSec = 0; updateUi();
+          phaseLabel = "🎧 Слушай вопрос"; phaseKind = "listen"; countdownSec = 0; updateUi();
           if (!(await playMp3(q.audio, ST.rate, token))) return;
-          // Раунд 1: 45 секунд (боевой формат TOEFL)
           await playCue("beep");
-          if (!(await waitPause(45, "🎤 Раунд 1/3 (45 с): Intro → Причина → Пример → Вывод", "speak", token))) return;
-          // Раунд 2: 35 секунд (тот же вопрос — плотнее, без «эээ» и пауз!)
+          if (!(await waitPause(45, "🎤 Раунд 1/3 (45 с)", "speak", token))) return;
           await playCue("echo");
-          if (!(await waitPause(3.0, "⚡ Раунд 2/3: скажи ТО ЖЕ САМОЕ за 35 с — без пауз!", "verify", token))) return;
+          if (!(await waitPause(2.8, "⚡ Раунд 2/3 — плотнее за 35 с", "verify", token))) return;
           await playCue("beep");
-          if (!(await waitPause(35, "🎤 Раунд 2/3 (35 с): быстрее, без запинок!", "speak", token))) return;
-          // Раунд 3: 25 секунд (чистый автопилот!)
+          if (!(await waitPause(35, "🎤 Раунд 2/3 (35 с)", "speak", token))) return;
           await playCue("echo");
-          if (!(await waitPause(2.8, "🔥 Финальный спринт 3/3: главная мысль + пример за 25 с!", "verify", token))) return;
+          if (!(await waitPause(2.5, "🔥 Раунд 3/3 — автопилот за 25 с", "verify", token))) return;
           await playCue("beep");
-          if (!(await waitPause(25, "🎤 Раунд 3/3 (25 с): молниеносный автопилот!", "speak", token))) return;
-          await playCue("echo");
-          if (!(await waitPause(2.0, "✓ Вопрос отработан! Следующий…", "idle", token))) return;
+          if (!(await waitPause(25, "🎤 Раунд 3/3 (25 с)", "speak", token))) return;
 
         } else if (ST.mode === "chunks") {
           const c = target.item;
-          // 1) Чанк 1
-          phaseLabel = "🧩 Слушай 1-ю половину"; phaseKind = "chunk"; countdownSec = 0; updateUi();
+          phaseLabel = "🧩 1-я половина"; phaseKind = "chunk"; countdownSec = 0; updateUi();
           if (!(await playMp3(c.a1, ST.rate, token))) return;
           await playCue("beep");
           const p1Sec = Math.max(3.0, (c.p1.split(/\s+/).length * 0.55 + 1.6) * ST.pauseScale);
           if (!(await waitPause(p1Sec, "🎤 Повтори 1-ю половину", "speak", token))) return;
 
-          // 2) Чанк 2
-          phaseLabel = "🧩 Слушай 2-ю половину"; phaseKind = "chunk"; countdownSec = 0; updateUi();
+          phaseLabel = "🧩 2-я половина"; phaseKind = "chunk"; countdownSec = 0; updateUi();
           if (!(await playMp3(c.a2, ST.rate, token))) return;
           await playCue("beep");
           const p2Sec = Math.max(3.0, (c.p2.split(/\s+/).length * 0.55 + 1.6) * ST.pauseScale);
           if (!(await waitPause(p2Sec, "🎤 Повтори 2-ю половину", "speak", token))) return;
 
-          // 3) Сборка всей фразы целиком
           await playCue("echo");
-          phaseLabel = "🎧 Теперь ВСЮ фразу целиком"; phaseKind = "listen"; countdownSec = 0; updateUi();
+          phaseLabel = "🎧 Вся фраза целиком"; phaseKind = "listen"; countdownSec = 0; updateUi();
           if (!(await playMp3(c.aFull, ST.rate, token))) return;
           await playCue("beep");
-          if (!(await waitPause(baseSpeakSec, "🎤 Собери ВСЮ фразу целиком!", "speak", token))) return;
+          if (!(await waitPause(baseSpeakSec, "🎤 Собери целиком!", "speak", token))) return;
 
-          // 4) Контрольное эхо (сверка)
           await playCue("echo");
           phaseLabel = "🔁 Сверка с носителем"; phaseKind = "verify"; countdownSec = 0; updateUi();
           if (!(await playMp3(c.aFull, Math.min(1.0, ST.rate * 0.95), token))) return;
-          if (!(await waitPause(1.8, "✓ Готово → следующая", "idle", token))) return;
 
         } else if (ST.mode === "echo" || ST.mode === "top10") {
           const audioUrl = target.item.audio;
-          // 1) Первое прослушивание (боевой темп)
-          phaseLabel = "🎧 Слушай носителя (1×)"; phaseKind = "listen"; countdownSec = 0; updateUi();
+          phaseLabel = "🎧 Слушай носителя"; phaseKind = "listen"; countdownSec = 0; updateUi();
           if (!(await playMp3(audioUrl, ST.rate, token))) return;
           await playCue("beep");
-          if (!(await waitPause(baseSpeakSec, "🎤 Повторяй вслух (как на TOEFL)!", "speak", token))) return;
+          if (!(await waitPause(baseSpeakSec, "🎤 Повторяй вслух!", "speak", token))) return;
 
-          // 2) Мгновенная сверка ухом (на длинных фразах #5-#7 чуть чётче 0.94×)
           await playCue("echo");
           const verifyRate = (wc >= 11 && ST.rate >= 0.98) ? 0.94 : ST.rate;
-          phaseLabel = "🔁 Сверка — слушай, что пропустил"; phaseKind = "verify"; countdownSec = 0; updateUi();
+          phaseLabel = "🔁 Сверка с эталоном"; phaseKind = "verify"; countdownSec = 0; updateUi();
           if (!(await playMp3(audioUrl, verifyRate, token))) return;
           await playCue("beep");
           const fixSec = Math.max(3.2, baseSpeakSec * 0.85);
-          if (!(await waitPause(fixSec, "🎤 Закрепи начисто (без ошибок)!", "speak", token))) return;
+          if (!(await waitPause(fixSec, "🎤 Закрепи начисто!", "speak", token))) return;
 
         } else {
-          // Боевой марафон 1× (1-в-1 TOEFL без второго шанса)
-          phaseLabel = "🎧 Слушай (боевой 1×)"; phaseKind = "listen"; countdownSec = 0; updateUi();
+          phaseLabel = "🎧 Слушай (1× TOEFL)"; phaseKind = "listen"; countdownSec = 0; updateUi();
           if (!(await playMp3(target.item.audio, ST.rate, token))) return;
           await playCue("beep");
-          if (!(await waitPause(baseSpeakSec, "🎤 Повторяй сразу после сигнала!", "speak", token))) return;
+          if (!(await waitPause(baseSpeakSec, "🎤 Повторяй!", "speak", token))) return;
         }
-      } catch (err) {
-        phaseLabel = "⚠ Нет сети для MP3 — нажми «Скачать офлайн» с Wi-Fi";
+      } catch (_) {
+        phaseLabel = "⚠ Нет аудио — проверь сеть или нажми «Начать» снова";
         phaseKind = "idle";
         stopPlayback(true);
         updateUi();
@@ -530,16 +613,25 @@ window.ETS_LNR_WALK = (function () {
 
       if (!playing || token !== runToken) return;
       ST.totalHeard = (ST.totalHeard || 0) + 1;
+      if (typeof onLoggedCallback === "function") {
+        onLoggedCallback({ mode: ST.mode, sceneId: target.id, title: target.title, count: 1 });
+      }
+      const hasMore = markDoneAndAdvance(true);
       await playCue("next");
-      advanceCursor(1);
-      if (!(await waitPause(0.8, "Следующая фраза…", "idle", token))) return;
+      if (!hasMore) {
+        phaseLabel = "🎉 Все фразы режима пройдены!";
+        phaseKind = "idle";
+        stopPlayback(true);
+        updateUi();
+        return;
+      }
+      if (!(await waitPause(0.7, "Следующая…", "idle", token))) return;
     }
   }
 
   function startPlayback() {
     if (playing) return;
     getAudioCtx();
-    // Синхронно разблокируем единый HTMLAudioElement внутри клика (критично для Chrome на Android при выключенном экране!)
     try {
       if (!silentWavUrl) silentWavUrl = makeSilentWavUrl();
       if (!mainAudio) {
@@ -569,14 +661,13 @@ window.ETS_LNR_WALK = (function () {
     updateUi();
   }
 
-  function skipItem(delta) {
+  function skipItem() {
     const wasPlaying = playing;
     if (wasPlaying) {
       runToken++;
       if (mainAudio) { try { mainAudio.pause(); } catch (_) {} }
     }
-    advanceCursor(delta);
-    currentItemMeta = getCurrentTarget();
+    markDoneAndAdvance(true);
     updateUi();
     if (wasPlaying) void runLoop(runToken);
   }
@@ -592,134 +683,112 @@ window.ETS_LNR_WALK = (function () {
 
   function setMode(m) {
     if (!["echo", "chunks", "exam", "top10", "ti432"].includes(m)) return;
-    const was = playing;
-    if (was) stopPlayback();
+    if (playing) stopPlayback();
     ST.mode = m;
     tempRevealText = false;
+    phaseLabel = "Нажми «Начать»";
+    phaseKind = "idle";
     savePrefs();
-    currentItemMeta = getCurrentTarget();
-    updateUi();
-  }
-
-  function pickScene(idx) {
-    const was = playing;
-    if (was) stopPlayback();
-    ST.sceneIdx = Math.max(0, Number(idx) || 0);
-    ST.lineIdx = 0;
-    tempRevealText = false;
-    savePrefs();
-    currentItemMeta = getCurrentTarget();
     updateUi();
   }
 
   function renderHtml() {
-    const d = data();
+    ensureStyles();
     const target = getCurrentTarget();
-    const scenes = d.scenes || [];
     const totalFiles = allAudioUrls().length;
-    const doneScCnt = (ST.doneScenes || []).length;
-    const modeCards = [
-      ["echo", "⚡ Эхо-контроль", "LnR: Слушай → повтор → сверка с носителем → закрепление (лучший!)"],
-      ["chunks", "🧩 Сборка #5–#7", "Длинные 11–16 сл.: 1-я часть → 2-я часть → целиком (пробивает потолок!)"],
-      ["exam", "🎯 Боевой 1×", "1-в-1 TOEFL LnR: 1 прослушивание → BEEP → пауза → дальше без повторов"],
-      ["top10", "🧱 Топ-10 каркасов", "3-минутный разогрев артикуляции и слуха перед занятием/экзаменом"],
-      ["ti432", "🎙 4/3/2 Интервью", "16 вопросов TOEFL: отвечай 45 с → 35 с → 25 с подряд (убирает «эээ»!)"],
+    const bundled = hasNativeBundledAudio();
+    const modes = [
+      ["echo", "⚡ Эхо"],
+      ["chunks", "🧩 #5–#7"],
+      ["exam", "🎯 1× TOEFL"],
+      ["top10", "🧱 Топ-10"],
+      ["ti432", "🎙 4/3/2"],
     ];
+    const stageCls = phaseKind !== "idle" ? `st-${phaseKind}` : "";
+    const showTxt = !ST.hideText || tempRevealText;
+    const remain = target ? Math.max(0, target.total - target.doneCount) : 0;
 
-    const phaseBg = phaseKind === "speak"
-      ? "border-color:var(--ok-border);background:var(--ok-bg)"
-      : (phaseKind === "verify" ? "border-color:var(--gold-border);background:var(--gold-soft)"
-      : (phaseKind === "listen" || phaseKind === "chunk" ? "border-color:var(--info-border);background:var(--info-bg)" : ""));
+    return `<div class="lw-wrap" id="lnrWalkCard">
+      <div class="lw-pills" role="tablist" aria-label="Режим тренировки в наушниках">
+        ${modes.map(([k, lbl]) => `<button type="button" class="lw-pill ${ST.mode === k ? "on" : ""}" data-lw-mode="${k}">${lbl}</button>`).join("")}
+      </div>
 
-    const showTxt = !ST.hideText || tempRevealText || ST.mode === "top10";
-
-    const cacheLabel = cacheStatus.running
-      ? `⏳ Загрузка офлайн: ${cacheStatus.done} / ${cacheStatus.total}…`
-      : (cacheStatus.cachedCount >= totalFiles && totalFiles > 0
-          ? `✓ Офлайн готово (${cacheStatus.cachedCount} MP3 · работает в метро)`
-          : `📥 Скачать офлайн для метро (${totalFiles} MP3 · ~7 МБ)`);
-
-    return `<div class="card" id="lnrWalkCard">
-      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-        <div>
-          <h2 style="margin:0">🎧 Speaking · В наушниках (LnR + 4/3/2 Интервью)</h2>
-          <div class="sub" style="margin-top:3px">100% живые голоса носителей TOEFL (US · UK · CA · AU) · работает с выключенным экраном и кнопок наушников · пройдено: <b>${ST.totalHeard || 0}</b></div>
+      <div class="lw-stage ${stageCls}">
+        <div class="lw-meta">
+          <span>${target ? `Пройдено ${target.doneCount} / ${target.total}` : "Очередь пуста"}</span>
+          <span>${target ? `Осталось ${remain} · без повторов` : ""}</span>
         </div>
-        <button type="button" class="sm ${cacheStatus.cachedCount >= totalFiles && totalFiles > 0 ? "ghost" : ""}" id="lwDownloadOffline" ${cacheStatus.running ? "disabled" : ""}>${esc(cacheLabel)}</button>
-      </div>
+        <div class="lw-title">${esc(target ? target.title : "Нет данных")}</div>
+        <div class="lw-sub">${esc(target ? target.sub : "")}</div>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:12px">
-        ${modeCards.map(([k, title, desc]) => `
-          <button type="button" data-lw-mode="${k}" style="text-align:left;padding:10px 12px;border-radius:11px;border:1.5px solid ${ST.mode===k?"var(--gold)":"var(--line)"};background:${ST.mode===k?"var(--gold-soft)":"var(--surface-sub)"};cursor:pointer;color:var(--ink)">
-            <div style="font-weight:800;font-size:13.5px;color:${ST.mode===k?"var(--gold)":"var(--ink)"}">${title}</div>
-            <div class="sub" style="font-size:11.5px;margin-top:3px;line-height:1.35">${desc}</div>
-          </button>`).join("")}
-      </div>
+        <div class="lw-phase" id="lwPhaseLbl">${esc(phaseLabel)}</div>
+        <div class="lw-timer" id="lwCountdown">${countdownSec > 0 ? `${countdownSec} с` : (playing ? "●" : "—")}</div>
 
-      <div class="qbox" id="lwStage" style="padding:16px;text-align:center;${phaseBg}">
-        <div class="sub" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em">${esc(target ? target.title : "Нет данных")}</div>
-        <div class="sub" style="font-size:11.5px;margin-top:2px">${esc(target ? target.sub : "")}</div>
-
-        <div style="font-size:20px;font-weight:900;margin:12px 0 4px;color:var(--ink)" id="lwPhaseLbl">${esc(phaseLabel)}</div>
-        <div style="font-size:32px;font-weight:900;min-height:40px;color:${phaseKind==="speak"?"var(--ok-ink)":"var(--gold)"}" id="lwCountdown">${countdownSec > 0 ? `${countdownSec} с` : (playing ? "●" : "—")}</div>
+        <div class="lw-controls">
+          <button type="button" class="lw-ico-btn" id="lwRepeatBtn" title="Повторить текущую">🔁</button>
+          <button type="button" class="lw-main-btn" id="lwPlayBtn">${playing ? "⏸ Пауза" : "▶ Начать"}</button>
+          <button type="button" class="lw-ico-btn" id="lwNextBtn" title="Следующая непройденная">⏭</button>
+        </div>
 
         ${target ? (showTxt
-          ? `<div style="margin:10px auto 4px;max-width:620px;padding:10px 14px;border-radius:10px;background:var(--bg-card);border:1px solid var(--line);font-size:15.5px;line-height:1.55;color:var(--ink);font-weight:600">
-              ${ST.mode === "chunks" && target.p1 ? `<div class="sub" style="font-size:12px;margin-bottom:4px">Чанк 1: <b>${esc(target.p1)}</b> · Чанк 2: <b>${esc(target.p2)}</b></div>` : ""}
+          ? `<div class="lw-text-box">
+              ${ST.mode === "chunks" && target.p1 ? `<div class="sub" style="font-size:11.5px;margin-bottom:4px">1) ${esc(target.p1)} · 2) ${esc(target.p2)}</div>` : ""}
               <div>${esc(target.text)}</div>
-              ${target.ru ? `<div class="sub" style="margin-top:4px;font-size:12.5px">${esc(target.ru)}</div>` : ""}
-            </div>`
-          : `<div style="margin:10px 0 4px"><button type="button" class="sm ghost" id="lwPeekText">👁 Подсмотреть фразу (текст скрыт для тренировки уха)</button></div>`)
-          : ""}
-
-        <div class="row" style="justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap">
-          <button type="button" class="sm ghost" id="lwRepeatBtn" style="min-height:46px;padding:0 16px;font-size:14px">🔁 Ещё раз</button>
-          <button type="button" id="lwPlayBtn" style="min-height:50px;min-width:170px;padding:0 24px;font-size:16px;font-weight:800;border-radius:12px">${playing ? "⏸ Пауза" : "▶ Старт в наушники"}</button>
-          <button type="button" class="sm ghost" id="lwNextBtn" style="min-height:46px;padding:0 16px;font-size:14px">⏭ Дальше</button>
-        </div>
+              ${target.ru ? `<div class="sub" style="margin-top:4px;font-size:12px">${esc(target.ru)}</div>` : ""}
+            </div>
+            ${ST.hideText ? `<button type="button" class="lw-peek" id="lwHidePeek">Скрыть текст</button>` : ""}`
+          : `<button type="button" class="lw-peek" id="lwPeekText">👁 Подсмотреть фразу</button>`) : ""}
       </div>
 
-      <div class="row" style="gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center;justify-content:space-between">
-        <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
-          <span class="sub" style="font-size:12px">Пауза:</span>
-          ${[[0.85, "Быстро"], [1.0, "Норма"], [1.3, "Спокойно"]].map(([v, l]) =>
-            `<button type="button" class="sm ${ST.pauseScale===v?"":"ghost"}" data-lw-pause="${v}">${l}</button>`).join("")}
+      <details class="lw-settings">
+        <summary>
+          <span>⚙ Настройки · ${ST.rate}× · ${bundled || (cacheStatus.cachedCount >= totalFiles && totalFiles > 0) ? `✓ ${totalFiles} MP3 офлайн` : `кэш ${cacheStatus.cachedCount || 0}/${totalFiles}`}</span>
+          <span>▾</span>
+        </summary>
+        <div class="lw-set-body">
+          <div class="lw-set-row">
+            <span>Темп носителя</span>
+            <div class="row" style="gap:5px">
+              ${[[0.92, "0.92×"], [1.0, "1.0×"], [1.08, "1.08×"]].map(([v, l]) =>
+                `<button type="button" class="sm ${ST.rate === v ? "" : "ghost"}" data-lw-rate="${v}">${l}</button>`).join("")}
+            </div>
+          </div>
+          <div class="lw-set-row">
+            <span>Пауза на ответ</span>
+            <div class="row" style="gap:5px">
+              ${[[0.85, "Быстро"], [1.0, "Норма"], [1.3, "Спокойно"]].map(([v, l]) =>
+                `<button type="button" class="sm ${ST.pauseScale === v ? "" : "ghost"}" data-lw-pause="${v}">${l}</button>`).join("")}
+            </div>
+          </div>
+          <div class="lw-set-row">
+            <label class="row" style="gap:6px;cursor:pointer;margin:0">
+              <input type="checkbox" id="lwHideTxt" ${ST.hideText ? "checked" : ""} style="width:auto">
+              <span>Скрывать текст (только ухо)</span>
+            </label>
+            <button type="button" class="sm ghost" id="lwResetQueue">↺ Сбросить очередь</button>
+          </div>
+          ${!bundled ? `<div class="lw-set-row">
+            <span>${cacheStatus.running ? `Загрузка MP3: ${cacheStatus.done}/${cacheStatus.total}…` : `Офлайн-MP3 в браузере: ${cacheStatus.cachedCount || 0}/${totalFiles}`}</span>
+            <button type="button" class="sm ghost" id="lwDownloadOffline" ${cacheStatus.running ? "disabled" : ""}>📥 Загрузить все MP3</button>
+          </div>` : `<div class="sub" style="font-size:12px">✓ Все ${totalFiles} живых MP3 (US/UK/CA/AU) уже вшиты в приложение — работают в метро без интернета.</div>`}
         </div>
-        <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
-          <span class="sub" style="font-size:12px">Темп носителя:</span>
-          ${[[0.92, "0.92×"], [1.0, "1.0× TOEFL"], [1.08, "1.08×"]].map(([v, l]) =>
-            `<button type="button" class="sm ${ST.rate===v?"":"ghost"}" data-lw-rate="${v}">${l}</button>`).join("")}
-        </div>
-        <label class="row" style="gap:6px;cursor:pointer;font-size:12.5px">
-          <input type="checkbox" id="lwHideTxt" ${ST.hideText ? "checked" : ""}>
-          <span>Скрывать текст (только ухо)</span>
-        </label>
-      </div>
-
-      ${(ST.mode === "echo" || ST.mode === "exam") && scenes.length ? `
-        <div class="row" style="gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap">
-          <span class="sub" style="font-size:12px">Сцена (пройдено ${doneScCnt}/${scenes.length}):</span>
-          <select id="lwScenePick" style="max-width:340px">
-            ${scenes.map((s, i) => `<option value="${i}" ${i === ST.sceneIdx ? "selected" : ""}>${ST.doneScenes.includes(s.id) ? "✓ " : ""}${i + 1}. ${esc(s.title)} (${esc(s.accent)})</option>`).join("")}
-          </select>
-        </div>` : ""}
-
-      <div class="sub" style="margin-top:10px;font-size:12px;line-height:1.45">
-        💡 <b>Как тренироваться на прогулке (20–25 мин):</b> 1) нажми <b>«Скачать офлайн»</b> по Wi-Fi дома → 2) включи <b>«Эхо-контроль»</b> или <b>«Сборка #5–#7»</b> → 3) заблокируй Pixel и убери в карман. Проговаривай фразы вполголоса/шёпотом сразу после <b>BEEP</b>, затем слушай сверку и повторяй второй раз уже без ошибок. Тап по наушнику: <b>Пауза / Следующая / Повтор</b>.
-      </div>
+      </details>
     </div>`;
   }
 
   function updateUi() {
     if (!activeRoot || !activeRoot.isConnected) return;
+    const detOpen = !!activeRoot.querySelector(".lw-settings")?.open;
     activeRoot.innerHTML = renderHtml();
+    if (detOpen) {
+      const d = activeRoot.querySelector(".lw-settings");
+      if (d) d.open = true;
+    }
     wireEvents(activeRoot);
   }
 
   function wireEvents(root) {
-    root.querySelectorAll("[data-lw-mode]").forEach((b) => {
-      b.onclick = () => setMode(b.dataset.lwMode);
-    });
+    root.querySelectorAll("[data-lw-mode]").forEach((b) => { b.onclick = () => setMode(b.dataset.lwMode); });
     root.querySelectorAll("[data-lw-pause]").forEach((b) => {
       b.onclick = () => { ST.pauseScale = Number(b.dataset.lwPause) || 1.0; savePrefs(); updateUi(); };
     });
@@ -728,18 +797,13 @@ window.ETS_LNR_WALK = (function () {
     });
     const ht = root.querySelector("#lwHideTxt");
     if (ht) ht.onchange = () => { ST.hideText = !!ht.checked; tempRevealText = false; savePrefs(); updateUi(); };
-    const pk = root.querySelector("#lwPeekText");
-    if (pk) pk.onclick = () => { tempRevealText = true; updateUi(); };
-    const pb = root.querySelector("#lwPlayBtn");
-    if (pb) pb.onclick = () => (playing ? stopPlayback() : startPlayback());
-    const rb = root.querySelector("#lwRepeatBtn");
-    if (rb) rb.onclick = () => repeatCurrent();
-    const nb = root.querySelector("#lwNextBtn");
-    if (nb) nb.onclick = () => skipItem(1);
-    const sp = root.querySelector("#lwScenePick");
-    if (sp) sp.onchange = () => pickScene(sp.value);
-    const dl = root.querySelector("#lwDownloadOffline");
-    if (dl) dl.onclick = () => void downloadOfflinePack();
+    root.querySelector("#lwPeekText")?.addEventListener("click", () => { tempRevealText = true; updateUi(); });
+    root.querySelector("#lwHidePeek")?.addEventListener("click", () => { tempRevealText = false; updateUi(); });
+    root.querySelector("#lwPlayBtn")?.addEventListener("click", () => (playing ? stopPlayback() : startPlayback()));
+    root.querySelector("#lwRepeatBtn")?.addEventListener("click", () => repeatCurrent());
+    root.querySelector("#lwNextBtn")?.addEventListener("click", () => skipItem());
+    root.querySelector("#lwResetQueue")?.addEventListener("click", () => resetCurrentModeProgress());
+    root.querySelector("#lwDownloadOffline")?.addEventListener("click", () => void downloadOfflinePack(false));
   }
 
   function mount(container, onLogged) {
