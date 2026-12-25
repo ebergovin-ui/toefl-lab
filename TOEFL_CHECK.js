@@ -375,19 +375,10 @@ window.ETS_CHECK = (function(){
       disc: round5(disc),
       topic: round5(topic)
     };
-    let band = round5((traits.task+traits.ling+traits.disc+traits.topic)/4);
-    // Штраф за обрыв текста на полуслове (нет точки/?/! в конце ответа)
+    // Офлайн-проверка НЕ выставляет официальный или тренировочный балл (нет анализа смысла/тона/аргументации) —
+    // возвращаем только диагностические подсказки (опечатки, пункты, длина, повторы), band = null!
     const trimmedEnd = String(text || "").trim();
     const cutOff = trimmedEnd.length > 20 && !/[.!?]["')»]?$/.test(trimmedEnd);
-    if(cutOff) band = Math.max(1.0, round5(band - 1.0));
-    // Строгий порог ETS: если пропущено >=2 пунктов из 3 (или 1 из 1), выше 3.5 быть не может
-    if(useBul.length>=2 && coveredCount<=1 && band>3.5) band = 3.5;
-    if(useBul.length>=3 && coveredCount===2 && band>4.0) band = 4.0;
-    if(useBul.length>=1 && coveredCount===0 && band>2.5) band = 2.5;
-    if(a.errs.length>=10 && band>3.0) band = 3.0;
-    else if(a.errs.length>=6 && band>3.5) band = 3.5;
-    // Офлайн-эвристика не видит все опечатки/тон/логику — никогда не завышаем выше 3.5 без AI!
-    if(band>3.5) band=3.5;
     const notes = [];
     if(cutOff) notes.push("Текст оборван на полуслове — на реальном TOEFL это сразу режет балл.");
     if(!allCovered) notes.push("Не все пункты задания раскрыты — это главный источник потери баллов.");
@@ -397,7 +388,8 @@ window.ETS_CHECK = (function(){
     if(a.sameStart) notes.push("Почти все предложения начинаются с «"+a.topStart+"» — добавь разнообразия.");
     if(struct.missing.length) notes.push("Не хватает блоков структуры: "+struct.missing.join(", ")+".");
     return {kind:kind2, words:wc, sentences:a.sents.length, avgSent:a.avg, maxSent:a.maxLen,
-      ttr:Math.round(a.ttr*100)/100, errors:a.errs, bullets:bul, coveredCount, bulTotal:useBul.length, struct, traits, band, notes,
+      ttr:Math.round(a.ttr*100)/100, errors:a.errs, bullets:bul, coveredCount, bulTotal:useBul.length, struct, traits,
+      band:null, diagnosticOnly:true, cutOff, notes,
       connectors:a.conn, repeats:a.repeats, details:a.details, topicRatio:Math.round(topicRatio*100)/100};
   }
 
@@ -562,30 +554,68 @@ window.ETS_CHECK = (function(){
   }
 
   function scoreTiAnswer(transcript, audio){
-    const txt=(transcript||"").toLowerCase();
-    let s=0; const why=[];
-    const t=/\b(in my opinion|i believe|i strongly believe|i think|in my view|from my perspective|personally|thinking about my own experience|looking at this from a practical angle|to be honest|if i had to weigh|would definitely lean toward|my stance is|i tend to favor|to put it simply|the main reason|what i mean)\b/.test(txt);
-    const r=/\bbecause\b|\bsince\b|\bthe reason\b|\bthe main reason\b|\bwhat matters\b|\bimportant\b|\bhelps?\b|\ballows?\b/.test(txt);
-    const e=/\bfor example\b|\bfor instance\b|\bconcrete example\b|\bgood illustration\b|\bin my project\b|\bin my school\b|\blast year\b|\bi once\b|\bwe built\b|\bmy team\b|\bwhen i\b|\btake my own\b/.test(txt);
-    const c=/\btherefore\b|\bfor this reason\b|\bin conclusion\b|\bthat is why\b|\bin the end\b|\ball things considered\b|\bso overall\b|\boverall\b/.test(txt);
-    if(t){ s+=1.5; } else why.push("нет тезиса");
-    if(r){ s+=1; } else why.push("нет причины");
-    if(e){ s+=1.5; } else why.push("нет примера");
-    if(c){ s+=0.5; } else why.push("нет вывода");
+    // Офлайн-режим НЕ выставляет балл за наличие слов-маркеров вроде «for example» и НЕ ставит балл по объёму слов:
+    // возвращаем только объективные технические метрики записи, score = null (требуется AI-оценка).
+    const why = [];
+    const wc = words(transcript||"").length;
+    if(!transcript) why.push("нет расшифровки речи");
     if(audio){
-      if(audio.speechTime>=38){ s+=0.5; } else if(audio.speechTime>=20){ s+=0.25; } else why.push("говорил "+audio.speechTime+" с из 45");
-      if(audio.pauseCount<=2) s+=0.5; else { s=Math.max(0, s-0.5); why.push("пауз: "+audio.pauseCount); }
-      if(audio.longestPause>1.5){ s=Math.max(0, s-0.5); why.push("длинная пауза "+audio.longestPause+" с"); }
-    }else why.push("нет записи");
-    return {score:Math.max(0, Math.min(5, Math.round(s*2)/2)), why};
+      why.push("речь "+audio.speechTime+" с из 45 · пауз "+audio.pauseCount+(audio.longestPause?(" (макс "+audio.longestPause+" с)"):""));
+    } else why.push("нет аудиозаписи");
+    if(wc) why.push("слов: "+wc+" (для балла 0–5 нужна AI-проверка смысла и аргументации)");
+    return {score:null, diagnosticOnly:true, why};
   }
 
-  /* Официальная таблица пересчёта ETS TOEFL iBT 2026 (Table 3, Updated TOEFL iBT Test Overview, стр. 21: 0–30 ↔ 1.0–6.0, шаг 0.5)
-     Сверено цифра к цифре с официальным PDF ETS без завышений и без занижений:
-     Reading:   6.0 (29–30), 5.5 (27–28), 5.0 (24–26), 4.5 (22–23), 4.0 (18–21), 3.5 (12–17), 3.0 (6–11), 2.5 (4–5),  2.0 (3),     1.5 (2),   1.0 (0–1)
-     Listening: 6.0 (28–30), 5.5 (26–27), 5.0 (22–25), 4.5 (20–21), 4.0 (17–19), 3.5 (13–16), 3.0 (9–12), 2.5 (6–8),  2.0 (4–5),   1.5 (2–3), 1.0 (0–1)
-     Writing:   6.0 (29–30), 5.5 (27–28), 5.0 (24–26), 4.5 (21–23), 4.0 (17–20), 3.5 (15–16), 3.0 (13–14),2.5 (11–12),2.0 (7–10),  1.5 (3–6), 1.0 (0–2)
-     Speaking:  6.0 (28–30), 5.5 (27),    5.0 (25–26), 4.5 (23–24), 4.0 (20–22), 3.5 (18–19), 3.0 (16–17),2.5 (13–15),2.0 (10–12), 1.5 (5–9), 1.0 (0–4) */
+  /* Версия калибровки оценщика (фиксируется в каждой новой записи истории) */
+  const GRADER_VERSION = "v11.0-ets2026";
+
+  /* Приблизительный тренировочный ориентир секции 1–6 для ОДНОГО письменного/устного задания по сырому баллу 0–5.
+     ВАЖНО: ETS НЕ публикует формулу «один текст 0–5 → секция 1–6». В частности, 4/5 за одно письмо НЕ равно Writing 5.0/6!
+     Здесь используется честное приблизительное соответствие уровня задания (5→5.5, 4.5→5.0, 4→4.5, 3.5→4.0, 3→3.5...). */
+  function raw5ToApproxBand(raw5) {
+    if (!Number.isFinite(raw5) || raw5 < 0 || raw5 > 5) return null;
+    if (raw5 <= 0) return 1.0;
+    const approx = Math.min(6.0, Math.max(1.0, Math.round((raw5 + 0.5) * 2) / 2));
+    return raw5 >= 5 ? 6.0 : approx;
+  }
+
+  /* Сверка пропуска Complete the Words с учётом допустимой орфографии UK/US и проверенных альтернатив */
+  const CTW_SPELLING_EQUIV = [
+    ["color","colour"],["colors","colours"],["colored","coloured"],["colorful","colourful"],
+    ["center","centre"],["centers","centres"],["centered","centred"],
+    ["favorite","favourite"],["favorites","favourites"],["favor","favour"],["favorable","favourable"],
+    ["neighbor","neighbour"],["neighbors","neighbours"],["neighborhood","neighbourhood"],
+    ["behavior","behaviour"],["behaviors","behaviours"],["honor","honour"],["labor","labour"],
+    ["program","programme"],["programs","programmes"],["catalog","catalogue"],
+    ["canceled","cancelled"],["canceling","cancelling"],["traveled","travelled"],["traveling","travelling"],
+    ["labeled","labelled"],["modeled","modelled"],["theater","theatre"],["meter","metre"],["meters","metres"],
+    ["organization","organisation"],["organizations","organisations"],["organize","organise"],["organized","organised"],
+    ["analyze","analyse"],["analyzed","analysed"],["realize","realise"],["realized","realised"],
+    ["recognize","recognise"],["recognized","recognised"],["minimize","minimise"],["maximize","maximise"],
+    ["practice","practise"],["defense","defence"],["license","licence"]
+  ];
+  function ctwMatch(prefix, givenSuffix, expectedSuffix, alts) {
+    const clean = (s) => String(s || "").trim().toLowerCase();
+    const g = clean(givenSuffix);
+    const e = clean(expectedSuffix);
+    if (!g) return false;
+    if (g === e) return true;
+    if (Array.isArray(alts) && alts.some((a) => clean(a) === g)) return true;
+    const p = clean(prefix);
+    if (p) {
+      const fullG = p + g;
+      const fullE = p + e;
+      for (const [us, uk] of CTW_SPELLING_EQUIV) {
+        if ((fullG === us && fullE === uk) || (fullG === uk && fullE === us)) return true;
+      }
+    }
+    return false;
+  }
+
+  /* Справочная таблица ETS Table 3 (Updated TOEFL iBT Test Overview, стр. 21):
+     соответствие секционных баллов 1–6 ↔ старая шкала 0–30.
+     ВНИМАНИЕ: ETS НЕ публикует формулу перевода сырых баллов 0–30 / 0–20 / 0–55 в 1–6!
+     В тренажёре эта таблица используется как ПРИБЛИЗИТЕЛЬНЫЙ тренировочный ориентир для целой секции. */
   const ETS_CONCORDANCE_30 = {
     R: [[28.5,6.0],[26.5,5.5],[23.5,5.0],[21.5,4.5],[17.5,4.0],[11.5,3.5],[5.5,3.0],[3.5,2.5],[2.5,2.0],[1.5,1.5],[0,1.0]],
     L: [[27.5,6.0],[25.5,5.5],[21.5,5.0],[19.5,4.5],[16.5,4.0],[12.5,3.5],[8.5,3.0],[5.5,2.5],[3.5,2.0],[1.5,1.5],[0,1.0]],
@@ -641,7 +671,7 @@ window.ETS_CHECK = (function(){
     return band === null ? "—" : `${band.toFixed(1)} / 6`;
   }
 
-  return {practiceBand, sectionRatioToBand, ratioToBand, formatBand, bandColor, formatPracticeBand, checkWriting, checkSpeaking, analyseAudio, compareTranscript, basBand, lnrBand, tiBand,
+  return {GRADER_VERSION, raw5ToApproxBand, ctwMatch, practiceBand, sectionRatioToBand, ratioToBand, formatBand, bandColor, formatPracticeBand, checkWriting, checkSpeaking, analyseAudio, compareTranscript, basBand, lnrBand, tiBand,
     writingBand, speakingBand, overallBand, analyseText, bulletCoverage, round5, words, sentences,
     scoreLnrLine, scoreTiAnswer, CONNECTORS, RULES};
 })();

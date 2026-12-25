@@ -256,7 +256,7 @@ window.ETS_BAS_GEN = (function () {
       ["Did the board accept the plan?", "The final", ["budget", "has just", "been approved", "by the", "council"], ".", "approved", "Present Perfect Passive: has just been + V3."],
       ["What happens to unclaimed items?", "Lost coats", ["are donated", "to a", "local", "charity", "each month"], ".", "donating", "Present Simple Passive: are + V3."],
       ["Why isn't the form working?", "The portal", ["is currently", "being", "updated", "by IT", "staff"], ".", "updating", "Present Continuous Passive: is + currently + being + V3."],
-      ["Did anyone check the microphones?", "Every headset", ["had been", "tested", "before", "the guests", "arrived"], ".", "tested", "Past Perfect Passive: had been + V3."],
+      ["Did anyone check the microphones?", "Every headset", ["had been", "tested", "before", "the guests", "arrived"], ".", "testing", "Past Perfect Passive: had been + V3."],
       ["Can textbooks be rented here?", "Most course", ["manuals", "can be", "rented", "for the", "semester"], ".", "renting", "Modal Passive: can be + V3."],
       ["Why is the street blocked?", "The annual", ["marathon", "is being", "held", "downtown", "this morning"], ".", "holding", "Present Continuous Passive: is being + V3 (held)."],
       ["Were the survey charts updated?", "The latest", ["figures", "were added", "to the", "report", "last night"], ".", "adding", "Past Simple Passive: were + V3."],

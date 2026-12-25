@@ -3692,7 +3692,7 @@ window.ETS_MEGA = {
         "is",
         "if",
         "room",
-        "was",
+        "does",
         "available"
       ],
       "sizes": [
@@ -4020,7 +4020,7 @@ window.ETS_MEGA = {
       "chunks": [
         "we",
         "submit",
-        "will",
+        "did",
         "would",
         "when",
         "the draft"
@@ -4669,7 +4669,18 @@ window.ETS_MEGA = {
         "пассив"
       ],
       "official": false,
-      "note": ""
+      "note": "",
+      "alts": [
+        [
+          [
+            "have",
+            "been",
+            "verified",
+            "online",
+            "already"
+          ]
+        ]
+      ]
     },
     {
       "id": "mega-b034",
@@ -4834,7 +4845,18 @@ window.ETS_MEGA = {
         "перфект"
       ],
       "official": false,
-      "note": ""
+      "note": "",
+      "alts": [
+        [
+          [
+            "had",
+            "left",
+            "the",
+            "building",
+            "already"
+          ]
+        ]
+      ]
     },
     {
       "id": "mega-b039",
@@ -5042,11 +5064,11 @@ window.ETS_MEGA = {
       "tpl": "If we {5} have gotten it.",
       "chunks": [
         "had",
+        "booked",
+        "earlier,",
         "we",
-        "booked",
-        "booked",
         "would",
-        "earlier,"
+        "would book"
       ],
       "sizes": [
         5
@@ -5393,7 +5415,27 @@ window.ETS_MEGA = {
         "модальный глагол"
       ],
       "official": false,
-      "note": ""
+      "note": "",
+      "alts": [
+        [
+          [
+            "must",
+            "already",
+            "have",
+            "gone",
+            "home"
+          ]
+        ],
+        [
+          [
+            "must",
+            "have",
+            "already",
+            "gone",
+            "home"
+          ]
+        ]
+      ]
     },
     {
       "id": "mega-b056",

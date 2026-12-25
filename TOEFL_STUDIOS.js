@@ -787,9 +787,10 @@ window.ETS_STUDIOS = (function () {
         if (isWordLocked(wEl)) return;
         wEl.dataset.locked = "1";
         const want = wEl.dataset.ctwAns.toLowerCase();
+        const pref = (wEl.dataset.ctwPref || "").toLowerCase();
         const cells = cellsOf(wEl);
         const got = cells.map(c => c.value).join("").trim().toLowerCase();
-        const ok = got === want;
+        const ok = (window.ETS_CHECK && ETS_CHECK.ctwMatch) ? ETS_CHECK.ctwMatch(pref, got, want) : (got === want);
         cells.forEach((c, i) => {
           c.readOnly = true;
           c.disabled = true;
@@ -805,11 +806,16 @@ window.ETS_STUDIOS = (function () {
       };
       const report = () => {
         const picks = words.map(wEl => isWordLocked(wEl) ? wordVal(wEl) : undefined);
-        recordPracticeChoices("read_ctw", item, questions, picks);
-        const done = picks.filter(v => v !== undefined).length;
-        const correct = picks.filter((v, i) => v === questions[i].ans).length;
+        const normPicks = picks.map((v, i) => {
+          if (v === undefined) return undefined;
+          const pref = (words[i]?.dataset?.ctwPref || "").toLowerCase();
+          return (window.ETS_CHECK && ETS_CHECK.ctwMatch && ETS_CHECK.ctwMatch(pref, v, questions[i].ans)) ? questions[i].ans : v;
+        });
+        recordPracticeChoices("read_ctw", item, questions, normPicks);
+        const done = normPicks.filter(v => v !== undefined).length;
+        const correct = normPicks.filter((v, i) => v === questions[i].ans).length;
         const ctwBand = window.ETS_CHECK ? ETS_CHECK.practiceBand(correct, words.length, "R") : null;
-        res.textContent = (ctwBand !== null ? `TOEFL: ${ctwBand.toFixed(1)} / 6 · ` : "") + `${correct} / ${words.length} correct (${Math.round(correct / Math.max(1, words.length) * 100)}%)`;
+        res.textContent = `${correct} / ${words.length} верно (${Math.round(correct / Math.max(1, words.length) * 100)}%)` + (ctwBand !== null ? ` · ориентир тренажёра ≈ ${ctwBand.toFixed(1)} / 6` : "");
         if (done === words.length) {
           chk.disabled = true;
           chk.hidden = true;
@@ -819,10 +825,10 @@ window.ETS_STUDIOS = (function () {
           if (diagBox) {
             const pctNow = Math.round((correct / Math.max(1, words.length)) * 100);
             const routerBox = pctNow >= 60
-              ? `<div class="res ok" style="padding:8px 12px;margin-bottom:8px;font-size:12.5px"><b>✓ Адаптивный роутер TOEFL 2026 (${pctNow}% ≥ 60%):</b> попадаешь в <b>Hard Module 2</b> (открыт потолок до <b>6.0 / 6</b>)!</div>`
-              : `<div class="res bad" style="padding:8px 12px;margin-bottom:8px;font-size:12.5px"><b>⚠ Адаптивный роутер TOEFL 2026 (${pctNow}% &lt; 60%):</b> ниже 60% экзамен кидает в Easy Module 2 (потолок ~<b>4.0 / 6</b>). Цель — стабильно <b>7–8 из 10</b>!</div>`;
-            const secCard = window.ETS_SECTION_SCORE_CARD ? window.ETS_SECTION_SCORE_CARD("R", ctwBand, `${correct} из ${words.length} пропусков`) : "";
-            const misses = words.filter(wEl => wordVal(wEl) !== wEl.dataset.ctwAns.toLowerCase());
+              ? `<div class="res ok" style="padding:8px 12px;margin-bottom:8px;font-size:12.5px"><b>✓ Ориентир тренажёра (${pctNow}% ≥ 60%):</b> сильный результат по C-Test (рабочая цель для уверенного прохождения 1-го модуля — стабильно 7–8 из 10; ETS не публикует точный порог роутера).</div>`
+              : `<div class="res bad" style="padding:8px 12px;margin-bottom:8px;font-size:12.5px"><b>⚠ Ориентир тренажёра (${pctNow}% &lt; 60%):</b> слабый результат по C-Test — высокая точность в 1-м модуле критична для доступа к верхним баллам. Цель — стабильно <b>7–8 из 10</b>!</div>`;
+            const secCard = window.ETS_SECTION_SCORE_CARD ? window.ETS_SECTION_SCORE_CARD("R", ctwBand, `${correct} из ${words.length} пропусков (приблиз.)`) : "";
+            const misses = words.filter((wEl, i) => normPicks[i] !== questions[i].ans);
             const missHtml = misses.length
               ? `<div class="qbox" style="margin:0 0 8px;border-color:var(--warn-border);padding:10px 12px"><b style="color:var(--gold);font-size:13px">🔍 Разбор промахов (${misses.length}):</b><div style="display:grid;gap:4px;margin-top:6px;font-size:13px">${misses.map(wEl=>{const pref=wEl.dataset.ctwPref||"";const ans=wEl.dataset.ctwAns||"";const full=pref+ans;return `<div><b style="color:var(--ink)">${esc(pref)}<span style="color:var(--ok-ink)">${esc(ans)}</span></b> <span class="sub">(${ans.length} б. · ${classifyWord(full)} · твой ввод: ${esc(wordVal(wEl)||"—")})</span></div>`;}).join("")}</div></div>`
               : `<div class="res ok" style="padding:8px 12px;margin-bottom:8px"><b>Идеально! ${correct}/${words.length} — автопилот работает ✓</b></div>`;

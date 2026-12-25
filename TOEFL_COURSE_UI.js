@@ -736,17 +736,17 @@ window.ETS_COURSE = (function () {
     };
     const avgBandRatio = (rows, fallback) => {
       const vals = [];
+      // Берём ТОЛЬКО первые оценённые AI-попытки по каждому заданию (офлайн-подсказки и неоценённые тексты в расчёт НЕ попадают!)
+      const seenIds = new Set();
       for (const row of (rows || []).slice().sort((a, b) => (b.ts || 0) - (a.ts || 0))) {
         if (!upto(row.ts)) continue;
-        // Игнорируем случайные тестовые обрывки (< 35 слов)
+        if (row.status === "ungraded" || row.ai === false) continue;
         if (Number(row.words || 0) > 0 && Number(row.words) < 35) continue;
-        if (Number.isFinite(row.raw5) && row.raw5 >= 0) {
-          // Честный ETS-подход: без искусственного штрафа за 85–94 слова в Email; ограничиваем только откровенно неполный текст (< 60 слов)
-          const rawRatio = row.raw5 / 5;
-          vals.push(Number(row.words || 0) > 0 && Number(row.words) < 60 ? Math.min(rawRatio, 0.60) : rawRatio);
+        if (row.id && seenIds.has(row.id)) continue;
+        if (Number.isFinite(row.raw5) && row.raw5 >= 0 && row.raw5 <= 5) {
+          if (row.id) seenIds.add(row.id);
+          vals.push(row.raw5 / 5);
         }
-        else if (Number.isFinite(row.band) && row.band > 0) vals.push(Math.min(1, row.band / 6));
-        else if (Number(row.words || 0) >= 35) vals.push(Number(row.words) >= 100 ? 0.50 : 0.44);
         if (vals.length >= 3) break;
       }
       return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : fallback;
@@ -788,12 +788,9 @@ window.ETS_COURSE = (function () {
     const wRatio = 0.35 * basAcc + 0.30 * emailAcc + 0.35 * discAcc;
     const sRatio = 0.50 * lnrAcc + 0.50 * tiAcc;
 
-    // Точный пересчёт по официальной секционной таблице ETS TOEFL iBT 2026 (R / L / W / S)
-    let rBand = toBand(rRatio, "R");
-    let lBand = toBand(lRatio, "L");
-    // Правило адаптивного роутера TOEFL iBT 2026: при < 60% в ключевом блоке Модуля 1 экзамен переводит в Easy Module 2 (потолок 4.0)
-    if (ctw < 0.60) rBand = Math.min(rBand, 4.0);
-    if (Math.min(talks, ann) < 0.55) lBand = Math.min(lBand, 4.0);
+    // Приблизительный тренировочный пересчёт в шкалу 1–6 (ETS не публикует закрытую формулу перевода сырых баллов в 1–6)
+    const rBand = toBand(rRatio, "R");
+    const lBand = toBand(lRatio, "L");
     const wBand = toBand(wRatio, "W");
     const sBand = toBand(sRatio, "S");
     // Официальное правило ETS 2026: Overall = среднее 4 секций, округлённое к ближайшим 0.5

@@ -94,43 +94,82 @@ window.ETS_AI = (function () {
     return { ok: false, label: "Офлайн-режим · настроить AI", cls: "ai-off" };
   }
 
-  /* ---------- Прямой вызов Gemini из браузера (работает даже из file:// и с телефона!) ---------- */
-  const WRITING_SYS = `You are an objective ETS TOEFL iBT (2026) certified Writing rater. Score strictly by the official ETS 0-5 Scoring Guide (allow 0.5 increments like 3.5 or 4.5 for borderline responses, matching the ETS AI + human rater average). NEVER inflate and NEVER unfairly penalize.
-Return ONLY valid JSON with concise Russian feedback and natural English in upgrades/model_rewrite:
-{
-  "raw_5": 3.5,
-  "verdict": "1-2 честных предложения на русском: почему именно эта оценка по ETS и что мешает +0.5–1.0.",
-  "next_step": "Один конкретный фокус на следующую попытку",
-  "bullet_check": [{"requirement": "требование задания (только для Email; для Discussion верни [])", "status": "done|partial|missing", "note": "пояснение на русском"}],
-  "errors": [{"original": "точная короткая фраза из текста ученика", "fix": "исправление", "reason": "причина на русском"}],
-  "upgrades": [{"after": "короткая фраза из текста или пустая строка", "add": "английская фраза (+балл)", "tip": "почему это поднимает балл"}],
-  "model_rewrite": "Полный идеальный ответ уровня 5/5 (110-130 слов) НА ОСНОВЕ ПОЗИЦИИ И ИДЕЙ САМОГО УЧЕНИКА (сохрани его выбор и пример, просто исправь ошибки и углуби аргументацию!)."
-}
-Official ETS 2026 levels:
-5: Fully successful, well elaborated, precise varied language, almost no errors except rare timed typos.
-4: Generally successful, adequate elaboration, varied appropriate language, few errors, ideas easily understood.
-3: Partially successful, some underdeveloped explanation/bullet/example or noticeable errors in structure/word form/spelling/idioms.
-2: Mostly unsuccessful, weak elaboration or accumulated errors making ideas hard to follow. 1: minimal; 0: blank/off-topic.
-Keep errors <= 5, upgrades <= 2. Never flip the student's stance in model_rewrite!`;
+  const GRADER_VERSION = "v11.0-ets2026";
 
-  const SPEAKING_SYS = `Give TOEFL iBT 2026 Speaking practice feedback. Use an integer score_5 (0–5) for the single response.
-Listen carefully to the student's audio recording and evaluate accurately:
-- For Listen and Repeat: exact word recall, endings (-s/-ed), pronunciation clarity, rhythm, stress, fluency.
-- For Take an Interview (45s): Delivery (pronunciation, intonation, natural pace, pauses), Language Use (grammar, vocabulary), Topic Development (direct answer in first 5s, reason, concrete example, conclusion).
-Write ALL feedback and tips in crisp, honest RUSSIAN. Keep transcript and model_answer in English.
+  /* ---------- Прямой вызов Gemini из браузера (GitHub Pages / телефон) с раздельными рубриками ETS 2026 ---------- */
+  const EMAIL_SYS = `You are an objective ETS TOEFL iBT (2026) certified rater for WRITE AN EMAIL (0-5 scale, 0.5 increments allowed for borderline responses).
+Official ETS Write an Email rubric:
+- 5: Effective, clearly expressed, consistent language facility; well-elaborated communicative purpose; appropriate social conventions/register; rare minor timed typos allowed.
+- 4: Mostly effective & easily understood; adequate elaboration; appropriate conventions; few lexical/grammatical errors.
+- 3: Partially successful; part of message/bullet missing/vague or noticeable errors in structure, word forms, or register.
+- 2: Mostly unsuccessful; limited/irrelevant elaboration; accumulated errors. 1: minimal; 0: blank/off-topic.
+Rules:
+1. Check every prompt bullet by MEANING and check register/politeness.
+2. NEVER deduct points simply because a stylistic rewrite sounds nicer. Classify each item in "errors" with "kind": "grammar" | "spelling" | "style". Every "original" MUST be an exact verbatim quote from the student's text!
+Return ONLY valid JSON:
+{
+  "raw_5": 4,
+  "verdict": "1-2 честных предложения на русском по рубрике ETS Email (0–5).",
+  "next_step": "Один конкретный фокус",
+  "bullet_check": [{"requirement": "требование задания", "status": "done|partial|missing", "note": "пояснение по смыслу"}],
+  "errors": [{"original": "ТОЧНАЯ цитата из текста ученика", "fix": "исправление", "kind": "grammar|spelling|style", "reason": "причина на русском"}],
+  "upgrades": [{"after": "2-4 слова из текста", "add": "английская фраза", "tip": "зачем"}],
+  "model_rewrite": "Идеальный ответ уровня 5/5 (110-130 слов) на основе идей самого ученика."
+}`;
+
+  const DISC_SYS = `You are an objective ETS TOEFL iBT (2026) certified rater for WRITE FOR AN ACADEMIC DISCUSSION (0-5 scale, 0.5 increments allowed).
+Official ETS Academic Discussion rubric:
+- 5: Relevant, clearly expressed contribution; well-elaborated explanations/examples; effective syntactic variety & precise wording; minor timed typos allowed.
+- 4: Relevant, easily understood; adequately elaborated explanations/examples; varied structures; few errors.
+- 3: Partially successful; explanation/example thin/missing/unclear or noticeable grammar/word-form errors.
+- 2: Poorly elaborated or accumulated errors. 1: minimal; 0: blank/off-topic.
+Rules:
+1. Check directly whether stance answers the professor's question and whether the main argument is meaningfully developed (NOT empty template filler frames).
+2. NEVER deduct points just for stylistic preference. Classify each item in "errors" with "kind": "grammar" | "spelling" | "style". Every "original" MUST be an exact verbatim quote from the student's text!
+Return ONLY valid JSON:
+{
+  "raw_5": 4,
+  "verdict": "1-2 честных предложения на русском по рубрике ETS Discussion (0–5).",
+  "next_step": "Один конкретный фокус",
+  "bullet_check": [],
+  "errors": [{"original": "ТОЧНАЯ цитата из текста ученика", "fix": "исправление", "kind": "grammar|spelling|style", "reason": "причина на русском"}],
+  "upgrades": [{"after": "2-4 слова из текста", "add": "английская фраза", "tip": "зачем"}],
+  "model_rewrite": "Идеальный ответ уровня 5/5 (110-130 слов) на основе позиции и примера ученика."
+}`;
+
+  function verifyErrorQuotes(text, errors) {
+    if (!Array.isArray(errors)) return [];
+    const normTxt = String(text || "").replace(/\s+/g, " ").toLowerCase();
+    return errors.filter((e) => {
+      if (!e || !e.original) return false;
+      const o = String(e.original).replace(/\s+/g, " ").trim().toLowerCase();
+      return o.length > 0 && normTxt.includes(o);
+    }).map((e) => ({
+      original: String(e.original).trim(),
+      fix: String(e.fix || "").trim(),
+      kind: ["grammar", "spelling", "style"].includes(String(e.kind || "").toLowerCase()) ? String(e.kind).toLowerCase() : "grammar",
+      reason: String(e.reason || "").trim(),
+    }));
+  }
+
+  const SPEAKING_SYS = `You are an objective ETS TOEFL iBT (2026) Speaking rater (0-5 integer score_5 per official ETS Scoring Guide).
+Listen carefully to the student's audio recording:
+- For Listen and Repeat: exact word recall, meaning preservation (flag any negation/time/direction/number shift like before->after as <=3/5!), endings (-s/-ed), pronunciation clarity, rhythm, stress, fluency. Self-correction that finishes cleanly is Score 4.
+- For Take an Interview (45s): check RELEVANCE to the question, real elaboration (NEVER award points for empty markers like 'for example' if no real example follows!), Delivery (pace, pauses, intelligibility), Language Use (grammar, vocabulary).
+Write ALL feedback in crisp, honest RUSSIAN. Keep transcript and model_answer in English.
 Return ONLY valid JSON:
 {
   "score_5": 4,
-  "band": 4.5,
-  "transcript": "Точная расшифровка того, что сказал ученик на английском",
+  "relevance": "full|partial|off_topic",
+  "transcript": "Точная расшифровка речи на английском",
   "verdict": "Короткий честный вердикт на русском",
   "delivery": {"score": 4.0, "note": "Произношение, ритм, ударения, паузы, темп"},
   "language": {"score": 4.0, "note": "Грамматика и лексика в речи"},
   "content": {"score": 4.5, "note": "Точность повтора или глубина раскрытия ответа"},
   "missed_words": [],
-  "errors": [{"said": "что сказал", "better": "как лучше", "tip": "почему"}],
+  "errors": [{"said": "точная цитата", "better": "как лучше", "kind": "grammar|style", "tip": "почему"}],
   "next_step": "Один конкретный приём на следующую попытку",
-  "model_answer": "Образцовый естественный ответ уровня 5.5–6.0"
+  "model_answer": "Образцовый естественный ответ уровня 5/5"
 }`;
 
   function parseJsonSafe(text) {
@@ -153,7 +192,7 @@ Return ONLY valid JSON:
       body: JSON.stringify({
         system_instruction: { parts: [{ text: sysPrompt }] },
         contents: [{ role: "user", parts }],
-        generationConfig: { temperature: 0.2, responseMimeType: "application/json" },
+        generationConfig: { temperature: 0.0, responseMimeType: "application/json" },
       }),
     });
     if (!r.ok) {
@@ -201,16 +240,22 @@ Return ONLY valid JSON:
         const msg =
           `TASK TYPE: ${kind === "email" ? "Write an Email (7 min)" : "Write for an Academic Discussion (10 min)"}\n` +
           `PROMPT:\n${JSON.stringify(promptObj, null, 2)}\n\nELAPSED: ${elapsedSec || 0}s\nSTUDENT RESPONSE:\n${text}`;
-        const res = await directGemini(cfg, WRITING_SYS, [{ text: msg }]);
-        return { ai: true, result: res };
+        const res = await directGemini(cfg, kind === "email" ? EMAIL_SYS : DISC_SYS, [{ text: msg }]);
+        res.errors = verifyErrorQuotes(text, res.errors);
+        res.grader_version = GRADER_VERSION;
+        res.grader_source = "gemini_text";
+        return { ai: true, status: "graded", grader_version: GRADER_VERSION, grader_source: "gemini_text", result: res };
       } catch (e) {
-        return { ai: false, reason: String(e.message || e) };
+        return { ai: false, status: "ungraded", grader_version: GRADER_VERSION, grader_source: "ungraded", reason: String(e.message || e) };
       }
     }
 
     return {
       ai: false,
-      reason: "AI-проверка не подключена. Вставь бесплатный Gemini API ключ в «AI Настройки» или запусти настольный тренажёр.",
+      status: "ungraded",
+      grader_version: GRADER_VERSION,
+      grader_source: "ungraded",
+      reason: "Оценка не получена: AI-проверка не подключена. Вставь Gemini API ключ в «AI Настройки» или запусти локальный сервер.",
     };
   }
 
@@ -251,7 +296,9 @@ Return ONLY valid JSON:
           { text: meta },
           { inline_data: { mime_type: (payload.mime_type || "audio/webm").split(";")[0], data: payload.audio_b64 } },
         ], signal);
-        return { ai: true, result: res };
+        res.grader_version = GRADER_VERSION;
+        res.grader_source = "gemini_audio";
+        return { ai: true, status: "graded", grader_version: GRADER_VERSION, grader_source: "gemini_audio", result: res };
       } catch (e) {
         if(signal?.aborted) throw e;
         return { ai: false, reason: String(e.message || e) };
