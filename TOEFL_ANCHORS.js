@@ -331,11 +331,26 @@ window.ETS_ANCHORS = (function () {
       "Хороший пример из моей собственной практики — когда мне пришлось…",
       "A good example from my own ___ is when I ___ to",
       "На 18-й секунде мгновенно переводит ответ в конкретную историю на 15 секунд."),
-    make("as32", "speaking", "Каркас · Блок 4 (взрослая точка)",
-      "So all things considered, that is why I feel this approach works best.",
-      "Так что, с учётом всего сказанного, именно поэтому такой подход работает лучше всего.",
-      "So all things ___, that is why I feel this ___ works best.",
-      "Чистый уверенный финал на 38–42-й секунде — без резкого обрыва записи!"),
+    make("as32", "speaking", "Каркас · Блок 4 (выбор / метод)",
+      "So all things considered, that is why this option works much better for me.",
+      "Так что, с учётом всего сказанного, именно поэтому этот вариант подходит мне намного лучше.",
+      "So all things ___, that is why this ___ works much better for me.",
+      "Чистый финал на 38–42-й с для вопросов про личный выбор или способ."),
+    make("as33", "speaking", "Каркас · Блок 1 (про себя / рутина Q1)",
+      "In my everyday life, I usually",
+      "В своей обычной жизни я обычно…",
+      "In my ___ life, I ___",
+      "Главный старт для Q1 про привычки, телефон, досуг или распорядок (НЕ ставь сюда «lean toward»!)."),
+    make("as34", "speaking", "Каркас · Блок 3 (быстрый пример «на прошлой неделе»)",
+      "For instance, just last week I had to",
+      "Например, буквально на прошлой неделе мне пришлось…",
+      "For ___, just last ___ I had to",
+      "Сразу запускает 3-шаговый пример: Когда → Что сделал → Итог!"),
+    make("as35", "speaking", "Каркас · Блок 4 (финал про свою жизнь Q1)",
+      "So overall, that is a big part of how I organize my day.",
+      "Так что в целом это важная часть того, как я организую свой день.",
+      "So overall, that is a big ___ of how I ___ my day.",
+      "Естественная точка для вопросов про жизнь, привычки и личный опыт (без сухого «this approach»)."),
   ];
 
   const RECIPES = {
@@ -371,56 +386,113 @@ window.ETS_ANCHORS = (function () {
     },
   };
 
+  // Финальная сводная минимальная таблица Take an Interview (4 блока × 3 типа вопросов — покрывает 100% тем TOEFL 2026!)
+  const SPEAKING_MASTER_TABLE = {
+    types: [
+      { key: "life", label: "Тип А · Про себя / опыт", hint: "обычно Q1: рутина, привычки, телефон, хобби" },
+      { key: "choice", label: "Тип Б · Выбор A или B", hint: "обычно Q2: что предпочитаешь и почему" },
+      { key: "opinion", label: "Тип В · Мнение / будущее", hint: "обычно Q3–Q4: правила, общество, технологии" }
+    ],
+    rows: [
+      {
+        block: "1. СТАРТ + ОТВЕТ",
+        time: "0–7 с",
+        cells: {
+          life: { main: "In my everyday life, I usually…", syn: "When it comes to [тема], I normally…" },
+          choice: { main: "Thinking about my own experience, I'd definitely prefer…", syn: "If I had to choose, I'd go with…" },
+          opinion: { main: "There are valid points on both sides, but overall I believe…", syn: "From my perspective, the best solution is…" }
+        }
+      },
+      {
+        block: "2. ПРИЧИНА",
+        time: "7–18 с",
+        cells: {
+          life: { main: "The main reason I do this is that…", syn: "What I like most about it is that…" },
+          choice: { main: "The primary reason is simply that…", syn: "The biggest advantage for me is that…" },
+          opinion: { main: "The core reason I see it this way is that…", syn: "A key factor here is that…" }
+        }
+      },
+      {
+        block: "3. ПРИМЕР (3 ШАГА)",
+        time: "18–36 с",
+        cells: {
+          life: { main: "For instance, just last week I…", syn: "→ 1 действие + итог (and it really helped me…)" },
+          choice: { main: "A good example from my own routine is when I…", syn: "→ контраст: whereas with [B], I would…" },
+          opinion: { main: "Take [учёба / транспорт / работа], for example: when people…", syn: "2-я часть: As for the second part of your question…" }
+        }
+      },
+      {
+        block: "4. ФИНАЛ (ТОЧКА)",
+        time: "36–45 с",
+        cells: {
+          life: { main: "So overall, that's a big part of how I organize my day.", syn: "Looking back, that habit really works for me." },
+          choice: { main: "So all things considered, that's why [A] works much better for me.", syn: "For all these reasons, I definitely stick with [A]." },
+          opinion: { main: "At the end of the day, finding the right balance is what matters most.", syn: "Overall, I think this trend will bring more benefits than drawbacks." }
+        }
+      }
+    ],
+    exampleFormula: [
+      "① Якорь времени/места (3 с): «For instance, last week when I was preparing for my exams / at my robotics club…»",
+      "② 1 конкретное действие или цифра (8 с): «I switched to 25-minute focus blocks and turned off notifications (or: I mainly use Telegram and YouTube for 2 hours)…»",
+      "③ Видимый результат (5 с): «…and right away I noticed I saved an hour every evening.»"
+    ],
+    lifesavers: [
+      { label: "Мысль кончилась на 25 с", main: "On top of that, another big plus is that…", syn: "Beyond that,…" },
+      { label: "Забыл слово / сбился", main: "In other words, it makes everything much easier.", syn: "Basically, what I mean is…" },
+      { label: "Сложный вопрос (+4 с)", main: "I haven't thought much about this, so off the top of my head I'd say…", syn: "Off the top of my head,…" }
+    ]
+  };
+
   // Универсальный минимальный конструктор Take an Interview (45 с): строго 14 главных фраз в 4 блока (4 + 3 + 4 + 3)
   const SPEAKING_CORE_14 = [
     {
       block: 1,
-      title: "Блок 1 · Introduction (старт + СРАЗУ прямой выбор!)",
+      title: "Блок 1 · Старт + прямой ответ (под все 3 типа!)",
       time: "0–7 с",
-      rule: "На 5–6-й с ОБЯЗАТЕЛЬНО прямой ответ! Выбор/мнение → lean toward / prefer / valid arguments; описание («typical day / routine») → «In my everyday routine, I usually…» (НЕ ставь lean toward в описание!).",
+      rule: "На 5–6-й с сразу дай прямой ответ: про жизнь (Q1) → «In my everyday life, I usually…»; выбор (Q2) → «prefer / choose»; мнение (Q3–Q4) → «valid points on both sides».",
       items: [
-        { id: "as01", when: "Q1–Q2 · личный опыт", en: "Thinking about my own experience, I would definitely lean toward…", ru: "Если опираться на мой опыт, я бы однозначно склонился к…" },
-        { id: "as02", when: "Q1–Q2 · выбор A или B", en: "If I had to choose, I would definitely prefer to…", ru: "Если бы пришлось выбирать, я бы точно предпочёл… (+Second Conditional)" },
-        { id: "as27", when: "Q3–Q4 · спор / общество", en: "There are clearly valid arguments on both sides, but overall I would say that…", ru: "У обеих сторон есть аргументы, но в целом я бы сказал, что…" },
-        { id: "as29", when: "Аварийная (+5 сек)", en: "I have not actually given this much thought before, so off the top of my head I would say…", ru: "Особо не думал об этом раньше, так что навскидку скажу…" }
+        { id: "as33", when: "Тип А · про себя / рутина (Q1)", en: "In my everyday life, I usually…", ru: "В своей обычной жизни я обычно… (син.: When it comes to…, I normally…)" },
+        { id: "as02", when: "Тип Б · выбор A или B (Q2)", en: "If I had to choose, I would definitely prefer to…", ru: "Если бы пришлось выбирать, я бы точно предпочёл… (син.: Thinking about my own experience…)" },
+        { id: "as27", when: "Тип В · мнение / будущее (Q3–Q4)", en: "There are clearly valid arguments on both sides, but overall I would say that…", ru: "Есть веские доводы с обеих сторон, но в целом я считаю… (син.: From my perspective…)" },
+        { id: "as29", when: "Аварийный старт (+5 сек)", en: "I have not actually given this much thought before, so off the top of my head I would say…", ru: "Особо не думал об этом раньше, так что навскидку скажу…" }
       ]
     },
     {
       block: 2,
-      title: "Блок 2 · Main Reason (1 чёткая причина)",
+      title: "Блок 2 · Главная причина",
       time: "7–18 с",
-      rule: "Дай одну ясную причину простыми словами и НЕ перезапускай предложение из-за мелкой оговорки.",
+      rule: "Одна ясная причина простыми словами — без перезапусков фразы.",
       items: [
-        { id: "as30", when: "Универсальная №1", en: "The primary reason I see it that way is simply that…", ru: "Главная причина, почему я так считаю, просто в том, что…" },
-        { id: "as23", when: "Про главный плюс", en: "The way I see it, the biggest advantage here is that…", ru: "Как я это вижу, самое большое преимущество здесь в том, что…" },
-        { id: "as20", when: "Усиление (+аргумент)", en: "On top of that, what really makes a difference for me is…", ru: "Кроме того, что для меня реально решает, так это…" }
+        { id: "as30", when: "Универсальная №1", en: "The primary reason I see it that way is simply that…", ru: "Главная причина просто в том, что… (син.: The main reason I do this is that…)" },
+        { id: "as23", when: "Про главный плюс", en: "The way I see it, the biggest advantage here is that…", ru: "Самое большое преимущество здесь в том, что… (син.: What I like most is that…)" },
+        { id: "as20", when: "Усиление (+вторая мысль)", en: "On top of that, what really makes a difference for me is…", ru: "Кроме того, что реально решает для меня, так это… (син.: Beyond that,…)" }
       ]
     },
     {
       block: 3,
-      title: "Блок 3 · Example & 2nd Part (пример + 2-я часть)",
-      time: "18–37 с",
-      rule: "Вставляй 1 из 3 дежурных историй (учёба / робототехника / плавание) и закрывай 2-ю часть вопроса.",
+      title: "Блок 3 · Пример (Когда → Действие → Итог) + 2-я часть",
+      time: "18–36 с",
+      rule: "Называй 1 конкретную деталь (время, приложение, цифру) и обязательно закрой 2-ю часть вопроса!",
       items: [
-        { id: "as31", when: "Пример из практики", en: "A good example from my own routine is when I had to…", ru: "Хороший пример из моей практики — когда мне пришлось…" },
-        { id: "as13", when: "2-я часть вопроса", en: "As for the second part of your question, I would say that…", ru: "Что касается второй части вашего вопроса, я бы сказал, что…" },
-        { id: "as18", when: "Мысль кончилась на 22 с", en: "Actually, come to think of it, there is another important reason why…", ru: "Вообще-то, если подумать, есть ещё одна важная причина…" },
-        { id: "as19", when: "Забыл слово / дожать", en: "To put it another way, it makes the whole process much smoother.", ru: "Другими словами, это делает процесс намного проще." }
+        { id: "as34", when: "Тип А · пример из жизни", en: "For instance, just last week I had to…", ru: "Например, буквально на прошлой неделе мне пришлось… → +1 действие + итог" },
+        { id: "as31", when: "Тип Б · пример выбора", en: "A good example from my own routine is when I had to…", ru: "Хороший пример из моей практики — когда… (+ whereas with [B]…)" },
+        { id: "as13", when: "2-я часть вопроса (обязательно!)", en: "As for the second part of your question, I would say that…", ru: "Что касается второй части вашего вопроса, я бы сказал, что…" },
+        { id: "as19", when: "Забыл слово / сбился", en: "To put it another way, it makes the whole process much smoother.", ru: "Другими словами, это делает процесс проще (син.: In other words,…)" }
       ]
     },
     {
       block: 4,
-      title: "Блок 4 · Conclusion (уверенная точка без обрыва)",
-      time: "37–45 с",
-      rule: "На 38–40-й секунде спокойно ставь точку — никогда не обрывайся на полуслове.",
+      title: "Блок 4 · Финал (разный для жизни, выбора и общества!)",
+      time: "36–45 с",
+      rule: "Выбирай финал под тип вопроса на 38–40-й секунде — никогда не ставь «this approach» в вопрос про хобби/жизнь!",
       items: [
-        { id: "as32", when: "Универсальная точка №1", en: "So all things considered, that is why I feel this approach works best.", ru: "С учётом всего сказанного, именно поэтому этот подход работает лучше всего." },
-        { id: "as25", when: "Для спорных тем Q3–Q4", en: "At the end of the day, what matters most is finding a balance.", ru: "В конечном счёте важнее всего найти баланс." },
-        { id: "as22", when: "После личной истории", en: "Looking back on it, that experience really taught me how to…", ru: "Оглядываясь назад, этот опыт реально научил меня тому, как…" }
+        { id: "as35", when: "Тип А · про жизнь / привычки (Q1)", en: "So overall, that is a big part of how I organize my day.", ru: "В целом это важная часть того, как я строю свой день." },
+        { id: "as32", when: "Тип Б · про личный выбор (Q2)", en: "So all things considered, that is why this option works much better for me.", ru: "С учётом всего, именно поэтому этот вариант подходит мне намного лучше." },
+        { id: "as25", when: "Тип В · про общество / будущее (Q3–Q4)", en: "At the end of the day, what matters most is finding a balance.", ru: "В конечном счёте важнее всего найти правильный баланс." }
       ]
     }
   ];
   const CORE_14_IDS = SPEAKING_CORE_14.flatMap((b) => b.items.map((x) => x.id));
 
-  return { list, RECIPES, SPEAKING_CORE_14, CORE_14_IDS, wc };
+  return { list, RECIPES, SPEAKING_CORE_14, SPEAKING_MASTER_TABLE, CORE_14_IDS, wc };
 })();

@@ -1191,6 +1191,40 @@ window.ETS_STUDIOS = (function () {
     PS.drillQueue = pool;
   }
 
+  function renderMasterTableHtml() {
+    const T = window.ETS_ANCHORS && window.ETS_ANCHORS.SPEAKING_MASTER_TABLE;
+    if (!T) return "";
+    return `<div style="overflow-x:auto;margin-bottom:10px">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px">
+        <thead>
+          <tr style="background:var(--gold-soft);border-bottom:1.5px solid var(--gold-border)">
+            <th style="text-align:left;padding:7px 8px;color:var(--gold);width:110px">Блок</th>
+            ${T.types.map((tp) => `<th style="text-align:left;padding:7px 8px;color:var(--ink)"><div>${esc(tp.label)}</div><div class="sub" style="font-weight:400;font-size:11px">${esc(tp.hint)}</div></th>`).join("")}
+          </tr>
+        </thead>
+        <tbody>
+          ${T.rows.map((r) => `<tr style="border-bottom:1px solid var(--line);vertical-align:top">
+            <td style="padding:7px 8px;font-weight:800;color:var(--gold);white-space:nowrap">${esc(r.block)}<div class="sub" style="font-weight:600;font-size:11px">${esc(r.time)}</div></td>
+            ${T.types.map((tp) => {
+              const c = r.cells[tp.key];
+              return `<td style="padding:7px 8px;line-height:1.45"><b style="color:var(--ink)">${esc(c.main)}</b><div class="sub" style="font-size:11.5px;margin-top:2px">син.: ${esc(c.syn)}</div></td>`;
+            }).join("")}
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+    <div style="display:grid;gap:6px;margin-bottom:10px">
+      <div style="padding:8px 10px;border-radius:9px;background:var(--surface-sub);border:1px solid var(--line);font-size:12.5px;line-height:1.5">
+        <b style="color:var(--gold)">🎯 Как раскрыть пример за 15 сек (формула 3 шагов — без воды!):</b><br>
+        ${T.exampleFormula.map((line) => esc(line)).join("<br>")}
+      </div>
+      <div style="padding:8px 10px;border-radius:9px;background:var(--surface-sub);border:1px solid var(--line);font-size:12.5px;line-height:1.5">
+        <b style="color:var(--warn-ink)">🛟 3 спасателя (если сбился / мысль кончилась):</b>
+        ${T.lifesavers.map((ls) => `<div style="margin-top:2px">• <b>${esc(ls.label)}:</b> <i>${esc(ls.main)}</i> <span class="sub">(син.: ${esc(ls.syn)})</span></div>`).join("")}
+      </div>
+    </div>`;
+  }
+
   function renderSpeakingMatrixHtml(pm) {
     const A = window.ETS_ANCHORS;
     if (!A || !Array.isArray(A.SPEAKING_CORE_14)) return "";
@@ -1200,8 +1234,8 @@ window.ETS_STUDIOS = (function () {
     return `<div class="qbox" style="margin-bottom:14px;border:1.5px solid var(--gold);background:var(--bg-card)">
       <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
         <div>
-          <b style="color:var(--gold);font-size:15.5px">🧱 Универсальный конструктор Take an Interview · 14 главных фраз (4 блока)</b>
-          <div class="sub">Минимум фраз, которые подходят под 100% любых тем Q1–Q4 — просто собирай по 1 фразе из каждого блока как Lego!</div>
+          <b style="color:var(--gold);font-size:15.5px">🧱 Универсальный конструктор Take an Interview · сводная таблица (4 блока × 3 типа)</b>
+          <div class="sub">Покрывает 100% тем TOEFL 2026: про свою жизнь (Q1), выбор A/B (Q2) и мнение/будущее (Q3–Q4) — минимум фраз, разный финал под тему!</div>
         </div>
         <div class="row" style="gap:6px;flex-wrap:wrap">
           <span class="pill ${mastered14 === coreIds.length ? "p-ok" : "p-acc"}">В базе: ${done14}/14 · На автомате: ${mastered14}/14</span>
@@ -1209,6 +1243,7 @@ window.ETS_STUDIOS = (function () {
           <button class="sm ghost" data-core14-drill="2">🔥 По памяти (Ур. 2)</button>
         </div>
       </div>
+      ${renderMasterTableHtml()}
       <div class="grid g2" style="gap:10px">
         ${A.SPEAKING_CORE_14.map((blk) => `<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface-sub);display:flex;flex-direction:column;gap:7px">
           <div class="row" style="justify-content:space-between;align-items:center;gap:6px">
