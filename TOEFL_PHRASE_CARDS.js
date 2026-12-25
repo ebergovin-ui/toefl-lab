@@ -42,12 +42,38 @@ window.ETS_PHRASE_CARDS = (() => {
     ["w10","writing","Email · уточнение","Could you let me know what I should bring?","Не могли бы вы сказать, что мне нужно взять с собой?"],
     ["w11","writing","Email · следующий шаг","If that time doesn't work, I'm happy to suggest another option.","Если это время вам не подходит, я могу предложить другой вариант."],
     ["w12","writing","Email · завершение","Thank you for your time. I look forward to hearing from you.","Спасибо за уделённое время. Буду ждать вашего ответа."],
+    ["lr01","lnr_top10","LnR #1–#2 · Приветствие","Welcome to the science museum, where you can explore interactive exhibits.","Добро пожаловать в музей науки, где вы можете посмотреть интерактивные экспонаты."],
+    ["lr02","lnr_top10","LnR #1–#3 · Просьба + before","Please sign in at the front desk before entering the lab.","Пожалуйста, зарегистрируйтесь на стойке перед входом в лабораторию."],
+    ["lr03","lnr_top10","LnR #2–#4 · Напоминание","Don't forget to return your headset before you leave the room.","Не забудьте вернуть наушники, прежде чем выйдете из комнаты."],
+    ["lr04","lnr_top10","LnR #2–#4 · Расписание","The student lounge is open from eight to six on weekdays.","Студенческая зона отдыха открыта с восьми до шести по будням."],
+    ["lr05","lnr_top10","LnR #3–#5 · Условие If →","If you need a locker key, please ask at the reception desk.","Если вам нужен ключ от шкафчика, обратитесь на стойку регистрации."],
+    ["lr06","lnr_top10","LnR #3–#5 · Экскурсия","On your left, you'll see the greenhouse, which holds rare tropical plants.","Слева вы увидите теплицу, в которой собраны редкие тропические растения."],
+    ["lr07","lnr_top10","LnR #4–#5 · Правило (пассив)","All visitors are required to wear safety glasses inside the workshop.","Все посетители обязаны носить защитные очки внутри мастерской."],
+    ["lr08","lnr_top10","LnR #4–#6 · Разрешение","Feel free to stop by my office if you have any questions about the schedule.","Смело заходите в мой кабинет, если будут вопросы по расписанию."],
+    ["lr09","lnr_top10","LnR #6–#7 · Контраст","Although photography is allowed here, please keep in mind that flash is prohibited.","Хотя фотосъёмка здесь разрешена, имейте в виду, что вспышка запрещена."],
+    ["lr10","lnr_top10","LnR #6–#7 · 3 чанка","After we finish the tour, we'll head over to the cafe so that you can grab a snack.","После экскурсии мы направимся в кафе, чтобы вы могли перекусить."],
+    ["ti01","ti_top10","Q1 · Рутина / опыт","In my everyday routine, I usually plan my tasks in the morning so I stay focused.","В моей обычной рутине я планирую дела утром, чтобы сохранять фокус."],
+    ["ti02","ti_top10","Q2 · Выбор A или B","If I had to choose, I'd definitely go with studying in small groups over working alone.","Если выбирать, я бы точно предпочёл учёбу в мини-группе работе в одиночку."],
+    ["ti03","ti_top10","Q3 · Плюсы / дилемма","There are clear benefits on both sides, but overall I lean toward the practical option.","Плюсы есть с обеих сторон, но в целом я склоняюсь к практичному варианту."],
+    ["ti04","ti_top10","Q4 · Общество / тренд","Looking at the bigger picture, I think this approach makes much more sense in the long run.","Если смотреть шире, думаю, такой подход гораздо разумнее в перспективе."],
+    ["ti05","ti_top10","Главная причина","The main reason is that it saves a lot of time and reduces unnecessary stress.","Главная причина в том, что это экономит много времени и снижает лишний стресс."],
+    ["ti06","ti_top10","Живой пример","For instance, last month when I was preparing for an exam, I noticed a clear difference.","Например, в прошлом месяце при подготовке к экзамену я заметил явную разницу."],
+    ["ti07","ti_top10","Итог примера (→ 4/5!)","Because of that, I was able to finish much faster without feeling overwhelmed.","Благодаря этому я смог закончить намного быстрее без перегруза."],
+    ["ti08","ti_top10","2-я часть вопроса (25 с)","As for the second part, one challenge is that it takes some discipline at first.","Что касается второй части, сложность в том, что сначала нужна дисциплина."],
+    ["ti09","ti_top10","Спасатель при запинке","What I mean is, basically, it makes everyday life much more convenient.","Я имею в виду — проще говоря, это делает повседневную жизнь гораздо удобнее."],
+    ["ti10","ti_top10","Чистая точка (38–42 с)","So overall, that's why I feel this approach works best for me.","Так что в целом именно поэтому этот подход работает для меня лучше всего."],
   ].map(([id, group, usage, en, ru, core14]) => ({id, group, usage, en, ru, core14: !!core14}));
 
   const day = 86400000;
   const intervals = [1, 3, 7, 14, 30];
-  const groups = [["core14","🧱 4 блока (14 фраз)"],["speaking","Speaking"],["writing","Writing"],["all","Все"]];
-  const session = {group:"core14", reverse:false, queue:null, shown:false, reviewing:false, done:new Set(), audio:null};
+  const groups = [
+    ["lnr_top10","🎤 Топ-10 Listen & Repeat"],
+    ["ti_top10","🎙 Топ-10 Interview"],
+    ["core14","🧱 4 блока (14 фраз)"],
+    ["writing","✍️ Writing"],
+    ["all","Все"],
+  ];
+  const session = {group:"lnr_top10", reverse:false, queue:null, shown:false, reviewing:false, done:new Set(), audio:null};
 
   function openGroup(groupId){
     if(groups.some(([k])=>k===groupId)){
@@ -67,7 +93,7 @@ window.ETS_PHRASE_CARDS = (() => {
     const pool=entries.filter(card=>session.group==="all" || (session.group==="core14" ? card.core14 : card.group===session.group));
     const due=pool.filter(card=>force || (progress[card.id]?.due || 0)<=now);
     due.sort((a,b)=>(progress[a.id]?.due ?? now)-(progress[b.id]?.due ?? now));
-    const limit = session.group==="core14" ? 14 : 8;
+    const limit = (session.group==="core14" || session.group==="lnr_top10" || session.group==="ti_top10") ? 14 : 8;
     const first=due.slice(0,limit);
     if(session.group==="all" && first.length===8 && first.every(card=>card.group===first[0].group)){
       const other=due.filter(card=>card.group!==first[0].group).slice(0,4);
@@ -85,7 +111,10 @@ window.ETS_PHRASE_CARDS = (() => {
     const lang=session.reverse?"en":"ru";
     const translation=session.reverse?"ru":"en";
     return `<section class="card phrase-deck">
-      <h1>Карточки с фразами</h1>
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <h1 style="margin:0">Карточки</h1>
+        <a class="sm ghost" href="cards.html" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);color:var(--ink);font-size:12.5px;font-weight:700">🃏 Карточки слов (TOEFL Cards) ↗</a>
+      </div>
       <div class="phrase-controls" aria-label="Колода">
         ${groups.map(([key,label])=>`<button type="button" class="ghost" data-phrase-group="${key}" aria-pressed="${session.group===key}">${label}</button>`).join("")}
         <button type="button" class="ghost phrase-direction" id="phraseDirection" aria-label="Поменять направление перевода">${session.reverse?"EN → RU":"RU → EN"}</button>

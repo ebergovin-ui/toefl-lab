@@ -781,6 +781,57 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
 /* Плавающий статус и голосовой отчёт автопроверки Speaking */
 .speech-toast{position:fixed;right:16px;bottom:16px;z-index:260;width:min(390px,calc(100vw - 24px));background:var(--bg-card);border:1.5px solid var(--gold-border);border-radius:14px;padding:12px 14px;box-shadow:0 16px 44px rgba(15,23,42,.26);animation:popIn .22s var(--spring) both}
 .speech-toast.done{border-color:var(--ok);background:var(--bg-card)}
+
+/* === Минималистичная шапка 4 разделов TOEFL (Практика | Лайфхаки) === */
+.sec-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg-card)}
+.sec-bar-title{display:flex;align-items:center;gap:10px;min-width:0}
+.sec-bar-title h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.sec-score-tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--surface-sub);border:1px solid var(--line)}
+.sec-mode-seg{display:inline-flex;background:var(--surface-sub);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
+.sec-mode-seg button{border:0;background:transparent;color:var(--mut);font-size:13px;font-weight:700;padding:6px 14px;border-radius:8px;cursor:pointer;transition:all .15s}
+.sec-mode-seg button.on{background:var(--ets-teal);color:#FFFFFF;box-shadow:0 2px 8px rgba(0,95,107,.24)}
+.sec-sub-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.sec-sub-seg{display:inline-flex;flex-wrap:wrap;background:var(--surface-sub);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
+.sec-sub-seg button{border:0;background:transparent;color:var(--mut);font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:8px;cursor:pointer}
+.sec-sub-seg button.on{background:var(--bg-card);color:var(--ink);box-shadow:0 1px 4px rgba(15,23,42,.10);border:1px solid var(--line)}
+
+/* === Компактные одноэкранные Лайфхаки (TOEFL_HACKS.js) === */
+.hk-wrap{display:grid;gap:12px}
+.hk-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--gold-border);background:var(--gold-soft)}
+.hk-kicker{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--gold)}
+.hk-big{font-size:16px;color:var(--ink);margin-top:3px;line-height:1.35}
+.hk-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.hk-card{margin:0;padding:14px 16px}
+.hk-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.hk-head h2{margin:0;font-size:15.5px}
+.hk-list{margin:0;padding-left:18px;display:grid;gap:7px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.hk-list code{font-family:'JetBrains Mono',monospace;font-size:12px;padding:1px 5px;border-radius:5px;background:var(--surface-sub);border:1px solid var(--line)}
+.hk-timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+.hk-timeline>div{padding:8px 9px;border-radius:10px;background:var(--surface-sub);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.hk-timeline b{font-size:12.5px;color:var(--ets-teal)}
+.hk-timeline span{font-size:11.5px;color:var(--ink-soft);line-height:1.3}
+.hk-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:6px;font-size:12.5px}
+.hk-chips>div{padding:6px 9px;border-radius:8px;background:var(--surface-sub);border:1px solid var(--line);color:var(--ink)}
+.hk-chips code{font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--ets-teal)}
+.hk-rows{display:grid;gap:7px}
+.hk-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:var(--surface-sub)}
+.hk-row-main{flex:1;min-width:0}
+.hk-row-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:3px}
+.hk-tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--bg-card);border:1px solid var(--line);color:var(--ets-teal)}
+.hk-trap{font-size:11px;font-weight:700;color:var(--warn-ink)}
+.hk-en{font-size:13.8px;font-weight:600;color:var(--ink);line-height:1.4}
+.hk-ru{font-size:12px;color:var(--mut);margin-top:2px}
+.hk-play{flex-shrink:0;min-width:38px;padding:6px 10px}
+
+/* === Графики прогресса по 4 разделам (SVG) === */
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:14px}
+.chart-card{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg-card)}
+.chart-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.chart-title{font-size:14.5px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:6px}
+.chart-val{font-size:18px;font-weight:900;line-height:1}
+.chart-delta{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:6px}
+.chart-svg{width:100%;height:auto;display:block;overflow:visible}
+.chart-legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:6px;font-size:11.5px;color:var(--mut)}
 </style>
 <link rel="stylesheet" href="TOEFL_TIPS.css">
 </head>
@@ -791,7 +842,7 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v9.4 · ETS 2026</div>
+        <div class="brand-sub">v10.0 · ETS 2026</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -909,31 +960,32 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261225h"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261225h"></script>
-<script src="TOEFL_MOCK_22.js?v=20261225h"></script>
-<script src="TOEFL_MOCK_23.js?v=20261225h"></script>
-<script src="TOEFL_CHECK.js?v=20261225h"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261225h"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261225h"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261225h"></script>
-<script src="TOEFL_SPRINT_BANK.js?v=20261225h"></script>
-<script src="TOEFL_LNR_SCENES.js?v=20261225h"></script>
-<script src="TOEFL_TIPS.js?v=20261225h"></script>
-<script src="TOEFL_SPEECH_QUEUE.js?v=20261225h"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261225h"></script>
-<script src="TOEFL_ANCHORS.js?v=20261225h"></script>
-<script src="TOEFL_PHRASE_CARDS.js?v=20261225h"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261225h"></script>
-<script src="TOEFL_CARDS_DECKS.js?v=20261225h"></script>
-<script src="TOEFL_VOCAB.js?v=20261225h"></script>
-<script src="TOEFL_WALK_BANK.js?v=20261225h"></script>
-<script src="TOEFL_BAS_GENERATOR.js?v=20261225h"></script>
-<script src="TOEFL_STUDIOS.js?v=20261225h"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261225h"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261225h"></script>
-<script src="TOEFL_MASCOTS.js?v=20261225h"></script>
-<script src="TOEFL_SYNC.js?v=20261225h"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261225i"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261225i"></script>
+<script src="TOEFL_MOCK_22.js?v=20261225i"></script>
+<script src="TOEFL_MOCK_23.js?v=20261225i"></script>
+<script src="TOEFL_CHECK.js?v=20261225i"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261225i"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261225i"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261225i"></script>
+<script src="TOEFL_SPRINT_BANK.js?v=20261225i"></script>
+<script src="TOEFL_LNR_SCENES.js?v=20261225i"></script>
+<script src="TOEFL_TIPS.js?v=20261225i"></script>
+<script src="TOEFL_HACKS.js?v=20261225i"></script>
+<script src="TOEFL_SPEECH_QUEUE.js?v=20261225i"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261225i"></script>
+<script src="TOEFL_ANCHORS.js?v=20261225i"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261225i"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261225i"></script>
+<script src="TOEFL_CARDS_DECKS.js?v=20261225i"></script>
+<script src="TOEFL_VOCAB.js?v=20261225i"></script>
+<script src="TOEFL_WALK_BANK.js?v=20261225i"></script>
+<script src="TOEFL_BAS_GENERATOR.js?v=20261225i"></script>
+<script src="TOEFL_STUDIOS.js?v=20261225i"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261225i"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261225i"></script>
+<script src="TOEFL_MASCOTS.js?v=20261225i"></script>
+<script src="TOEFL_SYNC.js?v=20261225i"></script>
 <script>
 (function(){
 "use strict";
@@ -1095,21 +1147,86 @@ const esc = s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").r
 let TAB = "today";
 
 const TABS = [
-  ["today","Сегодня"],["walk","В пути"],["vocab","Словарь"],["cards","Карточки"],["tips","Лайфхаки"],["practice","Практика"],["tests","Пробники"],["analytics","Прогресс"],
+  ["today","Сегодня"],
+  ["reading","Reading"],
+  ["listening","Listening"],
+  ["writing","Writing"],
+  ["speaking","Speaking"],
+  ["tests","Пробники"],
+  ["cards","Карточки"],
+  ["analytics","Прогресс"],
 ];
 
+const SEC_VIEW = { reading: "practice", listening: "practice", writing: "practice", speaking: "practice" };
+let WRITING_SUB = "bas"; // "bas" | "email" | "disc"
+let LISTENING_WALK = false;
+
 function renderTabs(){
-  const active = TAB==="calib" ? "analytics" : TABS.some(([id])=>id===TAB) ? TAB : "practice";
-  const vTot = window.ETS_VOCAB && ETS_VOCAB.totalCount ? ETS_VOCAB.totalCount() : 0;
-  const vDue = window.ETS_VOCAB && ETS_VOCAB.dueCount ? ETS_VOCAB.dueCount() : 0;
+  const active = (TAB==="bas"||TAB==="email"||TAB==="disc") ? "writing"
+    : (TAB==="walk") ? "listening"
+    : (TAB==="calib") ? "analytics"
+    : TABS.some(([id])=>id===TAB) ? TAB : "today";
+  const lb = liveSectionBands();
+  const secScore = { reading: lb.R, listening: lb.L, writing: lb.W, speaking: lb.S };
   $("tabs").innerHTML = TABS.map(([id,name])=>{
-    const badge = id==="vocab" && vTot > 0 ? ` <span style="opacity:.75;font-size:11px">(${vDue>0?vDue:vTot})</span>` : "";
-    return `<button data-t="${id}" class="${active===id?"on":""}" ${active===id?'aria-current="page"':""}>${name}${badge}</button>`;
+    const sc = secScore[id];
+    const badge = Number.isFinite(sc)
+      ? ` <span style="margin-left:auto;font-size:11px;font-weight:800;opacity:.85;color:${active===id?"inherit":ETS_CHECK.bandColor(sc)}">${sc.toFixed(1)}</span>`
+      : "";
+    return `<button data-t="${id}" class="${active===id?"on":""}" style="display:flex;align-items:center;gap:6px" ${active===id?'aria-current="page"':""}><span>${name}</span>${badge}</button>`;
   }).join("");
   $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{
     if(window.ETS_VOCAB && ETS_VOCAB.hidePopover) ETS_VOCAB.hidePopover();
-    TAB=b.dataset.t; render(); window.scrollTo(0,0);
+    const t = b.dataset.t;
+    if(SEC_VIEW[t]) SEC_VIEW[t] = "practice";
+    if(t === "listening") LISTENING_WALK = false;
+    TAB = t;
+    render();
+    window.scrollTo(0,0);
   });
+}
+
+function sectionTopBarHtml(secId, title, secCode, extraRightHtml){
+  const curMode = SEC_VIEW[secId] || "practice";
+  const lb = liveSectionBands();
+  const sc = lb[secCode];
+  const col = ETS_CHECK.bandColor(sc);
+  return `<div class="sec-bar">
+    <div class="sec-bar-title">
+      <h1>${esc(title)}</h1>
+      ${Number.isFinite(sc) ? `<span class="sec-score-tag" style="color:${col}">${sc.toFixed(1)} / 6</span>` : ""}
+    </div>
+    <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
+      <div class="sec-mode-seg" role="tablist" aria-label="Режим раздела ${esc(title)}">
+        <button type="button" role="tab" class="${curMode==="practice"?"on":""}" data-sec-mode="${secId}:practice">🎯 Практика</button>
+        <button type="button" role="tab" class="${curMode==="hacks"?"on":""}" data-sec-mode="${secId}:hacks">⚡ Лайфхаки</button>
+      </div>
+      ${extraRightHtml || ""}
+    </div>
+  </div>`;
+}
+
+function wireSectionTopBar(root, secId){
+  if(!root) return;
+  root.querySelectorAll("[data-sec-mode]").forEach(b => b.onclick = () => {
+    const [s, m] = b.dataset.secMode.split(":");
+    if(activeSpeaking){ try{ activeSpeaking.abort(); }catch(_){} }
+    SEC_VIEW[s] = m;
+    if(m === "hacks"){
+      S.studioLog.push({kind:"tips_"+s, id:"opened", ts:Date.now(), complete:true});
+      save();
+    }
+    render();
+    window.scrollTo(0,0);
+  });
+  if(SEC_VIEW[secId] === "hacks" && window.ETS_HACKS){
+    ETS_HACKS.wire(root, (deckId) => {
+      if(window.ETS_PHRASE_CARDS && ETS_PHRASE_CARDS.openGroup) ETS_PHRASE_CARDS.openGroup(deckId);
+      TAB = "cards";
+      render();
+      window.scrollTo(0,0);
+    });
+  }
 }
 
 function viewPracticeHub(){
@@ -1515,7 +1632,9 @@ function launchPlanStep(step){
     return;
   }
   if(step.tab==="bas"){
-    TAB = "bas";
+    WRITING_SUB = "bas";
+    SEC_VIEW.writing = "practice";
+    TAB = "writing";
     if(!BAS.set.length) loadBasSession();
     // Если уже есть начатый сет Build a Sentence в процессе — продолжаем его, а не сбрасываем!
     if(BAS.set.length && BAS.idx > 0 && BAS.idx < BAS.set.length){
@@ -1539,18 +1658,27 @@ function launchPlanStep(step){
     TAB = "phrases"; render(); window.scrollTo(0,0); return;
   }
   if(step.tab==="tips"){
-    const sec = step.tipsSection || "reading";
-    if(window.ETS_TIPS && ETS_TIPS.openSection) ETS_TIPS.openSection(sec);
-    S.studioLog.push({kind:"tips_"+sec, id:"opened", ts:Date.now(), complete:true});
+    const sec = step.tipsSection || "speaking";
+    const targetSec = ["reading","listening","writing","speaking"].includes(sec) ? sec : "speaking";
+    SEC_VIEW[targetSec] = "hacks";
+    S.studioLog.push({kind:"tips_"+targetSec, id:"opened", ts:Date.now(), complete:true});
     save();
-    TAB = "tips"; render(); window.scrollTo(0,0); return;
+    TAB = targetSec; render(); window.scrollTo(0,0); return;
   }
   if(step.tab==="reading"){
+    SEC_VIEW.reading = "practice";
     if(ETS_STUDIOS.openReadingMode(step.submode || "daily",true)===false){ showPracticeExhausted(); return; }
     TAB = "reading"; render(); window.scrollTo(0,0); return;
   }
   if(step.tab==="listening"){
+    SEC_VIEW.listening = "practice";
+    LISTENING_WALK = false;
     if(ETS_STUDIOS.openListeningMode(step.submode || "choose",true)===false){ showPracticeExhausted(); return; }
+    TAB = "listening"; render(); window.scrollTo(0,0); return;
+  }
+  if(step.tab==="walk"){
+    SEC_VIEW.listening = "practice";
+    LISTENING_WALK = true;
     TAB = "listening"; render(); window.scrollTo(0,0); return;
   }
   if(step.tab==="metro"){
@@ -1562,6 +1690,13 @@ function launchPlanStep(step){
     TAB = "metro"; render(); window.scrollTo(0,0); return;
   }
   if(step.tab==="speaking"){
+    if(step.submode === "hacks"){
+      SEC_VIEW.speaking = "hacks";
+      S.studioLog.push({kind:"tips_speaking", id:"opened", ts:Date.now(), complete:true});
+      save();
+      TAB = "speaking"; render(); window.scrollTo(0,0); return;
+    }
+    SEC_VIEW.speaking = "practice";
     const kind=step.submode==="ti"?"ti":"lnr";
     if(!getSpeakingPractice(kind)){ showPracticeExhausted(); return; }
     SPEAKING_SUB = kind;
@@ -1569,13 +1704,9 @@ function launchPlanStep(step){
     window.scrollTo(0,0);
     return;
   }
-  if(step.tab==="cards"){
+  if(step.tab==="cards" || step.tab==="vocab"){
     if(step.cardsGroup && window.ETS_PHRASE_CARDS && ETS_PHRASE_CARDS.openGroup) ETS_PHRASE_CARDS.openGroup(step.cardsGroup);
     TAB = "cards"; render(); window.scrollTo(0,0); return;
-  }
-  if(step.tab==="vocab"){
-    if(window.ETS_VOCAB && ETS_VOCAB.openReview) ETS_VOCAB.openReview("cards");
-    TAB = "vocab"; render(); window.scrollTo(0,0); return;
   }
   TAB = step.tab || "course";
   render();
@@ -4719,7 +4850,7 @@ function habitHeatmapCard(){
     const bg = cnt===0 ? "var(--line)" : (cnt<10 ? "rgba(0,187,127,.30)" : (cnt<30 ? "rgba(0,187,127,.60)" : "#009767"));
     cells.push(`<div title="${fmtDate(iso)}: ${cnt} ед. практики" style="height:18px;border-radius:4px;background:${bg};border:1px solid var(--line)"></div>`);
   }
-  const vTot = window.ETS_VOCAB && ETS_VOCAB.totalCount ? ETS_VOCAB.totalCount() : 0;
+  const cardCount = Object.keys(S.phraseCards || {}).length;
   return `<div class="card">
     <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
       <h2 style="margin:0">🔥 Интенсивность и привычка (30 дней)</h2>
@@ -4729,10 +4860,209 @@ function habitHeatmapCard(){
       <div class="radar-cell"><div class="sub" style="font-size:11px">Решено пунктов</div><b style="font-size:18px;color:var(--ink)">${totalSolved}</b></div>
       <div class="radar-cell"><div class="sub" style="font-size:11px">Лучший день</div><b style="font-size:18px;color:var(--gold)">${bestDay}</b></div>
       <div class="radar-cell"><div class="sub" style="font-size:11px">Активных дней</div><b style="font-size:18px;color:var(--ok-ink)">${daysStudied}</b></div>
-      <div class="radar-cell"><div class="sub" style="font-size:11px">Слов в Словаре</div><b style="font-size:18px;color:var(--info-ink)">${vTot}</b></div>
+      <div class="radar-cell"><div class="sub" style="font-size:11px">Пройдено карточек</div><b style="font-size:18px;color:var(--info-ink)">${cardCount}</b></div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(15,1fr);gap:4px">${cells.join("")}</div>
     <div class="sub" style="margin-top:6px;font-size:11px">Последние 30 дней · наведи на квадрат, чтобы увидеть объём дня</div>
+  </div>`;
+}
+
+/* Строит чистые SVG-графики динамики (0–6) для каждого из 4 разделов TOEFL + Overall */
+function buildSectionHistorySeries(){
+  const isoOf = (ts) => {
+    if(!ts) return "";
+    const d = new Date(ts);
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  };
+  const rDay = {}, lDay = {}, wDay = {}, sLnrDay = {}, sTiDay = {};
+  const addAcc = (map, d, c, m) => { if(!d || !(m > 0)) return; map[d] ||= {c:0, m:0}; map[d].c += c; map[d].m += m; };
+
+  (S.studioLog || []).forEach(row => {
+    if(!row || !row.ts || !Number.isFinite(row.correct) || !(row.max > 0)) return;
+    const d = isoOf(row.ts);
+    if(row.kind === "read_ctw" || row.kind === "read_daily" || row.kind === "read_academic" || (row.kind === "mock_section" && row.section === "r")){
+      addAcc(rDay, d, row.correct, row.max);
+    } else if(row.kind === "list_talks" || row.kind === "list_announcements" || row.kind === "list_conversations" || row.kind === "list_choose" || (row.kind === "mock_section" && row.section === "l")){
+      addAcc(lDay, d, row.correct, row.max);
+    }
+  });
+
+  const wBucket = {};
+  (S.bas || []).forEach(row => {
+    const d = isoOf(row?.ts); if(!d) return;
+    wBucket[d] ||= { basOk:0, basN:0, essays:[] };
+    wBucket[d].basN++; if(row.ok) wBucket[d].basOk++;
+  });
+  [...(S.email || []), ...(S.disc || [])].forEach(row => {
+    const d = isoOf(row?.ts);
+    if(!d || (row.words || 0) < 35) return;
+    wBucket[d] ||= { basOk:0, basN:0, essays:[] };
+    if(isValidRaw5(row.raw5)) wBucket[d].essays.push(row.raw5 / 5);
+    else if(Number.isFinite(row.band) && row.band > 0) wBucket[d].essays.push(row.band / 6);
+  });
+  Object.entries(wBucket).forEach(([d, b]) => {
+    const parts = [];
+    if(b.basN >= 3) parts.push(b.basOk / b.basN);
+    if(b.essays.length) parts.push(b.essays.reduce((a,x)=>a+x,0) / b.essays.length);
+    if(parts.length) wDay[d] = ETS_CHECK.sectionRatioToBand("W", parts.reduce((a,x)=>a+x,0) / parts.length);
+  });
+
+  (S.lnr || []).forEach(row => {
+    const d = isoOf(row?.ts);
+    const sc = Array.isArray(row?.scores) ? row.scores.filter(Number.isInteger) : [];
+    const sum = Number.isInteger(row?.total) ? row.total : (sc.length ? sc.reduce((a,x)=>a+x,0) : null);
+    const den = Number.isInteger(row?.total) ? 35 : sc.length * 5;
+    if(d && sum !== null && den > 0) addAcc(sLnrDay, d, sum, den);
+  });
+  (S.ti || []).forEach(row => {
+    const d = isoOf(row?.ts);
+    const sc = Array.isArray(row?.scores) ? row.scores.filter(Number.isInteger) : [];
+    const sum = Number.isInteger(row?.total) ? row.total : (sc.length ? sc.reduce((a,x)=>a+x,0) : null);
+    const den = Number.isInteger(row?.total) ? 20 : sc.length * 5;
+    if(d && sum !== null && den > 0) addAcc(sTiDay, d, sum, den);
+  });
+
+  // Дополняем живыми дневными снимками liveBands (если в этот день был срез)
+  const snapR = {}, snapL = {}, snapW = {}, snapS = {}, snapOv = {};
+  Object.entries(S.days || {}).forEach(([d, v]) => {
+    const lb = v && v.liveBands;
+    if(!lb) return;
+    if(Number.isFinite(lb.R)) snapR[d] = lb.R;
+    if(Number.isFinite(lb.L)) snapL[d] = lb.L;
+    if(Number.isFinite(lb.W)) snapW[d] = lb.W;
+    if(Number.isFinite(lb.S)) snapS[d] = lb.S;
+    if(Number.isFinite(lb.overall)) snapOv[d] = lb.overall;
+  });
+
+  const toPoints = (accMap, snapMap, secCode) => {
+    const dates = Array.from(new Set([...Object.keys(accMap), ...Object.keys(snapMap)])).sort().slice(-10);
+    return dates.map(d => {
+      const a = accMap[d];
+      const val = a ? ETS_CHECK.practiceBand(a.c, a.m, secCode) : snapMap[d];
+      return Number.isFinite(val) ? { d, v: val } : null;
+    }).filter(Boolean);
+  };
+
+  const R = toPoints(rDay, snapR, "R");
+  const L = toPoints(lDay, snapL, "L");
+  const wDates = Array.from(new Set([...Object.keys(wDay), ...Object.keys(snapW)])).sort().slice(-10);
+  const W = wDates.map(d => {
+    const v = Number.isFinite(wDay[d]) ? wDay[d] : snapW[d];
+    return Number.isFinite(v) ? { d, v } : null;
+  }).filter(Boolean);
+  const S_lnr = toPoints(sLnrDay, {}, "S");
+  const S_ti = toPoints(sTiDay, {}, "S");
+  const sDates = Array.from(new Set([...Object.keys(sLnrDay), ...Object.keys(sTiDay), ...Object.keys(snapS)])).sort().slice(-10);
+  const S_all = sDates.map(d => {
+    const a1 = sLnrDay[d], a2 = sTiDay[d];
+    let v = null;
+    if(a1 && a2) v = ETS_CHECK.sectionRatioToBand("S", 0.5*(a1.c/a1.m) + 0.5*(a2.c/a2.m));
+    else if(a1) v = ETS_CHECK.practiceBand(a1.c, a1.m, "S");
+    else if(a2) v = ETS_CHECK.practiceBand(a2.c, a2.m, "S");
+    else if(Number.isFinite(snapS[d])) v = snapS[d];
+    return Number.isFinite(v) ? { d, v } : null;
+  }).filter(Boolean);
+  const OV = Object.keys(snapOv).sort().slice(-10).map(d => ({ d, v: snapOv[d] }));
+  return { R, L, W, S: S_all, S_lnr, S_ti, OV };
+}
+
+function renderMiniSvgChart({ id, title, icon, tabId, points, extraSeries, color, currentBand, goalLine = 4.0, goalLabel = "SFU 4.0", subtitle }){
+  const W = 360, H = 138, padL = 26, padR = 16, padT = 16, padB = 22;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const yOf = (v) => padT + plotH * (1 - Math.max(0, Math.min(6, v)) / 6);
+  const pts = Array.isArray(points) ? points : [];
+  const allDates = Array.from(new Set([
+    ...pts.map(p => p.d),
+    ...((extraSeries || []).flatMap(s => (s.points || []).map(p => p.d)))
+  ])).sort();
+  const xOfDate = (d) => {
+    if(allDates.length <= 1) return padL + plotW / 2;
+    const i = allDates.indexOf(d);
+    return padL + (i / (allDates.length - 1)) * plotW;
+  };
+  const fmtD = (iso) => iso ? iso.slice(8,10) + "." + iso.slice(5,7) : "";
+  const buildPath = (arr) => arr.map((p, i) => `${i===0?"M":"L"}${xOfDate(p.d).toFixed(1)},${yOf(p.v).toFixed(1)}`).join(" ");
+  const mainPath = pts.length ? buildPath(pts) : "";
+  const areaPath = pts.length >= 2
+    ? `${mainPath} L${xOfDate(pts[pts.length-1].d).toFixed(1)},${yOf(0).toFixed(1)} L${xOfDate(pts[0].d).toFixed(1)},${yOf(0).toFixed(1)} Z`
+    : "";
+  const delta = pts.length >= 2 ? (pts[pts.length-1].v - pts[0].v) : null;
+  const deltaHtml = delta !== null
+    ? `<span class="chart-delta" style="background:${delta>0?"var(--ok-bg)":(delta<0?"var(--bad-bg)":"var(--surface-sub)")};color:${delta>0?"var(--ok-ink)":(delta<0?"var(--bad-ink)":"var(--mut)")}">${delta>0?"+":""}${delta.toFixed(1)}</span>`
+    : "";
+  const colVal = ETS_CHECK.bandColor(currentBand);
+  const gradId = "cg_" + id;
+  const yGoal = yOf(goalLine);
+  const yTicks = [0, 2, 4, 6];
+  const xLabelIdx = allDates.length <= 5 ? allDates.map((_,i)=>i) : [0, Math.floor(allDates.length/2), allDates.length-1];
+
+  return `<div class="chart-card">
+    <div class="chart-head">
+      <div>
+        <div class="chart-title">${icon} ${esc(title)}</div>
+        ${subtitle ? `<div class="sub" style="font-size:11px;margin-top:1px">${esc(subtitle)}</div>` : ""}
+      </div>
+      <div class="row" style="gap:8px;align-items:center">
+        <div style="text-align:right">
+          <span class="chart-val" style="color:${colVal}">${Number.isFinite(currentBand)?currentBand.toFixed(1):"—"}</span><span class="sub" style="font-size:11.5px">/6</span>${deltaHtml}
+        </div>
+        ${tabId ? `<button type="button" class="sm ghost" data-go="${esc(tabId)}" style="padding:3px 9px;font-size:11.5px">Открыть →</button>` : ""}
+      </div>
+    </div>
+    ${allDates.length ? `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="График ${esc(title)}">
+      <defs>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${color}" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="${color}" stop-opacity="0.01"/>
+        </linearGradient>
+      </defs>
+      ${yTicks.map(t => `<line x1="${padL}" y1="${yOf(t).toFixed(1)}" x2="${W-padR}" y2="${yOf(t).toFixed(1)}" stroke="var(--line)" stroke-width="1"/>
+        <text x="${padL-6}" y="${(yOf(t)+3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--mut)">${t}</text>`).join("")}
+      <line x1="${padL}" y1="${yGoal.toFixed(1)}" x2="${W-padR}" y2="${yGoal.toFixed(1)}" stroke="#16A34A" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.8"/>
+      <text x="${W-padR}" y="${(yGoal-4).toFixed(1)}" text-anchor="end" font-size="9" font-weight="700" fill="#16A34A">${esc(goalLabel)}</text>
+      ${areaPath ? `<path d="${areaPath}" fill="url(#${gradId})"/>` : ""}
+      ${(extraSeries || []).map(s => {
+        const sp = s.points || [];
+        if(!sp.length) return "";
+        const dPath = sp.length >= 2 ? `<path d="${buildPath(sp)}" fill="none" stroke="${s.color}" stroke-width="1.8" stroke-dasharray="${s.dash||""}" opacity="0.88"/>` : "";
+        const dots = sp.map(p => `<circle cx="${xOfDate(p.d).toFixed(1)}" cy="${yOf(p.v).toFixed(1)}" r="2.6" fill="${s.color}"><title>${fmtD(p.d)} · ${esc(s.label)}: ${p.v.toFixed(1)}/6</title></circle>`).join("");
+        return dPath + dots;
+      }).join("")}
+      ${mainPath ? `<path d="${mainPath}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ""}
+      ${pts.map((p, idx) => {
+        const cx = xOfDate(p.d).toFixed(1), cy = yOf(p.v).toFixed(1);
+        const showVal = idx === pts.length - 1 || idx === 0 || pts.length <= 6;
+        return `<circle cx="${cx}" cy="${cy}" r="${idx===pts.length-1?4.2:3.2}" fill="var(--bg-card)" stroke="${color}" stroke-width="2.2"><title>${fmtD(p.d)}: ${p.v.toFixed(1)} / 6</title></circle>`
+          + (showVal ? `<text x="${cx}" y="${(yOf(p.v)-7).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--ink)">${p.v.toFixed(1)}</text>` : "");
+      }).join("")}
+      ${xLabelIdx.map(i => `<text x="${xOfDate(allDates[i]).toFixed(1)}" y="${H-5}" text-anchor="middle" font-size="9.5" fill="var(--mut)">${fmtD(allDates[i])}</text>`).join("")}
+    </svg>` : `<div class="sub" style="padding:26px 0;text-align:center">Пока нет выполненных упражнений — график появится после первой попытки.</div>`}
+    ${extraSeries && extraSeries.length ? `<div class="chart-legend">
+      <div class="row" style="gap:10px">
+        <span><b style="color:${color}">●</b> Общий</span>
+        ${extraSeries.map(s => `<span><b style="color:${s.color}">●</b> ${esc(s.label)}</span>`).join("")}
+      </div>
+      <span>Дней: ${allDates.length}</span>
+    </div>` : ""}
+  </div>`;
+}
+
+function renderSectionChartsCard(radar){
+  const ser = buildSectionHistorySeries();
+  const lb = radar ? radar.bands : liveSectionBands();
+  const ovChart = ser.OV.length ? `<div style="margin-bottom:12px">${renderMiniSvgChart({
+    id: "ov", title: "Общий прогресс TOEFL Overall (цель SFU: 4.5)", icon: "🎯", tabId: "",
+    points: ser.OV, color: "#005F6B", currentBand: lb.overall, goalLine: 4.5, goalLabel: "Цель 4.5",
+    subtitle: "Автоматический расчёт по 4 секциям (шкала ETS 1.0–6.0)"
+  })}</div>` : "";
+  return `<div style="margin-bottom:12px">
+    ${ovChart}
+    <div class="charts-grid">
+      ${renderMiniSvgChart({ id: "r", title: "Reading", icon: "📖", tabId: "reading", points: ser.R, color: "#2563EB", currentBand: lb.R, goalLine: 4.0, goalLabel: "SFU 4.0", subtitle: radar?.sec?.R ? `Слабое: ${radar.sec.R.weakLabel}` : "" })}
+      ${renderMiniSvgChart({ id: "l", title: "Listening", icon: "🎧", tabId: "listening", points: ser.L, color: "#059669", currentBand: lb.L, goalLine: 4.0, goalLabel: "SFU 4.0", subtitle: radar?.sec?.L ? `Цель: 5.0 · ${radar.sec.L.weakLabel}` : "" })}
+      ${renderMiniSvgChart({ id: "w", title: "Writing", icon: "✍️", tabId: "writing", points: ser.W, color: "#D97706", currentBand: lb.W, goalLine: 4.0, goalLabel: "SFU 4.0", subtitle: radar?.sec?.W ? `Слабое: ${radar.sec.W.weakLabel}` : "" })}
+      ${renderMiniSvgChart({ id: "s", title: "Speaking", icon: "🎤", tabId: "speaking", points: ser.S, extraSeries: [{label:"Listen & Repeat", points: ser.S_lnr, color: "#0EA5E9", dash: "3 2"}, {label:"Interview", points: ser.S_ti, color: "#9333EA", dash: "2 2"}], color: "#DC2626", currentBand: lb.S, goalLine: 4.0, goalLabel: "SFU 4.0", subtitle: "Цель 4.0: Interview 14–15/20 + LnR 20–22/35" })}
+    </div>
   </div>`;
 }
 
@@ -4789,6 +5119,7 @@ function viewAnalytics(){
     }).join("")}</div>
   </div>` : "";
   return `${radarCard}
+  ${renderSectionChartsCard(radar)}
   ${habitHeatmapCard()}
   ${speakingStatsCard()}
   <div class="card"><h2>Оценки по разделам и подтипам (0–6)</h2>
@@ -5949,12 +6280,111 @@ function render(){
   clearTimeout(objectiveTimer);
   objectiveAudio?.abort();
   if(TAB!=="listening") window.ETS_STUDIOS?.cancelListening();
-  if(TAB!=="bas" && !(TAB==="tests" && RUN?.phase==="bas")) basPauseSetClock();
+  const inBasNow = (TAB==="bas") || (TAB==="writing" && SEC_VIEW.writing==="practice" && WRITING_SUB==="bas") || (TAB==="tests" && RUN?.phase==="bas");
+  if(!inBasNow) basPauseSetClock();
   clearTimeout(WD.timer);
+  // Совместимость со старыми ссылками bas / email / disc / walk / vocab / tips
+  if(TAB==="bas" || TAB==="email" || TAB==="disc"){ WRITING_SUB = TAB; SEC_VIEW.writing = "practice"; TAB = "writing"; }
+  else if(TAB==="walk"){ LISTENING_WALK = true; SEC_VIEW.listening = "practice"; TAB = "listening"; }
+  else if(TAB==="vocab"){ TAB = "cards"; }
   renderTabs(); topbar();
   const v=$("view");
   const gbar = guidedBannerHtml();
   if(TAB==="today") v.innerHTML=viewToday();
+  else if(TAB==="reading"){
+    const bar = sectionTopBarHtml("reading", "Reading", "R");
+    if(SEC_VIEW.reading === "hacks"){
+      v.innerHTML = bar + window.ETS_HACKS.view("reading");
+    } else {
+      v.innerHTML = bar + ETS_STUDIOS.viewReading();
+      ETS_STUDIOS.wireReading(render);
+    }
+    wireSectionTopBar(v, "reading");
+  }
+  else if(TAB==="listening"){
+    const walkToggle = SEC_VIEW.listening === "practice"
+      ? `<button type="button" class="sm ${LISTENING_WALK?"":"ghost"}" id="lsWalkToggle">${LISTENING_WALK?"← К заданиям Listening":"🎧 В наушниках"}</button>`
+      : "";
+    const bar = sectionTopBarHtml("listening", "Listening", "L", walkToggle);
+    if(SEC_VIEW.listening === "hacks"){
+      v.innerHTML = bar + window.ETS_HACKS.view("listening");
+    } else if(LISTENING_WALK){
+      v.innerHTML = bar + ETS_STUDIOS.viewWalk();
+      ETS_STUDIOS.wireWalk(render);
+    } else {
+      v.innerHTML = bar + ETS_STUDIOS.viewListening();
+      ETS_STUDIOS.wireListening(render);
+    }
+    wireSectionTopBar(v, "listening");
+    const wt = $("lsWalkToggle");
+    if(wt) wt.onclick = () => { LISTENING_WALK = !LISTENING_WALK; render(); window.scrollTo(0,0); };
+  }
+  else if(TAB==="writing"){
+    const bar = sectionTopBarHtml("writing", "Writing", "W");
+    if(SEC_VIEW.writing === "hacks"){
+      v.innerHTML = bar + window.ETS_HACKS.view("writing");
+      wireSectionTopBar(v, "writing");
+    } else {
+      const subBar = `<div class="sec-sub-bar">
+        <div class="sec-sub-seg" role="tablist" aria-label="Задания Writing">
+          <button type="button" role="tab" class="${WRITING_SUB==="bas"?"on":""}" data-w-sub="bas">1. Build a Sentence</button>
+          <button type="button" role="tab" class="${WRITING_SUB==="email"?"on":""}" data-w-sub="email">2. Write an Email</button>
+          <button type="button" role="tab" class="${WRITING_SUB==="disc"?"on":""}" data-w-sub="disc">3. Academic Discussion</button>
+        </div>
+      </div>`;
+      if(WRITING_SUB === "bas"){
+        if(!BAS.set.length && !loadBasSession()){ basStart(); return; }
+        v.innerHTML = bar + subBar + viewBas();
+        basRender();
+      } else {
+        WD.tab = WRITING_SUB; WD.item = null; WD.locked = false; WD.onSave = null; WD.drafts = WD.drafts || {};
+        const state = writingDraft(WRITING_SUB);
+        WD.idx = state.idx; WD.text = state.draft.text; WD.t0 = state.draft.t0; WD.noHints = !!(WD.drafts[WRITING_SUB] && WD.drafts[WRITING_SUB].noHints);
+        v.innerHTML = bar + subBar + viewWrite(WRITING_SUB);
+        wireWrite();
+      }
+      wireSectionTopBar(v, "writing");
+      v.querySelectorAll("[data-w-sub]").forEach(b => b.onclick = () => {
+        WRITING_SUB = b.dataset.wSub;
+        render();
+        window.scrollTo(0,0);
+      });
+    }
+  }
+  else if(TAB==="speaking"){
+    const fsBtn = SEC_VIEW.speaking === "practice"
+      ? `<button type="button" class="sm ghost" id="spkQuickFs" title="Развернуть чистый экран реального TOEFL без боковой панели">⛶ Режим TOEFL</button>`
+      : "";
+    const bar = sectionTopBarHtml("speaking", "Speaking", "S", fsBtn);
+    if(SEC_VIEW.speaking === "hacks"){
+      v.innerHTML = bar + window.ETS_HACKS.view("speaking");
+      wireSectionTopBar(v, "speaking");
+    } else {
+      WD.locked=false; WD.onSave=null; WD.lnrItem=null; WD.tiItem=null;
+      const pendingCnt = window.ETS_SPEECH_QUEUE ? ETS_SPEECH_QUEUE.list().filter(r=>r.status==="queued"||r.status==="grading").length : 0;
+      const histBadge = pendingCnt ? ` (${pendingCnt} ⏳)` : "";
+      const subBar = `<div class="sec-sub-bar">
+        <div class="sec-sub-seg" role="tablist" aria-label="Задания Speaking">
+          <button type="button" role="tab" class="${SPEAKING_SUB==="lnr"?"on":""}" data-spk-sub="lnr">1. Listen &amp; Repeat (7 фраз)</button>
+          <button type="button" role="tab" class="${SPEAKING_SUB==="ti"?"on":""}" data-spk-sub="ti">2. Take an Interview (4 × 45 с)</button>
+          <button type="button" role="tab" class="${SPEAKING_SUB==="history"?"on":""}" data-spk-sub="history">📋 Записи и разбор${histBadge}</button>
+        </div>
+      </div>`;
+      const bodyHtml = SPEAKING_SUB==="lnr" ? `<div id="lnrBox"></div>`
+        : (SPEAKING_SUB==="ti" ? `<div id="tiBox"></div>` : `<div class="card"><h2>Записи и проверка Speaking</h2><div id="speakingHistory"></div></div>`);
+      v.innerHTML = bar + subBar + bodyHtml;
+      wireSectionTopBar(v, "speaking");
+      v.querySelectorAll("[data-spk-sub]").forEach(b=>b.onclick=()=>{
+        if(activeSpeaking){ try{ activeSpeaking.abort(); }catch(_){} }
+        SPEAKING_SUB=b.dataset.spkSub; render(); window.scrollTo(0,0);
+      });
+      const qfs=$("spkQuickFs");
+      if(qfs) qfs.onclick=()=>{ document.body.classList.toggle("ets-fullscreen"); };
+      if(SPEAKING_SUB==="lnr") lnrRender();
+      else if(SPEAKING_SUB==="ti") tiRender();
+      else drawSpeakingHistory();
+    }
+  }
   else if(TAB==="tips"){
     v.innerHTML=window.ETS_TIPS.view();
     window.ETS_TIPS.wire(v);
@@ -5967,30 +6397,11 @@ function render(){
   else if(TAB==="practice") v.innerHTML=viewPracticeHub();
   else if(TAB==="metro"){ v.innerHTML=viewMetro(); wireMetro(); }
   else if(TAB==="tests"){ v.innerHTML=viewTests(); wireTests(); }
-  else if(TAB==="bas"){ if(!BAS.set.length && !loadBasSession()){ basStart(); return; } v.innerHTML=viewBas(); basRender(); }
-  else if(TAB==="email"||TAB==="disc"){ WD.tab=TAB; WD.item=null; WD.locked=false; WD.onSave=null; WD.drafts=WD.drafts||{}; const state=writingDraft(TAB); WD.idx=state.idx; WD.text=state.draft.text; WD.t0=state.draft.t0; WD.noHints=!!(WD.drafts[TAB]&&WD.drafts[TAB].noHints); v.innerHTML=viewWrite(TAB); wireWrite(); }
-  else if(TAB==="speaking"){
-    WD.locked=false; WD.onSave=null; WD.lnrItem=null; WD.tiItem=null;
-    v.innerHTML=viewSpeaking();
-    v.querySelectorAll("[data-spk-sub]").forEach(b=>b.onclick=()=>{
-      if(activeSpeaking){ try{ activeSpeaking.abort(); }catch(_){} }
-      SPEAKING_SUB=b.dataset.spkSub; render(); window.scrollTo(0,0);
-    });
-    const qfs=$("spkQuickFs");
-    if(qfs) qfs.onclick=()=>{ document.body.classList.toggle("ets-fullscreen"); };
-    if(SPEAKING_SUB==="lnr") lnrRender();
-    else if(SPEAKING_SUB==="ti") tiRender();
-    else drawSpeakingHistory();
-  }
   else if(TAB==="calib"){ v.innerHTML=viewCalib(); wireCalib(); }
   else if(TAB==="analytics"){ v.innerHTML='<div class="row" style="margin-bottom:12px"><button class="sm" data-go="calib">Добавить внешний замер</button></div>'+viewAnalytics(); wireAnalytics(); }
   else if(TAB==="course"){ v.innerHTML=ETS_COURSE.viewCourse(); ETS_COURSE.wireCourse(t=>{ TAB=t; render(); window.scrollTo(0,0); }, render); }
-  else if(TAB==="walk"){ v.innerHTML=ETS_STUDIOS.viewWalk(); ETS_STUDIOS.wireWalk(render); }
-  else if(TAB==="listening"){ v.innerHTML=ETS_STUDIOS.viewListening(); ETS_STUDIOS.wireListening(render); }
-  else if(TAB==="reading"){ v.innerHTML=ETS_STUDIOS.viewReading(); ETS_STUDIOS.wireReading(render); }
   else if(TAB==="grammar"){ v.innerHTML=ETS_STUDIOS.viewGrammar(); ETS_STUDIOS.wireGrammar(render); }
   else if(TAB==="phrases"){ v.innerHTML=ETS_STUDIOS.viewPhrases(); ETS_STUDIOS.wirePhrases(render); }
-  else if(TAB==="vocab"){ v.innerHTML=ETS_VOCAB.viewVocab(); ETS_VOCAB.wireVocab(render); }
   else if(TAB==="theory") v.innerHTML=viewTheory();
   v.querySelectorAll("[data-email]").forEach(button=>button.onclick=()=>{
     const index=EMAILS.findIndex(item=>item.id===button.dataset.email);
@@ -6102,7 +6513,9 @@ function selectWritingTask(tab,index){
   WD.drafts[tab].idx=index;
   saveWriteDrafts(true);
   WD.hintOpen=false; WD.hintStep=null; WD.aiOpts=null; WD.aiLoading=false;
-  TAB=tab;
+  WRITING_SUB=tab;
+  SEC_VIEW.writing="practice";
+  TAB="writing";
   render();
 }
 function insertWriteOption(opt){
@@ -6456,7 +6869,8 @@ function wireWrite(){
     recordLiveBandsSnapshot();
 
     // Проверяем, находится ли пользователь сейчас на ЭТОЙ же вкладке и теме (даже если успел выйти и вернуться обратно!)
-    const stillHere = (wasLocked ? (TAB === "tests" && RUN?.phase === tab) : (TAB === tab && currentWriteItem()?.id === it.id));
+    const onThisWriteTab = (TAB === tab) || (TAB === "writing" && SEC_VIEW.writing === "practice" && WRITING_SUB === tab);
+    const stillHere = (wasLocked ? (TAB === "tests" && RUN?.phase === tab) : (onThisWriteTab && currentWriteItem()?.id === it.id));
     if(stillHere && $("wres")){
       wTick();
       const wsCur=$("wsave"); if(wsCur) wsCur.disabled=false;
@@ -7003,7 +7417,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Проверка обновлений: НИКОГДА не перезагружает страницу сама за спиной — только аккуратная золотая кнопка «Обновить» сверху! */
-const APP_VERSION = "20261225h";
+const APP_VERSION = "20261225i";
 // Выход из полноэкранного режима реального TOEFL по клавише Esc
 document.addEventListener("keydown", (ev) => {
   if(ev.key === "Escape" && document.body.classList.contains("ets-fullscreen")){

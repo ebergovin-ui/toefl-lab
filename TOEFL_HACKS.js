@@ -1,0 +1,341 @@
+/* TOEFL_HACKS.js — краткие, одноэкранные, высокоэффективные лайфхаки и топ-конструкции
+   для каждого из 4 разделов TOEFL iBT 2026 (Reading, Listening, Writing, Speaking).
+   Без воды и простыней: только то, что реально поднимает балл на экзамене. */
+window.ETS_HACKS = (function () {
+  "use strict";
+
+  const esc = (s) =>
+    String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  /* Самые популярные конструкции Listen & Repeat (покрывают ~85% кампусных и экскурсионных фраз ETS 2026) */
+  const LNR_TOP10 = [
+    { tag: "#1–#2 · Приветствие", en: "Welcome to the science museum, where you can explore interactive exhibits.", trap: "where + can (без лишних слов)", ru: "Добро пожаловать в…, где вы можете…" },
+    { tag: "#1–#3 · Просьба + до/после", en: "Please sign in at the front desk before entering the lab.", trap: "at the front desk · before + -ing", ru: "Пожалуйста, сделайте Х перед тем как…" },
+    { tag: "#2–#4 · Напоминание", en: "Don't forget to return your headset before you leave the room.", trap: "don't + forget to · before you leave", ru: "Не забудьте сделать Х, прежде чем уйти." },
+    { tag: "#2–#4 · Расписание", en: "The student lounge is open from eight to six on weekdays.", trap: "from … to … on (не путай предлоги!)", ru: "Открыто с … до … по будням." },
+    { tag: "#3–#5 · Условие If →", en: "If you need a locker key, please ask at the reception desk.", trap: "If + Present → please + V1", ru: "Если вам нужно Х, обратитесь туда-то." },
+    { tag: "#3–#5 · Экскурсия по карте", en: "On your left, you'll see the greenhouse, which holds rare tropical plants.", trap: "on your left · you'll see · which + V-s", ru: "Слева вы увидите…, в котором…" },
+    { tag: "#4–#5 · Строгое правило", en: "All visitors are required to wear safety glasses inside the workshop.", trap: "are required to + V1 (пассив!)", ru: "Все посетители обязаны…" },
+    { tag: "#4–#6 · Вежливое разрешение", en: "Feel free to stop by my office if you have any questions about the schedule.", trap: "Feel free to · any questions about", ru: "Смело заходите, если будут вопросы по…" },
+    { tag: "#6–#7 · Контраст (2 чанка)", en: "Although photography is allowed here, please keep in mind that flash is prohibited.", trap: "Although [A], keep in mind that [B]", ru: "Хотя [А], имейте в виду, что [Б]." },
+    { tag: "#6–#7 · Маршрут (3 чанка)", en: "After we finish the tour, we'll head over to the cafe so that you can grab a snack.", trap: "After [A] | we'll head to [B] | so that [C]", ru: "После [А] мы пойдём в [Б], чтобы вы могли [В]." },
+  ];
+
+  /* Самые популярные конструкции Take an Interview (4 вопроса × 45 с · короткие, живые, без запинок) */
+  const TI_TOP10 = [
+    { tag: "Q1 · Рутина / опыт", en: "In my everyday routine, I usually [verb] because it keeps my schedule predictable.", ru: "В моей обычной рутине я обычно…, потому что…" },
+    { tag: "Q2 · Выбор A или B", en: "If I had to choose, I'd definitely go with [A] over [B].", ru: "Если выбирать, я бы точно выбрал А вместо Б." },
+    { tag: "Q3 · Плюсы / дилемма", en: "There are clear benefits on both sides, but overall I lean toward [X].", ru: "Плюсы есть с обеих сторон, но в целом я склоняюсь к Х." },
+    { tag: "Q4 · Общество / тренд", en: "Looking at the bigger picture, I think [X] makes much more sense in the long run.", ru: "Если смотреть шире, думаю, Х гораздо разумнее в перспективе." },
+    { tag: "Главная причина", en: "The main reason is that it saves a lot of time and reduces stress.", ru: "Главная причина в том, что это экономит время и снижает стресс." },
+    { tag: "Живой пример", en: "For instance, last month when I was preparing for an exam, I noticed that…", ru: "Например, в прошлом месяце, когда я готовился к экзамену…" },
+    { tag: "Эффект примера (→ 4/5!)", en: "Because of that, I was able to finish much faster without feeling overwhelmed.", ru: "Благодаря этому я смог закончить намного быстрее без перегруза." },
+    { tag: "2-я часть вопроса (25 с)", en: "As for the second part, one challenge is that it takes some discipline at first.", ru: "Что касается второй части, одна сложность в том, что…" },
+    { tag: "Спасатель при запинке", en: "What I mean is, basically, it makes everyday life much more convenient.", ru: "Я имею в виду — проще говоря, это делает жизнь удобнее." },
+    { tag: "Чистая точка (38–42 с)", en: "So overall, that's why I feel this approach works best for me.", ru: "Так что в целом именно поэтому этот подход работает для меня лучше всего." },
+  ];
+
+  const renderPhraseRow = (item, idx, prefix) => `
+    <div class="hk-row">
+      <div class="hk-row-main">
+        <div class="hk-row-top">
+          <span class="hk-tag">${esc(item.tag)}</span>
+          ${item.trap ? `<span class="hk-trap">⚠ ${esc(item.trap)}</span>` : ""}
+        </div>
+        <div class="hk-en">${esc(item.en)}</div>
+        <div class="hk-ru">${esc(item.ru)}</div>
+      </div>
+      <button type="button" class="sm ghost hk-play" data-hk-say="${esc(item.en)}" title="Прослушать носителя">🔊</button>
+    </div>`;
+
+  function viewSpeaking() {
+    return `<div class="hk-wrap">
+      <div class="hk-banner">
+        <div>
+          <div class="hk-kicker">МАТЕМАТИКА SPEAKING 4.0 (SFU)</div>
+          <div class="hk-big">Take an Interview <b>14–15/20</b> + Listen &amp; Repeat <b>20–22/35</b> = <b style="color:var(--ok-ink)">4.0 / 6</b></div>
+          <div class="sub" style="margin-top:3px">Две части весят по 50% и страхуют друг друга. Уверенный Interview сразу снимает давление с длинных фраз #6–#7!</div>
+        </div>
+        <div class="row" style="gap:6px">
+          <button type="button" class="sm" data-hk-cards="lnr_top10">🃏 Карточки LnR (10)</button>
+          <button type="button" class="sm ghost" data-hk-cards="ti_top10">🃏 Карточки Interview (10)</button>
+        </div>
+      </div>
+
+      <div class="hk-grid2">
+        <div class="card hk-card">
+          <div class="hk-head">
+            <h2>1. Listen &amp; Repeat · 5 правил</h2>
+            <span class="pill p-acc">Цель: 22–24 / 35</span>
+          </div>
+          <ul class="hk-list">
+            <li><b>Клад баллов — короткие #1–#4:</b> каждая фраза стоит 5 баллов. Возьми #1–#4 на <b>5 + 4 + 4 + 4 = 17/20</b> — и для 24/35 на длинных #5–#7 хватит скромных 3 + 2 + 2!</li>
+            <li><b>#1–#4 БЕЗ МАРКЕРА:</b> смотри в подсвеченную зону картинки (даёт слово заранее), тихо шепчи за голосом (shadowing) и береги <b>a/the, предлоги (in/on/at/to) и -s/-ed</b>.</li>
+            <li><b>#5–#7 — 4–5 первых букв на файл:</b> пиши только якоря + цифры/стрелки (<code>3p</code>, <code>←</code>, <code>✕F</code>). Служебные слова мозг достроит сам.</li>
+            <li><b>НИКОГДА не бормочи!</b> Бормотание = <code>1–2/5</code>. Забыл слово → выкинь его или замени простым синонимом по картинке (<code>greenhouse → garden</code>) и <b>чётко закончи цельное предложение</b> = <code>3–4/5</code>!</li>
+            <li><b>Самоисправление разрешено:</b> оговорился → спокойно поправься за 0.5 с и договори до точки (по ETS это всё ещё <code>4/5</code>).</li>
+          </ul>
+        </div>
+
+        <div class="card hk-card">
+          <div class="hk-head">
+            <h2>2. Take an Interview · 45 секунд на 4/5</h2>
+            <span class="pill p-ok">Цель: 14–15 / 20</span>
+          </div>
+          <div class="hk-timeline">
+            <div><b>0–6 с</b><span>Прямой ответ (без воды)</span></div>
+            <div><b>6–18 с</b><span>1 ясная причина</span></div>
+            <div><b>18–36 с</b><span>1 живой пример + итог</span></div>
+            <div><b>36–43 с</b><span>Вывод и точка</span></div>
+          </div>
+          <ul class="hk-list" style="margin-top:10px">
+            <li><b>Короткие законченные фразы (8–14 слов):</b> не лезь в трёхэтажные предложения! По ETS на <code>4/5</code> важнее понятная логика, чем сложные связки.</li>
+            <li><b>Запрет на политику и философию:</b> на ЛЮБОЙ вопрос бери 1 из 3 дежурных бытовых историй — <b>учёба/экзамены</b>, <b>командный проект с роботом</b> или <b>метро/спорт</b>.</li>
+            <li><b>Лови 2-ю часть вопроса:</b> если спросили «что лучше и какая сложность» — на 25-й сек обязательно скажи <i>«As for the second part…»</i>.</li>
+            <li><b>Запнулся?</b> Не молчи — вставь спасатель <i>«What I mean is, basically…»</i> и закончи мысль простыми словами.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card hk-card">
+        <div class="hk-head">
+          <h2>🎤 Топ-10 конструкций Listen &amp; Repeat (85% фраз TOEFL)</h2>
+          <span class="sub">Нажми 🔊 — прослушай ритм и повтори вслух</span>
+        </div>
+        <div class="hk-rows">${LNR_TOP10.map((it, i) => renderPhraseRow(it, i, "lnr")).join("")}</div>
+      </div>
+
+      <div class="card hk-card">
+        <div class="hk-head">
+          <h2>🎙 Топ-10 конструкций Take an Interview (Q1–Q4)</h2>
+          <span class="sub">Выучи эти 10 коротких связок — закроют 100% вопросов</span>
+        </div>
+        <div class="hk-rows">${TI_TOP10.map((it, i) => renderPhraseRow(it, i, "ti")).join("")}</div>
+      </div>
+    </div>`;
+  }
+
+  function viewReading() {
+    return `<div class="hk-wrap">
+      <div class="hk-banner">
+        <div>
+          <div class="hk-kicker">ЦЕЛЬ READING: 4.5 / 6</div>
+          <div class="hk-big">Главный ключ — <b>Complete the Words ≥ 75%</b> (пробивает Module 1 ≥ 60% → Hard Module 2!)</div>
+          <div class="sub" style="margin-top:3px">Daily Life и Academic у тебя уже сильные — не сливай время, держи ритм 3:00 на 10 пропусков C-Test.</div>
+        </div>
+      </div>
+
+      <div class="hk-grid2">
+        <div class="card hk-card">
+          <div class="hk-head">
+            <h2>1. Complete the Words (C-Test)</h2>
+            <span class="pill p-acc">60% веса Reading</span>
+          </div>
+          <ul class="hk-list">
+            <li><b>Правило 2 проходов:</b> сначала дочитай предложение до точки → закрой лёгкие служебные слова → потом добивай смысловые корни.</li>
+            <li><b>Считай клетки точно:</b> 1 ячейка = ровно 1 буква. Это моментально отсекает 90% лишних вариантов.</li>
+            <li><b>0 частичных баллов за окончания:</b> перед проверкой пробеги глазами все 10 слов на <b>-s / -ed / -ing / множественное число</b>!</li>
+            <li><b>Часть речи решает:</b> после <code>a/the/my</code> → существительное; после <code>to</code> → глагол V1; перед существительным → прилагательное.</li>
+          </ul>
+        </div>
+
+        <div class="card hk-card">
+          <div class="hk-head">
+            <h2>2. Топ-10 автопилотов по началу слова</h2>
+            <span class="pill p-ok">Сразу по числу клеток</span>
+          </div>
+          <div class="hk-chips">
+            <div><code>th__</code> → that / this / they / then</div>
+            <div><code>wh___</code> → which / where / while</div>
+            <div><code>be_____</code> → because / between</div>
+            <div><code>ho_____</code> → however</div>
+            <div><code>al______</code> → although</div>
+            <div><code>wi_____</code> → without</div>
+            <div><code>th_____</code> → through / thought</div>
+            <div><code>an_____</code> → another</div>
+            <div><code>in______</code> → increase / including</div>
+            <div><code>pr_____</code> → provide / process</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card hk-card">
+        <div class="hk-head">
+          <h2>3. Academic Passage &amp; Daily Life (4 правила)</h2>
+          <span class="sub">Таймер 5:30 · кнопка Review позволяет вернуться</span>
+        </div>
+        <ul class="hk-list">
+          <li><b>Сначала вопрос, потом абзац:</b> не читай весь текст вслепую — найди ключевое слово вопроса и сканируй 2–3 нужные строки.</li>
+          <li><b>Ищи перефраз, а не дословное слово:</b> правильный ответ почти всегда выражает ту же мысль синонимами.</li>
+          <li><b>Красные флаги-ловушки:</b> слова <code>always / never / completely / only / proves</code> в вариантах почти всегда неверны; правильные звучат осторожно (<code>may / likely / suggests / primarily</code>).</li>
+          <li><b>Тайминг роутера:</b> застрял больше 60 секунд на 1 вопросе — выбери лучший из 2, отметь и иди дальше (в конце вернёшься через <b>Review</b>).</li>
+        </ul>
+      </div>
+    </div>`;
+  }
+
+  function viewListening() {
+    return `<div class="hk-wrap">
+      <div class="hk-banner">
+        <div>
+          <div class="hk-kicker">ГЛАВНЫЙ КОЗЫРЬ ДЛЯ OVERALL 4.5</div>
+          <div class="hk-big">Listening → <b style="color:var(--ok-ink)">5.0 / 6</b> (с ним для Overall 4.5 хватит даже трёх 4.0!)</div>
+          <div class="sub" style="margin-top:3px">Тренируйся через динамики (без наушников!) с белым листом в прозрачном файле и стираемым маркером — 1-в-1 как на Home Edition.</div>
+        </div>
+      </div>
+
+      <div class="hk-grid2">
+        <div class="card hk-card">
+          <div class="hk-head">
+            <h2>1. Academic Talks · 4 колонки на файле</h2>
+            <span class="pill p-ok">38% веса Listening</span>
+          </div>
+          <div class="hk-timeline">
+            <div><b>1. Тема</b><span>Первые 10 сек (2–3 сл.)</span></div>
+            <div><b>2. Причина →</b><span>Почему / как работает</span></div>
+            <div><b>3. Пример</b><span>ex: и ЧТО доказывает</span></div>
+            <div><b>4. !However</b><span>Поворот и вывод</span></div>
+          </div>
+          <ul class="hk-list" style="margin-top:10px">
+            <li><b>Не записывай всё подряд:</b> только стрелки и 2–3 слова в каждую колонку — иначе пропустишь следующий абзац.</li>
+            <li><b>Вопрос «Why does the professor mention X?»</b> — ответ почти всегда за 1 предложение ДО самого примера!</li>
+          </ul>
+        </div>
+
+        <div class="card hk-card">
+          <div class="hk-head">
+            <h2>2. Announcements · «Было → Стало»</h2>
+            <span class="pill p-acc">27% веса Listening</span>
+          </div>
+          <ul class="hk-list">
+            <li><b>Рисуй стрелку:</b> <code>старое время/место → новое</code> (ETS обожает спрашивать именно про подмену!).</li>
+            <li><b>Лови 4 слова-триггера:</b> <code>moved to</code>, <code>rescheduled</code>, <code>required to (!)</code>, <code>except / unless</code> (исключение!).</li>
+            <li><b>Причина (<code>due to / because of</code>):</b> 1–2 слова на полях, об этом спрашивают в каждом втором объявлении.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="hk-grid2">
+        <div class="card hk-card">
+          <div class="hk-head">
+            <h2>3. Choose a Response · Анти-Echo Trap</h2>
+            <span class="sub">15–20 сек на вопрос</span>
+          </div>
+          <ul class="hk-list">
+            <li><b>Ловушка «Эхо»:</b> вариант, который дословно повторяет слова из аудио, в 80% случаев НЕВЕРНЫЙ.</li>
+            <li><b>Слушай НАМЕРЕНИЕ:</b> просьба, вежливый отказ, совет или уточнение — правильный ответ часто косвенный и живой.</li>
+          </ul>
+        </div>
+
+        <div class="card hk-card">
+          <div class="hk-head">
+            <h2>4. Conversations · Разворот в финале</h2>
+            <span class="sub">Диалог 2 человек</span>
+          </div>
+          <ul class="hk-list">
+            <li><b>Первая идея почти всегда отпадает</b> после слов <code>actually / but / instead</code>.</li>
+            <li><b>Вопрос «What will the student do next?»</b> — всегда про последнее решение в финальных 2 репликах.</li>
+          </ul>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function viewWriting() {
+    return `<div class="hk-wrap">
+      <div class="hk-banner">
+        <div>
+          <div class="hk-kicker">ЦЕЛЬ WRITING: 4.5 / 6</div>
+          <div class="hk-big">Главный резерв +0.5–1.0 балла — <b>последние 60–90 с на чистку опечаток и артиклей</b> + BaS ≥ 8/10</div>
+          <div class="sub" style="margin-top:3px">Опечатка в ключевом слове (вроде <i>impotite</i> вместо <i>impolite</i>) ломает смысл для AI-оценщика ETS и режет сразу целый балл.</div>
+        </div>
+      </div>
+
+      <div class="hk-grid2">
+        <div class="card hk-card">
+          <div class="hk-head">
+            <h2>1. Build a Sentence (6:00 · 10 заданий)</h2>
+            <span class="pill p-acc">35% веса · 36 с/пункт</span>
+          </div>
+          <ul class="hk-list">
+            <li><b>Сначала ядро:</b> найди <code>Кто + Глагол</code>, затем хвост (<code>где / когда</code>).</li>
+            <li><b>Главная ловушка #1 — Косвенный вопрос:</b> после <code>Do you know / Could you tell me / I wonder + if / whether / when / where / why</code> <b>ВСЕГДА прямой порядок слов</b> (<code>where the lab is</code>, НЕ <code>where is the lab</code> и БЕЗ <code>does</code>!).</li>
+            <li><b>Пассив:</b> <code>be + V3</code> (<code>was built / will be posted</code>).</li>
+            <li><b>После предлога → -ing:</b> <code>interested in joining</code>, <code>look forward to hearing</code>.</li>
+            <li><b>Таймер не ждёт:</b> кнопки Back нет — не сиди над одним пунктом дольше 45 с.</li>
+          </ul>
+        </div>
+
+        <div class="card hk-card">
+          <div class="hk-head">
+            <h2>2. Write an Email (7:00 · 110–140 слов)</h2>
+            <span class="pill p-ok">30% веса · 3 пункта</span>
+          </div>
+          <ul class="hk-list">
+            <li><b>Тайминг:</b> <code>0:00–0:45</code> прочитать 3 пункта → <code>0:45–6:00</code> написать → <b><code>6:00–7:00</code> ТОЛЬКО вычитка!</b></li>
+            <li><b>Конкретика в КАЖДОМ пункте:</b> нельзя писать общо <i>«Your product is interesting»</i> — назови 1 конкретную деталь (дату, время, функцию, имя).</li>
+            <li><b>Регистр и пунктуация:</b> запятая после <code>Dear Professor Smith,</code> и <code>Best regards,</code>; знак <code>?</code> в конце вежливого вопроса <code>Could you let me know whether…?</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card hk-card">
+        <div class="hk-head">
+          <h2>3. Academic Discussion (10:00 · 110–140 слов · 35% веса)</h2>
+          <span class="sub">Точка ровно на 8:30 → 90 секунд чистки!</span>
+        </div>
+        <div class="hk-timeline">
+          <div><b>1. Позиция (1 фр.)</b><span>Чёткий выбор + имя студента</span></div>
+          <div><b>2. Свой довод (2–3 фр.)</b><span>НЕ 1 строка! Главный вес ответа</span></div>
+          <div><b>3. Пример (1–2 фр.)</b><span>Живой факт + результат</span></div>
+          <div><b>4. Оговорка + точка</b><span>8:30 стоп → 90 с вычитка</span></div>
+        </div>
+        <ul class="hk-list" style="margin-top:10px">
+          <li><b>Правило 25% филлеров:</b> красивые связки-рамки помогают, но минимум <b>70–75% текста должно быть про саму тему</b>, а не <i>«Looking at the bigger picture…»</i>.</li>
+          <li><b>Чек-лист вычитки (8:30–10:00):</b> 1) опечатки (<code>whether / through / instance / for</code>), 2) артикли <code>a / an / the</code> перед исчисляемыми в ед. ч., 3) <code>I</code> заглавной, 4) нет обрыва в конце!</li>
+        </ul>
+      </div>
+    </div>`;
+  }
+
+  function view(section) {
+    if (section === "speaking") return viewSpeaking();
+    if (section === "reading") return viewReading();
+    if (section === "listening") return viewListening();
+    if (section === "writing") return viewWriting();
+    return viewSpeaking();
+  }
+
+  function wire(root, onOpenCards) {
+    if (!root) return;
+    let activeCtrl = null;
+    root.querySelectorAll("[data-hk-say]").forEach((btn) => {
+      btn.onclick = async () => {
+        if (activeCtrl) { try { activeCtrl.abort(); } catch (_) {} }
+        activeCtrl = new AbortController();
+        const prev = btn.textContent;
+        btn.textContent = "⏳";
+        btn.disabled = true;
+        try {
+          if (window.ETS_PLAY_EXAM_PROMPT) {
+            await window.ETS_PLAY_EXAM_PROMPT(btn.dataset.hkSay, { signal: activeCtrl.signal });
+          }
+        } catch (_) {}
+        finally {
+          if (btn.isConnected) { btn.textContent = prev; btn.disabled = false; }
+        }
+      };
+    });
+    root.querySelectorAll("[data-hk-cards]").forEach((btn) => {
+      btn.onclick = () => {
+        if (typeof onOpenCards === "function") onOpenCards(btn.dataset.hkCards);
+      };
+    });
+  }
+
+  return { view, wire, LNR_TOP10, TI_TOP10 };
+})();

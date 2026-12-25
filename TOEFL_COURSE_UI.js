@@ -421,7 +421,8 @@ window.ETS_COURSE = (function () {
         const pc = (lab && lab.phraseCards) || {};
         cur = Object.entries(pc).filter(([id, card]) => {
           if (!card || isoOfTs(card.updatedAt) !== day) return false;
-          if (g.group === "speaking") return id.startsWith("s");
+          if (g.group === "top20") return id.startsWith("lr") || id.startsWith("ti");
+          if (g.group === "speaking") return id.startsWith("s") || id.startsWith("lr") || id.startsWith("ti");
           return true;
         }).length;
       }
@@ -1039,6 +1040,9 @@ window.ETS_COURSE = (function () {
             "Добавь в TOEFL Cards на Pixel колоду «🏛 Кампус и быт» (55 слов — закроет kiosk/receipt/syllabus/stipend в Listen & Repeat!) и прогони 45 свайпов + 15 слов в режиме C-Test.",
             { k: "vocab_rev", need: 60 }),
           // === ВЕЧЕРНИЙ МАРАФОН 25.12 (финальная тактика: L 5.0 · R 4.5 · W 4.5 · S 4.0 = TI 14–15/20 + LnR 22–24/35) ===
+          step("s2-eve-spk-hacks", "speaking", "S", 10, "🌙 Вечер #0 · ⚡ Топ-20 конструкций Speaking (LnR + Interview · прослушай 🔊)",
+            "Прогони вслух 10 самых популярных каркасов Listen & Repeat и 10 связок Take an Interview прямо в «Speaking → Лайфхаки» перед практикой!",
+            { k: "tips_speaking", need: 1 }, { submode: "hacks" }),
           step("s2-eve-ti", "speaking", "S", 40, "🌙 Вечер #1 (главный рычаг!) · Take an Interview (+3 сета × 45 с)",
             "Самый быстрый путь к Speaking 4.0: выводим Interview с 11/20 на 14–15/20! Правило: короткие законченные фразы (8–14 сл.), 1 причина + 1 простой бытовой/учебный пример (БЕЗ политики и философии!), закрой 2-ю часть вопроса. После каждого сета проговори худший ответ заново!",
             { k: "ti", need: 3, base: 3 }, { submode: "ti", fresh: true }),
@@ -1063,9 +1067,9 @@ window.ETS_COURSE = (function () {
           step("s2-eve-disc", "disc", "W", 20, "🌙 Вечер #6Б · Writing · Боевой Discussion #2 (10:00 + 90 с чистки + AI)",
             "На СВОЮ позицию напиши минимум 2–3 содержательных предложения (не только филлеры!), точку поставь на 8:30 и 90 с чисти опечатки и артикли! Цель: ≥ 3.5–4.0/5 (4.5–5.0/6).",
             { k: "disc", at: 2 }, { fresh: true }),
-          step("s2-eve-cards", "vocab", "V", 10, "🌙 Вечер #7 (перед сном) · +40 свайпов в TOEFL Cards",
-            "Финальное закрепление лексики дня на ночь (+40 свайпов к 121 дневным).",
-            { k: "vocab_rev", need: 40, base: 121 })
+          step("s2-eve-cards", "cards", "S", 10, "🌙 Вечер #7 (перед сном) · 🃏 Карточки: Топ-10 LnR + Топ-10 Interview (10+ шт.)",
+            "Закрепи в памяти 10 самых популярных каркасов Listen & Repeat и 10 связок Interview прямо в Карточках с озвучкой носителя!",
+            { k: "phrase_cards", group: "top20", need: 10 }, { cardsGroup: "lnr_top10" })
         );
       } else if (main === "R") {
         deepSteps.push(
@@ -1123,13 +1127,11 @@ window.ETS_COURSE = (function () {
         );
       }
 
-      const labNow = readLabSafe();
-      const vocabItems = (Array.isArray(labNow.vocab) ? labNow.vocab : []).filter((x) => x && x.en && !x.deleted);
-      if (vocabItems.length > 0 && slot !== "S1" && slot !== "S2") {
+      if (slot !== "S1" && slot !== "S2") {
         deepSteps.push(
-          step("daily-vocab", "vocab", "V", 5, `🔖 Повтор личного Словаря (${Math.min(8, vocabItems.length)} слов)`,
-            "Быстрый круг академических слов TOEFL из твоего личного словаря.",
-            { k: "vocab", need: Math.min(8, vocabItems.length) })
+          step("daily-cards", "cards", "S", 8, "🃏 Карточки: Топ-10 LnR + Топ-10 Interview (8 фраз)",
+            "Ежедневный прогон популярных конструкций Listen & Repeat и Take an Interview вслух с озвучкой носителя.",
+            { k: "phrase_cards", group: "top20", need: 8 }, { cardsGroup: "lnr_top10" })
         );
       }
 
