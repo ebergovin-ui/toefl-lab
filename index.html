@@ -1030,7 +1030,7 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
 <script src="TOEFL_MOCK_22.js?v=20261226d"></script>
 <script src="TOEFL_MOCK_23.js?v=20261226d"></script>
 <script src="TOEFL_CHECK.js?v=20261226d"></script>
-<script src="TOEFL_CHARTS.js?v=20261226d"></script>
+<script src="TOEFL_CHARTS.js?v=20261226e"></script>
 <script src="TOEFL_ADAPTIVE.js?v=20261226d"></script>
 <script src="TOEFL_AI_CLIENT.js?v=20261226d"></script>
 <script src="TOEFL_MEGA_BANK.js?v=20261226d"></script>
@@ -1059,7 +1059,7 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
 <script src="TOEFL_CURRICULUM.js?v=20261226d"></script>
 <script src="TOEFL_COURSE_UI.js?v=20261226d"></script>
 <script src="TOEFL_MASCOTS.js?v=20261226d"></script>
-<script src="TOEFL_SYNC.js?v=20261226d"></script>
+<script src="TOEFL_SYNC.js?v=20261226e"></script>
 <script>
 (function(){
 "use strict";
@@ -1069,8 +1069,32 @@ const TARGET = {W:4, S:4, R:4, L:4};
 const TEST_DATE = new Date(2027,0,9);
 
 /* ---------------- состояние ---------------- */
-let S = {bas:[], email:[], disc:[], lnr:[], ti:[], calib:[], days:{}, metro:[], phraseMastery:{}, phraseCards:{}, studioLog:[], vocab:[], sectionMocks:{}, seenIds:{}};
+let S = {bas:[], email:[], disc:[], lnr:[], ti:[], calib:[], days:{}, metro:[], phraseMastery:{}, phraseCards:{}, studioLog:[], vocab:[], sectionMocks:{}, seenIds:{}, purgedWindows:[]};
 try{ const p = JSON.parse(localStorage.getItem(KEY)); if(p) S = Object.assign(S,p); }catch(e){}
+// Очищаем удалённые пользователем сессии (tombstones), чтобы они не возвращались из локального кэша
+const BUILTIN_PURGED_WINDOWS = [
+  { kind: "bas", fromTs: 1798299290000, toTs: 1798300420000 }, // 26.12.2026 18:34:50..18:53:40 (2 вечерних сета BAS)
+];
+function applyLocalPurges(obj){
+  if(!obj) return;
+  const wins = [...BUILTIN_PURGED_WINDOWS, ...(Array.isArray(obj.purgedWindows) ? obj.purgedWindows : [])]
+    .filter(w => w && w.kind && Number.isFinite(w.fromTs) && Number.isFinite(w.toTs));
+  if(!wins.length) return;
+  const inWin = (kind, ts) => Number.isFinite(ts) && wins.some(w => w.kind === kind && ts >= w.fromTs && ts <= w.toTs);
+  let changed = false;
+  if(Array.isArray(obj.bas)){
+    const next = obj.bas.filter(x => !x || !inWin("bas", x.ts));
+    if(next.length !== obj.bas.length){ obj.bas = next; changed = true; }
+  }
+  if(Array.isArray(obj.studioLog)){
+    const next = obj.studioLog.filter(x => !x || !((x.kind === "write_bas" || x.kind === "seen_bas") && inWin("bas", x.ts)));
+    if(next.length !== obj.studioLog.length){ obj.studioLog = next; changed = true; }
+  }
+  if(changed){
+    try{ localStorage.setItem(KEY, JSON.stringify(obj)); }catch(_){}
+  }
+}
+applyLocalPurges(S);
 if(!S.sectionMocks || typeof S.sectionMocks !== "object") S.sectionMocks = {};
 if(!S.seenIds || typeof S.seenIds !== "object") S.seenIds = {};
 function markSeenId(kind, id){
@@ -1139,6 +1163,13 @@ function save(){
     (Array.isArray(S.vocab)?S.vocab:[]).forEach(putV);
     (Array.isArray(cur.vocab)?cur.vocab:[]).forEach(putV);
     S.vocab = Array.from(vMap.values()).sort((a,b)=>(a.ts||0)-(b.ts||0));
+    // Объединяем и применяем tombstones удалённых сессий
+    const pwMap = new Map();
+    [...(Array.isArray(cur.purgedWindows)?cur.purgedWindows:[]), ...(Array.isArray(S.purgedWindows)?S.purgedWindows:[])].forEach(w=>{
+      if(w && w.kind && Number.isFinite(w.fromTs) && Number.isFinite(w.toTs)) pwMap.set(`${w.kind}|${w.fromTs}|${w.toTs}`, w);
+    });
+    S.purgedWindows = Array.from(pwMap.values());
+    applyLocalPurges(S);
     localStorage.setItem(KEY, JSON.stringify(S));
   }catch(e){}
 }
@@ -8073,7 +8104,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Проверка обновлений: НИКОГДА не перезагружает страницу сама за спиной — только аккуратная золотая кнопка «Обновить» сверху! */
-const APP_VERSION = "20261226d";
+const APP_VERSION = "20261226e";
 // Выход из полноэкранного режима реального TOEFL по клавише Esc
 document.addEventListener("keydown", (ev) => {
   if(ev.key === "Escape" && document.body.classList.contains("ets-fullscreen")){

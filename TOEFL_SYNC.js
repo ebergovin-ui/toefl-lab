@@ -138,6 +138,31 @@ window.ETS_SYNC = (function () {
     return out;
   }
 
+  // Подтверждённые пользователем удаления ошибочных/усталых сессий (чтобы не воскресали из кэша устройств)
+  const BUILTIN_PURGED_WINDOWS = [
+    { kind: "bas", fromTs: 1798299290000, toTs: 1798300420000 }, // 26.12.2026 18:34:50..18:53:40 (2 вечерних сета BAS)
+  ];
+
+  function applyPurgedWindows(obj) {
+    if (!obj) return obj;
+    const wins = [
+      ...BUILTIN_PURGED_WINDOWS,
+      ...(Array.isArray(obj.purgedWindows) ? obj.purgedWindows : []),
+    ].filter((w) => w && w.kind && Number.isFinite(w.fromTs) && Number.isFinite(w.toTs));
+    if (!wins.length) return obj;
+    const inWin = (kind, ts) =>
+      Number.isFinite(ts) && wins.some((w) => w.kind === kind && ts >= w.fromTs && ts <= w.toTs);
+    if (Array.isArray(obj.bas)) {
+      obj.bas = obj.bas.filter((x) => !x || !inWin("bas", x.ts));
+    }
+    if (Array.isArray(obj.studioLog)) {
+      obj.studioLog = obj.studioLog.filter(
+        (x) => !x || !((x.kind === "write_bas" || x.kind === "seen_bas") && inWin("bas", x.ts))
+      );
+    }
+    return obj;
+  }
+
   function mergeLab(localObj, remoteObj) {
     const L = localObj || {};
     const R = remoteObj || {};
@@ -150,8 +175,10 @@ window.ETS_SYNC = (function () {
       calib: mergeArray(L.calib, R.calib, (x) => `${x.date}|${x.source}|${x.ts}`),
       metro: mergeArray(L.metro, R.metro, (x) => `${x.id}|${x.ts}|${x.ok}`),
       studioLog: mergeArray(L.studioLog, R.studioLog, (x) => `${x.kind}|${x.id}|${new Date(x.ts || 0).toDateString()}`).slice(-2500),
+      purgedWindows: mergeArray([...BUILTIN_PURGED_WINDOWS, ...(Array.isArray(L.purgedWindows) ? L.purgedWindows : [])], R.purgedWindows, (w) => `${w.kind}|${w.fromTs}|${w.toTs}`),
       days: {},
     };
+    applyPurgedWindows(merged);
     // Постоянный реестр пройденных ID по всем подмодулям (никогда не вытесняется и объединяется между ПК и Pixel!)
     const mergedSeen = {};
     const allSeenKeys = new Set([...Object.keys(L.seenIds || {}), ...Object.keys(R.seenIds || {})]);

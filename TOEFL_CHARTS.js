@@ -174,8 +174,13 @@ window.ETS_CHARTS = (function () {
         if (mockPtsBySub[sub.key]) pts.push(...mockPtsBySub[sub.key]);
       } else if (sub.key === "write_bas") {
         // Группируем все S.bas за всё время в реальные сессии (пауза > 20 мин или смена дня = новая точка)
+        const purgedWins = [
+          { kind: "bas", fromTs: 1798299290000, toTs: 1798300420000 },
+          ...(Array.isArray(S.purgedWindows) ? S.purgedWindows : []),
+        ].filter((w) => w && w.kind === "bas" && Number.isFinite(w.fromTs) && Number.isFinite(w.toTs));
+        const isPurgedBas = (ts) => purgedWins.some((w) => ts >= w.fromTs && ts <= w.toTs);
         const items = (Array.isArray(S.bas) ? S.bas : [])
-          .filter((x) => x && x.ts)
+          .filter((x) => x && x.ts && !isPurgedBas(x.ts))
           .slice()
           .sort((a, b) => (a.ts || 0) - (b.ts || 0));
         const sessions = [];
@@ -307,8 +312,16 @@ window.ETS_CHARTS = (function () {
           currentSubTxt = `${Math.round((100 * sumC) / sumM)}% (${sumC}/${sumM})`;
         }
       } else if (sub.key === "write_bas") {
-        // Последние 30 пунктов S.bas (наиболее честный текущий уровень)
-        const basAll = (Array.isArray(S.bas) ? S.bas : []).slice().sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        // Последние 30 пунктов S.bas (наиболее честный текущий уровень, без удалённых сессий)
+        const purgedWins = [
+          { kind: "bas", fromTs: 1798299290000, toTs: 1798300420000 },
+          ...(Array.isArray(S.purgedWindows) ? S.purgedWindows : []),
+        ].filter((w) => w && w.kind === "bas" && Number.isFinite(w.fromTs) && Number.isFinite(w.toTs));
+        const isPurgedBas = (ts) => purgedWins.some((w) => ts >= w.fromTs && ts <= w.toTs);
+        const basAll = (Array.isArray(S.bas) ? S.bas : [])
+          .filter((x) => x && !isPurgedBas(x.ts))
+          .slice()
+          .sort((a, b) => (a.ts || 0) - (b.ts || 0));
         const last30 = basAll.slice(-30);
         if (last30.length) {
           const ok = last30.filter((x) => x.ok).length;
