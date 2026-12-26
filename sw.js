@@ -1,6 +1,6 @@
 /* sw.js — Service Worker для офлайн-работы BERNETICS TOEFL Lab (в метро и на прогулке)
    при сохранении единого origin (https://ebergovin-ui.github.io/toefl-lab/) и автосинхронизации. */
-const CACHE_NAME = "toefl-lab-v2026-12-26-v82";
+const CACHE_NAME = "toefl-lab-v2026-12-26-v83";
 const LNR_WALK_CACHE = "toefl-lnr-walk-audio-v2";
 const CORE_ASSETS = [
   "./",
@@ -19,6 +19,18 @@ const CORE_ASSETS = [
   "./assets/scenes/hotel_museum.jpg",
   "./assets/scenes/transit_hub.jpg",
   "./assets/scenes/zoo_park.jpg",
+  "./assets/scenes/health_clinic.jpg",
+  "./assets/scenes/campus_bookstore.jpg",
+  "./assets/scenes/art_museum.jpg",
+  "./assets/scenes/aquatics_pool.jpg",
+  "./assets/scenes/bike_share.jpg",
+  "./assets/scenes/ferry_terminal.jpg",
+  "./assets/scenes/planetarium.jpg",
+  "./assets/scenes/farmers_market.jpg",
+  "./assets/scenes/city_park.jpg",
+  "./assets/scenes/music_wing.jpg",
+  "./assets/scenes/theater_hall.jpg",
+  "./assets/scenes/national_park.jpg",
   "./assets/scenes/interviewer_f_idle.jpg",
   "./assets/scenes/interviewer_f_talk.jpg",
   "./assets/scenes/interviewer_m_idle.jpg",
@@ -35,6 +47,7 @@ const CORE_ASSETS = [
   "./TOEFL_BANK_V12_R.js",
   "./TOEFL_BANK_V12_L.js",
   "./TOEFL_BANK_V12_S.js",
+  "./TOEFL_BANK_V13_LNR50.js",
   "./TOEFL_LNR_SCENES.js",
   "./TOEFL_LNR_WALK_DATA.js",
   "./TOEFL_LNR_WALK.js",
