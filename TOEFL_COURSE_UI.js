@@ -850,21 +850,117 @@ window.ETS_COURSE = (function () {
       };
     };
 
-    // Особые контрольные дни (под сдачу TOEFL 15–16 января 2027)
-    if (day === "2027-01-04" || day === "2027-01-11") {
-      return plan("🔥 Контрольный полный пробник (4 секции)", "Свежий полный прогон всех 4 секций в боевом режиме — по итогам 04.01 фиксируем финальный маршрут (TOEFL 15–16.01 vs страховка DET 125).", [
-        step("mock", "calib", "R/L/W/S", 110, "Полный пробник TOEFL iBT 2026",
-          "Пройди свежий полный вариант (в «Тесты» или ETS TestReady) и внеси итоговые баллы в «Замеры».",
+    // Особые контрольные дни (чемпионская программа SFU · цель: Overall 4.5 и ≥ 4.0 в каждой секции к 12–14.01.2027)
+    if (day === "2026-12-31") {
+      return plan("🎄 31.12 · Внешняя калибровка (ETS TestReady / Magoosh, ~2 ч 30 мин утром)", "Свежим утром проверяем реальный балл на НЕЗАВИСИМОМ внешнем пробнике (вне нашего тренажёра), фиксируем его в «Замеры» — а вечером спокойно отдыхаешь на Новый год!", [
+        step("ny31-warm", "speaking", "S", 12, "🎧 Короткий разогрев · В наушниках (15 фраз LnR)",
+          "Разогрей артикуляцию и слух, затем СНИМИ наушники перед внешним пробником.",
+          { k: "lnr_walk", need: 15 }, { submode: "walk" }),
+        step("ny31-ext", "calib", "R/L/W/S", 100, "🌐 Независимый внешний пробник (ETS TestReady Free Practice Test)",
+          "Пройди официальный бесплатный пробник на toefltestready.org (или Magoosh) в условиях Home Edition (динамики + маркерный файл) и внеси R/L/W/S в «Замеры» для честной сверки с тренажёром!",
           { k: "external_mock", need: 1 }, { type: "external-mock", url: "https://toefltestready.org/" }),
-        step("review", "analytics", "G", 30, "Разбор слабых мест после пробника",
-          "Запиши 3 главные причины потери баллов — завтра радар автоматически поставит их на 1-е место.", null),
+        step("ny31-rev", "analytics", "G", 20, "📊 Сверка внешнего результата с графиками (3 главные дыры на 02–04.01)",
+          "Посмотри, где внешний тест совпал с тренажёром, а где оказался жёстче — это станет основой плана на 02–08.01.", null),
+        step("ny31-cards", "vocab", "V", 15, "🃏 Карточки EN ⇄ RU (30 огоньков — и отдыхать!)",
+          "Лёгкое повторение слов в обе стороны, чтобы не терять серию.",
+          { k: "vocab_rev", need: 30 }),
+      ], { focusMain: "MOCK", focusSupport: "S" });
+    }
+    if (day === "2027-01-01") {
+      return plan("✨ 01.01 · Лёгкий тонус после НГ (1 ч 45 мин — без выгорания!)", "1 января мозг восстанавливается, но мы сохраняем речевую и слуховую форму Speaking + EN⇄RU, чтобы 02.01 выйти на максимум.", [
+        step("ny1-lnr", "speaking", "S", 15, "🎤 Спокойный Speaking · Listen & Repeat (2 новых сета v14)",
+          "Только ритм и чёткость #1–#4 (17+/20) — без стресса и спешки.",
+          { k: "lnr", need: 2, distinct: true }, { submode: "lnr", fresh: true }),
+        step("ny1-ti", "speaking", "S", 20, "🎙 Спокойный Speaking · Take an Interview (2 новых сета · ТОП-5 деталей)",
+          "Спокойно держим 4 блока + конкретные детали из своей жизни (темп 115+ wpm).",
+          { k: "ti", need: 2 }, { submode: "ti", fresh: true }),
+        step("ny1-email", "email", "W", 15, "✉️ Writing · 1 свежее письмо (7:00 + 60 с чистки)",
+          "Короткая тренировка точности: 3 пункта с конкретикой + 0 опечаток.",
+          { k: "email", at: 1 }, { fresh: true }),
+        step("ny1-cards", "vocab", "V", 18, "🃏 Карточки EN ⇄ RU (40 огоньков)",
+          "Закрепляем активный словарь в обе стороны.",
+          { k: "vocab_rev", need: 40 }),
+        step("ny1-walk", "speaking", "S", 18, "🎧 На прогулке · В наушниках (+20 фраз: #5–#7 или 4/3/2)",
+          "Лёгкая слуховая память во время прогулки.",
+          { k: "lnr_walk", need: 20 }, { submode: "walk" }),
+      ], { focusMain: "S", focusSupport: "W" });
+    }
+    if (day === "2027-01-04") {
+      return plan("🔑 04.01 · КОНТРОЛЬНЫЙ ПРОГОН HOME EDITION + БРОНЬ TOEFL (12–14.01!)", "Главная точка решения под SFU! Сквозной 90-минутный экзамен без перерыва → по итогам сегодня же бронируем слот TOEFL на 12–14.01 (без доплаты $49, код SFU 0999; 04.01 офис SFU открывается — начинаем оформлять школьную выписку!).", [
+        step("c04-warm", "speaking", "S", 10, "🎧 Разогрев до экзамена · 15 фраз в наушниках (потом снять!)",
+          "Разминаем голос и уши, затем снимаем наушники и переходим к полному экзамену.",
+          { k: "lnr_walk", need: 15 }, { submode: "walk" }),
+        step("c04-mock", "calib", "R/L/W/S", 100, "🔥 Сквозной 90-мин пробник Home Edition (4 секции подряд БЕЗ перерыва)",
+          "Пройди полный свежий тест (toefltestready.org или полный 4-секционный прогон) через динамики + маркерный файл, внеси R/L/W/S в «Замеры». Порог готовности: ≥ 4.0 в каждой и Overall ≥ 4.5.",
+          { k: "external_mock", need: 1 }, { type: "external-mock", url: "https://toefltestready.org/" }),
+        step("c04-book", "analytics", "G", 35, "📅 Разбор ошибок + БРОНЬ TOEFL на 12–14.01 ($0 доплат, код SFU 0999)",
+          "Если все секции ≥ 4.0 (или S ≥ 3.5 с быстрым ростом) — бронируй TOEFL Home на 12–14.01 (ровно ≥ 7 дней до экзамена = без $49 Late Fee; доставка в SFU до 28.01 + остаётся окно на страховку DET 125 16–20.01!).", null),
+        step("c04-cards", "vocab", "V", 18, "🃏 Вечер · Карточки EN ⇄ RU (40 огоньков)",
+          "Спокойное закрепление слов после экзаменационной нагрузки.",
+          { k: "vocab_rev", need: 40 }),
       ], { focusMain: "MOCK", focusSupport: sorted[0].key });
     }
-    if (day === "2027-01-14") {
-      return plan("Лёгкий день перед экзаменом (цель: 15–16.01)", "Без перегруза: короткая разминка по лайфхакам и проверка оборудования Home Edition.", [
-        step("tips-final", "tips", "G", 15, "⚡ Быстрый просмотр всех шпаргалок и фраз-спасателей", "Освежи C-Test начала слов, 4 колонки Listening и каркас 45 с для Interview.", { k: "tips_reading", need: 1 }, { tipsSection: "reading" }),
-        step("lnr-warm", "speaking", "S", 15, "🎤 Listen & Repeat (1 свежий сет · ритм и чанкинг)", "Спокойный прогон без напряжения — держи темп.", { k: "lnr", need: 1 }, { submode: "lnr", fresh: true }),
-        step("equip", "calib", "G", 20, "Проверка компьютера перед TOEFL Home Edition", "Проверь ETS Equipment Check, камеру, микрофон, маркерную доску и код SFU 0999.", null),
+    if (day === "2027-01-09") {
+      return plan("🔥 09.01 · Генеральная репетиция TOEFL Home Edition (~3 ч)", "За 3–5 дней до экзамена проверяем выносливость 90 минут подряд на свежем полном варианте + сразу закрываем 1 главную остаточную ошибку.", [
+        step("m09-warm", "speaking", "S", 10, "🎧 Разминка · 15 фраз в наушниках (затем снять!)",
+          "Разогрев перед сквозным экзаменом.",
+          { k: "lnr_walk", need: 15 }, { submode: "walk" }),
+        step("m09-mock", "calib", "R/L/W/S", 100, "🎯 Генеральный сквозной пробник Home Edition (90 мин без перерыва)",
+          "Полная имитация реального дня: динамики, маркерный файл, тишина, строго без пауз. Внеси R/L/W/S в «Замеры».",
+          { k: "external_mock", need: 1 }, { type: "external-mock", url: "https://toefltestready.org/" }),
+        step("m09-rev", "analytics", "G", 30, "🔍 Точный разбор всех потерь баллов",
+          "Разбери каждую ошибку: где потерял — спешка, опечатка, пропуск пункта или длина фразы LnR? Это единственное, что правим 10–11.01.", null),
+        step("m09-lnr", "speaking", "S", 15, "🎤 Вечер · 2 коротких сета Listen & Repeat (фиксация 23+/35)",
+          "Спокойное закрепление точности на #1–#4 и 3 чанков на #5–#7.",
+          { k: "lnr", need: 2, distinct: true }, { submode: "lnr", fresh: true }),
+        step("m09-cards", "vocab", "V", 15, "🃏 Вечер · Карточки EN ⇄ RU (30 огоньков)",
+          "Поддержка активной лексики.",
+          { k: "vocab_rev", need: 30 }),
+      ], { focusMain: "MOCK", focusSupport: sorted[0].key });
+    }
+    if (day === "2027-01-12") {
+      return plan("⚡ 12.01 · Финишная настройка + техпроверка Home Edition (2 ч 30 мин)", "Начинаем снижать объём, чтобы мозг был свежим к слоту 13–14.01! Только самые ценные упражнения + полная проверка ноутбука и комнаты.", [
+        step("t12-lnr", "speaking", "S", 22, "🎤 Speaking · Listen & Repeat (3 свежих сета v14 · цель ≥ 24/35)",
+          "Чёткая дикция, без спешки, #1–#4 на 17–19/20.",
+          { k: "lnr", need: 3, distinct: true }, { submode: "lnr", fresh: true }),
+        step("t12-ti", "speaking", "S", 22, "🎙 Speaking · Take an Interview (2 свежих сета без суфлёра · 14+/20)",
+          "Автопилот 4 блоков + ТОП-5 конструкций для деталей.",
+          { k: "ti", need: 2 }, { submode: "ti", fresh: true }),
+        step("t12-ctw", "reading", "R", 18, "📖 Reading · 3 текста Complete the Words (правило 2 проходов)",
+          "Поддерживаем глазомер на клетках и окончаниях.",
+          { k: "read_ctw", need: 3 }, { submode: "ctw" }),
+        step("t12-talks", "listening", "L", 16, "🎧 Listening · 2 лекции Academic Talks (динамики + 4 колонки)",
+          "Поддерживаем тонус заметок без наушников.",
+          { k: "list_talks", need: 2 }, { submode: "talks" }),
+        step("t12-w", "email", "W", 15, "✉️ Writing · 1 Email (7:00 + 60 с чистки)",
+          "Идеальный формат: 3 пункта, 0 опечаток.",
+          { k: "email", at: 1 }, { fresh: true }),
+        step("t12-d", "disc", "W", 18, "💬 Writing · 1 Academic Discussion (точка на 8:30 + 90 с чистки)",
+          "Спокойный чистый пост на 4–5/5.",
+          { k: "disc", at: 1 }, { fresh: true }),
+        step("t12-equip", "calib", "G", 20, "💻 Проверка техники Home Edition + код SFU 0999",
+          "Прогони ETS Equipment Check, проверь камеру, микрофон, динамики, чистый стол, паспорт, маркерную доску/файл и убедись, что код SFU 0999 добавлен в получатели!", null),
+        step("t12-cards", "vocab", "V", 15, "🃏 Вечер · Карточки EN ⇄ RU (30 огоньков)",
+          "Спокойный повтор без перегруза.",
+          { k: "vocab_rev", need: 30 }),
+      ], { focusMain: "S", focusSupport: "W" });
+    }
+    if (day === "2027-01-13" || day === "2027-01-14") {
+      return plan(`🌿 ${day === "2027-01-13" ? "13.01" : "14.01"} · Предэкзаменационная разгрузка (60 мин — береги голову!)`, "За день до TOEFL НЕЛЬЗЯ решать по 5 часов — переутомлённый мозг теряет 0.5–1.0 балла на Listen & Repeat и Listening! Только короткий тонус, шпаргалки, проверка техники и 8+ часов сна.", [
+        step("tap-hacks", "speaking", "S", 12, "⚡ Просмотр шпаргалок: ТОП-5 деталей + каркас Email/Discussion",
+          "Спокойно пролистай 4 блока Interview, ТОП-5 деталей и формулу 3 пунктов Email.",
+          { k: "tips_speaking", need: 1 }, { submode: "hacks" }),
+        step("tap-lnr", "speaking", "S", 12, "🎤 2 спокойных сета Listen & Repeat (ритм без напряжения)",
+          "Чистое произношение и уверенность в голосе.",
+          { k: "lnr", need: 2, distinct: true }, { submode: "lnr", fresh: true }),
+        step("tap-ti", "speaking", "S", 10, "🎙 1 спокойный сет Take an Interview (4 × 45 с)",
+          "Лёгкий прогон уверенной связной речи.",
+          { k: "ti", need: 1 }, { submode: "ti", fresh: true }),
+        step("tap-walk", "speaking", "S", 10, "🎧 15 фраз в наушниках (лёгкий разогрев слуха)",
+          "То же самое сделаешь за 40 минут ДО реального старта TOEFL!",
+          { k: "lnr_walk", need: 15 }, { submode: "walk" }),
+        step("tap-equip", "calib", "G", 15, "✅ Финальный чек-лист Home Edition (паспорт, стол, доска, код SFU 0999)",
+          "Проверь: ① паспорт на столе; ② белый лист в прозрачном файле + свежий стираемый маркер + салфетка; ③ наушники убраны; ④ код SFU 0999 выбран ДО 22:00 накануне; ⑤ сон 8+ часов!", null),
       ], { focusMain: "PREP", focusSupport: "" });
     }
 
@@ -962,7 +1058,7 @@ window.ETS_COURSE = (function () {
     }
 
     if (day >= "2026-12-24") {
-      // Фиксированная очередь красных блоков 24–30.12 (27.12 — боевой Пробник №3 + точечный дожим!), затем авто-подбор слабейшей секции по радару
+      // Чемпионское расписание под SFU (27.12 → 14.01): Speaking №1 КАЖДОЕ утро (70 мин!) + целевой удар по R/W/L + вечерний Writing + EN⇄RU!
       const blockSchedule = {
         "2026-12-24": "S1",
         "2026-12-25": "S2",
@@ -971,14 +1067,95 @@ window.ETS_COURSE = (function () {
         "2026-12-28": "R",
         "2026-12-29": "W",
         "2026-12-30": "L",
+        "2027-01-02": "SW",
+        "2027-01-03": "RL",
+        "2027-01-05": "R",
+        "2027-01-06": "W",
+        "2027-01-07": "L",
+        "2027-01-08": "SW",
+        "2027-01-10": "SW",
+        "2027-01-11": "RL",
       };
       const dayOffset = Math.max(0, Math.round((Date.parse(day) - Date.parse("2026-12-22")) / 86400000));
       const slot = blockSchedule[day];
-      let main = slot === "M3" ? "S" : (slot ? slot[0] : (sorted[0].band < 4.0 ? sorted[0].key : ["S", "R", "W", "L"][dayOffset % 4]));
+      let main = (slot === "M3" || slot === "SW") ? "S"
+        : (slot === "RL" ? "R"
+          : (slot ? slot[0] : (sorted[0].band < 4.0 ? sorted[0].key : ["S", "R", "W", "L"][dayOffset % 4])));
       const support = main === "S" ? "" : "S";
 
       const deepSteps = [];
-      if (slot === "M3") {
+      if (slot === "SW") {
+        // 02.01 / 08.01 / 10.01 — Двойной чемпионский день «2 главных риска SFU: Speaking + Writing» (~4 ч 35 мин)
+        deepSteps.push(
+          step("sw-lnr1", "speaking", "S", 28, "🎤 Утро · Волна 1А · Listen & Repeat (4 новых сета v14 · цель ≥ 24/35)",
+            "Свежей головой через динамики! #1–#4 БЕЗ маркера (17–19/20), #5–#7 через 3 чанка. Цель: стабильно пробить 4.0+!",
+            { k: "lnr", need: 4, distinct: true }, { submode: "lnr", fresh: true }),
+          step("sw-ti1", "speaking", "S", 32, "🎙 Утро · Волна 1Б · Take an Interview (3 новых сета БЕЗ суфлёра · ≥ 14/20)",
+            "Автопилот 4 блоков + ТОП-5 конструкций для деталей на Q2–Q4, темп 120+ wpm, 0 пауз.",
+            { k: "ti", need: 3 }, { submode: "ti", fresh: true }),
+          step("sw-ctw", "reading", "R", 22, "📖 Пауза для голоса · Reading Complete the Words (4 свежих текста · ≥ 75%)",
+            "Поддерживаем C-Test на уровне Upper Module 2, пока связки отдыхают.",
+            { k: "read_ctw", need: 4 }, { submode: "ctw" }),
+          step("sw-talks", "listening", "L", 22, "🎧 Пауза для голоса · Listening Academic Talks (3 лекции · 4 колонки)",
+            "Через динамики ноутбука + 4 колонки на маркерном файле → держим Listening на 4.5–5.0!",
+            { k: "list_talks", need: 3 }, { submode: "talks" }),
+          step("sw-lnr2", "speaking", "S", 16, "🎤 Волна 2А · Listen & Repeat (+2 новых сета v14 · разбор красных пропусков)",
+            "Сразу проговаривай вслух 2 худшие фразы из разбора «Оригинал vs Как повторил».",
+            { k: "lnr", need: 2, base: 4, distinct: true }, { submode: "lnr", fresh: true }),
+          step("sw-ti2", "speaking", "S", 22, "🎙 Волна 2Б · Take an Interview (+2 новых сета в боевом режиме)",
+            "Закрепляем стабильные 14–15/20 (4.0–4.5) даже на незнакомых темах.",
+            { k: "ti", need: 2, base: 3 }, { submode: "ti", fresh: true }),
+          step("sw-bas", "bas", "W", 22, "🧩 Вечер · Writing · Build a Sentence (25 адаптивных · цель ≥ 85%)",
+            "Добиваем скорость и грамматическую точность до 8–9/10.",
+            { k: "bas", need: 25 }, { basDeep: true }),
+          step("sw-email", "email", "W", 15, "✉️ Вечер · Боевой Write an Email (7:00 + 60 с чистки · цель ≥ 4/5)",
+            "Все 3 пункта с конкретными датами/деталями, стоп ровно на 6:00 и вычитка опечаток.",
+            { k: "email", at: 1 }, { fresh: true }),
+          step("sw-disc", "disc", "W", 18, "💬 Вечер · Боевой Academic Discussion (точка на 8:30 + 90 с чистки · ≥ 4/5)",
+            "Тезис → реакция на студента по имени → конкретный пример → оговорка + вычитка артиклей.",
+            { k: "disc", at: 1 }, { fresh: true }),
+          step("sw-cards", "vocab", "V", 18, "🃏 Вечер · Двусторонние карточки EN ⇄ RU (40 огоньков)",
+            "20 EN→RU + 20 RU→EN по формуле DuoCards + SM-2.",
+            { k: "vocab_rev", need: 40 }),
+          step("sw-walk", "speaking", "S", 18, "🎧 Перед сном / в дороге · В наушниках (+20 фраз: #5–#7 или 4/3/2)",
+            "Закрепляем слуховую память без нагрузки на голос.",
+            { k: "lnr_walk", need: 20 }, { submode: "walk" })
+        );
+      } else if (slot === "RL") {
+        // 03.01 / 11.01 — Чемпионский день «Speaking №1 + Reading 4.5+ и Listening 5.0 + Writing» (~4 ч 35 мин)
+        deepSteps.push(
+          step("rl-lnr", "speaking", "S", 28, "🎤 Старт дня (свежая голова!) · Listen & Repeat (4 новых сета v14)",
+            "Через динамики: #1–#4 без маркера (17+/20), #5–#7 — 3 чанка. Цель: ≥ 24/35 (4.0+)!",
+            { k: "lnr", need: 4, distinct: true }, { submode: "lnr", fresh: true }),
+          step("rl-ti", "speaking", "S", 32, "🎙 Старт дня · Take an Interview (3 новых сета БЕЗ суфлёра · ≥ 14/20)",
+            "4 блока + ТОП-5 деталей на автопилоте, темп 120+ wpm.",
+            { k: "ti", need: 3 }, { submode: "ti", fresh: true }),
+          step("rl-ctw", "reading", "R", 32, "📖 Удар по Reading · Complete the Words (6 новых текстов · цель ≥ 75–80%)",
+            "Правило 2 проходов: сначала служебные слова и окончания -s/-ed, потом корни по клеткам.",
+            { k: "read_ctw", need: 6 }, { submode: "ctw" }),
+          step("rl-acad", "reading", "R", 26, "📘 Reading · Academic Passages (3 новых текста · 5:30 таймер)",
+            "Закрепляем ≥ 80% → Reading 4.5–5.0!",
+            { k: "read_academic", need: 3 }, { submode: "academic" }),
+          step("rl-talks", "listening", "L", 30, "🎧 Удар по Listening 5.0 · Academic Talks (4 новых лекции · 4 колонки)",
+            "Динамики + маркерный файл [Тема | Причина | Пример | !However]. Цель: ≥ 80% → Listening 5.0!",
+            { k: "list_talks", need: 4 }, { submode: "talks" }),
+          step("rl-ann", "listening", "L", 15, "📢 Listening · Announcements (3 новых объявления · Было → Стало)",
+            "Фиксируем время, место и исключения → 90–100%!",
+            { k: "list_announcements", need: 3 }, { submode: "announcements" }),
+          step("rl-email", "email", "W", 15, "✉️ Вечер · Write an Email (7:00 + 60 с вычитки · ≥ 4/5)",
+            "Ежедневная поддержка Writing на уровне 4.5.",
+            { k: "email", at: 1 }, { fresh: true }),
+          step("rl-disc", "disc", "W", 18, "💬 Вечер · Academic Discussion (10:00 · точка 8:30 + 90 с чистки)",
+            "Чистый академический пост без обрывов и русизмов.",
+            { k: "disc", at: 1 }, { fresh: true }),
+          step("rl-cards", "vocab", "V", 18, "🃏 Вечер · Карточки EN ⇄ RU (40 огоньков)",
+            "Закрепление слов в обе стороны.",
+            { k: "vocab_rev", need: 40 }),
+          step("rl-walk", "speaking", "S", 18, "🎧 В наушниках (+20 фраз · #5–#7 или 4/3/2)",
+            "Вечерняя слуховая память.",
+            { k: "lnr_walk", need: 20 }, { submode: "walk" })
+        );
+      } else if (slot === "M3") {
         // 27.12 — Боевой Пробник №3 (свежей головой утром, 100% новые задания + 49 живых MP3) + дневной/вечерний дожим Speaking/Writing/CTW/Cards (~3 ч 55 мин)
         deepSteps.push(
           step("m3-warm", "speaking", "S", 10, "🎧 Утренняя разминка · В наушниках (15 фраз LnR) + освежи ТОП-5 деталей",
@@ -1209,26 +1386,43 @@ window.ETS_COURSE = (function () {
         );
       }
 
-      // В дни R / W / L ставим серьёзную утреннюю волну Speaking ПЕРВОЙ (50 мин свежей головой, а не 6 мин!), чтобы Speaking гарантированно рос до ≥ 4.0!
-      if (main !== "S") {
+      // В дни R / W / L ставим «Золотой час Speaking» ПЕРВЫМ (70 мин свежей головой!) + вечерний Writing-минимум + EN⇄RU карточки + наушники!
+      if (main !== "S" && slot !== "RL") {
         deepSteps.unshift(
-          step("keep-lnr", "speaking", "S", 20, "🎤 Старт дня (свежая голова!) · Listen & Repeat (3 НОВЫХ сета · лесенка ETS)",
-            "Всегда начинаем со Speaking №1! #1–#4 без маркера (17+/20), #5–#7 через 3 чанка. Цель: ≥ 23/35 (4.0/6).",
-            { k: "lnr", need: 3, distinct: true }, { submode: "lnr", fresh: true }),
-          step("keep-ti", "speaking", "S", 30, "🎙 Старт дня · Take an Interview (3 НОВЫХ сета × 45 с · 4 блока)",
-            "30 минут боевого интервью на свежую голову — выводим беглость и структуру на 14–15/20 (4.0/6)!",
+          step("keep-lnr", "speaking", "S", 28, "🎤 Золотой час Speaking · Listen & Repeat (4 НОВЫХ сета v14 · ≥ 23/35)",
+            "Всегда начинаем со Speaking №1 на свежую голову! #1–#4 без маркера (17+/20), #5–#7 через 3 чанка. Цель: стабильные 4.0+!",
+            { k: "lnr", need: 4, distinct: true }, { submode: "lnr", fresh: true }),
+          step("keep-ti", "speaking", "S", 32, "🎙 Золотой час Speaking · Take an Interview (3 НОВЫХ сета БЕЗ суфлёра)",
+            "32 минуты боевого интервью с ТОП-5 конструкций для деталей — выводим на стабильные 14–15/20 (4.0–4.5)!",
             { k: "ti", need: 3 }, { submode: "ti", fresh: true })
         );
+        if (main !== "W") {
+          deepSteps.push(
+            step("keep-w-bas", "bas", "W", 15, "🧩 Поддержка Writing · Build a Sentence (15 адаптивных · ≥ 80%)",
+              "Держим грамматический тонус каждый день до экзамена.",
+              { k: "bas", need: 15 }, { basDeep: true }),
+            main === "R"
+              ? step("keep-w-em", "email", "W", 15, "✉️ Поддержка Writing · 1 боевой Email (7:00 + 60 с чистки)",
+                  "Закрываем все 3 пункта конкретикой, держим уверенные 4/5.",
+                  { k: "email", at: 1 }, { fresh: true })
+              : step("keep-w-dc", "disc", "W", 18, "💬 Поддержка Writing · 1 Academic Discussion (точка 8:30 + 90 с чистки)",
+                  "Поддерживаем чистую структуру дискуссии на уровне 4–5/5.",
+                  { k: "disc", at: 1 }, { fresh: true })
+          );
+        }
         deepSteps.push(
-          step("keep-lnr-eve", "speaking", "S", 18, "🎧 Вечерняя волна · 🎧 В наушниках (+20 фраз: #5–#7 или 4/3/2 Интервью)",
+          step("keep-vocab", "vocab", "V", 18, "🃏 Вечер · Двусторонние карточки EN ⇄ RU (40 огоньков)",
+            "20 EN→RU + 20 RU→EN по формуле DuoCards + SM-2 с недельным контролем.",
+            { k: "vocab_rev", need: 40 }),
+          step("keep-lnr-eve", "speaking", "S", 18, "🎧 Вечерняя волна · В наушниках (+20 фраз: #5–#7 или 4/3/2 Интервью)",
             "Закрепление слуховой памяти и темпа речи вечером или в дороге без повторов.",
             { k: "lnr_walk", need: 20 }, { submode: "walk" })
         );
       }
 
-      if (slot !== "S1" && slot !== "S2" && slot !== "S3" && slot !== "M3") {
+      if (slot !== "S1" && slot !== "S2" && slot !== "S3" && slot !== "M3" && slot !== "SW" && slot !== "RL") {
         deepSteps.push(
-          step("daily-cards", "cards", "S", 10, "🃏 Карточки: Топ-10 LnR + Топ-10 Interview (10 фраз)",
+          step("daily-cards", "cards", "S", 10, "🃏 Карточки фраз: Топ-10 LnR + Топ-10 Interview (10 фраз)",
             "Ежедневный прогон популярных конструкций Listen & Repeat и Take an Interview вслух с озвучкой носителя.",
             { k: "phrase_cards", group: "top20", need: 10 }, { cardsGroup: "lnr_top10" })
         );
@@ -1243,21 +1437,27 @@ window.ETS_COURSE = (function () {
         S2: "🔥 25.12 · День выполнен ✓ + 🌙 Вечер под тактику L 5.0 / R 4.5 / W 4.5 / S 4.0 (3 ч 42 мин)",
         S3: "🔥 26.12 · Полный день (~5 ч остаток): Speaking №1 (3 волны) + НОВЫЕ банки v12 без повторов",
         M3: "🎯 27.12 · Боевой Пробник №3 (ETS 2026, 4 секции) + Дожим Speaking / Writing / EN⇄RU (~4 ч)",
-        R: "🔥 Speaking №1 (50 мин) + Удар по Reading (CTW + Academic v12)",
-        W: "🔥 Speaking №1 (50 мин) + Удар по Writing (BaS + Disc + Email)",
-        L: "🔥 Speaking №1 (50 мин) + Удар по Listening (Talks + Announcements v12)",
+        SW: "🏆 SFU-день · Двойной удар: Speaking (2 волны) + Боевой Writing + EN⇄RU (~4 ч 35 мин)",
+        RL: "🏆 SFU-день · Speaking №1 (60 мин) + Reading 4.5+ и Listening 5.0 + Writing (~4 ч 35 мин)",
+        R: "🏆 SFU-день · Золотой час Speaking (60 мин) + Удар по Reading 4.5+ + Writing (~4 ч 20 мин)",
+        W: "🏆 SFU-день · Золотой час Speaking (60 мин) + Удар по Writing 4.5+ + EN⇄RU (~4 ч 25 мин)",
+        L: "🏆 SFU-день · Золотой час Speaking (60 мин) + Удар по Listening 5.0 + Writing (~4 ч 15 мин)",
       };
       const namesDeep = { R: "Reading", L: "Listening", W: "Writing", S: "Speaking" };
-      const deepTitle = titlesBySlot[slot] || `🔥 Блок-фокус: ${namesDeep[main]}`;
+      const deepTitle = titlesBySlot[slot] || `🏆 SFU-фокус: ${namesDeep[main]}`;
       const whyDeep = slot === "M3"
         ? "Утром свежей головой проходим абсолютно новый реалистичный Пробник №3 (0 повторов, 49 живых MP3, карта planetarium, строго уровень ETS 2026 — можно по секциям с 10-мин паузой или все 4 подряд). Днём и вечером закрепляем прорыв в Speaking (22/35 LnR + 13/20 TI), чистый Writing и двусторонние карточки EN⇄RU!"
-        : (slot === "S3"
-          ? "✓ Утро (8/8 C-Test + 54 фразы в наушниках) сохранено! Дальше ~5 часов с фокусом №1 на Speaking (2.5 часа: 8 НОВЫХ LnR + 7 НОВЫХ Interview + вечерние наушники), между волнами — новые Academic Passages, Academic Talks, Announcements и вечерний Writing. Все банки расширены (+151 новое задание v12), повторы выключены!"
-          : (slot === "S2"
-            ? "✓ Дневные 10 блоков закрыты! Вечерний план (3 ч 42 мин) перестроен строго под финальную тактику: ① Take an Interview 14–15/20 (главный рычаг!) → ② LnR #1–#4 без маркера (17/20) + цельные фразы #5–#7 → ③ только Reading C-Test v9.2 → ④ Listening Talks+Ann на 5.0 → ⑤ BaS ETS + боевые Email/Discussion с 60–90 с вычитки → ⑥ Cards."
-            : (slot === "S1"
-              ? "Все силы на 48 часов в главную дыру — Speaking (не разбрасываемся!). Как только пробиваем 4.0, идём по очереди: Reading CTW → Writing → Listening Talks."
-              : `Стартуем со Speaking №1 (50 мин свежей головой!) + точечный удар по слабым подмодулям ${namesDeep[main]} (${radar.sec[main].band.toFixed(1)}/6 · ${radar.sec[main].weakLabel}) на новых банках v12 без повторов.`)));
+        : (slot === "SW"
+          ? "Чемпионский день под главные риски SFU (порог ≥ 4.0 в КАЖДОЙ секции!): 2 полные волны Speaking (6 LnR + 5 Interview без суфлёра) + боевой Writing (BaS + Email + Discussion) + поддержка CTW/Talks + двусторонние карточки EN⇄RU."
+          : (slot === "RL"
+            ? "Выводим Reading (4.5+) и Listening (5.0 — главный козырь для Overall 4.5!) на максимум, не сбавляя темп Speaking (60 мин утром) и Writing вечером."
+            : (slot === "S3"
+              ? "✓ Утро (8/8 C-Test + 54 фразы в наушниках) сохранено! Дальше ~5 часов с фокусом №1 на Speaking (2.5 часа: 8 НОВЫХ LnR + 7 НОВЫХ Interview + вечерние наушники), между волнами — новые Academic Passages, Academic Talks, Announcements и вечерний Writing. Все банки расширены (+151 новое задание v12), повторы выключены!"
+              : (slot === "S2"
+                ? "✓ Дневные 10 блоков закрыты! Вечерний план (3 ч 42 мин) перестроен строго под финальную тактику: ① Take an Interview 14–15/20 (главный рычаг!) → ② LnR #1–#4 без маркера (17/20) + цельные фразы #5–#7 → ③ только Reading C-Test v9.2 → ④ Listening Talks+Ann на 5.0 → ⑤ BaS ETS + боевые Email/Discussion с 60–90 с вычитки → ⑥ Cards."
+                : (slot === "S1"
+                  ? "Все силы на 48 часов в главную дыру — Speaking (не разбрасываемся!). Как только пробиваем 4.0, идём по очереди: Reading CTW → Writing → Listening Talks."
+                  : `Цель SFU (Overall 4.5 + каждая секция ≥ 4.0 к 12–14.01): стартуем с Золотого часа Speaking (60 мин свежей головой!) + глубокий блок ${namesDeep[main]} (${radar.sec[main].band.toFixed(1)}/6 · ${radar.sec[main].weakLabel}) + вечерний Writing + двусторонние карточки EN⇄RU.`)))));
       return plan(deepTitle, whyDeep, [...deepSteps, ...grammarTail], {
         focusMain: main,
         focusSupport: support,
