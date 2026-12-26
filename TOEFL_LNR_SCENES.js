@@ -177,15 +177,15 @@ window.ETS_SPEAKING_SCENES = (function () {
 
   function resolveSceneKey(item) {
     if (item && item.id && SET_CONFIG[item.id]) return SET_CONFIG[item.id].scene;
-    const t = String((item && item.scenario) || "").toLowerCase();
-    if (/greenhouse|botanical|garden/.test(t)) return "greenhouse";
-    if (/zoo|wildlife|nature|outdoor film/.test(t)) return "zoo_park";
-    if (/gym|fitness/.test(t)) return "campus_gym";
-    if (/career|orientation|conference/.test(t)) return "career_fair";
-    if (/bakery|dining|cafe/.test(t)) return "dining_bakery";
-    if (/hotel|museum|gallery|residence|housing/.test(t)) return "hotel_museum";
-    if (/bus|transit|shuttle|flight|airport|stadium/.test(t)) return "transit_hub";
-    if (/lab|robot|radio|science|computer|art and design|marine|it /.test(t)) return "lab_studio";
+    const t = String(((item && item.src) || "") + " " + ((item && item.scenario) || "")).toLowerCase();
+    if (/greenhouse|botanical|garden|conservatory/.test(t)) return "greenhouse";
+    if (/zoo|wildlife|nature|outdoor film|camping|hiking|outdoor equipment/.test(t)) return "zoo_park";
+    if (/gym|fitness|aquatics|pool|recreation|climber|climbing/.test(t)) return "campus_gym";
+    if (/career|orientation|conference|film festival|screening|showcase|music|practice room/.test(t)) return "career_fair";
+    if (/bakery|dining|cafe|café|coffee|commons|kitchen/.test(t)) return "dining_bakery";
+    if (/hotel|museum|gallery|residence|housing|dorm|clinic|health|mailroom/.test(t)) return "hotel_museum";
+    if (/bus|transit|shuttle|flight|airport|stadium|bike|bicycle|parking/.test(t)) return "transit_hub";
+    if (/lab|robot|radio|science|computer|art and design|marine|it |maker|workshop|studio/.test(t)) return "lab_studio";
     return "library_advising";
   }
 

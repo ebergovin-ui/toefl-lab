@@ -149,9 +149,20 @@ window.ETS_SYNC = (function () {
       ti: mergeArray(L.ti, R.ti, (x) => `${x.id}|${x.ts}`),
       calib: mergeArray(L.calib, R.calib, (x) => `${x.date}|${x.source}|${x.ts}`),
       metro: mergeArray(L.metro, R.metro, (x) => `${x.id}|${x.ts}|${x.ok}`),
-      studioLog: mergeArray(L.studioLog, R.studioLog, (x) => `${x.kind}|${x.id}|${new Date(x.ts || 0).toDateString()}`),
+      studioLog: mergeArray(L.studioLog, R.studioLog, (x) => `${x.kind}|${x.id}|${new Date(x.ts || 0).toDateString()}`).slice(-2500),
       days: {},
     };
+    // Постоянный реестр пройденных ID по всем подмодулям (никогда не вытесняется и объединяется между ПК и Pixel!)
+    const mergedSeen = {};
+    const allSeenKeys = new Set([...Object.keys(L.seenIds || {}), ...Object.keys(R.seenIds || {})]);
+    allSeenKeys.forEach((k) => {
+      const s = new Set([
+        ...(Array.isArray((L.seenIds || {})[k]) ? L.seenIds[k] : []),
+        ...(Array.isArray((R.seenIds || {})[k]) ? R.seenIds[k] : []),
+      ].map((x) => String(x)));
+      mergedSeen[k] = Array.from(s);
+    });
+    merged.seenIds = mergedSeen;
     const allDays = new Set([...Object.keys(L.days || {}), ...Object.keys(R.days || {})]);
     allDays.forEach((d) => {
       merged.days[d] = Object.assign({}, (R.days || {})[d] || {}, (L.days || {})[d] || {});

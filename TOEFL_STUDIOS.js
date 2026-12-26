@@ -87,9 +87,47 @@ window.ETS_STUDIOS = (function () {
       const record = {kind,id:String(id),ts:index<0?now:arr[index].ts,updatedAt:now,...(score || {})};
       if(index<0) arr.push(record);
       else if(score) arr[index] = record;
-      lab.studioLog = arr.slice(-400);
+      lab.studioLog = arr.slice(-2500);
+      // Постоянно фиксируем завершённые/пропущенные ID в lab.seenIds, чтобы длинная история никогда не вызывала повторов
+      const baseKind = String(kind || "").replace(/^seen_/, "");
+      if (baseKind && id !== undefined && id !== null && (!score || score.complete !== false)) {
+        lab.seenIds = (lab.seenIds && typeof lab.seenIds === "object") ? lab.seenIds : {};
+        const prev = Array.isArray(lab.seenIds[baseKind]) ? lab.seenIds[baseKind] : [];
+        if (!prev.includes(String(id))) {
+          prev.push(String(id));
+          lab.seenIds[baseKind] = prev;
+        }
+      }
       localStorage.setItem("toefl_lab_v1", JSON.stringify(lab));
     } catch (e) {}
+  }
+
+  function getDoneIdSet(kind) {
+    const out = new Set();
+    try {
+      const lab = JSON.parse(localStorage.getItem("toefl_lab_v1") || "{}");
+      const perm = lab.seenIds && Array.isArray(lab.seenIds[kind]) ? lab.seenIds[kind] : [];
+      perm.forEach((id) => out.add(String(id)));
+      const log = Array.isArray(lab.studioLog) ? lab.studioLog : [];
+      for (const row of log) {
+        if (!row || row.id === undefined) continue;
+        if (row.kind === kind && row.complete !== false) out.add(String(row.id));
+        if (row.kind === "seen_" + kind) out.add(String(row.id));
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  const isNeutralStudioItem = (item) => !/\b(?:robot\w*|3\s*[-–]?\s*d\b|three[- ]d\b|computer vision|fishing reels?|pneumatic|feedback loops?|oscilloscope|soldering|servo|pcb|lipo|filament|breadboard|technopark|ICYS|BERETS|raspberry pi|actuator|microcontroller|arduino)\b/i.test(
+    [item.title, item.text, item.prompt, item.script, ...(item.turns || []).map((t) => t.text)].join(" ")
+  );
+
+  function countFreshStudio(type, mode) {
+    const bank = (window.ETS_MEGA?.[type]?.[mode] || []).filter(isNeutralStudioItem);
+    const kind = (type === "reading" ? "read_" : "list_") + mode;
+    const seen = getDoneIdSet(kind);
+    const done = bank.filter((it) => seen.has(String(it.id))).length;
+    return { total: bank.length, done, fresh: Math.max(0, bank.length - done) };
   }
   function choiceFeedback(question,picked){
     if(picked===null || picked===undefined) return "";
@@ -162,11 +200,9 @@ window.ETS_STUDIOS = (function () {
     let log=[];
     try{ log=JSON.parse(localStorage.getItem("toefl_lab_v1") || "{}").studioLog || []; }catch(e){}
     const kind=(type==="reading"?"read_":"list_")+mode;
-    const isNeutral = (item) => !/\b(?:robot\w*|3\s*[-–]?\s*d\b|three[- ]d\b|computer vision|fishing reels?|pneumatic|feedback loops?|oscilloscope|soldering|servo|pcb|lipo|filament|breadboard|technopark|ICYS|BERETS|raspberry pi|actuator|microcontroller|arduino)\b/i.test(
-      [item.title,item.text,item.prompt,item.script,...(item.turns||[]).map(turn=>turn.text)].join(" ")
-    );
+    const isNeutral = isNeutralStudioItem;
     const relevant = log.filter(row=>row && (row.kind===kind || row.kind==="seen_"+kind));
-    const seen = new Set(relevant.map(row=>String(row.id)));
+    const seen = getDoneIdSet(kind);
     const prompt = item=>[item.text,item.prompt,item.script,...(item.turns||[]).map(turn=>turn.text)].join(" ").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
     const seenPrompts = new Set(bank.filter((item,index)=>seen.has(String(item.id)) || current===index).map(prompt));
     // 1. Сначала строго незнакомое задание (не встречалось раньше)
@@ -240,6 +276,14 @@ window.ETS_STUDIOS = (function () {
     if (!bank) return '<div class="card">Банк Listening не загружен.</div>';
     const modes = {choose:"Choose a Response", announcements:"Announcements", conversations:"Conversations", talks:"Academic Talks"};
     const list = bank[LS.mode];
+    const doneSet = getDoneIdSet("list_" + LS.mode);
+    const freshStat = countFreshStudio("listening", LS.mode);
+    // Если текущая запись уже пройдена и мы не в процессе ответов/разбора, а в банке есть новые — автопереход на новую!
+    let curCand = list[LS.idx % list.length];
+    if (curCand && doneSet.has(String(curCand.id)) && freshStat.fresh > 0 && (!LS.attempt || LS.attempt.stage === "ready")) {
+      const nextIdx = unseenStudioIndex("listening", LS.mode, -1);
+      if (nextIdx >= 0) { LS.idx = nextIdx; LS.attempt = null; saveLsState(); }
+    }
     const item = list[LS.idx % list.length];
     const short = LS.mode === "choose";
     const questions = short ? [item] : item.questions;
@@ -304,9 +348,13 @@ window.ETS_STUDIOS = (function () {
         </div>
       </div>
 
-      <div class="row" style="justify-content:space-between;margin-bottom:10px;gap:8px">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap">
         <div class="row" style="gap:6px">${Object.entries(modes).map(([mode,label])=>`<button class="sm ${LS.mode===mode?"":"ghost"}" data-lsmode="${mode}">${label}</button>`).join("")}</div>
-        <select id="lsPickItem" aria-label="Запись" style="width:auto;min-width:130px">${list.map((_,i)=>`<option value="${i}" ${i===LS.idx?"selected":""}>Запись ${i+1} из ${list.length}</option>`).join("")}</select>
+        <div class="row" style="gap:6px;align-items:center">
+          <span class="pill ${freshStat.fresh > 0 ? "p-ok" : "p-warn"}" style="font-size:11.5px">Новых: ${freshStat.fresh} из ${freshStat.total}</span>
+          <select id="lsPickItem" aria-label="Запись" style="width:auto;min-width:130px">${list.map((x,i)=>`<option value="${i}" ${i===LS.idx?"selected":""}>${doneSet.has(String(x.id))?"✓ ":""}${i+1}. ${esc(x.title || ("Запись "+(i+1)))}</option>`).join("")}</select>
+          <button type="button" class="sm ghost" id="lsRand">Новое</button>
+        </div>
       </div>
 
       <details style="margin:0 0 12px;padding:8px 12px;border-radius:10px;border:1px solid var(--gold-border);background:var(--gold-soft)">
@@ -384,6 +432,11 @@ window.ETS_STUDIOS = (function () {
     });
     const pick = document.getElementById("lsPickItem");
     if(pick) pick.onchange = e=>reset(Number(e.target.value));
+    const lsRand = document.getElementById("lsRand");
+    if(lsRand) lsRand.onclick = () => {
+      if (item && item.id) logStudio("seen_list_" + LS.mode, item.id);
+      nextUnseen("listening", LS.mode, LS.idx, reset, lsRand);
+    };
     document.querySelectorAll("[data-lsnote]").forEach(inp=>{
       inp.oninput = ()=>{ LS.notes = LS.notes || {}; LS.notes[inp.dataset.lsnote] = inp.value; saveLsState(); };
     });
@@ -532,6 +585,17 @@ window.ETS_STUDIOS = (function () {
     </details>`;
     let etsBarHtml = "";
     let body = "";
+    const doneSet = getDoneIdSet("read_" + RS.mode);
+    const freshStat = countFreshStudio("reading", RS.mode);
+    const curList = R[RS.mode] || [];
+    const curCand = curList[RS.idx % Math.max(1, curList.length)];
+    // Если текущий текст Reading уже пройден и мы не на экране итогов и нет незавершённого черновика — сразу открываем новый!
+    const hasActiveCtwDraft = RS.mode === "ctw" && curCand && RS.ctwDrafts && RS.ctwDrafts[curCand.id] && Object.values(RS.ctwDrafts[curCand.id]).some((v) => String(v || "").trim().length > 0);
+    const hasActiveMcqPick = RS.mode !== "ctw" && curCand && (RS.submitted === curCand.id || (curCand.questions || []).some((_, i) => Number.isInteger(RS.picked[curCand.id + "-q" + i])));
+    if (curCand && doneSet.has(String(curCand.id)) && freshStat.fresh > 0 && !hasActiveCtwDraft && !hasActiveMcqPick) {
+      const nxt = unseenStudioIndex("reading", RS.mode, -1);
+      if (nxt >= 0) { RS.idx = nxt; RS.question = 0; RS.submitted = null; RS.picked = {}; saveRsState(); }
+    }
     if (RS.mode === "ctw") {
       const it = R.ctw[RS.idx % R.ctw.length];
       const savedDraft = (RS.ctwDrafts && RS.ctwDrafts[it.id]) || {};
@@ -564,8 +628,9 @@ window.ETS_STUDIOS = (function () {
       body = `
         ${readHackBox}
         <div class="row" style="justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
-          <div class="row">
-            <select id="rsPick" style="width:auto">${R.ctw.map((x, i) => `<option value="${i}" ${i === RS.idx % R.ctw.length ? "selected" : ""}>${i + 1}. ${esc(x.title)}</option>`).join("")}</select>
+          <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">
+            <span class="pill ${freshStat.fresh > 0 ? "p-ok" : "p-warn"}" style="font-size:11.5px">Новых: ${freshStat.fresh} из ${freshStat.total}</span>
+            <select id="rsPick" style="width:auto">${R.ctw.map((x, i) => `<option value="${i}" ${i === RS.idx % R.ctw.length ? "selected" : ""}>${doneSet.has(String(x.id)) ? "✓ " : ""}${i + 1}. ${esc(x.title)}</option>`).join("")}</select>
             <button class="sm ghost" id="rsRand">Новое задание</button>
           </div>
           <span class="sub">Печатай по буквам — курсор сам переходит · <b>Backspace</b> назад · <b>Пробел/Tab</b> к следующему слову</span>
@@ -648,8 +713,9 @@ window.ETS_STUDIOS = (function () {
       body = `
         ${readHackBox}
         <div class="row" style="justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-          <div class="row">
-            <select id="rsPick" style="width:auto">${list.map((x, i) => `<option value="${i}" ${i === RS.idx % list.length ? "selected" : ""}>${i + 1}. ${esc(x.title)}</option>`).join("")}</select>
+          <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">
+            <span class="pill ${freshStat.fresh > 0 ? "p-ok" : "p-warn"}" style="font-size:11.5px">Новых: ${freshStat.fresh} из ${freshStat.total}</span>
+            <select id="rsPick" style="width:auto">${list.map((x, i) => `<option value="${i}" ${i === RS.idx % list.length ? "selected" : ""}>${doneSet.has(String(x.id)) ? "✓ " : ""}${i + 1}. ${esc(x.title)}</option>`).join("")}</select>
             <button class="sm ghost" id="rsRand">Новое задание</button>
           </div>
           <button type="button" class="sm ${RS.showVocab ? "" : "ghost"}" id="rsToggleVocab" title="Подсвечивать сложные слова TOEFL">${RS.showVocab ? "🎨 Подсветка слов: ВКЛ" : "🎨 Режим экзамена (без подсветки)"}</button>
@@ -679,8 +745,6 @@ window.ETS_STUDIOS = (function () {
   function wireReading(rerender) {
     const current = ()=>window.ETS_MEGA.reading[RS.mode][RS.idx];
     const change = index=>{
-      const item=window.ETS_MEGA.reading[RS.mode][index];
-      logStudio("seen_read_"+RS.mode,item.id);
       RS.idx=index; RS.question=0; RS.submitted=null; RS.picked={}; RS.timerFor=""; RS.ctwTimerFor="";
       saveRsState();
       rerender();
@@ -699,7 +763,11 @@ window.ETS_STUDIOS = (function () {
     const rrnd = document.getElementById("rsRand");
     if (rrnd){
       rrnd.textContent="Новое задание";
-      rrnd.onclick=()=>nextUnseen("reading",RS.mode,RS.idx,change,rrnd);
+      rrnd.onclick=()=>{
+        const cur = current();
+        if (cur && cur.id) logStudio("seen_read_" + RS.mode, cur.id);
+        nextUnseen("reading",RS.mode,RS.idx,change,rrnd);
+      };
     }
     const tv = document.getElementById("rsToggleVocab");
     if (tv) tv.onclick = () => { RS.showVocab = !RS.showVocab; rerender(); };
@@ -2128,9 +2196,13 @@ window.ETS_STUDIOS = (function () {
       const index=fresh?unseenStudioIndex("reading",mode):0;
       if(index<0) return false;
       if(fresh || RS.mode!==mode) Object.assign(RS,{mode,idx:index,question:0,submitted:null,picked:{},ctwChecked:false});
-      if(fresh) logStudio("seen_read_"+mode,window.ETS_MEGA.reading[mode][index].id);
+      saveRsState();
       return true;
     },
+    countFresh: countFreshStudio,
+    getDoneIdSet,
+    getReadingMode: () => RS.mode,
+    getListeningMode: () => LS.mode,
     viewGrammar,
     wireGrammar,
     openGrammarRule,

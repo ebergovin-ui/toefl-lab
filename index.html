@@ -788,10 +788,29 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
 .speech-toast.done{border-color:var(--ok);background:var(--bg-card)}
 
 /* === Минималистичная шапка 4 разделов TOEFL (Практика | Лайфхаки) === */
-.sec-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg-card)}
-.sec-bar-title{display:flex;align-items:center;gap:10px;min-width:0}
+.sec-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg-card)}
+.sec-bar-title{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
 .sec-bar-title h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
 .sec-score-tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--surface-sub);border:1px solid var(--line)}
+.sec-delta{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface-sub);color:var(--mut)}
+.sec-delta.up{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok-ink)}
+.sec-delta.down{background:var(--bad-bg);border-color:var(--bad-border);color:var(--bad-ink)}
+.sec-subprog-wrap{margin:0 0 12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--bg-card)}
+.sec-subprog-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-size:12px;color:var(--mut)}
+.sec-subprog-head b{color:var(--ink)}
+.sec-subprog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:8px}
+.sec-subprog-card{text-align:left;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:var(--surface-sub);cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:border-color .15s,background .15s}
+.sec-subprog-card:hover{border-color:var(--ets-teal)}
+.sec-subprog-card.active{border-color:var(--ets-teal);background:var(--bg-card);box-shadow:0 2px 10px rgba(0,95,107,.12)}
+.sec-subprog-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sec-subprog-name{font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec-subprog-band{font-size:13px;font-weight:900;white-space:nowrap}
+.sec-subprog-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:var(--mut)}
+.sec-subprog-delta{font-weight:800}
+.sec-subprog-delta.up{color:var(--ok-ink)}
+.sec-subprog-delta.down{color:var(--bad-ink)}
+.sec-subprog-bar{height:5px;border-radius:99px;background:var(--line);overflow:hidden}
+.sec-subprog-bar>i{display:block;height:100%;border-radius:99px;transition:width .25s ease}
 .sec-mode-seg{display:inline-flex;background:var(--surface-sub);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
 .sec-mode-seg button{border:0;background:transparent;color:var(--mut);font-size:13px;font-weight:700;padding:6px 14px;border-radius:8px;cursor:pointer;transition:all .15s}
 .sec-mode-seg button.on{background:var(--ets-teal);color:#FFFFFF;box-shadow:0 2px 8px rgba(0,95,107,.24)}
@@ -847,7 +866,7 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v11.4 · ETS 2026</div>
+        <div class="brand-sub">v12.0 · ETS 2026</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -965,35 +984,38 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
   </div>
 </div>
 
-<script src="TOEFL_LAB_DATA.js?v=20261225r"></script>
-<script src="TOEFL_MOCK_FRESH.js?v=20261225r"></script>
-<script src="TOEFL_MOCK_22.js?v=20261225r"></script>
-<script src="TOEFL_MOCK_23.js?v=20261225r"></script>
-<script src="TOEFL_CHECK.js?v=20261225r"></script>
-<script src="TOEFL_ADAPTIVE.js?v=20261225r"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261225r"></script>
-<script src="TOEFL_MEGA_BANK.js?v=20261225r"></script>
-<script src="TOEFL_SPRINT_BANK.js?v=20261225r"></script>
-<script src="TOEFL_LNR_SCENES.js?v=20261225r"></script>
-<script src="TOEFL_LNR_WALK_DATA.js?v=20261225r"></script>
-<script src="TOEFL_LNR_WALK.js?v=20261225r"></script>
-<script src="TOEFL_TIPS.js?v=20261225r"></script>
-<script src="TOEFL_HACKS.js?v=20261225r"></script>
-<script src="TOEFL_SPEECH_QUEUE.js?v=20261225r"></script>
-<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261225r"></script>
-<script src="TOEFL_ANCHORS.js?v=20261225r"></script>
-<script src="TOEFL_PHRASE_CARDS.js?v=20261225r"></script>
-<script src="TOEFL_PLAYBOOKS.js?v=20261225r"></script>
-<script src="TOEFL_CARDS_DECKS.js?v=20261225r"></script>
-<script src="TOEFL_VOCAB.js?v=20261225r"></script>
-<script src="TOEFL_WORD_CARDS.js?v=20261225r"></script>
-<script src="TOEFL_WALK_BANK.js?v=20261225r"></script>
-<script src="TOEFL_BAS_GENERATOR.js?v=20261225r"></script>
-<script src="TOEFL_STUDIOS.js?v=20261225r"></script>
-<script src="TOEFL_CURRICULUM.js?v=20261225r"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261225r"></script>
-<script src="TOEFL_MASCOTS.js?v=20261225r"></script>
-<script src="TOEFL_SYNC.js?v=20261225r"></script>
+<script src="TOEFL_LAB_DATA.js?v=20261226a"></script>
+<script src="TOEFL_MOCK_FRESH.js?v=20261226a"></script>
+<script src="TOEFL_MOCK_22.js?v=20261226a"></script>
+<script src="TOEFL_MOCK_23.js?v=20261226a"></script>
+<script src="TOEFL_CHECK.js?v=20261226a"></script>
+<script src="TOEFL_ADAPTIVE.js?v=20261226a"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261226a"></script>
+<script src="TOEFL_MEGA_BANK.js?v=20261226a"></script>
+<script src="TOEFL_SPRINT_BANK.js?v=20261226a"></script>
+<script src="TOEFL_BANK_V12_R.js?v=20261226a"></script>
+<script src="TOEFL_BANK_V12_L.js?v=20261226a"></script>
+<script src="TOEFL_BANK_V12_S.js?v=20261226a"></script>
+<script src="TOEFL_LNR_SCENES.js?v=20261226a"></script>
+<script src="TOEFL_LNR_WALK_DATA.js?v=20261226a"></script>
+<script src="TOEFL_LNR_WALK.js?v=20261226a"></script>
+<script src="TOEFL_TIPS.js?v=20261226a"></script>
+<script src="TOEFL_HACKS.js?v=20261226a"></script>
+<script src="TOEFL_SPEECH_QUEUE.js?v=20261226a"></script>
+<script src="TOEFL_GRAMMAR_PHRASES.js?v=20261226a"></script>
+<script src="TOEFL_ANCHORS.js?v=20261226a"></script>
+<script src="TOEFL_PHRASE_CARDS.js?v=20261226a"></script>
+<script src="TOEFL_PLAYBOOKS.js?v=20261226a"></script>
+<script src="TOEFL_CARDS_DECKS.js?v=20261226a"></script>
+<script src="TOEFL_VOCAB.js?v=20261226a"></script>
+<script src="TOEFL_WORD_CARDS.js?v=20261226a"></script>
+<script src="TOEFL_WALK_BANK.js?v=20261226a"></script>
+<script src="TOEFL_BAS_GENERATOR.js?v=20261226a"></script>
+<script src="TOEFL_STUDIOS.js?v=20261226a"></script>
+<script src="TOEFL_CURRICULUM.js?v=20261226a"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261226a"></script>
+<script src="TOEFL_MASCOTS.js?v=20261226a"></script>
+<script src="TOEFL_SYNC.js?v=20261226a"></script>
 <script>
 (function(){
 "use strict";
@@ -1003,9 +1025,28 @@ const TARGET = {W:4, S:4, R:4, L:4};
 const TEST_DATE = new Date(2027,0,9);
 
 /* ---------------- состояние ---------------- */
-let S = {bas:[], email:[], disc:[], lnr:[], ti:[], calib:[], days:{}, metro:[], phraseMastery:{}, phraseCards:{}, studioLog:[], vocab:[], sectionMocks:{}};
+let S = {bas:[], email:[], disc:[], lnr:[], ti:[], calib:[], days:{}, metro:[], phraseMastery:{}, phraseCards:{}, studioLog:[], vocab:[], sectionMocks:{}, seenIds:{}};
 try{ const p = JSON.parse(localStorage.getItem(KEY)); if(p) S = Object.assign(S,p); }catch(e){}
 if(!S.sectionMocks || typeof S.sectionMocks !== "object") S.sectionMocks = {};
+if(!S.seenIds || typeof S.seenIds !== "object") S.seenIds = {};
+function markSeenId(kind, id){
+  if(!kind || id === undefined || id === null) return;
+  if(!S.seenIds || typeof S.seenIds !== "object") S.seenIds = {};
+  const arr = Array.isArray(S.seenIds[kind]) ? S.seenIds[kind] : [];
+  const sid = String(id);
+  if(!arr.includes(sid)){ arr.push(sid); S.seenIds[kind] = arr; }
+}
+function getSeenIdSet(kind){
+  const out = new Set();
+  const perm = (S.seenIds && Array.isArray(S.seenIds[kind])) ? S.seenIds[kind] : [];
+  perm.forEach(x => out.add(String(x)));
+  try{
+    const cur = JSON.parse(localStorage.getItem(KEY) || "{}");
+    const cPerm = (cur.seenIds && Array.isArray(cur.seenIds[kind])) ? cur.seenIds[kind] : [];
+    cPerm.forEach(x => out.add(String(x)));
+  }catch(_){}
+  return out;
+}
 function save(){
   try{
     const cur = JSON.parse(localStorage.getItem(KEY) || "{}");
@@ -1024,7 +1065,18 @@ function save(){
       const prev = logMap.get(k);
       if(!prev || (x.ts||0) >= (prev.ts||0)) logMap.set(k, x);
     });
-    S.studioLog = Array.from(logMap.values()).slice(-400);
+    S.studioLog = Array.from(logMap.values()).slice(-2500);
+    // Объединяем постоянный реестр пройденных ID (чтобы задания никогда не повторялись при росте истории)
+    const seenMerged = {};
+    const allSeenK = new Set([...Object.keys(cur.seenIds || {}), ...Object.keys(S.seenIds || {})]);
+    allSeenK.forEach(k => {
+      const st = new Set([
+        ...(Array.isArray((cur.seenIds || {})[k]) ? cur.seenIds[k] : []),
+        ...(Array.isArray((S.seenIds || {})[k]) ? S.seenIds[k] : []),
+      ].map(String));
+      seenMerged[k] = Array.from(st);
+    });
+    S.seenIds = seenMerged;
     // Сохраняем раздельные секционные пробники
     const smMerged = Object.assign({}, cur.sectionMocks || {});
     for(const [mid, mObj] of Object.entries(S.sectionMocks || {})){
@@ -1205,10 +1257,15 @@ function sectionTopBarHtml(secId, title, secCode, extraRightHtml){
   const lb = liveSectionBands();
   const sc = lb[secCode];
   const col = ETS_CHECK.bandColor(sc);
+  const baseVal = Number.isFinite(BASELINE[secCode]) ? BASELINE[secCode] : null;
+  const diff = (Number.isFinite(sc) && baseVal !== null) ? Math.round((sc - baseVal) * 10) / 10 : null;
+  const deltaCls = diff > 0 ? "up" : (diff < 0 ? "down" : "");
+  const deltaTxt = diff === null ? "" : (diff > 0 ? `↑ +${diff.toFixed(1)} к старту` : (diff < 0 ? `↓ ${diff.toFixed(1)} к старту` : `= ${baseVal.toFixed(1)} (старт)`));
   return `<div class="sec-bar">
     <div class="sec-bar-title">
       <h1>${esc(title)}</h1>
       ${Number.isFinite(sc) ? `<span class="sec-score-tag" style="color:${col}">${sc.toFixed(1)} / 6</span>` : ""}
+      ${deltaTxt ? `<span class="sec-delta ${deltaCls}" title="Общий прирост секции относительно базового замера Magoosh Test 1 (${baseVal.toFixed(1)})">${deltaTxt}</span>` : ""}
     </div>
     <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
       <div class="sec-mode-seg" role="tablist" aria-label="Режим раздела ${esc(title)}">
@@ -1216,6 +1273,205 @@ function sectionTopBarHtml(secId, title, secCode, extraRightHtml){
         <button type="button" role="tab" class="${curMode==="hacks"?"on":""}" data-sec-mode="${secId}:hacks">⚡ Лайфхаки</button>
       </div>
       ${extraRightHtml || ""}
+    </div>
+  </div>`;
+}
+
+/* Прогресс каждого подраздела внутри 4 секций + общий прирост раздела (v12.0) */
+function renderSectionSubProgress(secId){
+  let log = [];
+  try{ log = JSON.parse(localStorage.getItem(KEY) || "{}").studioLog || []; }catch(_){}
+  const todayIso = today();
+  const isTodayTs = (ts) => {
+    if(!ts) return false;
+    const d = new Date(ts);
+    return (d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")) === todayIso;
+  };
+  const fmtPctDelta = (recentR, earlyR) => {
+    if(recentR === null || earlyR === null) return { txt: "мало замеров", cls: "" };
+    const d = Math.round((recentR - earlyR) * 100);
+    if(d > 0) return { txt: `+${d}% ↑`, cls: "up" };
+    if(d < 0) return { txt: `${d}% ↓`, cls: "down" };
+    return { txt: "0% =", cls: "" };
+  };
+  const fmtBandDelta = (recentB, earlyB) => {
+    if(recentB === null || earlyB === null) return { txt: "мало замеров", cls: "" };
+    const d = Math.round((recentB - earlyB) * 10) / 10;
+    if(d > 0) return { txt: `+${d.toFixed(1)} ↑`, cls: "up" };
+    if(d < 0) return { txt: `${d.toFixed(1)} ↓`, cls: "down" };
+    return { txt: "0.0 =", cls: "" };
+  };
+  const studioMetric = (type, mode, label, secCode) => {
+    const kind = (type === "reading" ? "read_" : "list_") + mode;
+    const rows = log.filter(r => r && r.kind === kind && Number.isFinite(r.correct) && r.max > 0).sort((a,b) => (a.ts||0) - (b.ts||0));
+    const recent = rows.slice(-6);
+    const early = rows.length >= 2 ? rows.slice(0, Math.min(4, Math.floor(rows.length / 2))) : [];
+    const sumAcc = (arr) => {
+      const mx = arr.reduce((a,r) => a + r.max, 0);
+      return mx > 0 ? arr.reduce((a,r) => a + r.correct, 0) / mx : null;
+    };
+    const rAcc = sumAcc(recent);
+    const eAcc = sumAcc(early);
+    const band = rAcc !== null ? ETS_CHECK.practiceBand(Math.round(rAcc * 100), 100, secCode) : null;
+    const fr = (window.ETS_STUDIOS && ETS_STUDIOS.countFresh) ? ETS_STUDIOS.countFresh(type, mode) : { total: 0, done: rows.length, fresh: 0 };
+    const todayN = new Set(rows.filter(r => isTodayTs(r.ts)).map(r => r.id)).size;
+    return {
+      key: mode, label, band,
+      pct: rAcc !== null ? Math.round(rAcc * 100) : null,
+      delta: fmtPctDelta(rAcc, eAcc),
+      done: fr.done, fresh: fr.fresh, total: fr.total, todayN,
+      active: type === "reading" ? (window.ETS_STUDIOS?.getReadingMode?.() === mode) : (!LISTENING_WALK && window.ETS_STUDIOS?.getListeningMode?.() === mode),
+    };
+  };
+
+  let items = [];
+  let secCode = "R";
+  let todayTotal = 0;
+
+  if(secId === "reading"){
+    secCode = "R";
+    items = [
+      studioMetric("reading", "ctw", "Complete the Words", "R"),
+      studioMetric("reading", "daily", "Read in Daily Life", "R"),
+      studioMetric("reading", "academic", "Academic Passages", "R"),
+    ];
+    todayTotal = items.reduce((a, x) => a + x.todayN, 0);
+  } else if(secId === "listening"){
+    secCode = "L";
+    items = [
+      studioMetric("listening", "choose", "Choose a Response", "L"),
+      studioMetric("listening", "conversations", "Conversations", "L"),
+      studioMetric("listening", "announcements", "Announcements", "L"),
+      studioMetric("listening", "talks", "Academic Talks", "L"),
+    ];
+    todayTotal = items.reduce((a, x) => a + x.todayN, 0);
+  } else if(secId === "writing"){
+    secCode = "W";
+    const basAll = (S.bas || []).slice().sort((a,b) => (a.ts||0) - (b.ts||0));
+    const basRec = basAll.slice(-25);
+    const basEar = basAll.length >= 16 ? basAll.slice(0, Math.min(20, Math.floor(basAll.length / 2))) : [];
+    const basR = basRec.length ? basRec.filter(x => x.ok).length / basRec.length : null;
+    const basE = basEar.length ? basEar.filter(x => x.ok).length / basEar.length : null;
+    const basToday = basAll.filter(x => isTodayTs(x.ts)).length;
+    const writeStat = (tabKey, label, bank) => {
+      const graded = (S[tabKey] || []).filter(r => r && r.status !== "ungraded" && r.ai !== false && isValidRaw5(r.raw5)).sort((a,b) => (a.ts||0) - (b.ts||0));
+      const rec = graded.slice(-4);
+      const ear = graded.length >= 2 ? graded.slice(0, Math.min(3, Math.floor(graded.length / 2))) : [];
+      const avg5 = (arr) => arr.length ? arr.reduce((a,r) => a + r.raw5, 0) / arr.length : null;
+      const r5 = avg5(rec), e5 = avg5(ear);
+      const rB = r5 !== null ? ETS_CHECK.practiceBand(r5, 5, "W") : null;
+      const eB = e5 !== null ? ETS_CHECK.practiceBand(e5, 5, "W") : null;
+      const validPool = bank.filter(neutralStudyItem);
+      const doneCnt = validPool.filter(x => isWritingDone(tabKey, x)).length;
+      const tN = new Set((S[tabKey] || []).filter(x => isTodayTs(x.ts)).map(x => x.id || x.ts)).size;
+      return {
+        key: tabKey, label, band: rB,
+        pct: r5 !== null ? Math.round((r5 / 5) * 100) : null,
+        extra: r5 !== null ? `${r5.toFixed(1)}/5` : "",
+        delta: fmtBandDelta(rB, eB),
+        done: doneCnt, fresh: Math.max(0, validPool.length - doneCnt), total: validPool.length, todayN: tN,
+        active: WRITING_SUB === tabKey,
+      };
+    };
+    items = [
+      {
+        key: "bas", label: "Build a Sentence",
+        band: basR !== null ? ETS_CHECK.practiceBand(Math.round(basR * 100), 100, "W") : null,
+        pct: basR !== null ? Math.round(basR * 100) : null,
+        delta: fmtPctDelta(basR, basE),
+        done: basAll.length, fresh: Math.max(0, ALL_BAS.filter(neutralStudyItem).length - new Set(basAll.map(x => x.id)).size),
+        total: ALL_BAS.filter(neutralStudyItem).length, todayN: basToday, active: WRITING_SUB === "bas",
+      },
+      writeStat("email", "Write an Email", EMAILS),
+      writeStat("disc", "Academic Discussion", DISCS),
+    ];
+    todayTotal = basToday + items[1].todayN + items[2].todayN;
+  } else if(secId === "speaking"){
+    secCode = "S";
+    const spkStat = (kind, label, maxPts) => {
+      const rows = (S[kind] || []).filter(r => r && (Number.isFinite(r.total) || (Array.isArray(r.scores) && r.scores.length))).sort((a,b) => (a.ts||0) - (b.ts||0));
+      const ratioOf = (r) => {
+        if(Number.isFinite(r.total) && r.total > 0){
+          const den = (Array.isArray(r.scores) && r.scores.length > 0) ? r.scores.length * 5 : maxPts;
+          return Math.min(1, r.total / den);
+        }
+        const nums = (r.scores || []).filter(Number.isFinite);
+        return nums.length ? nums.reduce((a,b) => a + b, 0) / (nums.length * 5) : null;
+      };
+      const ratios = rows.map(ratioOf).filter(v => v !== null);
+      const rec = ratios.slice(-4);
+      const ear = ratios.length >= 2 ? ratios.slice(0, Math.min(3, Math.floor(ratios.length / 2))) : [];
+      const avg = (a) => a.length ? a.reduce((x,y) => x + y, 0) / a.length : null;
+      const rR = avg(rec), eR = avg(ear);
+      const rB = rR !== null ? ETS_CHECK.practiceBand(Math.round(rR * maxPts), maxPts, "S") : null;
+      const eB = eR !== null ? ETS_CHECK.practiceBand(Math.round(eR * maxPts), maxPts, "S") : null;
+      const fr = countFreshSpeaking(kind);
+      const tN = new Set(rows.filter(r => isTodayTs(r.ts)).map(r => r.id || r.ts)).size;
+      return {
+        key: kind, label, band: rB,
+        pct: rR !== null ? Math.round(rR * 100) : null,
+        extra: rR !== null ? `${Math.round(rR * maxPts)}/${maxPts}` : "",
+        delta: fmtBandDelta(rB, eB),
+        done: fr.done, fresh: fr.fresh, total: fr.total, todayN: tN,
+        active: SPEAKING_SUB === kind,
+      };
+    };
+    const walkLogs = log.filter(r => r && r.kind === "lnr_walk");
+    const walkToday = walkLogs.filter(r => isTodayTs(r.ts)).length;
+    const walkTotalDone = walkLogs.length;
+    const walkBankTotal = (window.ETS_LNR_WALK_DATA && Array.isArray(window.ETS_LNR_WALK_DATA.lines)) ? window.ETS_LNR_WALK_DATA.lines.length : 175;
+    items = [
+      spkStat("lnr", "Listen & Repeat", 35),
+      spkStat("ti", "Take an Interview", 20),
+      {
+        key: "walk", label: "🎧 В наушниках",
+        band: null,
+        customVal: `${walkTotalDone} фраз`,
+        pct: Math.min(100, Math.round((walkTotalDone / Math.max(1, walkBankTotal)) * 100)),
+        delta: walkToday > 0 ? { txt: `+${walkToday} сегодня`, cls: "up" } : { txt: "в дороге", cls: "" },
+        done: walkTotalDone, fresh: Math.max(0, walkBankTotal - walkTotalDone), total: walkBankTotal, todayN: walkToday,
+        active: SPEAKING_SUB === "walk",
+      },
+    ];
+    todayTotal = items[0].todayN + items[1].todayN + (walkToday > 0 ? 1 : 0);
+  } else {
+    return "";
+  }
+
+  const lb = liveSectionBands();
+  const sc = lb[secCode];
+  const baseVal = Number.isFinite(BASELINE[secCode]) ? BASELINE[secCode] : 0;
+  const diff = Number.isFinite(sc) ? Math.round((sc - baseVal) * 10) / 10 : 0;
+  const secGrowthTxt = diff > 0
+    ? `<b style="color:var(--ok-ink)">+${diff.toFixed(1)} ↑</b> (${baseVal.toFixed(1)} → ${sc.toFixed(1)})`
+    : (diff < 0 ? `<b style="color:var(--bad-ink)">${diff.toFixed(1)} ↓</b> (${baseVal.toFixed(1)} → ${sc.toFixed(1)})` : `<b>${baseVal.toFixed(1)} → ${Number.isFinite(sc)?sc.toFixed(1):"—"}</b>`);
+
+  return `<div class="sec-subprog-wrap" data-subprog-sec="${secId}">
+    <div class="sec-subprog-head">
+      <span>📊 Прогресс подразделов · Общий прирост раздела: ${secGrowthTxt}</span>
+      <span>Сегодня закрыто: <b>${todayTotal}</b> · клик по карточке открывает подраздел</span>
+    </div>
+    <div class="sec-subprog-grid">
+      ${items.map(it => {
+        const col = it.band !== null ? ETS_CHECK.bandColor(it.band) : "var(--ets-teal)";
+        const wPct = it.band !== null ? Math.round((it.band / 6) * 100) : (it.pct || 0);
+        const valHtml = it.customVal
+          ? `<span class="sec-subprog-band" style="color:var(--ets-teal)">${esc(it.customVal)}</span>`
+          : (it.band !== null
+            ? `<span class="sec-subprog-band" style="color:${col}">${it.band.toFixed(1)}<span style="font-size:10.5px;font-weight:600;color:var(--mut)">/6${it.extra ? " · " + esc(it.extra) : (it.pct !== null ? " · " + it.pct + "%" : "")}</span></span>`
+            : `<span class="sec-subprog-band" style="color:var(--mut)">—</span>`);
+        return `<button type="button" class="sec-subprog-card ${it.active ? "active" : ""}" data-subjump="${secId}:${it.key}">
+          <div class="sec-subprog-top">
+            <span class="sec-subprog-name">${esc(it.label)}</span>
+            ${valHtml}
+          </div>
+          <div class="sec-subprog-bar"><i style="width:${Math.max(4, wPct)}%;background:${col}"></i></div>
+          <div class="sec-subprog-meta">
+            <span>сделано <b>${it.done}</b> · новых <b>${it.fresh}</b></span>
+            <span class="sec-subprog-delta ${it.delta.cls}">${esc(it.delta.txt)}</span>
+          </div>
+        </button>`;
+      }).join("")}
     </div>
   </div>`;
 }
@@ -1230,6 +1486,17 @@ function wireSectionTopBar(root, secId){
       S.studioLog.push({kind:"tips_"+s, id:"opened", ts:Date.now(), complete:true});
       save();
     }
+    render();
+    window.scrollTo(0,0);
+  });
+  root.querySelectorAll("[data-subjump]").forEach(btn => btn.onclick = () => {
+    const [s, sub] = btn.dataset.subjump.split(":");
+    if(activeSpeaking){ try{ activeSpeaking.abort(); }catch(_){} }
+    SEC_VIEW[s] = "practice";
+    if(s === "reading"){ ETS_STUDIOS.openReadingMode(sub, true); }
+    else if(s === "listening"){ LISTENING_WALK = false; ETS_STUDIOS.openListeningMode(sub, true); }
+    else if(s === "writing"){ WRITING_SUB = sub; }
+    else if(s === "speaking"){ SPEAKING_SUB = sub; }
     render();
     window.scrollTo(0,0);
   });
@@ -1570,8 +1837,8 @@ function pickFreshWritingIdx(tab, cat, avoidIdx){
   const curCat = cat || "ALL";
   const pool = list.map((x,i)=>({x,i})).filter(o=>neutralStudyItem(o.x) && (curCat==="ALL"||(o.x.cat||(o.x.official?"Официальные ETS":"Базовые"))===curCat));
   if(!pool.length) return -1;
-  const exposed = new Set(S.studioLog.filter(row=>row.kind==="seen_"+tab).map(row=>row.id));
-  let fresh = pool.filter(o=>!exposed.has(o.x.id) && !isWritingDone(tab, o.x));
+  const exposed = new Set([...getSeenIdSet(tab), ...S.studioLog.filter(row=>row.kind==="seen_"+tab).map(row=>String(row.id))]);
+  let fresh = pool.filter(o=>!exposed.has(String(o.x.id)) && !isWritingDone(tab, o.x));
   if(typeof avoidIdx==="number" && fresh.length>1) fresh = fresh.filter(o=>o.i!==avoidIdx);
   if(!fresh.length) return -1;
   let src = fresh;
@@ -1709,6 +1976,11 @@ function launchPlanStep(step){
       SEC_VIEW.speaking = "hacks";
       S.studioLog.push({kind:"tips_speaking", id:"opened", ts:Date.now(), complete:true});
       save();
+      TAB = "speaking"; render(); window.scrollTo(0,0); return;
+    }
+    if(step.submode === "walk"){
+      SEC_VIEW.speaking = "practice";
+      SPEAKING_SUB = "walk";
       TAB = "speaking"; render(); window.scrollTo(0,0); return;
     }
     SEC_VIEW.speaking = "practice";
@@ -3783,9 +4055,20 @@ function showSpeakingReview(out, result, confirm, promptText){
 }
 
 
+function countFreshSpeaking(kind){
+  const pool = kind === "lnr" ? LNRS : TIS;
+  const seen = new Set([...getSeenIdSet(kind), ...(S[kind] || []).map(r => String(r.id)), ...S.studioLog.filter(row => row.kind === "seen_" + kind).map(row => String(row.id))]);
+  if(kind === "ti"){ seen.add("battle_20261219-i0"); seen.add("pt1-i0"); }
+  const prompts = item => kind === "lnr" ? item.lines : item.questions;
+  const validPool = pool.filter(item => neutralStudyItem(item) && prompts(item)?.length &&
+    (kind !== "ti" || !/\b(?:exam preparation|prepare for (?:difficult |major )?exams|independent study, technology, and exams)\b/i.test([item.scenario, ...prompts(item)].join(" "))));
+  const done = validPool.filter(item => seen.has(String(item.id))).length;
+  return { total: validPool.length, done, fresh: Math.max(0, validPool.length - done) };
+}
+
 function getSpeakingPractice(kind){
   const pool=kind==="lnr"?LNRS:TIS;
-  const seen=new Set([...S[kind],...S.studioLog.filter(row=>row.kind==="seen_"+kind)].map(row=>row.id));
+  const seen=new Set([...getSeenIdSet(kind), ...S[kind].map(row=>String(row.id)), ...S.studioLog.filter(row=>row.kind==="seen_"+kind).map(row=>String(row.id))]);
   if(kind==="ti"){
     // These older sets were completed before all historical attempts recorded an item ID.
     seen.add("battle_20261219-i0");
@@ -4412,7 +4695,7 @@ function mountSpeakingSet(box, kind, item){
       </div>
       <div class="ets-sub-header">
         <span data-speaking-q>Item 0 of ${prompts.length}</span>
-        <span>${repeat?"7 sentences · 8–12 s each":"4 questions · 45 s each · 0 s prep"}</span>
+        <span>${repeat?"7 sentences · 8–12 s each":"4 questions · 45 s each · 0 s prep"}${mock?"":` · Новых сетов: ${countFreshSpeaking(kind).fresh} из ${countFreshSpeaking(kind).total}`}</span>
       </div>
       <div class="ets-vol-pop" data-ets-vol-pop hidden>
         <span>🔊 Громкость диктора:</span>
@@ -4532,10 +4815,11 @@ function mountSpeakingSet(box, kind, item){
       (mock.speakingOpened ||= {})[kind]=true;
       saveActiveRun();
     }
+    markSeenId(kind, recorded.id);
     if(!S.studioLog.some(row=>row.kind==="seen_"+kind && row.id===recorded.id)){
       S.studioLog.push({kind:"seen_"+kind,id:recorded.id,ts:Date.now()});
-      save();
     }
+    save();
   };
   const continuePractice=()=>{
     if(mock && RUN===mock){
@@ -6484,10 +6768,11 @@ function render(){
   if(TAB==="today") v.innerHTML=viewToday();
   else if(TAB==="reading"){
     const bar = sectionTopBarHtml("reading", "Reading", "R");
+    const subProg = renderSectionSubProgress("reading");
     if(SEC_VIEW.reading === "hacks"){
-      v.innerHTML = bar + window.ETS_HACKS.view("reading");
+      v.innerHTML = bar + subProg + window.ETS_HACKS.view("reading");
     } else {
-      v.innerHTML = bar + ETS_STUDIOS.viewReading();
+      v.innerHTML = bar + subProg + ETS_STUDIOS.viewReading();
       ETS_STUDIOS.wireReading(render);
     }
     wireSectionTopBar(v, "reading");
@@ -6497,13 +6782,14 @@ function render(){
       ? `<button type="button" class="sm ${LISTENING_WALK?"":"ghost"}" id="lsWalkToggle">${LISTENING_WALK?"← К заданиям Listening":"🎧 В наушниках"}</button>`
       : "";
     const bar = sectionTopBarHtml("listening", "Listening", "L", walkToggle);
+    const subProg = renderSectionSubProgress("listening");
     if(SEC_VIEW.listening === "hacks"){
-      v.innerHTML = bar + window.ETS_HACKS.view("listening");
+      v.innerHTML = bar + subProg + window.ETS_HACKS.view("listening");
     } else if(LISTENING_WALK){
-      v.innerHTML = bar + ETS_STUDIOS.viewWalk();
+      v.innerHTML = bar + subProg + ETS_STUDIOS.viewWalk();
       ETS_STUDIOS.wireWalk(render);
     } else {
-      v.innerHTML = bar + ETS_STUDIOS.viewListening();
+      v.innerHTML = bar + subProg + ETS_STUDIOS.viewListening();
       ETS_STUDIOS.wireListening(render);
     }
     wireSectionTopBar(v, "listening");
@@ -6512,8 +6798,9 @@ function render(){
   }
   else if(TAB==="writing"){
     const bar = sectionTopBarHtml("writing", "Writing", "W");
+    const subProg = renderSectionSubProgress("writing");
     if(SEC_VIEW.writing === "hacks"){
-      v.innerHTML = bar + window.ETS_HACKS.view("writing");
+      v.innerHTML = bar + subProg + window.ETS_HACKS.view("writing");
       wireSectionTopBar(v, "writing");
     } else {
       const subBar = `<div class="sec-sub-bar">
@@ -6525,13 +6812,13 @@ function render(){
       </div>`;
       if(WRITING_SUB === "bas"){
         if(!BAS.set.length && !loadBasSession()){ basStart(); return; }
-        v.innerHTML = bar + subBar + viewBas();
+        v.innerHTML = bar + subProg + subBar + viewBas();
         basRender();
       } else {
         WD.tab = WRITING_SUB; WD.item = null; WD.locked = false; WD.onSave = null; WD.drafts = WD.drafts || {};
         const state = writingDraft(WRITING_SUB);
         WD.idx = state.idx; WD.text = state.draft.text; WD.t0 = state.draft.t0; WD.noHints = !!(WD.drafts[WRITING_SUB] && WD.drafts[WRITING_SUB].noHints);
-        v.innerHTML = bar + subBar + viewWrite(WRITING_SUB);
+        v.innerHTML = bar + subProg + subBar + viewWrite(WRITING_SUB);
         wireWrite();
       }
       wireSectionTopBar(v, "writing");
@@ -6547,8 +6834,9 @@ function render(){
       ? `<button type="button" class="sm ghost" id="spkQuickFs" title="Развернуть чистый экран реального TOEFL без боковой панели">⛶ Режим TOEFL</button>`
       : "";
     const bar = sectionTopBarHtml("speaking", "Speaking", "S", fsBtn);
+    const subProg = (SPEAKING_SUB === "walk" && SEC_VIEW.speaking === "practice") ? "" : renderSectionSubProgress("speaking");
     if(SEC_VIEW.speaking === "hacks"){
-      v.innerHTML = bar + window.ETS_HACKS.view("speaking");
+      v.innerHTML = bar + subProg + window.ETS_HACKS.view("speaking");
       wireSectionTopBar(v, "speaking");
     } else {
       WD.locked=false; WD.onSave=null; WD.lnrItem=null; WD.tiItem=null;
@@ -6566,7 +6854,7 @@ function render(){
         : (SPEAKING_SUB==="ti" ? `<div id="tiBox"></div>`
           : (SPEAKING_SUB==="walk" ? `<div id="lnrWalkBox"></div>`
             : `<div class="card"><h2>Записи и проверка Speaking</h2><div id="speakingHistory"></div></div>`));
-      v.innerHTML = bar + subBar + bodyHtml;
+      v.innerHTML = bar + subProg + subBar + bodyHtml;
       wireSectionTopBar(v, "speaking");
       v.querySelectorAll("[data-spk-sub]").forEach(b=>b.onclick=()=>{
         if(activeSpeaking){ try{ activeSpeaking.abort(); }catch(_){} }
@@ -7678,7 +7966,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Проверка обновлений: НИКОГДА не перезагружает страницу сама за спиной — только аккуратная золотая кнопка «Обновить» сверху! */
-const APP_VERSION = "20261225r";
+const APP_VERSION = "20261226a";
 // Выход из полноэкранного режима реального TOEFL по клавише Esc
 document.addEventListener("keydown", (ev) => {
   if(ev.key === "Escape" && document.body.classList.contains("ets-fullscreen")){
