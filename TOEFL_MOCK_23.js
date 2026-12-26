@@ -5,9 +5,12 @@
   "use strict";
   const id = "diag_20261223_b";
   let questionNumber = 0;
+  // Нециклический сбалансированный выбор позиции ключа (+ случайная перестановка на попытку в TOEFL_LAB.html)
+  const posPool = [1, 3, 0, 2, 2, 0, 3, 1, 0, 2, 1, 3, 3, 1, 2, 0, 1, 0, 2, 3, 3, 2, 0, 1, 0, 3, 1, 2, 2, 1, 3, 0, 1, 2, 0, 3, 2, 3, 1, 0, 0, 1, 3, 2, 3, 0, 2, 1, 1, 3, 2, 0, 2, 0, 1, 3, 3, 1, 0, 2, 0, 2, 3, 1, 2, 1, 0, 3];
   const q = (prompt, correct, ...distractors) => {
     const options = [correct, ...distractors];
-    const answer = (questionNumber++ * 3 + 2) % options.length;
+    const n = questionNumber++;
+    const answer = posPool[n % posPool.length] % options.length;
     options.splice(answer, 0, options.shift());
     return { prompt, options, answer };
   };
