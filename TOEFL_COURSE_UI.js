@@ -400,6 +400,12 @@ window.ETS_COURSE = (function () {
         const done = (lab.studioLog || []).some(x => x.kind === "mock_full" && x.id === g.id);
         return {done, cur:Number(done), need:1};
       }
+      else if (g.k === "sec_mock") {
+        // Автозачёт отдельной секции боевого пробника (R/L/W/S) из S.sectionMocks[mid][sec]
+        const rec = lab.sectionMocks && lab.sectionMocks[g.mid] && lab.sectionMocks[g.mid][g.sec];
+        const done = !!(rec && (Number.isFinite(rec.band6) || Number.isFinite(rec.correct) || Number.isFinite(rec.basOk) || Number.isInteger(rec.lnr) || Number.isInteger(rec.ti) || rec.ts));
+        return { done, cur: Number(done), need: 1 };
+      }
       else if (g.k === "email") cur = new Set(onDay(lab.email).map((x) => x.id || x.ts)).size;
       else if (g.k === "disc") cur = new Set(onDay(lab.disc).map((x) => x.id || x.ts)).size;
       else if (g.k === "bas") cur = onDay(lab.bas).length;
@@ -956,23 +962,63 @@ window.ETS_COURSE = (function () {
     }
 
     if (day >= "2026-12-24") {
-      // Фиксированная очередь красных блоков 24–30.12 (Speaking №1 каждый день!), затем авто-подбор слабейшей секции по радару
+      // Фиксированная очередь красных блоков 24–30.12 (27.12 — боевой Пробник №3 + точечный дожим!), затем авто-подбор слабейшей секции по радару
       const blockSchedule = {
         "2026-12-24": "S1",
         "2026-12-25": "S2",
         "2026-12-26": "S3",
-        "2026-12-27": "R",
-        "2026-12-28": "W",
+        "2026-12-27": "M3",
+        "2026-12-28": "R",
         "2026-12-29": "W",
         "2026-12-30": "L",
       };
       const dayOffset = Math.max(0, Math.round((Date.parse(day) - Date.parse("2026-12-22")) / 86400000));
       const slot = blockSchedule[day];
-      let main = slot ? slot[0] : (sorted[0].band < 4.0 ? sorted[0].key : ["S", "R", "W", "L"][dayOffset % 4]);
+      let main = slot === "M3" ? "S" : (slot ? slot[0] : (sorted[0].band < 4.0 ? sorted[0].key : ["S", "R", "W", "L"][dayOffset % 4]));
       const support = main === "S" ? "" : "S";
 
       const deepSteps = [];
-      if (slot === "S3") {
+      if (slot === "M3") {
+        // 27.12 — Боевой Пробник №3 (свежей головой утром, 100% новые задания + 49 живых MP3) + дневной/вечерний дожим Speaking/Writing/CTW/Cards (~3 ч 55 мин)
+        deepSteps.push(
+          step("m3-warm", "speaking", "S", 10, "🎧 Утренняя разминка · В наушниках (15 фраз LnR) + освежи ТОП-5 деталей",
+            "Короткий разогрев слуха и артикуляции перед пробником. После разминки СНИМИ наушники — сам пробник пишем через динамики + маркерный файл, 1-в-1 как на TOEFL Home Edition!",
+            { k: "lnr_walk", need: 15 }, { submode: "walk" }),
+          step("m3-r", "tests", "R", 30, "🎯 Пробник №3 · Reading (50 вопр. · 21 + 9 мин · НОВЫЙ вариант 27.12)",
+            "3 свежих C-Test (Tool Libraries, Pollinator Strips, Town Clocks) + 4 Daily Life + 2 Academic (Cool Roofs, Polynesian Wayfinding). Цель: M1 ≥ 60% → Upper M2 и ≥ 4.0–4.5/6!",
+            { k: "sec_mock", mid: "diag_20261227_c", sec: "r" }, { secMock: "diag_20261227_c:r" }),
+          step("m3-l", "tests", "L", 29, "🎯 Пробник №3 · Listening (47 вопр. · 18 + 11 мин · 26 живых MP3)",
+            "Без наушников (динамики ноутбука) + 4 колонки на маркерном файле [Тема | Причина → | Пример | !However]. Цель: подтвердить стабильные 4.5/6!",
+            { k: "sec_mock", mid: "diag_20261227_c", sec: "l" }, { secMock: "diag_20261227_c:l" }),
+          step("m3-w", "tests", "W", 23, "🎯 Пробник №3 · Writing (10 BaS + Email + Discussion · 23 мин строго)",
+            "6:00 BaS → 7:00 Email (обязательно закрой ВСЕ 3 пункта + 60 с вычитки!) → 10:00 Discussion (точка ровно в 8:30 + 90 с вычитки!). Цель: ≥ 4.0/6!",
+            { k: "sec_mock", mid: "diag_20261227_c", sec: "w" }, { secMock: "diag_20261227_c:w" }),
+          step("m3-s", "tests", "S", 10, "🎯 Пробник №3 · Speaking (Planetarium 7 фраз + 4 × 45 с про транспорт)",
+            "На LnR #1–#4 БЕЗ маркера (17+/20!), на #5–#7 — 3 чанка. В Interview — 4 блока + ТОП-5 конструкций деталей на Q2–Q4. Цель: пробить 3.5–4.0/6!",
+            { k: "sec_mock", mid: "diag_20261227_c", sec: "s" }, { secMock: "diag_20261227_c:s" }),
+          step("m3-lnr", "speaking", "S", 22, "🎤 Днём (после перерыва!) · Listen & Repeat (3 НОВЫХ сета v14 → 23+/35)",
+            "Вчера ты уже был в 1 балле от 4.0 (22/35)! Отрабатываем свежие карты v14: держим 17+/20 на #1–#4 и добираем 6–8 на #5–#7.",
+            { k: "lnr", need: 3, base: 1, distinct: true }, { submode: "lnr", fresh: true }),
+          step("m3-ti", "speaking", "S", 25, "🎙 Днём · Take an Interview (2 НОВЫХ сета · закрепляем 13–14/20 = 4.0!)",
+            "Вчера ты впервые пробил 13/20 (4.0)! Тренируем без суфлёра ТОП-5 деталей («In my case…», «For example, last…», «Specifically…») на всех 4 вопросах.",
+            { k: "ti", need: 2, base: 1 }, { submode: "ti", fresh: true }),
+          step("m3-email", "email", "W", 15, "✉️ Вечер · Write an Email (1 новое письмо · 7:00 + 60 с вычитки + AI)",
+            "Без вечернего переутомления: чётко закрываем все 3 пункта конкретикой (даты/детали/просьба), на 6:00 стоп и чистим опечатки → уверенные 4/5 (4.5/6)!",
+            { k: "email", at: 2 }, { fresh: true }),
+          step("m3-disc", "disc", "W", 18, "💬 Вечер · Academic Discussion (1 новый пост · точка на 8:30 + 90 с чистки)",
+            "Тезис → реакция на студента по имени → 1 конкретный бытовой/учебный пример → оговорка + вычитка артиклей и опечаток → 4/5 (4.5/6)!",
+            { k: "disc", at: 2 }, { fresh: true }),
+          step("m3-ctw", "reading", "R", 20, "📖 Вечер · Reading Complete the Words (4 свежих текста · правило 2 проходов)",
+            "Закрепляем вчерашние пики (8–9/10) в стабильные ≥ 75% (4.5/6), чтобы на экзамене всегда попадать в Upper Module 2.",
+            { k: "read_ctw", need: 4 }, { submode: "ctw" }),
+          step("m3-cards", "vocab", "V", 18, "🃏 Вечер · Двусторонние карточки EN ⇄ RU (40 огоньков: 20 EN→RU + 20 RU→EN)",
+            "Новый режим с формулой DuoCards + SM-2 + недельный контроль: отрабатывай перевод в обе стороны, чтобы слова сами всплывали в Speaking и C-Test!",
+            { k: "vocab_rev", need: 40 }),
+          step("m3-walk", "speaking", "S", 15, "🎧 В дороге / перед сном · В наушниках (+20 фраз: #5–#7 или 4/3/2 Интервью)",
+            "Спокойное закрепление слуховой памяти и темпа речи без нагрузки на голос.",
+            { k: "lnr_walk", need: 20, base: 15 }, { submode: "walk" })
+        );
+      } else if (slot === "S3") {
         // 26.12 — Полноценный 5–6-часовой день с приоритетом Speaking №1 (3 волны, 2.5 часа!) + сохраняем сделанное утром как ✓!
         deepSteps.push(
           step("s3-am-ctw", "reading", "R", 40, "✓ Утро · Complete the Words (8 текстов)",
@@ -1180,7 +1226,7 @@ window.ETS_COURSE = (function () {
         );
       }
 
-      if (slot !== "S1" && slot !== "S2" && slot !== "S3") {
+      if (slot !== "S1" && slot !== "S2" && slot !== "S3" && slot !== "M3") {
         deepSteps.push(
           step("daily-cards", "cards", "S", 10, "🃏 Карточки: Топ-10 LnR + Топ-10 Interview (10 фраз)",
             "Ежедневный прогон популярных конструкций Listen & Repeat и Take an Interview вслух с озвучкой носителя.",
@@ -1196,19 +1242,22 @@ window.ETS_COURSE = (function () {
         S1: "🔥 48-ч Прорыв Speaking · День 1 (2.5 → 4.0)",
         S2: "🔥 25.12 · День выполнен ✓ + 🌙 Вечер под тактику L 5.0 / R 4.5 / W 4.5 / S 4.0 (3 ч 42 мин)",
         S3: "🔥 26.12 · Полный день (~5 ч остаток): Speaking №1 (3 волны) + НОВЫЕ банки v12 без повторов",
+        M3: "🎯 27.12 · Боевой Пробник №3 (ETS 2026, 4 секции) + Дожим Speaking / Writing / EN⇄RU (~4 ч)",
         R: "🔥 Speaking №1 (50 мин) + Удар по Reading (CTW + Academic v12)",
         W: "🔥 Speaking №1 (50 мин) + Удар по Writing (BaS + Disc + Email)",
         L: "🔥 Speaking №1 (50 мин) + Удар по Listening (Talks + Announcements v12)",
       };
       const namesDeep = { R: "Reading", L: "Listening", W: "Writing", S: "Speaking" };
       const deepTitle = titlesBySlot[slot] || `🔥 Блок-фокус: ${namesDeep[main]}`;
-      const whyDeep = slot === "S3"
-        ? "✓ Утро (8/8 C-Test + 54 фразы в наушниках) сохранено! Дальше ~5 часов с фокусом №1 на Speaking (2.5 часа: 8 НОВЫХ LnR + 7 НОВЫХ Interview + вечерние наушники), между волнами — новые Academic Passages, Academic Talks, Announcements и вечерний Writing. Все банки расширены (+151 новое задание v12), повторы выключены!"
-        : (slot === "S2"
-          ? "✓ Дневные 10 блоков закрыты! Вечерний план (3 ч 42 мин) перестроен строго под финальную тактику: ① Take an Interview 14–15/20 (главный рычаг!) → ② LnR #1–#4 без маркера (17/20) + цельные фразы #5–#7 → ③ только Reading C-Test v9.2 → ④ Listening Talks+Ann на 5.0 → ⑤ BaS ETS + боевые Email/Discussion с 60–90 с вычитки → ⑥ Cards."
-          : (slot === "S1"
-            ? "Все силы на 48 часов в главную дыру — Speaking (не разбрасываемся!). Как только пробиваем 4.0, идём по очереди: Reading CTW → Writing → Listening Talks."
-            : `Стартуем со Speaking №1 (50 мин свежей головой!) + точечный удар по слабым подмодулям ${namesDeep[main]} (${radar.sec[main].band.toFixed(1)}/6 · ${radar.sec[main].weakLabel}) на новых банках v12 без повторов.`));
+      const whyDeep = slot === "M3"
+        ? "Утром свежей головой проходим абсолютно новый реалистичный Пробник №3 (0 повторов, 49 живых MP3, карта planetarium, строго уровень ETS 2026 — можно по секциям с 10-мин паузой или все 4 подряд). Днём и вечером закрепляем прорыв в Speaking (22/35 LnR + 13/20 TI), чистый Writing и двусторонние карточки EN⇄RU!"
+        : (slot === "S3"
+          ? "✓ Утро (8/8 C-Test + 54 фразы в наушниках) сохранено! Дальше ~5 часов с фокусом №1 на Speaking (2.5 часа: 8 НОВЫХ LnR + 7 НОВЫХ Interview + вечерние наушники), между волнами — новые Academic Passages, Academic Talks, Announcements и вечерний Writing. Все банки расширены (+151 новое задание v12), повторы выключены!"
+          : (slot === "S2"
+            ? "✓ Дневные 10 блоков закрыты! Вечерний план (3 ч 42 мин) перестроен строго под финальную тактику: ① Take an Interview 14–15/20 (главный рычаг!) → ② LnR #1–#4 без маркера (17/20) + цельные фразы #5–#7 → ③ только Reading C-Test v9.2 → ④ Listening Talks+Ann на 5.0 → ⑤ BaS ETS + боевые Email/Discussion с 60–90 с вычитки → ⑥ Cards."
+            : (slot === "S1"
+              ? "Все силы на 48 часов в главную дыру — Speaking (не разбрасываемся!). Как только пробиваем 4.0, идём по очереди: Reading CTW → Writing → Listening Talks."
+              : `Стартуем со Speaking №1 (50 мин свежей головой!) + точечный удар по слабым подмодулям ${namesDeep[main]} (${radar.sec[main].band.toFixed(1)}/6 · ${radar.sec[main].weakLabel}) на новых банках v12 без повторов.`)));
       return plan(deepTitle, whyDeep, [...deepSteps, ...grammarTail], {
         focusMain: main,
         focusSupport: support,

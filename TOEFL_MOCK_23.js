@@ -334,6 +334,8 @@
   form.lnr.audio = form.lnr.lines.map((_, i) => "audio/mock-23/r" + i + "-0.mp3");
   form.ti.audio = form.ti.questions.map((_, i) => "audio/mock-23/i" + i + "-0.mp3");
 
+  window.ETS_SECTION_MOCKS = Array.isArray(window.ETS_SECTION_MOCKS) ? window.ETS_SECTION_MOCKS : [];
+  window.ETS_SECTION_MOCKS.unshift(form);
   window.ETS_SECTION_MOCK = form;
   window.ETS_DATA.tests.unshift(form);
 })();
