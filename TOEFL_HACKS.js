@@ -39,16 +39,13 @@ window.ETS_HACKS = (function () {
     { tag: "Чистая точка (38–42 с)", en: "So overall, that's why I feel this approach works best for me.", ru: "Так что в целом именно поэтому этот подход работает для меня лучше всего." },
   ];
 
-  /* Конструктор КОНКРЕТНЫХ ДЕТАЛЕЙ для Speaking (Take an Interview + Listen & Repeat) — закрывает главную причину оценки 3 вместо 4! */
+  /* ТОП-5 самых универсальных структур деталей для Speaking — строго по убыванию применимости (от 95% к 65% тем)! */
   const DETAIL_PACK = [
-    { tag: "1. Место и вид (парк / город / кампус)", en: "What makes it really pleasant is the layout: wide shady paths, clean benches, and quiet green corners away from traffic.", trap: "Дай 2–3 зримые детали (дорожки, лавочки, тишина), не ограничивайся 1 словом!", ru: "Что делает его реально приятным — планировка: широкие тенистые дорожки, чистые скамейки и тихие зелёные уголки вдали от машин." },
-    { tag: "2. Атмосфера и люди вокруг", en: "Whenever I go there in the evening, you can see families walking, students jogging, and friends chatting by the pond.", trap: "Назови 2–3 группы людей + что они делают — ответ сразу оживает на 4/5!", ru: "Когда я прихожу туда вечером, видно гуляющие семьи, бегающих студентов и друзей, болтающих у пруда." },
-    { tag: "3. Конкретный случай (когда и что делал)", en: "Just last weekend, I went there for an hour after studying to clear my head and listen to an audiobook.", trap: "Привязка «когда + зачем + конкретное действие» вместо пустого «last week».", ru: "Буквально в прошлые выходные я пошёл туда на час после учёбы — проветрить голову и послушать аудиокнигу." },
-    { tag: "4. Ощущение и польза (эффект)", en: "After spending even twenty minutes in that calm atmosphere, I feel much more refreshed and ready to focus again.", trap: "Всегда добавляй результат/эффект в конце примера (+0.5–1.0 балла!).", ru: "Даже после 20 минут в такой спокойной атмосфере я чувствую себя свежее и снова готов фокусироваться." },
-    { tag: "5. Конкретика про учёбу / инструмент / ИИ", en: "Specifically, instead of just reading passively, I use it to break down a tricky physics problem step by step and check my mistakes.", trap: "На вопрос про технологии/учёбу называй ТОЧНОЕ действие (step by step, check mistakes).", ru: "Конкретно, вместо пассивного чтения я использую это, чтобы разобрать сложную задачу по шагам и проверить ошибки." },
-    { tag: "6. Конкретика для Q3–Q4 (плюс + компромисс)", en: "On a practical level, cities need well-maintained public spaces with lighting and bike lanes so people actually use them safely.", trap: "В Q3–Q4 называй 2–3 конкретных элемента инфраструктуры (lighting, bike lanes, public transit)!", ru: "На практике городам нужны ухоженные общественные пространства с освещением и велодорожками, чтобы люди реально пользовались ими." },
-    { tag: "7. Детали локаций для Listen & Repeat", en: "Right across from the main entrance, just past the information desk, along the stone walkway, on the second floor.", trap: "Учи эти 4 связки как единые блоки — в LnR они идут почти в каждой 2-й фразе!", ru: "Прямо напротив главного входа · сразу за стойкой информации · вдоль каменной дорожки · на втором этаже." },
-    { tag: "8. Детали времени и правил для LnR", en: "Every weekday morning from nine to five · within fifteen minutes · free of charge with your student ID · are not permitted inside.", trap: "Отрицания (not permitted / no longer) и предлоги времени — главный источник потери балла!", ru: "Каждое утро по будням с 9 до 5 · в течение 15 минут · бесплатно по студенческому · внутри не разрешены." },
+    { tag: "№1 · ~95% тем (ЛЮБАЯ тема!) · 3 конкретных фактора", en: "What makes it really pleasant is three simple things: wide shady paths, clean benches, and quiet corners away from traffic.", trap: "Подставляй 3 зримых слова под ЛЮБУЮ тему (парк / учёба / ИИ / транспорт) — мгновенно снимает «мало деталей»!", ru: "Что делает это реально классным — 3 простые вещи: широкие тенистые дорожки, чистые скамейки и тихие уголки вдали от машин." },
+    { tag: "№2 · ~90% тем (ЛЮБАЯ тема!) · Мини-кейс: Когда → Действие → Итог", en: "Just last weekend, when I felt tired after studying, I walked there for an hour with an audiobook, and because of that, I felt much more refreshed.", trap: "Всегда 3 звена: когда + конкретное действие + результат («because of that…») — сразу выводит на 4/5!", ru: "Буквально в прошлые выходные, устав после учёбы, я погулял там час с аудиокнигой, и благодаря этому почувствовал себя гораздо свежее." },
+    { tag: "№3 · ~85% тем (Место / город / кампус) · Люди и атмосфера", en: "Whenever I go there in the evening, you can see families walking and students jogging by the pond, which creates a calm, welcoming atmosphere.", trap: "Назови 2 группы людей + что они делают + 1 слово об атмосфере — описание места сразу оживает!", ru: "Когда я прихожу туда вечером, видно гуляющие семьи и бегающих студентов у пруда, что создаёт спокойную, уютную атмосферу." },
+    { tag: "№4 · ~75% тем (Вопросы Q3–Q4 · общество/школы) · Практическая основа", en: "On a practical level, cities need good evening lighting and safe bike lanes so that residents actually use public spaces every day.", trap: "Спасает сложные Q3–Q4 (выводит с 2/5 на 3–4/5!): называй 2 конкретных элемента инфраструктуры вместо общих слов!", ru: "На практике городам нужно хорошее вечернее освещение и безопасные велодорожки, чтобы жители реально пользовались парками каждый день." },
+    { tag: "№5 · ~65% тем (Сравнение A/B и 2-я часть вопроса) · Минус + перевес", en: "Of course, one small drawback is that the weather isn't always warm, but overall the fresh air and calm mood easily outweigh it.", trap: "Идеальная концовка на 30–42 с: честный мелкий минус → «easily outweigh it» (взрослый уровень B2+!).", ru: "Конечно, небольшой минус в том, что погода не всегда тёплая, но в целом свежий воздух и спокойный настрой с лёгкостью перевешивают." },
   ];
 
   /* Универсальный каркас Write an Email (8 блоков · подходит на 100% писем TOEFL 2026) */
@@ -97,7 +94,7 @@ window.ETS_HACKS = (function () {
           <div class="sub" style="margin-top:3px">Две части весят по 50% и страхуют друг друга. Уверенный Interview сразу снимает давление с длинных фраз #6–#7!</div>
         </div>
         <div class="row" style="gap:6px">
-          <button type="button" class="sm" data-hk-cards="details_pack">🎯 Карточки: Детали (8)</button>
+          <button type="button" class="sm" data-hk-cards="details_pack">🎯 Топ-5 структур деталей</button>
           <button type="button" class="sm ghost" data-hk-cards="lnr_top10">🃏 Карточки LnR (10)</button>
           <button type="button" class="sm ghost" data-hk-cards="ti_top10">🃏 Карточки Interview (10)</button>
         </div>
@@ -142,10 +139,10 @@ window.ETS_HACKS = (function () {
 
       <div class="card hk-card" style="border-color:var(--gold-border)">
         <div class="hk-head">
-          <h2>🎯 Конструктор деталей (парк, место, люди, учёба · ключ к 4/5 в Interview!)</h2>
-          <span class="pill p-ok">Закрывает «мало деталей»</span>
+          <h2>🎯 ТОП-5 структур деталей (по убыванию: от 95% тем к 65%)</h2>
+          <span class="pill p-ok">Выучи только эти 5!</span>
         </div>
-        <div class="sub" style="margin-bottom:8px">Формула 4 фильтров за 20 секунд: <b>① Вид / инфраструктура</b> (дорожки, лавочки, освещение) → <b>② Люди вокруг</b> (семьи, студенты) → <b>③ Что делал ты</b> (прошлые выходные, 1 ч) → <b>④ Ощущение / результат</b> (перезагрузка, фокус).</div>
+        <div class="sub" style="margin-bottom:8px">Первые две структуры закрывают <b>почти любой вопрос TOEFL</b> (парк, учёба, ИИ, привычки, город). Выучи их сверху вниз — и Q3–Q4 перестанут падать в 2/5!</div>
         <div class="hk-rows">${DETAIL_PACK.map((it, i) => renderPhraseRow(it, i, "det")).join("")}</div>
       </div>
 

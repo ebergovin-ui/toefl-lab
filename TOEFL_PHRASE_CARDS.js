@@ -78,20 +78,17 @@ window.ETS_PHRASE_CARDS = (() => {
     ["ds06","disc_top8","Discussion #6 · Условие (C1)","This approach works especially well provided that clear guidelines are shared upfront.","Такой подход работает особенно хорошо при условии, что чёткие правила даны заранее."],
     ["ds07","disc_top8","Discussion #7 · Итог / эффект","As a result, the whole community benefits both in the short term and in the long run.","В результате всё сообщество выигрывает как сразу, так и в долгосрочной перспективе."],
     ["ds08","disc_top8","Discussion #8 · Чистая точка (8:30)","Therefore, I firmly believe that this approach is the most effective way forward.","Поэтому я твёрдо уверен, что такой подход — наиболее эффективный путь вперёд."],
-    ["dt01","details_pack","Детали #1 · Вид / инфраструктура места","What makes it really pleasant is the layout: wide shady paths, clean benches, and quiet green corners away from traffic.","Что делает место приятным — планировка: широкие тенистые дорожки, чистые скамейки и тихие зелёные уголки вдали от машин."],
-    ["dt02","details_pack","Детали #2 · Атмосфера и люди вокруг","Whenever I go there in the evening, you can see families walking, students jogging, and friends chatting by the pond.","Когда я прихожу туда вечером, видно гуляющие семьи, бегающих студентов и друзей, болтающих у пруда."],
-    ["dt03","details_pack","Детали #3 · Конкретный случай","Just last weekend, I spent an hour there after studying to clear my head and listen to an audiobook.","Буквально в прошлые выходные я провёл там час после учёбы, чтобы проветрить голову и послушать аудиокнигу."],
-    ["dt04","details_pack","Детали #4 · Эффект и ощущение","After spending even twenty minutes in that calm atmosphere, I feel much more refreshed and ready to focus again.","Даже после 20 минут в такой спокойной атмосфере я чувствую себя свежее и снова готов фокусироваться."],
-    ["dt05","details_pack","Детали #5 · Инструмент / учёба / ИИ","Specifically, instead of just reading passively, I use it to break down a tricky problem step by step and check my mistakes.","Конкретно, вместо пассивного чтения я использую это, чтобы разобрать сложную задачу по шагам и проверить ошибки."],
-    ["dt06","details_pack","Детали #6 · Q3–Q4 инфраструктура","On a practical level, cities need well-maintained public spaces with good lighting and bike lanes so people use them safely.","На практике городам нужны ухоженные общественные пространства с хорошим освещением и велодорожками, чтобы ими пользовались."],
-    ["dt07","details_pack","Детали #7 · Ориентиры места (LnR)","Right across from the main entrance, just past the information desk, along the stone walkway, on the second floor.","Прямо напротив главного входа, сразу за стойкой информации, вдоль каменной дорожки, на втором этаже."],
-    ["dt08","details_pack","Детали #8 · Время и запреты (LnR)","Every weekday morning from nine to five, within fifteen minutes, free of charge with your student ID, not permitted inside.","Каждое утро по будням с 9 до 5, в течение 15 минут, бесплатно по студенческому, внутри не разрешены."],
+    ["dt01","details_pack","№1 · ~95% тем · 3 конкретных фактора","What makes it really pleasant is three simple things: wide shady paths, clean benches, and quiet corners away from traffic.","Что делает это приятным — 3 простые вещи: широкие тенистые дорожки, чистые скамейки и тихие уголки вдали от машин."],
+    ["dt02","details_pack","№2 · ~90% тем · Когда → Действие → Итог","Just last weekend, when I felt tired after studying, I walked there for an hour with an audiobook, and because of that, I felt much more refreshed.","В прошлые выходные, устав после учёбы, я погулял там час с аудиокнигой, и благодаря этому почувствовал себя гораздо свежее."],
+    ["dt03","details_pack","№3 · ~85% тем · Люди вокруг и атмосфера","Whenever I go there in the evening, you can see families walking and students jogging by the pond, which creates a calm, welcoming atmosphere.","Когда я прихожу туда вечером, видно гуляющие семьи и бегающих студентов у пруда, что создаёт спокойную, уютную атмосферу."],
+    ["dt04","details_pack","№4 · ~75% тем · Q3–Q4 инфраструктура","On a practical level, cities need good evening lighting and safe bike lanes so that residents actually use public spaces every day.","На практике городам нужно хорошее освещение и безопасные велодорожки, чтобы жители реально пользовались парками каждый день."],
+    ["dt05","details_pack","№5 · ~65% тем · Мелкий минус + перевес","Of course, one small drawback is that the weather isn't always warm, but overall the fresh air and calm mood easily outweigh it.","Конечно, небольшой минус — погода не всегда тёплая, но в целом свежий воздух и спокойный настрой с лёгкостью перевешивают."],
   ].map(([id, group, usage, en, ru, core14]) => ({id, group, usage, en, ru, core14: !!core14}));
 
   const day = 86400000;
   const intervals = [1, 3, 7, 14, 30];
   const groups = [
-    ["details_pack","🎯 Детали (парк/место/LnR)"],
+    ["details_pack","🎯 Топ-5 структур деталей"],
     ["lnr_top10","🎤 Топ-10 Listen & Repeat"],
     ["ti_top10","🎙 Топ-10 Interview"],
     ["email_top8","✉️ Email · 8 блоков"],
