@@ -239,6 +239,8 @@ window.ETS_SYNC = (function () {
     const rStTs = Number(rm.streakUpdatedAt || 0);
     const lGoalTs = Number(lm.goalUpdatedAt || 0);
     const rGoalTs = Number(rm.goalUpdatedAt || 0);
+    const lSrsTs = Number(lm.srsCfgUpdatedAt || 0);
+    const rSrsTs = Number(rm.srsCfgUpdatedAt || 0);
     const sumFlames = Object.values(mergedFlames).reduce((a, b) => a + (Number(b) || 0), 0);
     merged.vocabMeta = {
       flamesByDate: mergedFlames,
@@ -247,6 +249,9 @@ window.ETS_SYNC = (function () {
       streakUpdatedAt: Math.max(lStTs, rStTs),
       dailyGoal: lGoalTs >= rGoalTs ? Number(lm.dailyGoal || rm.dailyGoal || 50) : Number(rm.dailyGoal || lm.dailyGoal || 50),
       goalUpdatedAt: Math.max(lGoalTs, rGoalTs),
+      maxIntervalDays: lSrsTs >= rSrsTs ? Number(lm.maxIntervalDays || rm.maxIntervalDays || 7) : Number(rm.maxIntervalDays || lm.maxIntervalDays || 7),
+      cardDir: lSrsTs >= rSrsTs ? String(lm.cardDir || rm.cardDir || "both") : String(rm.cardDir || lm.cardDir || "both"),
+      srsCfgUpdatedAt: Math.max(lSrsTs, rSrsTs),
       totalReviews: Math.max(Number(lm.totalReviews || 0), Number(rm.totalReviews || 0), sumFlames),
       updatedAt: Math.max(Number(lm.updatedAt || 0), Number(rm.updatedAt || 0)),
     };

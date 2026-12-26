@@ -85,8 +85,8 @@ window.ETS_PHRASE_CARDS = (() => {
     ["dt05","details_pack","№5 · ~65% тем · Мелкий минус + перевес","Of course, one small drawback is that the weather isn't always warm, but overall the fresh air and calm mood easily outweigh it.","Конечно, небольшой минус — погода не всегда тёплая, но в целом свежий воздух и спокойный настрой с лёгкостью перевешивают."],
   ].map(([id, group, usage, en, ru, core14]) => ({id, group, usage, en, ru, core14: !!core14}));
 
-  const day = 86400000;
-  const intervals = [1, 3, 7, 14, 30];
+  // Единая прогрессия DuoCards + SM-2 с недельным потолком (90с → 30м → 12ч → 2д → 5д → 7д)
+  const PHRASE_STEPS_MIN = [1.5, 30, 720, 2880, 7200, 10080];
   const groups = [
     ["details_pack","🎯 Топ-5 структур деталей"],
     ["lnr_top10","🎤 Топ-10 Listen & Repeat"],
@@ -97,7 +97,16 @@ window.ETS_PHRASE_CARDS = (() => {
     ["writing","✍️ Writing (база)"],
     ["all","Все"],
   ];
-  const session = {group:"lnr_top10", reverse:false, queue:null, shown:false, reviewing:false, done:new Set(), audio:null};
+  // dirMode: "both" (EN⇄RU, чередует обе стороны!) | "ru2en" | "en2ru"
+  const session = {group:"lnr_top10", dirMode:"both", queue:null, shown:false, reviewing:false, done:new Set(), audio:null};
+
+  function phraseSideDue(progress, cardId, dir, now){
+    const rec = progress[cardId] || {};
+    const side = rec.sides && rec.sides[dir];
+    if(side && Number.isFinite(side.due)) return side.due;
+    if(dir === "ru2en" && Number.isFinite(rec.due)) return rec.due;
+    return 0;
+  }
 
   function openGroup(groupId){
     if(groups.some(([k])=>k===groupId)){
@@ -115,15 +124,29 @@ window.ETS_PHRASE_CARDS = (() => {
   function schedule(progress, force=false){
     const now=Date.now();
     const pool=entries.filter(card=>session.group==="all" || (session.group==="core14" ? card.core14 : card.group===session.group));
-    const due=pool.filter(card=>force || (progress[card.id]?.due || 0)<=now);
-    due.sort((a,b)=>(progress[a.id]?.due ?? now)-(progress[b.id]?.due ?? now));
-    const limit = (session.group==="core14" || session.group==="lnr_top10" || session.group==="ti_top10") ? 14 : 8;
-    const first=due.slice(0,limit);
-    if(session.group==="all" && first.length===8 && first.every(card=>card.group===first[0].group)){
-      const other=due.filter(card=>card.group!==first[0].group).slice(0,4);
-      if(other.length) first.splice(8-other.length,other.length,...other);
+    const dirs = session.dirMode==="both" ? ["en2ru","ru2en"] : [session.dirMode];
+    const items = [];
+    for(const card of pool){
+      for(const dir of dirs){
+        const dTs = phraseSideDue(progress, card.id, dir, now);
+        if(force || dTs <= now){
+          items.push({ card, dir, due: dTs });
+        }
+      }
     }
-    session.queue=first;
+    items.sort((a,b)=>(a.due - b.due) || (a.dir==="en2ru" ? -1 : 1));
+    const limit = (session.group==="core14" || session.group==="lnr_top10" || session.group==="ti_top10") ? 16 : 10;
+    // Разносим парные стороны одной фразы минимум на 2 карточки
+    const picked = [], delayed = [], lastPos = new Map();
+    for(const it of items){
+      if(picked.length >= limit) break;
+      const lp = lastPos.get(it.card.id);
+      if(lp !== undefined && picked.length - lp < 2){ delayed.push(it); continue; }
+      lastPos.set(it.card.id, picked.length);
+      picked.push(it);
+    }
+    for(const it of delayed){ if(picked.length < limit) picked.push(it); }
+    session.queue=picked;
     session.shown=false;
     session.reviewing=force;
     session.done=new Set();
@@ -131,31 +154,36 @@ window.ETS_PHRASE_CARDS = (() => {
 
   function view(progress={}){
     if(session.queue===null) schedule(progress);
-    const card=session.queue[0];
-    const lang=session.reverse?"en":"ru";
-    const translation=session.reverse?"ru":"en";
+    const cur=session.queue[0];
+    const card=cur ? cur.card : null;
+    const curDir=cur ? cur.dir : "ru2en";
+    const lang=curDir==="en2ru"?"en":"ru";
+    const translation=curDir==="en2ru"?"ru":"en";
+    const dirLabel = session.dirMode==="both" ? "⇄ Оба (EN⇄RU)" : (session.dirMode==="en2ru" ? "🇬🇧 EN → RU" : "🇷🇺 RU → EN");
+    const capDays = window.ETS_VOCAB ? ETS_VOCAB.getMaxIntervalDays() : 7;
     return `<section class="card phrase-deck">
       <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
         <h1 style="margin:0">Каркасы и фразы TOEFL</h1>
+        <span class="sub">Повтор до 1 раза в ${capDays} дн. · EN ⇄ RU</span>
       </div>
       <div class="phrase-controls" aria-label="Колода">
         ${groups.map(([key,label])=>`<button type="button" class="ghost" data-phrase-group="${key}" aria-pressed="${session.group===key}">${label}</button>`).join("")}
-        <button type="button" class="ghost phrase-direction" id="phraseDirection" aria-label="Поменять направление перевода">${session.reverse?"EN → RU":"RU → EN"}</button>
+        <button type="button" class="ghost phrase-direction" id="phraseDirection" aria-label="Поменять направление перевода">${dirLabel}</button>
       </div>
       ${card ? `
         <div class="phrase-study" aria-live="polite">
-          <p class="sub">${card.usage} · осталось ${session.queue.length}</p>
+          <p class="sub"><b style="color:${curDir==="en2ru"?"var(--ets-teal)":"#7C3AED"}">${curDir==="en2ru"?"🇬🇧 EN → RU":"🇷🇺 RU → EN"}</b> · ${card.usage} · осталось ${session.queue.length}</p>
           <p class="phrase-text" lang="${lang}">${card[lang]}</p>
           ${session.shown ? `<p class="phrase-translation" lang="${translation}">${card[translation]}</p>
             <button type="button" class="ghost sm" id="phraseAudio">Прослушать английский</button><span class="sub" id="phraseAudioStatus" role="status"></span>`
-            : `<p class="sub">Вспомни перевод, затем открой ответ.</p>`}
+            : `<p class="sub">${curDir==="en2ru"?"Вспомни перевод на русский, затем открой ответ.":"Произнеси фразу по-английски, затем проверь себя."}</p>`}
         </div>
         <div class="phrase-actions">
-          ${session.shown ? `<button type="button" class="ghost" id="phraseAgain">Повторить</button><button type="button" id="phraseKnow">Помню</button>`
-            : `<button type="button" id="phraseReveal">Показать перевод</button>`}
+          ${session.shown ? `<button type="button" class="ghost" id="phraseAgain">Повторить (90с)</button><button type="button" id="phraseKnow">Помню ✓</button>`
+            : `<button type="button" id="phraseReveal">Показать ответ</button>`}
         </div>`
         : `<div class="phrase-study"><h2>${session.done.size?"Подборка пройдена":"На сегодня всё"}</h2>
-          ${session.done.size?`<p class="sub">Повторено фраз: ${session.done.size}. Трудные вернутся раньше.</p>`:""}
+          ${session.done.size?`<p class="sub">Повторено сторон фраз: ${session.done.size}. Все фразы вернутся не позже чем через ${capDays} дн.</p>`:""}
           <button type="button" class="ghost" id="phraseMore">${session.reviewing?"Ещё один круг":"Продолжить повторение"}</button>
         </div>
         ${window.ETS_NEXT_ACTION ? window.ETS_NEXT_ACTION.renderCard("cards", "", "ещё круг фраз", "phraseBigNext") : ""}`}
@@ -167,7 +195,13 @@ window.ETS_PHRASE_CARDS = (() => {
     root.querySelectorAll("[data-phrase-group]").forEach(button=>button.onclick=()=>{
       stopAudio(); session.group=button.dataset.phraseGroup; schedule(progress); rerender();
     });
-    pick("phraseDirection").onclick=()=>{stopAudio(); session.reverse=!session.reverse; session.shown=false; rerender();};
+    pick("phraseDirection").onclick=()=>{
+      stopAudio();
+      const order = ["both", "ru2en", "en2ru"];
+      session.dirMode = order[(order.indexOf(session.dirMode)+1)%order.length];
+      schedule(progress);
+      rerender();
+    };
     if(pick("phraseMore")) pick("phraseMore").onclick=()=>{
       schedule(progress);
       if(!session.queue.length) schedule(progress,true);
@@ -186,13 +220,29 @@ window.ETS_PHRASE_CARDS = (() => {
     if(!pick("phraseKnow")) return;
     const grade=known=>{
       stopAudio();
-      const card=session.queue.shift();
-      if(!card) return;
-      const level=known ? Math.min(intervals.length,(progress[card.id]?.level || 0)+1) : 0;
+      const cur=session.queue.shift();
+      if(!cur) return;
+      const card=cur.card, dir=cur.dir;
       const now=Date.now();
-      update(card.id,{level, updatedAt:now, due:now+(known?intervals[level-1]*day:10*60000)});
-      if(known) session.done.add(card.id);
-      else session.queue.push(card);
+      const capDays = window.ETS_VOCAB ? ETS_VOCAB.getMaxIntervalDays() : 7;
+      const prevRec = progress[card.id] || {};
+      const sides = Object.assign({}, prevRec.sides || {});
+      const prevSide = sides[dir] || { step: Number(prevRec.level)||0, reps: Number(prevRec.level)||0, ef: 2.5, ivlMin: 0, due: 0 };
+      let nextSide;
+      if(window.ETS_VOCAB && ETS_VOCAB.computeNextSide){
+        nextSide = ETS_VOCAB.computeNextSide(prevSide, known ? "good" : "again", capDays, now);
+      } else {
+        const st = known ? Math.min(PHRASE_STEPS_MIN.length - 1, (prevSide.step||0) + 1) : 0;
+        const ivlMin = Math.min(capDays * 1440, PHRASE_STEPS_MIN[st]);
+        nextSide = { step: st, reps: known ? (prevSide.reps||0)+1 : 0, ef: 2.5, ivlMin, due: now + ivlMin * 60000 };
+      }
+      sides[dir] = nextSide;
+      const enDue = sides.en2ru?.due || 0;
+      const ruDue = sides.ru2en?.due || 0;
+      const minStep = Math.min(sides.en2ru?.step || 0, sides.ru2en?.step || 0);
+      update(card.id,{ level: minStep, sides, updatedAt:now, due: Math.min(enDue || nextSide.due, ruDue || nextSide.due) });
+      if(known) session.done.add(card.id + ":" + dir);
+      else session.queue.splice(Math.min(session.queue.length, 3), 0, cur);
       session.shown=false;
       rerender();
       pick("phraseReveal")?.focus({preventScroll:true});
@@ -202,10 +252,12 @@ window.ETS_PHRASE_CARDS = (() => {
     pick("phraseAudio").onclick=async event=>{
       const button=event.currentTarget;
       stopAudio();
+      const cur=session.queue[0];
+      if(!cur) return;
       const controller=new AbortController();
       session.audio=controller;
       button.disabled=true;
-      try{await window.ETS_PLAY_EXAM_PROMPT(session.queue[0].en,{signal:controller.signal});}
+      try{await window.ETS_PLAY_EXAM_PROMPT(cur.card.en,{signal:controller.signal});}
       catch{const status=pick("phraseAudioStatus"); if(status && !controller.signal.aborted) status.textContent="Проверь английский голос в настройках устройства.";}
       finally{if(session.audio===controller) session.audio=null; button.disabled=false;}
     };

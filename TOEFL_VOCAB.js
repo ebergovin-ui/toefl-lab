@@ -6,7 +6,14 @@ window.ETS_VOCAB = (function () {
 
   const LAB_KEY = "toefl_lab_v1";
   const CACHE_KEY = "toefl_tr_cache_v1";
-  const INTERVALS_DAYS = [0, 1, 3, 7, 14, 30];
+  const INTERVALS_DAYS = [0, 1, 2, 4, 7, 7];
+  // Полная прогрессия DuoCards (фаза обучения) + SM-2 с недельным защитным потолком (по умолчанию 7 дней)
+  const SRS_LEARNING_MIN = [1.5, 30, 720, 2880]; // 90с → 30м → 12ч → 2д
+  const EF_DEFAULT = 2.5;
+  const EF_MIN = 1.3;
+  const EF_MAX = 3.0;
+  const DEFAULT_MAX_IVL_DAYS = 7; // раз в неделю, чтобы слова не забывались до экзамена
+  const DEFAULT_CARD_DIR = "both"; // both (EN⇄RU) | en2ru | ru2en
 
   /* Встроенный базовый словарь (работает мгновенно и офлайн в метро + служит для дистракторов в квизе) */
   const BUILTIN = {
@@ -371,9 +378,331 @@ window.ETS_VOCAB = (function () {
     refreshSavedMarks();
   }
 
-  function isDue(item, now) {
+  function clampNum(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function stepToBox(side) {
+    if (!side) return 0;
+    const st = Number(side.step) || 0;
+    const ivl = Number(side.ivlMin) || 0;
+    if (st <= 0 && (Number(side.reps) || 0) === 0) return 0;
+    if (st === 1 || ivl < 720) return 1;
+    if (st === 2 || ivl < 2880) return 2;
+    if (st === 3 || ivl < 5 * 1440) return 3;
+    if (st === 4 || ivl < 7 * 1440) return 4;
+    return 5;
+  }
+
+  function getMaxIntervalDays(meta) {
+    const m = meta || readVocabMeta();
+    const d = Number(m.maxIntervalDays);
+    return Number.isFinite(d) && d >= 1 && d <= 60 ? d : DEFAULT_MAX_IVL_DAYS;
+  }
+
+  function getCardDir(meta) {
+    const m = meta || readVocabMeta();
+    return (m.cardDir === "en2ru" || m.cardDir === "ru2en" || m.cardDir === "both") ? m.cardDir : DEFAULT_CARD_DIR;
+  }
+
+  /* Автоматическая инициализация и мягкая миграция двустороннего SRS (EN→RU и RU→EN) */
+  function ensureSrs(item, now, maxIvlDays) {
     const t = now || Date.now();
-    return !item.due || item.due <= t;
+    const maxMin = (maxIvlDays || getMaxIntervalDays()) * 1440;
+    const b = Number(item.box) || 0;
+    const prev = item.srs && typeof item.srs === "object" ? item.srs : null;
+
+    const normSide = (raw, fallback) => {
+      if (!raw || typeof raw !== "object") return fallback;
+      return {
+        step: Math.max(0, Math.min(5, Number(raw.step) || 0)),
+        reps: Math.max(0, Number(raw.reps) || 0),
+        ef: clampNum(Number.isFinite(Number(raw.ef)) ? Number(raw.ef) : EF_DEFAULT, EF_MIN, EF_MAX),
+        ivlMin: Math.max(0, Number(raw.ivlMin) || 0),
+        due: Number.isFinite(Number(raw.due)) ? Number(raw.due) : t,
+        ok: Math.max(0, Number(raw.ok) || 0),
+        bad: Math.max(0, Number(raw.bad) || 0),
+        lapses: Math.max(0, Number(raw.lapses) || 0),
+        lastAt: Number(raw.lastAt) || 0,
+      };
+    };
+
+    const enIvl = b === 0 ? 0 : (b === 1 ? 720 : (b === 2 ? 2880 : Math.min(maxMin, 7 * 1440)));
+    const enStep = b === 0 ? 0 : (b === 1 ? 2 : (b === 2 ? 3 : 4));
+    const enDue = b >= 3
+      ? Math.min(item.due || (t + enIvl * 60000), t + maxMin * 60000)
+      : (item.due || t);
+
+    const enDefault = {
+      step: enStep,
+      reps: b,
+      ef: EF_DEFAULT,
+      ivlMin: enIvl,
+      due: enDue,
+      ok: Number(item.ok) || 0,
+      bad: Number(item.bad) || 0,
+      lapses: Number(item.bad) || 0,
+      lastAt: Number(item.updatedAt) || 0,
+    };
+    // Для уже «выученных» из DuoCards слов даём обратную проверку RU→EN (due=now), не сбрасывая статус «Выучено»
+    const ruDefault = b >= 3
+      ? { step: 3, reps: 2, ef: EF_DEFAULT, ivlMin: 2880, due: t, ok: 0, bad: 0, lapses: 0, lastAt: 0 }
+      : (b >= 1
+        ? { step: 1, reps: 1, ef: EF_DEFAULT, ivlMin: 30, due: t, ok: 0, bad: 0, lapses: 0, lastAt: 0 }
+        : { step: 0, reps: 0, ef: EF_DEFAULT, ivlMin: 0, due: t, ok: 0, bad: 0, lapses: 0, lastAt: 0 });
+
+    return {
+      en2ru: normSide(prev && prev.en2ru, enDefault),
+      ru2en: normSide(prev && prev.ru2en, ruDefault),
+    };
+  }
+
+  /* Кривая забывания Эббингауза R(t) = exp(-Δt / S), где в точке due сохранение ≈ 70% */
+  function sideRetention(side, now) {
+    if (!side) return 0;
+    if (!(side.reps > 0) && !(side.step > 0)) return 0;
+    if (!side.lastAt || !(side.ivlMin > 0)) return 0.68;
+    const elapsedMin = Math.max(0, ((now || Date.now()) - side.lastAt) / 60000);
+    const stability = Math.max(1.5, side.ivlMin / 0.3567);
+    return clampNum(Math.exp(-elapsedMin / stability), 0, 1);
+  }
+
+  function wordRetention(item, now) {
+    const srs = ensureSrs(item, now);
+    return Math.min(sideRetention(srs.en2ru, now), sideRetention(srs.ru2en, now));
+  }
+
+  /* Формула DuoCards (90с→30м→12ч→2д) + SM-2 (EF', I(n)=I(n-1)*EF') + недельный защитный потолок */
+  function computeNextSide(side, rating, maxIvlDays, now) {
+    const t = now || Date.now();
+    const capDays = Number.isFinite(maxIvlDays) && maxIvlDays >= 1 ? maxIvlDays : getMaxIntervalDays();
+    const capMin = capDays * 1440;
+    const s = Object.assign({ step: 0, reps: 0, ef: EF_DEFAULT, ivlMin: 0, due: t, ok: 0, bad: 0, lapses: 0, lastAt: 0 }, side || {});
+    const q = rating === "again" ? 1 : (rating === "hard" ? 3 : (rating === "easy" ? 5 : 4));
+
+    // Обновление фактора лёгкости по классической формуле SM-2
+    const efDelta = 0.1 - (5 - q) * (0.08 + (5 - q) * 0.02);
+    const nextEf = Math.round(clampNum(s.ef + efDelta, EF_MIN, EF_MAX) * 100) / 100;
+
+    let nextStep = s.step;
+    let nextReps = s.reps;
+    let nextIvlMin = s.ivlMin;
+    let nextOk = s.ok;
+    let nextBad = s.bad;
+    let nextLapses = s.lapses;
+
+    if (rating === "again") {
+      nextStep = 0;
+      nextReps = 0;
+      nextIvlMin = SRS_LEARNING_MIN[0]; // 90 секунд (внутри сессии + короткое закрепление)
+      nextBad += 1;
+      nextLapses += 1;
+    } else if (rating === "hard") {
+      nextOk += 1;
+      nextReps = Math.max(1, s.reps);
+      if (s.step === 0) {
+        nextStep = 1;
+        nextIvlMin = 15; // 15 минут
+      } else if (s.step === 1) {
+        nextStep = 1;
+        nextIvlMin = 180; // 3 часа
+      } else {
+        nextStep = s.step;
+        nextIvlMin = Math.min(capMin, Math.round(Math.max(720, s.ivlMin || 720) * 1.2));
+      }
+    } else if (rating === "easy") {
+      nextOk += 1;
+      nextReps = Math.max(2, s.reps + 1);
+      nextStep = Math.min(5, Math.max(4, s.step + 2));
+      const baseDays = Math.max(2, (s.ivlMin || 1440) / 1440);
+      const sm2Days = Math.max(Math.min(4, capDays), baseDays * nextEf * 1.3);
+      nextIvlMin = Math.round(Math.min(capDays, Math.round(sm2Days * 10) / 10) * 1440);
+    } else {
+      // rating === "good"
+      nextOk += 1;
+      nextReps = s.reps + 1;
+      if (s.step === 0) {
+        nextStep = 1;
+        nextIvlMin = SRS_LEARNING_MIN[1]; // 30 минут
+      } else if (s.step === 1) {
+        nextStep = 2;
+        nextIvlMin = SRS_LEARNING_MIN[2]; // 12 часов
+      } else if (s.step === 2) {
+        nextStep = 3;
+        nextIvlMin = SRS_LEARNING_MIN[3]; // 2 дня
+      } else {
+        nextStep = Math.min(5, s.step + 1);
+        const prevDays = Math.max(2, (s.ivlMin || 2880) / 1440);
+        const sm2Days = Math.round(prevDays * nextEf * 10) / 10;
+        nextIvlMin = Math.round(Math.min(capDays, sm2Days) * 1440);
+      }
+    }
+
+    return {
+      step: nextStep,
+      reps: nextReps,
+      ef: nextEf,
+      ivlMin: nextIvlMin,
+      due: t + Math.round(nextIvlMin * 60000),
+      ok: nextOk,
+      bad: nextBad,
+      lapses: nextLapses,
+      lastAt: t,
+    };
+  }
+
+  function formatIntervalMin(ivlMin) {
+    const m = Number(ivlMin) || 0;
+    if (m <= 0) return "сейчас";
+    if (m < 2) return Math.round(m * 60) + "с";
+    if (m < 60) return Math.round(m) + "м";
+    if (m < 1440) {
+      const h = Math.round(m / 60);
+      return h + "ч";
+    }
+    const d = Math.round((m / 1440) * 10) / 10;
+    return (Number.isInteger(d) ? d : d.toFixed(1)) + "д";
+  }
+
+  function formatDueIn(dueTs, now) {
+    const t = now || Date.now();
+    if (!dueTs || dueTs <= t) return "сейчас";
+    return "ч/з " + formatIntervalMin((dueTs - t) / 60000);
+  }
+
+  function previewIntervals(item, dir) {
+    const now = Date.now();
+    const d = dir === "ru2en" ? "ru2en" : "en2ru";
+    const cap = getMaxIntervalDays();
+    const side = ensureSrs(item, now, cap)[d];
+    return {
+      again: formatIntervalMin(computeNextSide(side, "again", cap, now).ivlMin),
+      hard: formatIntervalMin(computeNextSide(side, "hard", cap, now).ivlMin),
+      good: formatIntervalMin(computeNextSide(side, "good", cap, now).ivlMin),
+      easy: formatIntervalMin(computeNextSide(side, "easy", cap, now).ivlMin),
+    };
+  }
+
+  function isSideDue(item, dir, now) {
+    const t = now || Date.now();
+    const srs = ensureSrs(item, t);
+    const side = srs[dir === "ru2en" ? "ru2en" : "en2ru"];
+    return !side.due || side.due <= t;
+  }
+
+  function isDue(item, now, dir) {
+    const t = now || Date.now();
+    if (dir === "en2ru" || dir === "ru2en") return isSideDue(item, dir, t);
+    const srs = ensureSrs(item, t);
+    return (!srs.en2ru.due || srs.en2ru.due <= t) || (!srs.ru2en.due || srs.ru2en.due <= t);
+  }
+
+  function wordBucket(item) {
+    const srs = ensureSrs(item);
+    const minBox = Math.min(stepToBox(srs.en2ru), stepToBox(srs.ru2en));
+    if (minBox === 0) return "learn";
+    if (minBox <= 2) return "passed";
+    return "learned";
+  }
+
+  /* Строит умную двустороннюю очередь { id, dir } по кривой забывания (DuoCards + SM-2) */
+  function buildStudyQueue(pool, opts) {
+    const o = opts || {};
+    const now = Date.now();
+    const dirMode = o.dirMode || getCardDir();
+    const limit = o.limit || 20;
+    const preferLaptop = !!o.preferLaptop;
+    const isLaptopFn = o.isLaptopFn || (() => false);
+
+    const tasks = [];
+    for (const item of pool) {
+      if (!item || !item.id) continue;
+      const srs = ensureSrs(item, now);
+      const hasRu = !!(item.ru && String(item.ru).trim() && String(item.ru).trim() !== "(без перевода)");
+      const wantEn = dirMode === "both" || dirMode === "en2ru" || !hasRu;
+      const wantRu = (dirMode === "both" || dirMode === "ru2en") && hasRu;
+
+      const enDue = !srs.en2ru.due || srs.en2ru.due <= now;
+      const ruDue = !srs.ru2en.due || srs.ru2en.due <= now;
+      const lap = preferLaptop && isLaptopFn(item) ? 1 : 0;
+
+      if (wantEn) {
+        tasks.push({
+          id: item.id,
+          dir: "en2ru",
+          due: enDue,
+          ret: sideRetention(srs.en2ru, now),
+          step: srs.en2ru.step,
+          dueTs: srs.en2ru.due || 0,
+          lap,
+          ts: item.ts || 0,
+        });
+      }
+      if (wantRu) {
+        tasks.push({
+          id: item.id,
+          dir: "ru2en",
+          due: ruDue,
+          ret: sideRetention(srs.ru2en, now),
+          step: srs.ru2en.step,
+          dueTs: srs.ru2en.due || 0,
+          lap,
+          ts: item.ts || 0,
+        });
+      }
+    }
+
+    const sortFn = (a, b) => {
+      if (a.due !== b.due) return a.due ? -1 : 1;
+      if (a.due && b.due) {
+        const aUrg = a.step === 0 && a.ret === 0 ? 1 : 0;
+        const bUrg = b.step === 0 && b.ret === 0 ? 1 : 0;
+        // Повторы, которые вот-вот забудутся (due с reps>0), чуть раньше новых слов
+        if (aUrg !== bUrg) return aUrg - bUrg;
+        if (Math.abs(a.ret - b.ret) > 0.08) return a.ret - b.ret;
+        if (a.lap !== b.lap) return b.lap - a.lap;
+        return a.dueTs - b.dueTs;
+      }
+      return (a.ret - b.ret) || (a.dueTs - b.dueTs);
+    };
+
+    if (dirMode !== "both") {
+      tasks.sort(sortFn);
+      return tasks.slice(0, limit).map((tk) => ({ id: tk.id, dir: tk.dir }));
+    }
+
+    // В режиме «Оба (EN⇄RU)» строго балансируем ~50/50 EN→RU и RU→EN (как в DuoCards!),
+    // чтобы обратные карточки RU→EN всегда шли вперемешку с EN→RU, а не застревали в хвосте очереди.
+    const enList = tasks.filter((t) => t.dir === "en2ru").sort(sortFn);
+    const ruList = tasks.filter((t) => t.dir === "ru2en").sort(sortFn);
+
+    const picked = [];
+    const lastPos = new Map();
+    const takeNext = (arr) => {
+      // Ищем первую карточку, которая не повторяет то же слово ближе 3 шагов
+      for (let i = 0; i < arr.length; i++) {
+        const lp = lastPos.get(arr[i].id);
+        if (lp === undefined || picked.length - lp >= 3) {
+          return arr.splice(i, 1)[0];
+        }
+      }
+      return arr.length ? arr.shift() : null;
+    };
+
+    let wantRuTurn = false;
+    while (picked.length < limit && (enList.length || ruList.length)) {
+      let tk = null;
+      if (wantRuTurn) {
+        tk = takeNext(ruList) || takeNext(enList);
+      } else {
+        tk = takeNext(enList) || takeNext(ruList);
+      }
+      if (!tk) break;
+      lastPos.set(tk.id, picked.length);
+      picked.push({ id: tk.id, dir: tk.dir });
+      wantRuTurn = !wantRuTurn;
+    }
+    return picked;
   }
 
   function dueCount() {
@@ -474,11 +803,14 @@ window.ETS_VOCAB = (function () {
         streakUpdatedAt: Number(m.streakUpdatedAt || 0),
         dailyGoal: Number(m.dailyGoal || 50),
         goalUpdatedAt: Number(m.goalUpdatedAt || 0),
+        maxIntervalDays: Number(m.maxIntervalDays || DEFAULT_MAX_IVL_DAYS),
+        cardDir: (m.cardDir === "en2ru" || m.cardDir === "ru2en" || m.cardDir === "both") ? m.cardDir : DEFAULT_CARD_DIR,
+        srsCfgUpdatedAt: Number(m.srsCfgUpdatedAt || 0),
         totalReviews: Number(m.totalReviews || 0),
         updatedAt: Number(m.updatedAt || 0),
       };
     } catch (e) {
-      return { flamesByDate: {}, streakOffset: 0, streakAnchorDate: "", streakUpdatedAt: 0, dailyGoal: 50, goalUpdatedAt: 0, totalReviews: 0, updatedAt: 0 };
+      return { flamesByDate: {}, streakOffset: 0, streakAnchorDate: "", streakUpdatedAt: 0, dailyGoal: 50, goalUpdatedAt: 0, maxIntervalDays: DEFAULT_MAX_IVL_DAYS, cardDir: DEFAULT_CARD_DIR, srsCfgUpdatedAt: 0, totalReviews: 0, updatedAt: 0 };
     }
   }
 
@@ -555,55 +887,86 @@ window.ETS_VOCAB = (function () {
     return g;
   }
 
+  function setMaxIntervalDays(days) {
+    const d = clampNum(Math.round(Number(days) || DEFAULT_MAX_IVL_DAYS), 1, 60);
+    const meta = readVocabMeta();
+    meta.maxIntervalDays = d;
+    meta.srsCfgUpdatedAt = Date.now();
+    writeVocabMeta(meta);
+    return d;
+  }
+
+  function setCardDir(dir) {
+    const v = (dir === "en2ru" || dir === "ru2en" || dir === "both") ? dir : DEFAULT_CARD_DIR;
+    const meta = readVocabMeta();
+    meta.cardDir = v;
+    meta.srsCfgUpdatedAt = Date.now();
+    writeVocabMeta(meta);
+    return v;
+  }
+
   function getVocabStats() {
     const meta = readVocabMeta();
     const todayKey = localDateKey();
     const all = activeItems();
     const now = Date.now();
+    const maxIvl = getMaxIntervalDays(meta);
     const last7 = [];
     for (let i = 6; i >= 0; i--) {
       const k = shiftDateKey(todayKey, -i);
       last7.push({ date: k, label: k.slice(8, 10) + "." + k.slice(5, 7), flames: Number((meta.flamesByDate || {})[k] || 0) });
     }
+    let dueEn2Ru = 0, dueRu2En = 0, learnedWords = 0, retSum = 0, retCnt = 0;
+    for (const x of all) {
+      const srs = ensureSrs(x, now, maxIvl);
+      if (!srs.en2ru.due || srs.en2ru.due <= now) dueEn2Ru++;
+      if (!srs.ru2en.due || srs.ru2en.due <= now) dueRu2En++;
+      if (wordBucket(x) === "learned") learnedWords++;
+      if (srs.en2ru.reps > 0 || srs.ru2en.reps > 0) {
+        retSum += wordRetention(x, now);
+        retCnt++;
+      }
+    }
     return {
       flamesToday: Number((meta.flamesByDate || {})[todayKey] || 0),
       streak: computeStreak(meta),
       dailyGoal: meta.dailyGoal || 50,
+      maxIntervalDays: maxIvl,
+      cardDir: getCardDir(meta),
       totalReviews: meta.totalReviews || 0,
       totalWords: all.length,
       dueWords: all.filter((x) => isDue(x, now)).length,
-      learnedWords: all.filter((x) => (Number(x.box) || 0) >= 3).length,
+      dueEn2Ru,
+      dueRu2En,
+      avgRetention: retCnt ? Math.round((retSum / retCnt) * 100) : 0,
+      learnedWords,
       laptopWords: all.filter((x) => !x.deck && !String(x.src || "").startsWith("Колода:") && String(x.src || "") !== "Топ-60 TOEFL 2026").length,
       last7,
     };
   }
 
-  function gradeWord(id, rating) {
-    // rating: "again" | "hard" | "good" | "easy"
+  function gradeWord(id, rating, dir) {
+    // rating: "again" | "hard" | "good" | "easy"; dir: "en2ru" | "ru2en"
     const raw = readVocabRaw();
     const idx = raw.findIndex((x) => x && x.id === id);
-    if (idx < 0) return;
+    if (idx < 0) return null;
     const it = Object.assign({}, raw[idx]);
     const now = Date.now();
-    const curBox = Number(it.box) || 0;
-    if (rating === "again") {
-      it.box = 0;
-      it.bad = (it.bad || 0) + 1;
-      it.due = now + 5 * 60 * 1000; // через 5 минут
-    } else if (rating === "hard") {
-      it.box = Math.max(0, Math.min(curBox, 1));
-      it.ok = (it.ok || 0) + 1;
-      it.due = now + 12 * 3600 * 1000; // через 12 часов
-    } else if (rating === "easy") {
-      it.box = Math.min(INTERVALS_DAYS.length - 1, Math.max(3, curBox + 2));
-      it.ok = (it.ok || 0) + 1;
-      it.due = now + INTERVALS_DAYS[it.box] * 86400 * 1000;
-    } else {
-      it.box = Math.min(INTERVALS_DAYS.length - 1, curBox + 1);
-      it.ok = (it.ok || 0) + 1;
-      it.due = now + INTERVALS_DAYS[it.box] * 86400 * 1000;
-    }
+    const maxIvl = getMaxIntervalDays();
+    const srs = ensureSrs(it, now, maxIvl);
+    const sideKey = dir === "ru2en" ? "ru2en" : "en2ru";
+    const nextSide = computeNextSide(srs[sideKey], rating, maxIvl, now);
+    srs[sideKey] = nextSide;
+
+    // Свайп вверх («Выучено ★») при явном «easy» на обеих сторонах закрепляет текущую сторону,
+    // а общие поля box/due всегда отражают слабейшую из двух сторон (чтобы не забывать обратный перевод!)
+    it.srs = srs;
+    it.box = Math.min(stepToBox(srs.en2ru), stepToBox(srs.ru2en));
+    it.due = Math.min(srs.en2ru.due || now, srs.ru2en.due || now);
+    if (rating === "again") it.bad = (Number(it.bad) || 0) + 1;
+    else it.ok = (Number(it.ok) || 0) + 1;
     it.updatedAt = now;
+
     raw[idx] = it;
     writeVocabRaw(raw);
     recordFlame(1);
@@ -611,13 +974,14 @@ window.ETS_VOCAB = (function () {
     try {
       const lab = JSON.parse(localStorage.getItem(LAB_KEY) || "{}");
       lab.studioLog = Array.isArray(lab.studioLog) ? lab.studioLog : [];
-      lab.studioLog.push({ kind: "vocab_rev", id: it.id + "_" + now, wordId: it.id, rating, ts: now, complete: true });
+      lab.studioLog.push({ kind: "vocab_rev", id: it.id + "_" + now, wordId: it.id, dir: sideKey, rating, ivlMin: nextSide.ivlMin, ef: nextSide.ef, ts: now, complete: true });
       lab.studioLog = lab.studioLog.slice(-500);
       localStorage.setItem(LAB_KEY, JSON.stringify(lab));
     } catch (e) {}
     if (window.ETS_REFRESH_BANNER) {
       try { window.ETS_REFRESH_BANNER(); } catch (e) {}
     }
+    return { item: it, side: nextSide, dir: sideKey, nextLabel: formatIntervalMin(nextSide.ivlMin) };
   }
 
   /* ---------------- Кэш и быстрый перевод (CORS) ---------------- */
@@ -1743,6 +2107,21 @@ window.ETS_VOCAB = (function () {
     upsertWord,
     removeWord,
     gradeWord,
+    ensureSrs,
+    computeNextSide,
+    sideRetention,
+    wordRetention,
+    wordBucket,
+    stepToBox,
+    previewIntervals,
+    formatIntervalMin,
+    formatDueIn,
+    isSideDue,
+    buildStudyQueue,
+    getMaxIntervalDays,
+    setMaxIntervalDays,
+    getCardDir,
+    setCardDir,
     activeItems,
     readVocabRaw,
     isDue,
