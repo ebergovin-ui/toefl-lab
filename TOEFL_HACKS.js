@@ -36,7 +36,15 @@ window.ETS_HACKS = (function () {
     { tag: "Эффект примера (→ 4/5!)", en: "Because of that, I was able to finish much faster without feeling overwhelmed.", ru: "Благодаря этому я смог закончить намного быстрее без перегруза." },
     { tag: "2-я часть вопроса (25 с)", en: "As for the second part, one challenge is that it takes some discipline at first.", ru: "Что касается второй части, одна сложность в том, что…" },
     { tag: "Спасатель при запинке", en: "What I mean is, basically, it makes everyday life much more convenient.", ru: "Я имею в виду — проще говоря, это делает жизнь удобнее." },
-    { tag: "Чистая точка (38–42 с)", en: "So overall, that's why I feel this approach works best for me.", ru: "Так что в целом именно поэтому этот подход работает для меня лучше всего." },
+    { tag: "Чистая точка (3–6 сл.!)", en: "So yeah, that works best for me. / That's basically why I prefer it.", ru: "Короткая живая концовка! На Interview НЕ нужен длинный вывод как в эссе." },
+  ];
+
+  /* 4 грамматические базы для выхода на 4–5/5 в каждом вопросе Take an Interview (16/20) */
+  const TI_GRAMMAR4 = [
+    { tag: "1. Present Perfect · Q1 / Q3", en: "Ever since I started swimming three times a week, I've noticed I focus much better.", trap: "После Ever since → Past Simple (started), в главной части → Present Perfect (I've noticed)!", ru: "С тех пор как я начал…, я заметил, что…" },
+    { tag: "2. Past Perfect · Q1 / Q2 / Q3", en: "Before I tried it myself, I had never realized how practical it actually is.", trap: "Более раннее состояние = had + V3! Также работает: «I had always assumed…, until I actually…»", ru: "До того как я попробовал сам, я никогда не осознавал…" },
+    { tag: "3. Second Conditional · Q2 / Q4", en: "If cities invested more in bike lanes, residents would spend far less time in traffic.", trap: "После If НИКОГДА не ставь would! Только If + Past Simple → would + V1.", ru: "Если бы города больше вкладывали в…, жители бы…" },
+    { tag: "4. Contrast · Q2 / Q3 / Q4", en: "Even though remote work makes quick chats harder, I still think it boosts productivity.", trap: "НЕ ставь «but» после «Even though / Although»! Для сравнения A vs B юзай «Whereas A…, B…».", ru: "Несмотря на то что…, я всё равно считаю…" },
   ];
 
   /* ТОП-5 самых универсальных структур деталей для Speaking — строго по убыванию применимости (от 95% к 65% тем)! */
@@ -89,9 +97,9 @@ window.ETS_HACKS = (function () {
     return `<div class="hk-wrap">
       <div class="hk-banner">
         <div>
-          <div class="hk-kicker">МАТЕМАТИКА SPEAKING 4.0 (SFU)</div>
-          <div class="hk-big">Take an Interview <b>14–15/20</b> + Listen &amp; Repeat <b>20–22/35</b> = <b style="color:var(--ok-ink)">4.0 / 6</b></div>
-          <div class="sub" style="margin-top:3px">Две части весят по 50% и страхуют друг друга. Уверенный Interview сразу снимает давление с длинных фраз #6–#7!</div>
+          <div class="hk-kicker">МАТЕМАТИКА SPEAKING 4.0–4.5 (SFU)</div>
+          <div class="hk-big">Take an Interview <b>15–16/20</b> + Listen &amp; Repeat <b>20–22/35</b> = <b style="color:var(--ok-ink)">4.0–4.5 / 6</b></div>
+          <div class="sub" style="margin-top:3px">Каждый +1 балл в Interview весит в <b>1.75× больше</b>, чем +1 балл в Listen &amp; Repeat! Стабильные [4, 4, 4, 4] в Interview сразу страхуют длинные фразы #6–#7.</div>
         </div>
         <div class="row" style="gap:6px">
           <button type="button" class="sm" data-hk-cards="details_pack">🎯 Топ-5 структур деталей</button>
@@ -118,23 +126,31 @@ window.ETS_HACKS = (function () {
 
         <div class="card hk-card">
           <div class="hk-head">
-            <h2>2. Take an Interview · 45 секунд на 4/5</h2>
-            <span class="pill p-ok">Цель: 14–15 / 20</span>
+            <h2>2. Take an Interview · 45 с на 16/20</h2>
+            <span class="pill p-ok">Цель: [4, 4, 4, 4]</span>
           </div>
           <div class="hk-timeline">
-            <div><b>0–6 с</b><span>Прямой ответ (без воды)</span></div>
-            <div><b>6–18 с</b><span>1 ясная причина</span></div>
-            <div><b>18–36 с</b><span>1 живой пример + итог</span></div>
-            <div><b>36–43 с</b><span>Вывод и точка</span></div>
+            <div><b>0–5 с</b><span>Прямой ответ (без воды)</span></div>
+            <div><b>5–16 с</b><span>Причина + 1 сложн. грамматика</span></div>
+            <div><b>16–38 с</b><span>Живой пример с деталями</span></div>
+            <div><b>38–43 с</b><span>Короткая живая точка!</span></div>
           </div>
           <ul class="hk-list" style="margin-top:10px">
-            <li><b>Короткие законченные фразы (8–14 слов):</b> не лезь в трёхэтажные предложения! По ETS на <code>4/5</code> важнее понятная логика, чем сложные связки.</li>
-            <li><b>Запрет на политику и философию:</b> на ЛЮБОЙ вопрос бери 1 из 3 дежурных бытовых историй — <b>учёба/экзамены</b>, <b>школьный командный проект</b> или <b>дорога/спорт</b>.</li>
-            <li><b>Метод «30-секундного спринта»:</b> при отработке отвечай на один и тот же вопрос 2 раза подряд: сначала 45 с, потом то же самое за 30 с быстрее и плотнее (метод 4/3/2) — моментально убирает паузы «э-э» и поднимает беглость до <code>4/5</code>!</li>
-            <li><b>Лови 2-ю часть вопроса:</b> если спросили «что лучше и какая сложность» — на 25-й сек обязательно скажи <i>«As for the second part…»</i>.</li>
-            <li><b>Запнулся?</b> Не молчи — вставь спасатель <i>«What I mean is, basically…»</i> и закончи мысль простыми словами.</li>
+            <li><b>Воронка ETS (в 100% официальных тестов):</b> <b>Q1</b> = твоя рутина/опыт → <b>Q2</b> = выбор A или B для себя → <b>Q3</b> = мнение/тренд (<i>«Some people believe…»</i>) → <b>Q4</b> = будущее/общество (часто <b>2 подвопроса</b>!).</li>
+            <li><b>Концовка НЕ обязана быть длинной!</b> Это живой диалог, а не эссе: по рубрике ETS 2026 тяжёлый вывод (<i>«At the end of the day, for all of these reasons…»</i>) НЕ добавляет баллов. Хватит короткой точки на 3–5 слов (<i>«So yeah, that works best for me»</i>) — лучше потрать эти 6 с на 1 конкретную деталь или <b>Present/Past Perfect</b>!</li>
+            <li><b>Спасаем Q3–Q4 (главная зона роста):</b> на вопрос про общество не уходи в философию — сразу привяжи к бытовому примеру (учёба/проект, спорт, дорога, ремонт) + закрой 2-ю часть через <i>«As for the second part…»</i>.</li>
+            <li><b>Запнулся?</b> Не молчи дольше 0.8 с — вставь <i>«What I mean is, basically…»</i> и закончи мысль простыми словами.</li>
           </ul>
         </div>
+      </div>
+
+      <div class="card hk-card" style="border-color:var(--ets-teal)">
+        <div class="hk-head">
+          <h2>💎 4 грамматические базы для Interview 16/20 (поднимают 3/5 → 4–5/5)</h2>
+          <span class="pill p-acc">Вставляй по 1 в каждый ответ!</span>
+        </div>
+        <div class="sub" style="margin-bottom:8px">По рубрике ETS, разница между 3/5 и 4–5/5 — разнообразие грамматики (не один плоский Present Simple). Выучи эти 4 короткие базы и отработай их в <b>Speaking → 🧩 Фразы в контексте → 💎 Грамматика 4→5</b>!</div>
+        <div class="hk-rows">${TI_GRAMMAR4.map((it, i) => renderPhraseRow(it, i, "grm")).join("")}</div>
       </div>
 
       <div class="card hk-card" style="border-color:var(--gold-border)">
