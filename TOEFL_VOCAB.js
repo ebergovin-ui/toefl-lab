@@ -320,6 +320,69 @@ window.ETS_VOCAB = (function () {
   let _popState = null; // { en, ru, ipa, pos, audio, ctx, src }
   let _inited = false;
   let _savedSetCache = null;
+  let _vocabCache = null;      // in-memory кэш массива vocab (убирает 10+ JSON.parse 450КБ на каждый свайп!)
+  let _activeCache = null;     // in-memory кэш активных слов
+  let _byIdCache = null;       // O(1) поиск слова по id
+  let _metaCache = null;       // in-memory кэш vocabMeta
+  let _pendingLogs = [];       // отложенная пачка vocab_rev для записи в studioLog
+  let _flushTimer = null;
+  let _notifyTimer = null;
+  let _curWordAudio = null;
+
+  function _rebuildActiveCaches() {
+    const raw = _vocabCache || [];
+    const act = [];
+    const map = new Map();
+    for (let i = 0; i < raw.length; i++) {
+      const x = raw[i];
+      if (x && x.en && !x.deleted) {
+        act.push(x);
+        if (x.id) map.set(x.id, x);
+      }
+    }
+    _activeCache = act;
+    _byIdCache = map;
+    _savedSetCache = null;
+  }
+
+  function flushNow() {
+    clearTimeout(_flushTimer);
+    _flushTimer = null;
+    if (_vocabCache === null && _metaCache === null && !_pendingLogs.length) return;
+    try {
+      const lab = JSON.parse(localStorage.getItem(LAB_KEY) || "{}");
+      if (_vocabCache !== null) lab.vocab = _vocabCache;
+      if (_metaCache !== null) {
+        lab.vocabMeta = _metaCache;
+        lab.days = lab.days && typeof lab.days === "object" ? lab.days : {};
+        lab.days.__cardsMeta = _metaCache;
+      }
+      if (_pendingLogs.length) {
+        lab.studioLog = Array.isArray(lab.studioLog) ? lab.studioLog : [];
+        for (let i = 0; i < _pendingLogs.length; i++) lab.studioLog.push(_pendingLogs[i]);
+        if (lab.studioLog.length > 2500) lab.studioLog = lab.studioLog.slice(-2500);
+        _pendingLogs = [];
+      }
+      localStorage.setItem(LAB_KEY, JSON.stringify(lab));
+    } catch (e) {}
+  }
+
+  function schedulePersist(notifyNow) {
+    clearTimeout(_flushTimer);
+    _flushTimer = setTimeout(() => {
+      flushNow();
+      if (typeof _onChanged === "function") {
+        try { _onChanged(_vocabCache || readVocabRaw()); } catch (e) {}
+      } else if (window.ETS_SYNC && typeof window.ETS_SYNC.schedulePush === "function") {
+        try { window.ETS_SYNC.schedulePush(); } catch (e) {}
+      }
+    }, notifyNow ? 80 : 420);
+  }
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("pagehide", flushNow);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushNow(); });
+  }
 
   const esc = (s) =>
     String(s == null ? "" : s)
@@ -341,29 +404,45 @@ window.ETS_VOCAB = (function () {
   }
 
   function readVocabRaw() {
+    if (_vocabCache !== null) return _vocabCache;
     try {
       const lab = JSON.parse(localStorage.getItem(LAB_KEY) || "{}");
-      return Array.isArray(lab.vocab) ? lab.vocab : [];
+      _vocabCache = Array.isArray(lab.vocab) ? lab.vocab : [];
     } catch (e) {
-      return [];
+      _vocabCache = [];
     }
+    _rebuildActiveCaches();
+    return _vocabCache;
   }
 
-  function writeVocabRaw(arr) {
-    _savedSetCache = null;
-    try {
-      const lab = JSON.parse(localStorage.getItem(LAB_KEY) || "{}");
-      lab.vocab = arr;
-      localStorage.setItem(LAB_KEY, JSON.stringify(lab));
-    } catch (e) {}
-    if (typeof _onChanged === "function") {
-      try { _onChanged(arr); } catch (e) {}
+  function writeVocabRaw(arr, opts) {
+    _vocabCache = Array.isArray(arr) ? arr : [];
+    _rebuildActiveCaches();
+    if (opts && opts.deferred) {
+      schedulePersist(false);
+    } else {
+      flushNow();
+      clearTimeout(_notifyTimer);
+      _notifyTimer = setTimeout(() => {
+        if (typeof _onChanged === "function") {
+          try { _onChanged(_vocabCache); } catch (e) {}
+        }
+      }, 60);
     }
-    refreshSavedMarks();
+    if (!(window.ETS_WORD_CARDS && window.ETS_WORD_CARDS.isOpenSession && window.ETS_WORD_CARDS.isOpenSession())) {
+      refreshSavedMarks();
+    }
   }
 
   function activeItems() {
-    return readVocabRaw().filter((x) => x && x.en && !x.deleted);
+    if (_activeCache === null) readVocabRaw();
+    return _activeCache;
+  }
+
+  function findById(id) {
+    if (!id) return null;
+    if (_byIdCache === null) readVocabRaw();
+    return _byIdCache.get(id) || null;
   }
 
   function savedKeySet() {
@@ -374,8 +453,16 @@ window.ETS_VOCAB = (function () {
   }
 
   function invalidateCache() {
+    // Сначала сбрасываем несохранённые свайпы, если были, затем перечитываем свежее из localStorage (после Gist-sync)
+    flushNow();
+    _vocabCache = null;
+    _activeCache = null;
+    _byIdCache = null;
+    _metaCache = null;
     _savedSetCache = null;
-    refreshSavedMarks();
+    if (!(window.ETS_WORD_CARDS && window.ETS_WORD_CARDS.isOpenSession && window.ETS_WORD_CARDS.isOpenSession())) {
+      refreshSavedMarks();
+    }
   }
 
   function clampNum(v, lo, hi) {
@@ -790,13 +877,14 @@ window.ETS_VOCAB = (function () {
   }
 
   function readVocabMeta() {
+    if (_metaCache !== null) return _metaCache;
     try {
       const lab = JSON.parse(localStorage.getItem(LAB_KEY) || "{}");
       const rawM = lab.vocabMeta && typeof lab.vocabMeta === "object" ? lab.vocabMeta : null;
       const bakM = lab.days && lab.days.__cardsMeta && typeof lab.days.__cardsMeta === "object" ? lab.days.__cardsMeta : null;
       const hasRaw = rawM && (Object.keys(rawM.flamesByDate || {}).length > 0 || Number(rawM.streakOffset || 0) > 0 || Number(rawM.totalReviews || 0) > 0);
       const m = hasRaw ? rawM : (bakM || rawM || {});
-      return {
+      _metaCache = {
         flamesByDate: m.flamesByDate && typeof m.flamesByDate === "object" ? Object.assign({}, m.flamesByDate) : {},
         streakOffset: Number(m.streakOffset || 0),
         streakAnchorDate: String(m.streakAnchorDate || ""),
@@ -809,25 +897,30 @@ window.ETS_VOCAB = (function () {
         totalReviews: Number(m.totalReviews || 0),
         updatedAt: Number(m.updatedAt || 0),
       };
+      return _metaCache;
     } catch (e) {
-      return { flamesByDate: {}, streakOffset: 0, streakAnchorDate: "", streakUpdatedAt: 0, dailyGoal: 50, goalUpdatedAt: 0, maxIntervalDays: DEFAULT_MAX_IVL_DAYS, cardDir: DEFAULT_CARD_DIR, srsCfgUpdatedAt: 0, totalReviews: 0, updatedAt: 0 };
+      _metaCache = { flamesByDate: {}, streakOffset: 0, streakAnchorDate: "", streakUpdatedAt: 0, dailyGoal: 50, goalUpdatedAt: 0, maxIntervalDays: DEFAULT_MAX_IVL_DAYS, cardDir: DEFAULT_CARD_DIR, srsCfgUpdatedAt: 0, totalReviews: 0, updatedAt: 0 };
+      return _metaCache;
     }
   }
 
-  function writeVocabMeta(meta) {
-    try {
-      const lab = JSON.parse(localStorage.getItem(LAB_KEY) || "{}");
-      const next = Object.assign({}, meta, { updatedAt: Date.now() });
-      lab.vocabMeta = next;
-      lab.days = lab.days && typeof lab.days === "object" ? lab.days : {};
-      lab.days.__cardsMeta = next;
-      localStorage.setItem(LAB_KEY, JSON.stringify(lab));
-    } catch (e) {}
-    if (typeof _onChanged === "function") {
-      try { _onChanged(readVocabRaw()); } catch (e) {}
-    } else if (window.ETS_SYNC && typeof window.ETS_SYNC.schedulePush === "function") {
-      try { window.ETS_SYNC.schedulePush(); } catch (e) {}
+  function writeVocabMeta(meta, opts) {
+    _metaCache = Object.assign({}, meta, { updatedAt: Date.now() });
+    if (opts && opts.deferred) {
+      schedulePersist(false);
+    } else {
+      flushNow();
+      if (typeof _onChanged === "function") {
+        try { _onChanged(readVocabRaw()); } catch (e) {}
+      } else if (window.ETS_SYNC && typeof window.ETS_SYNC.schedulePush === "function") {
+        try { window.ETS_SYNC.schedulePush(); } catch (e) {}
+      }
     }
+  }
+
+  function getFlamesToday() {
+    const meta = readVocabMeta();
+    return Number((meta.flamesByDate || {})[localDateKey()] || 0);
   }
 
   function computeStreak(meta) {
@@ -916,16 +1009,22 @@ window.ETS_VOCAB = (function () {
       const k = shiftDateKey(todayKey, -i);
       last7.push({ date: k, label: k.slice(8, 10) + "." + k.slice(5, 7), flames: Number((meta.flamesByDate || {})[k] || 0) });
     }
-    let dueEn2Ru = 0, dueRu2En = 0, learnedWords = 0, retSum = 0, retCnt = 0;
-    for (const x of all) {
+    // Один проход по активным словам (вместо 5 проходов + 3x ensureSrs на слово)
+    let dueEn2Ru = 0, dueRu2En = 0, dueWords = 0, learnedWords = 0, laptopWords = 0, retSum = 0, retCnt = 0;
+    for (let i = 0; i < all.length; i++) {
+      const x = all[i];
       const srs = ensureSrs(x, now, maxIvl);
-      if (!srs.en2ru.due || srs.en2ru.due <= now) dueEn2Ru++;
-      if (!srs.ru2en.due || srs.ru2en.due <= now) dueRu2En++;
-      if (wordBucket(x) === "learned") learnedWords++;
+      const enD = !srs.en2ru.due || srs.en2ru.due <= now;
+      const ruD = !srs.ru2en.due || srs.ru2en.due <= now;
+      if (enD) dueEn2Ru++;
+      if (ruD) dueRu2En++;
+      if (enD || ruD) dueWords++;
+      if (Math.min(stepToBox(srs.en2ru), stepToBox(srs.ru2en)) >= 3) learnedWords++;
       if (srs.en2ru.reps > 0 || srs.ru2en.reps > 0) {
-        retSum += wordRetention(x, now);
+        retSum += Math.min(sideRetention(srs.en2ru, now), sideRetention(srs.ru2en, now));
         retCnt++;
       }
+      if (!x.deck && !String(x.src || "").startsWith("Колода:") && String(x.src || "") !== "Топ-60 TOEFL 2026") laptopWords++;
     }
     return {
       flamesToday: Number((meta.flamesByDate || {})[todayKey] || 0),
@@ -935,18 +1034,19 @@ window.ETS_VOCAB = (function () {
       cardDir: getCardDir(meta),
       totalReviews: meta.totalReviews || 0,
       totalWords: all.length,
-      dueWords: all.filter((x) => isDue(x, now)).length,
+      dueWords,
       dueEn2Ru,
       dueRu2En,
       avgRetention: retCnt ? Math.round((retSum / retCnt) * 100) : 0,
       learnedWords,
-      laptopWords: all.filter((x) => !x.deck && !String(x.src || "").startsWith("Колода:") && String(x.src || "") !== "Топ-60 TOEFL 2026").length,
+      laptopWords,
       last7,
     };
   }
 
   function gradeWord(id, rating, dir) {
     // rating: "again" | "hard" | "good" | "easy"; dir: "en2ru" | "ru2en"
+    // Ультрабыстрая in-memory обработка (0 JSON.parse / 0 синхронных localStorage на свайп!)
     const raw = readVocabRaw();
     const idx = raw.findIndex((x) => x && x.id === id);
     if (idx < 0) return null;
@@ -958,8 +1058,6 @@ window.ETS_VOCAB = (function () {
     const nextSide = computeNextSide(srs[sideKey], rating, maxIvl, now);
     srs[sideKey] = nextSide;
 
-    // Свайп вверх («Выучено ★») при явном «easy» на обеих сторонах закрепляет текущую сторону,
-    // а общие поля box/due всегда отражают слабейшую из двух сторон (чтобы не забывать обратный перевод!)
     it.srs = srs;
     it.box = Math.min(stepToBox(srs.en2ru), stepToBox(srs.ru2en));
     it.due = Math.min(srs.en2ru.due || now, srs.ru2en.due || now);
@@ -968,17 +1066,25 @@ window.ETS_VOCAB = (function () {
     it.updatedAt = now;
 
     raw[idx] = it;
-    writeVocabRaw(raw);
-    recordFlame(1);
-    // Фиксируем каждый повтор слова в studioLog (для точного delta-счётчика в плане дня и Доп-раунде!)
-    try {
-      const lab = JSON.parse(localStorage.getItem(LAB_KEY) || "{}");
-      lab.studioLog = Array.isArray(lab.studioLog) ? lab.studioLog : [];
-      lab.studioLog.push({ kind: "vocab_rev", id: it.id + "_" + now, wordId: it.id, dir: sideKey, rating, ivlMin: nextSide.ivlMin, ef: nextSide.ef, ts: now, complete: true });
-      lab.studioLog = lab.studioLog.slice(-500);
-      localStorage.setItem(LAB_KEY, JSON.stringify(lab));
-    } catch (e) {}
-    if (window.ETS_REFRESH_BANNER) {
+    // Обновляем только одну ссылку в кэшах без полного перебора
+    if (_byIdCache) _byIdCache.set(it.id, it);
+    if (_activeCache) {
+      const ai = _activeCache.findIndex((x) => x && x.id === it.id);
+      if (ai >= 0) _activeCache[ai] = it;
+    }
+
+    // Обновляем огонёк в памяти и ставим единый отложенный flush (420 мс)
+    const meta = readVocabMeta();
+    const todayKey = localDateKey();
+    meta.flamesByDate[todayKey] = (Number(meta.flamesByDate[todayKey] || 0)) + 1;
+    meta.totalReviews = Number(meta.totalReviews || 0) + 1;
+    meta.updatedAt = now;
+    _metaCache = meta;
+
+    _pendingLogs.push({ kind: "vocab_rev", id: it.id + "_" + now, wordId: it.id, dir: sideKey, rating, ivlMin: nextSide.ivlMin, ef: nextSide.ef, ts: now, complete: true });
+    schedulePersist(false);
+
+    if (window.ETS_REFRESH_BANNER && !(window.ETS_WORD_CARDS && window.ETS_WORD_CARDS.isOpenSession && window.ETS_WORD_CARDS.isOpenSession())) {
       try { window.ETS_REFRESH_BANNER(); } catch (e) {}
     }
     return { item: it, side: nextSide, dir: sideKey, nextLabel: formatIntervalMin(nextSide.ivlMin) };
@@ -1090,9 +1196,14 @@ window.ETS_VOCAB = (function () {
   }
 
   function speakWord(text, audioUrl) {
+    if (_curWordAudio) {
+      try { _curWordAudio.pause(); _curWordAudio.currentTime = 0; } catch (_) {}
+      _curWordAudio = null;
+    }
     if (audioUrl) {
       try {
         const a = new Audio(audioUrl);
+        _curWordAudio = a;
         a.play().catch(() => speakFallback(text));
         return;
       } catch (e) {}
@@ -2123,6 +2234,9 @@ window.ETS_VOCAB = (function () {
     getCardDir,
     setCardDir,
     activeItems,
+    findById,
+    flushNow,
+    getFlamesToday,
     readVocabRaw,
     isDue,
     speakWord,

@@ -116,10 +116,30 @@ window.ETS_CHARTS = (function () {
     const sm = S.sectionMocks && typeof S.sectionMocks === "object" ? S.sectionMocks : {};
     const result = {};
 
-    // Вспомогательная выгрузка из sectionMocks.byType
+    // Вспомогательная выгрузка из sectionMocks.byType + отдельно rTimingSim (показываем честно, не завышая факт)
     const mockPtsBySub = {};
+    const timingSimBySub = {};
     for (const [mid, mObj] of Object.entries(sm)) {
       if (!mObj || typeof mObj !== "object") continue;
+      if (mObj.rTimingSim && mObj.rTimingSim.byType) {
+        const tsSim = mObj.rTimingSim.ts || mObj.r?.ts || Date.now();
+        for (const sub of SUBMODULES) {
+          if (sub.sec !== "R" || !sub.mockKey) continue;
+          const bt = mObj.rTimingSim.byType[sub.mockKey];
+          if (bt && Number.isFinite(bt.correct) && bt.max > 0) {
+            const prevSim = timingSimBySub[sub.key];
+            if (!prevSim || tsSim >= prevSim.ts) {
+              timingSimBySub[sub.key] = {
+                ts: tsSim,
+                correct: bt.correct,
+                max: bt.max,
+                pct: Math.round((100 * bt.correct) / bt.max),
+                band: practiceBand(bt.correct, bt.max, "R"),
+              };
+            }
+          }
+        }
+      }
       for (const secLower of ["r", "l"]) {
         const sv = mObj[secLower];
         if (!sv || !sv.byType || typeof sv.byType !== "object") continue;
@@ -288,14 +308,19 @@ window.ETS_CHARTS = (function () {
 
       pts.sort((a, b) => (a.ts || 0) - (b.ts || 0));
 
-      // Расчёт честного текущего балла (currentBand) по последним реальным попыткам
+      // Расчёт честного текущего балла (currentBand) по последним реальным попыткам (свежий полный пробник не размывается старыми микро-сетами)
       const realPts = pts.filter((p) => !p.isBaseline);
       let currentBand = null;
       let currentSubTxt = "нет данных";
+      let latestPt = realPts.length ? realPts[realPts.length - 1] : (pts.length ? pts[pts.length - 1] : null);
 
       if (sub.sec === "R" || sub.sec === "L") {
-        // Берём последние до 6 записей (но если их мало и суммарно < 5 вопросов, добираем более ранние реальные)
-        let slice = realPts.slice(-6);
+        // Если среди последних 4 замеров есть свежий полный пробник (isMock && max >= 8), берём окно от него и новее — так пробник не размывается старыми микро-практиками!
+        let lastMockIdx = -1;
+        for (let i = realPts.length - 1; i >= Math.max(0, realPts.length - 4); i--) {
+          if (realPts[i].isMock && (realPts[i].max || 0) >= 8) { lastMockIdx = i; break; }
+        }
+        let slice = lastMockIdx >= 0 ? realPts.slice(lastMockIdx) : realPts.slice(-6);
         let sumC = slice.reduce((a, p) => a + (p.correct || 0), 0);
         let sumM = slice.reduce((a, p) => a + (p.max || 0), 0);
         if (sumM < 5 && realPts.length > slice.length) {
@@ -333,26 +358,36 @@ window.ETS_CHARTS = (function () {
         }
       } else if (sub.key === "write_email" || sub.key === "write_disc") {
         const aiOnly = realPts.filter((p) => p.isAi);
-        const pool = aiOnly.length ? aiOnly.slice(-3) : realPts.slice(-3);
+        const pool = aiOnly.length ? aiOnly.slice(-2) : realPts.slice(-2);
         const src = pool.length ? pool : pts.slice(-1);
         if (src.length) {
-          const avg = src.reduce((a, p) => a + p.val, 0) / src.length;
+          const last = src[src.length - 1];
+          const avg = src.length >= 2 ? (src[0].val * 0.4 + last.val * 0.6) : last.val;
           currentBand = roundHalf(avg);
-          const avg5 = src.filter((p) => Number.isFinite(p.raw5));
-          currentSubTxt = avg5.length
-            ? `${(avg5.reduce((a, p) => a + p.raw5, 0) / avg5.length).toFixed(1)}/5 (AI)`
+          const rawList = src.filter((p) => Number.isFinite(p.raw5));
+          const avg5 = rawList.length ? (rawList.reduce((a, p) => a + p.raw5, 0) / rawList.length) : null;
+          currentSubTxt = Number.isFinite(last.raw5)
+            ? (rawList.length >= 2 && avg5 !== last.raw5 ? `посл. ${last.raw5}/5 · ср.2 ${avg5.toFixed(1)}/5` : `посл. ${last.raw5}/5 (AI)`)
             : `${currentBand.toFixed(1)}/6`;
         }
       } else if (sub.key === "spk_lnr" || sub.key === "spk_ti") {
         const isLnr = sub.key === "spk_lnr";
         const fullOnly = realPts.filter((p) => (isLnr ? p.answered >= 6 : p.answered >= 4));
-        const pool = (fullOnly.length ? fullOnly : realPts).slice(-5);
+        // Последние 3 полных сета = актуальная текущая форма (не тянем старые попытки 3-дневной давности)
+        const pool = (fullOnly.length ? fullOnly : realPts).slice(-3);
         if (pool.length) {
           const sumC = pool.reduce((a, p) => a + (p.correct || 0), 0);
           const sumM = pool.reduce((a, p) => a + (p.max || 0), 0);
-          currentBand = practiceBand(sumC, sumM, "S");
+          const lastFull = pool[pool.length - 1];
           const avgRaw = Math.round((sumC / sumM) * (isLnr ? 35 : 20));
-          currentSubTxt = `ср. ${avgRaw}/${isLnr ? 35 : 20}`;
+          // Для Take an Interview, если последний сет — свежий полный пробник с ростом, не даём одному усталому сету 7/20 ронять весь статус вслепую: показываем оба числа!
+          if (!isLnr && lastFull && lastFull.correct >= 12 && lastFull.ts >= Date.now() - 48 * 3600 * 1000) {
+            currentBand = roundHalf((practiceBand(sumC, sumM, "S") + lastFull.val) / 2);
+            currentSubTxt = `посл. ${lastFull.correct}/20 · ср.3 ${avgRaw}/20`;
+          } else {
+            currentBand = practiceBand(sumC, sumM, "S");
+            currentSubTxt = `ср.3 ${avgRaw}/${isLnr ? 35 : 20} (посл. ${lastFull.correct}/${isLnr ? 35 : 20})`;
+          }
         } else if (pts.length) {
           currentBand = pts[pts.length - 1].val;
           currentSubTxt = pts[pts.length - 1].rawLabel;
@@ -365,11 +400,14 @@ window.ETS_CHARTS = (function () {
           ? Math.round((currentBand - firstVal) * 10) / 10
           : null;
       const gap = Number.isFinite(currentBand) ? Math.round((sub.target - currentBand) * 10) / 10 : sub.target;
+      const timingSim = timingSimBySub[sub.key] || null;
 
       result[sub.key] = {
         meta: sub,
         points: pts,
         realCount: realPts.length,
+        latestPt,
+        timingSim,
         currentBand,
         currentSubTxt,
         deltaAll,
@@ -682,13 +720,340 @@ window.ETS_CHARTS = (function () {
     </div>`;
   }
 
-  /* 3. Полный блок для вкладки «Прогресс» (Характеристика): Столбчатый график + Галерея X/Y по всем 12 подразделам */
+  /* 3. Единый честный расчёт актуальных баллов прямо сейчас (Пробник + свежие сеты после него) */
+  function sectionRatioToBand(sec, ratio) {
+    if (window.ETS_CHECK && typeof window.ETS_CHECK.sectionRatioToBand === "function") {
+      const b = window.ETS_CHECK.sectionRatioToBand(sec, ratio);
+      if (Number.isFinite(b)) return b;
+    }
+    return roundHalf(1 + Math.max(0, Math.min(1, ratio)) * 5);
+  }
+
+  function findLatestFullMock(state) {
+    const sm = state && state.sectionMocks && typeof state.sectionMocks === "object" ? state.sectionMocks : {};
+    let bestId = null, bestObj = null, bestTs = 0;
+    for (const [mid, mObj] of Object.entries(sm)) {
+      if (!mObj || typeof mObj !== "object") continue;
+      const ts = Math.max(
+        mObj.r?.ts || 0,
+        mObj.l?.ts || 0,
+        mObj.w?.ts || 0,
+        mObj.s?.ts || 0
+      );
+      const count = ["r", "l", "w", "s"].filter((k) => mObj[k] && Number.isFinite(mObj[k].band6)).length;
+      if (count >= 2 && ts >= bestTs) {
+        bestTs = ts;
+        bestId = mid;
+        bestObj = mObj;
+      }
+    }
+    return bestObj ? { id: bestId, ts: bestTs, data: bestObj } : null;
+  }
+
+  function computeLiveScorecard(state, preAllData) {
+    const S = state || {};
+    const allData = preAllData || collectAllSubmoduleData(S);
+    const mock = findLatestFullMock(S);
+    const m = mock ? mock.data : {};
+    const mockTag = mock ? `Пробник ${fmtDateShort(mock.ts)}` : "Практика";
+
+    const avgOf = (keys) => {
+      const vals = keys.map((k) => allData[k]?.currentBand).filter(Number.isFinite);
+      return vals.length ? roundHalf(vals.reduce((a, b) => a + b, 0) / vals.length) : 3.0;
+    };
+
+    // Reading (факт Пробника + честно показываем rTimingSim рядом, не подменяя факт)
+    let rBand = Number.isFinite(m.r?.band6) ? m.r.band6 : avgOf(["read_ctw", "read_daily", "read_academic"]);
+    let rProof = m.r ? `${mockTag}: ${m.r.correct}/${m.r.max} (${Math.round((100 * m.r.correct) / Math.max(1, m.r.max))}%)` : `CTW ${allData.read_ctw?.currentSubTxt || "—"}`;
+    let rSimBand = null;
+    let rSimProof = "";
+    if (m.rTimingSim && Number.isFinite(m.rTimingSim.band6)) {
+      rSimBand = m.rTimingSim.band6;
+      rSimProof = `с таймингом M2: ${m.rTimingSim.correct}/${m.rTimingSim.max} → ${rSimBand.toFixed(1)}`;
+    }
+
+    // Listening
+    let lBand = Number.isFinite(m.l?.band6) ? m.l.band6 : avgOf(["list_choose", "list_conversations", "list_announcements", "list_talks"]);
+    let lProof = m.l ? `${mockTag}: ${m.l.correct}/${m.l.max} (${Math.round((100 * m.l.correct) / Math.max(1, m.l.max))}%)` : `Talks ${allData.list_talks?.currentSubTxt || "—"}`;
+
+    // Writing
+    let wBand = (m.w && !m.w.partial && Number.isFinite(m.w.band6)) ? m.w.band6 : avgOf(["write_bas", "write_email", "write_disc"]);
+    let wProof = (m.w && !m.w.partial)
+      ? `BaS ${m.w.basOk}/10 · Email ${m.w.emailRaw}/5 · Disc ${m.w.discRaw}/5`
+      : `BaS ${allData.write_bas?.currentSubTxt || "—"}`;
+
+    // Speaking: если после последнего мока есть свежие полные сеты LnR или TI, обновляем живую оценку Speaking!
+    const mockSTs = m.s?.ts || 0;
+    const postLnr = (allData.spk_lnr?.points || []).filter((p) => !p.isBaseline && (p.answered || 0) >= 6 && p.ts > mockSTs);
+    const postTi = (allData.spk_ti?.points || []).filter((p) => !p.isBaseline && (p.answered || 0) >= 4 && p.ts > mockSTs);
+
+    let lnrRatio = null, lnrTxt = "";
+    if (postLnr.length) {
+      const recent = postLnr.slice(-3);
+      const avg = recent.reduce((a, p) => a + (p.correct || 0), 0) / recent.length;
+      lnrRatio = Math.max(0, Math.min(1, avg / 35));
+      lnrTxt = `LnR ср.${recent.length}: ${avg.toFixed(1)}/35 (${practiceBand(avg, 35, "S").toFixed(1)})`;
+    } else if (m.s && Number.isFinite(m.s.lnr)) {
+      lnrRatio = Math.max(0, Math.min(1, m.s.lnr / 35));
+      lnrTxt = `LnR ${m.s.lnr}/35`;
+    } else if (Number.isFinite(allData.spk_lnr?.currentBand)) {
+      lnrRatio = Math.max(0, Math.min(1, (allData.spk_lnr.currentBand - 1) / 5));
+      lnrTxt = `LnR ${allData.spk_lnr.currentSubTxt}`;
+    }
+
+    let tiRatio = null, tiTxt = "";
+    if (postTi.length) {
+      const recent = postTi.slice(-3);
+      const avg = recent.reduce((a, p) => a + (p.correct || 0), 0) / recent.length;
+      tiRatio = Math.max(0, Math.min(1, avg / 20));
+      tiTxt = `Interview ср.${recent.length}: ${avg.toFixed(1)}/20`;
+    } else if (m.s && Number.isFinite(m.s.ti)) {
+      tiRatio = Math.max(0, Math.min(1, m.s.ti / 20));
+      tiTxt = `Interview ${m.s.ti}/20 (${practiceBand(m.s.ti, 20, "S").toFixed(1)})`;
+    } else if (Number.isFinite(allData.spk_ti?.currentBand)) {
+      tiRatio = Math.max(0, Math.min(1, (allData.spk_ti.currentBand - 1) / 5));
+      tiTxt = `Interview ${allData.spk_ti.currentSubTxt}`;
+    }
+
+    let sBand = Number.isFinite(m.s?.band6) ? m.s.band6 : avgOf(["spk_lnr", "spk_ti"]);
+    let sLiveDelta = 0;
+    if (lnrRatio !== null && tiRatio !== null) {
+      sBand = sectionRatioToBand("S", 0.5 * lnrRatio + 0.5 * tiRatio);
+      if (Number.isFinite(m.s?.band6)) sLiveDelta = Math.round((sBand - m.s.band6) * 10) / 10;
+    }
+    const sProof = `${lnrTxt} + ${tiTxt}`;
+
+    const overall = roundHalf((rBand + lBand + wBand + sBand) / 4);
+    const simOverall = rSimBand ? roundHalf((rSimBand + lBand + wBand + sBand) / 4) : null;
+    const minSec = Math.min(rBand, lBand, wBand, sBand);
+    const sfuPassed = overall >= 4.5 && minSec >= 4.0;
+
+    // Короткий честный вердикт, чего именно не хватает до SFU (4.5 Overall + все ≥ 4.0)
+    const missing = [];
+    if (sBand < 4.0) missing.push(`Speaking ${sBand.toFixed(1)} → 4.0`);
+    if (wBand < 4.0) missing.push(`Writing ${wBand.toFixed(1)} → 4.0`);
+    if (rBand < 4.5 && (!rSimBand || rSimBand < 4.5)) missing.push(`Reading ${rBand.toFixed(1)} → 4.5`);
+    else if (rBand < 4.5 && rSimBand >= 4.5) missing.push(`уложить Reading M2 в таймер (знания уже 4.5)`);
+    if (lBand < 4.5) missing.push(`Listening ${lBand.toFixed(1)} → 4.5`);
+    const sumNow = rBand + lBand + wBand + sBand;
+    const sumSim = (rSimBand || rBand) + lBand + wBand + sBand;
+    const verdict = sfuPassed
+      ? "Порог SFU (4.5 Overall и каждая секция ≥ 4.0) уже взят! Держи форму и подтверждай на ETS TestReady."
+      : `До SFU (4.5 Overall, все ≥ 4.0) нужно добрать: ${missing.join(" + ") || "+0.5 к сумме секций"}. ` +
+        (sumSim >= 16.5 && sBand < 4.0 ? "Как только Speaking выходит на 4.0 — сумма станет 17.0/4 = 4.25 → 4.5 Overall!" : `Сумма секций сейчас ${sumNow.toFixed(1)} (цель ≥ 17.0).`);
+
+    return {
+      mockTag,
+      overall,
+      simOverall,
+      sfuPassed,
+      verdict,
+      bands: { R: rBand, L: lBand, W: wBand, S: sBand, overall },
+      sections: {
+        R: { key: "R", name: "Reading", icon: "📖", band: rBand, target: 4.5, proof: rProof, simBand: rSimBand, simProof: rSimProof, tab: "reading" },
+        L: { key: "L", name: "Listening", icon: "🎧", band: lBand, target: 4.5, proof: lProof, tab: "listening" },
+        W: { key: "W", name: "Writing", icon: "✍️", band: wBand, target: 4.0, proof: wProof, tab: "writing" },
+        S: { key: "S", name: "Speaking", icon: "🎤", band: sBand, target: 4.0, proof: sProof, deltaMock: sLiveDelta, tab: "speaking" },
+      },
+    };
+  }
+
+  function renderHeroScorecard(state, preAllData) {
+    const allData = preAllData || collectAllSubmoduleData(state);
+    const sc = computeLiveScorecard(state, allData);
+    const bandCol = (v, tgt) => {
+      if (v >= tgt) return "var(--ok-ink)";
+      if (v >= 4.0 || tgt - v <= 0.5) return "var(--warn-ink)";
+      return "var(--bad-ink)";
+    };
+    const barBg = (v, tgt) => {
+      if (v >= tgt) return "#16A34A";
+      if (v >= 4.0 || tgt - v <= 0.5) return "#D97706";
+      return "#DC2626";
+    };
+
+    const tiles = ["R", "L", "W", "S"].map((k) => {
+      const s = sc.sections[k];
+      const pct = Math.min(100, Math.round((s.band / 6) * 100));
+      const tgtPct = Math.round((s.target / 6) * 100);
+      const ok = s.band >= s.target;
+      const minOk = s.band >= 4.0;
+      const badge = ok
+        ? `<span class="sc-badge ok">✓ Цель ${s.target.toFixed(1)}</span>`
+        : (s.simBand && s.simBand >= s.target
+          ? `<span class="sc-badge warn">⏱ Тайминг → ${s.simBand.toFixed(1)}</span>`
+          : (minOk
+            ? `<span class="sc-badge warn">Порог 4.0 ✓ · цель ${s.target.toFixed(1)}</span>`
+            : `<span class="sc-badge bad">🔴 Ещё +${(s.target - s.band).toFixed(1)}</span>`));
+      return `<button type="button" class="sc-tile" data-go="${s.tab}">
+        <div class="sc-tile-top">
+          <span class="sc-tile-name">${s.icon} ${s.name}</span>
+          ${badge}
+        </div>
+        <div class="sc-tile-score">
+          <b style="color:${bandCol(s.band, s.target)}">${s.band.toFixed(1)}</b>
+          <span>/ 6</span>
+          ${s.deltaMock > 0 ? `<span class="sc-delta-up">+${s.deltaMock.toFixed(1)} сегодня</span>` : ""}
+        </div>
+        <div class="sc-bar">
+          <i style="width:${pct}%;background:${barBg(s.band, s.target)}"></i>
+          <em style="left:${tgtPct}%" title="Цель SFU: ${s.target.toFixed(1)}"></em>
+        </div>
+        <div class="sc-proof">${esc(s.proof)}</div>
+        ${s.simProof ? `<div class="sc-proof-sim">⏱ ${esc(s.simProof)}</div>` : ""}
+      </button>`;
+    }).join("");
+
+    return `<div class="card sc-hero-card">
+      <div class="sc-hero-head">
+        <div>
+          <div class="sc-kicker">АКТУАЛЬНЫЙ УРОВЕНЬ ПРЯМО СЕЙЧАС · ${esc(sc.mockTag.toUpperCase())} + СВЕЖИЕ СЕТЫ</div>
+          <h2 style="margin:2px 0 0;font-size:19px">Твои реальные баллы TOEFL iBT 2026</h2>
+        </div>
+        <div class="sc-overall-box ${sc.sfuPassed ? "ok" : "go"}">
+          <div class="sc-overall-lbl">OVERALL</div>
+          <div class="sc-overall-val">${sc.overall.toFixed(1)}<span>/6</span></div>
+          <div class="sc-overall-sub">цель SFU: 4.5 (все ≥ 4.0)</div>
+        </div>
+      </div>
+      <div class="sc-grid4">${tiles}</div>
+      <div class="sc-verdict ${sc.sfuPassed ? "ok" : ""}">
+        <b>${sc.sfuPassed ? "🏆 Вердикт:" : "🎯 Главная задача:"}</b> ${esc(sc.verdict)}
+      </div>
+    </div>`;
+  }
+
+  /* 4. Светофор приоритетов: 🔴 Экстренно / 🟡 Подтягивать / 🟢 Уже отлично (можно подзабить) */
+  const SUB_ADVICE = {
+    spk_lnr: "Короткие #1–#4 выжимать на 16–18/20 (без маркера), на #5–#7 не бормотать, а чётко передавать смысл. Цель: 23–25/35.",
+    spk_ti: "Закрепить стабильные 14/20 без суфлёра: прямой выбор за 5 с + причина + 1 бытовой пример + 2-я часть вопроса.",
+    read_ctw: "60% веса Reading! Считай клетки `_`, проверяй -s/-ed и служебные слова. Цель: 24+/30 за 2:30/текст.",
+    read_academic: "По знаниям уже сильная сторона (в таймере M2 9/10) — тренируй только скорость чтения (5:00/текст), чтобы успевать M2.",
+    read_daily: "Идеально закрыто — отдельное время не тратить, хватит практики на полных пробниках.",
+    list_talks: "Единственная красная дыра Listening! Через динамики + 4 колонки на файле [Тема | Причина | Пример | !However]. Цель: ≥ 75%.",
+    list_conversations: "Лови смену решения спикера и вопросы «зачем он упомянул X». 2–3 диалога в день до 75%+.",
+    list_announcements: "Фиксируй схему «Было → Стало», даты/время и исключения (however/except). 2 объявления в день до 75%+.",
+    list_choose: "Идеально закрыто (14/15) — отдельное время не тратить, достаточно полных пробников.",
+    write_bas: "Хороший уровень (8/10 за 26 с) — 10–15 мин на слабые теги (косвенные вопросы/перфект) ради 9/10.",
+    write_email: "Отмечай галочкой КАЖДЫЙ из 3 буллетов задания, пиши 110–130 слов, на 6:00 стоп и 60 с чисти опечатки.",
+    write_disc: "Развивай главный довод конкретным примером с деталями, на 8:30 ставь точку и 90 с вычитывай ошибки.",
+  };
+
+  function classifyPriority(allData) {
+    const red = [], amber = [], green = [];
+    for (const sub of SUBMODULES) {
+      const d = allData[sub.key];
+      if (!d) continue;
+      const cur = Number.isFinite(d.currentBand) ? d.currentBand : 0;
+      const simHigh = d.timingSim && d.timingSim.pct >= 80;
+      let tier = "amber";
+      let reason = "";
+
+      if (sub.key === "read_academic" && simHigh) {
+        // По знаниям уже 9/10 — проблема только в скорости M2, поэтому 🟡 (не 🔴!)
+        tier = "amber";
+        reason = `Мок ${d.currentSubTxt} · ⏱ M2 в таймере ${d.timingSim.correct}/${d.timingSim.max} (${d.timingSim.pct}%)`;
+      } else if (
+        (sub.sec === "S" && cur < 4.0) ||
+        (sub.key === "read_ctw" && cur < 4.5) ||
+        (sub.key === "list_talks" && cur < 4.0) ||
+        ((sub.key === "write_email" || sub.key === "write_disc") && cur < 4.0) ||
+        d.gap >= 1.0
+      ) {
+        tier = "red";
+        reason = (sub.key === "read_ctw" && d.timingSim)
+          ? `Мок ${d.currentSubTxt} · ⏱ M2 в таймере ${d.timingSim.correct}/${d.timingSim.max} (${d.timingSim.pct}%)`
+          : d.currentSubTxt;
+      } else if (
+        d.gap <= 0 &&
+        cur >= 5.0
+      ) {
+        tier = "green";
+        reason = d.currentSubTxt;
+      } else {
+        tier = "amber";
+        reason = d.currentSubTxt;
+      }
+
+      const row = {
+        key: sub.key,
+        sub,
+        d,
+        cur,
+        tier,
+        reason,
+        advice: SUB_ADVICE[sub.key] || sub.targetHint,
+      };
+      if (tier === "red") red.push(row);
+      else if (tier === "green") green.push(row);
+      else amber.push(row);
+    }
+
+    // Сортируем красные по важности для SFU (Speaking → CTW → Talks → Writing essays)
+    const redOrder = { spk_lnr: 1, spk_ti: 2, read_ctw: 3, list_talks: 4, write_disc: 5, write_email: 6 };
+    red.sort((a, b) => (redOrder[a.key] || 99) - (redOrder[b.key] || 99));
+    amber.sort((a, b) => b.d.gap - a.d.gap);
+    green.sort((a, b) => b.cur - a.cur);
+
+    return { red, amber, green };
+  }
+
+  function renderPriorityTable(state, preAllData) {
+    const allData = preAllData || collectAllSubmoduleData(state);
+    const { red, amber, green } = classifyPriority(allData);
+
+    const renderGroup = (title, subtitle, cls, rows) => {
+      if (!rows.length) return "";
+      return `<div class="prio-group ${cls}">
+        <div class="prio-ghead">
+          <b>${title}</b>
+          <span>${subtitle}</span>
+        </div>
+        <div class="prio-rows">
+          ${rows.map((r) => {
+            const m = r.sub;
+            const secMeta = SEC_META[m.sec];
+            return `<div class="prio-row">
+              <div class="prio-name-col">
+                <div class="prio-name">${secMeta.icon} <b>${esc(m.name)}</b></div>
+                <div class="prio-raw">${esc(r.reason)}</div>
+              </div>
+              <div class="prio-score-col">
+                <span class="prio-band ${cls}">${Number.isFinite(r.d.currentBand) ? r.d.currentBand.toFixed(1) : "—"}</span>
+                <span class="prio-tgt">→ ${m.target.toFixed(1)}</span>
+              </div>
+              <div class="prio-fix-col">${esc(r.advice)}</div>
+              <div class="prio-act-col">
+                <button type="button" class="sm ${cls === "red" ? "" : "ghost"}" data-xy-jump="${m.secId}:${m.subKey}">${cls === "green" ? "Открыть" : "▶ Тренировать"}</button>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`;
+    };
+
+    return `<div class="card prio-card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <div>
+          <h2 style="margin:0">🚦 Что учить прямо сейчас: светофор по всем 12 форматам</h2>
+          <div class="sub" style="margin-top:2px">Программа на завтра строится строго по этой таблице: максимум сил в 🔴, добиваем 🟡, НЕ тратим время на 🟢.</div>
+        </div>
+        <div class="bar-legend-pills">
+          <span class="pill p-bad">🔴 Экстренно: ${red.length}</span>
+          <span class="pill p-warn">🟡 Подтянуть: ${amber.length}</span>
+          <span class="pill p-ok">🟢 Готово: ${green.length}</span>
+        </div>
+      </div>
+      ${renderGroup("🔴 ЭКСТРЕННО ПОДТЯГИВАТЬ", "~65% времени · главные дыры до SFU", "red", red)}
+      ${renderGroup("🟡 ПОДТЯГИВАТЬ (+0.5 / стабильность)", "~30% времени · запас прочности", "amber", amber)}
+      ${renderGroup("🟢 УЖЕ ОТЛИЧНО — МОЖНО ПОДЗАБИТЬ", "~5% времени · только на полных пробниках", "green", green)}
+    </div>`;
+  }
+
+  /* 5. Галерея X/Y-графиков по всем 12 подразделам (для раскрывающегося блока в «Прогрессе») */
   let analyticsFilter = "all"; // "all" | "R" | "L" | "W" | "S"
 
-  function renderAnalyticsBlocks(state) {
-    const allData = collectAllSubmoduleData(state);
-    const barHtml = renderOverviewBarChart(allData);
-
+  function renderXYGalleryCard(allData) {
     const visibleSubs = SUBMODULES.filter((s) => analyticsFilter === "all" || s.sec === analyticsFilter);
     const filterBtns = [
       ["all", "Все (12)"],
@@ -697,12 +1062,11 @@ window.ETS_CHARTS = (function () {
       ["W", "✍️ Writing (3)"],
       ["S", "🎤 Speaking (2)"],
     ];
-
-    const galleryHtml = `<div class="card" id="xyGalleryCard">
+    return `<div class="card" id="xyGalleryCard" style="margin-top:10px">
       <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
         <div>
           <h2 style="margin:0">📈 Классические X/Y-графики всех подразделов (за всё время)</h2>
-          <div class="sub" style="margin-top:2px">Ось X — все попытки с 12.12 по сегодня · Ось Y — балл 0–6 · ромб ◆ = Magoosh 12.12 · квадрат ■ = пробник · жирная линия = тренд · нажми на любую точку для расшифровки</div>
+          <div class="sub" style="margin-top:2px">Ось X — все попытки с 12.12 по сегодня · Ось Y — балл 0–6 · ромб ◆ = Magoosh 12.12 · квадрат ■ = пробник · нажми на любую точку для расшифровки</div>
         </div>
         <div class="sec-sub-seg" role="tablist" aria-label="Фильтр графиков подразделов">
           ${filterBtns.map(([k, lbl]) => `<button type="button" role="tab" class="${analyticsFilter === k ? "on" : ""}" data-xy-filter="${k}">${lbl}</button>`).join("")}
@@ -712,8 +1076,11 @@ window.ETS_CHARTS = (function () {
         ${visibleSubs.map((s) => renderSubmoduleXYCard(allData[s.key], { compact: false, showJump: true })).join("")}
       </div>
     </div>`;
+  }
 
-    return barHtml + galleryHtml;
+  function renderAnalyticsBlocks(state) {
+    const allData = collectAllSubmoduleData(state);
+    return renderOverviewBarChart(allData) + renderXYGalleryCard(allData);
   }
 
   /* 4. Встроенная панель классических X/Y-графиков прямо ВНУТРИ каждого из 4 разделов */
@@ -793,16 +1160,20 @@ window.ETS_CHARTS = (function () {
       };
     });
 
-    // Клик по столбцу в панорамном барчарте → прокрутить к его X/Y графику
+    // Клик по столбцу в панорамном барчарте → раскрыть X/Y галерею (если свёрнута) и прокрутить к нужному графику
     root.querySelectorAll("[data-bar-sub]").forEach((el) => {
       el.onclick = () => {
         const key = el.getAttribute("data-bar-sub");
         const sub = SUBMODULES.find((s) => s.key === key);
         if (!sub) return;
+        const det = document.getElementById("xyDetailsWrap");
+        if (det && !det.open) det.open = true;
         if (analyticsFilter !== "all" && analyticsFilter !== sub.sec) {
           analyticsFilter = sub.sec;
           if (typeof h.onRerender === "function") h.onRerender();
           setTimeout(() => {
+            const d2 = document.getElementById("xyDetailsWrap");
+            if (d2) d2.open = true;
             const target = document.getElementById("xycard_" + key + "_a");
             if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
           }, 40);
@@ -817,7 +1188,7 @@ window.ETS_CHARTS = (function () {
       };
     });
 
-    // Переход из X/Y графика в «Прогрессе» прямо к тренировке подраздела
+    // Переход из X/Y графика или светофора приоритетов прямо к тренировке подраздела
     root.querySelectorAll("[data-xy-jump]").forEach((btn) => {
       btn.onclick = () => {
         const [secId, subKey] = (btn.getAttribute("data-xy-jump") || "").split(":");
@@ -840,8 +1211,13 @@ window.ETS_CHARTS = (function () {
     SEC_META,
     MAGOOSH_BASELINES,
     collectAllSubmoduleData,
+    computeLiveScorecard,
+    classifyPriority,
+    renderHeroScorecard,
+    renderPriorityTable,
     renderOverviewBarChart,
     renderSubmoduleXYCard,
+    renderXYGalleryCard,
     renderAnalyticsBlocks,
     renderSectionXYPanel,
     getSubTargetInfo,

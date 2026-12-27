@@ -180,15 +180,18 @@ window.ETS_WORD_CARDS = (function () {
 .wc-arena{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;padding:8px 0}
 .wc-fc{
   width:100%;height:100%;max-height:470px;background:var(--wc-card,#FFFFFF);color:var(--wc-ink,#17212F);
-  border-radius:28px;border:1px solid var(--wc-line);box-shadow:var(--wc-shadow);padding:24px 22px;
+  border-radius:28px;border:1px solid var(--wc-line);box-shadow:0 8px 22px rgba(15,23,42,.08);padding:24px 22px;
   display:flex;flex-direction:column;justify-content:space-between;position:relative;
-  touch-action:none;user-select:none;will-change:transform;
-  transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .2s;
+  touch-action:none;user-select:none;will-change:transform,opacity;
+  contain:layout style paint;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  transform:translate3d(0,0,0);
+  transition:transform .16s cubic-bezier(.22,1,.36,1),opacity .15s;
 }
-.wc-fc.dragging{transition:none}
-.wc-fc.fly-right{transform:translate(135%,16px) rotate(16deg)!important;opacity:0}
-.wc-fc.fly-left{transform:translate(-135%,16px) rotate(-16deg)!important;opacity:0}
-.wc-fc.fly-up{transform:translate(0,-130%) scale(.94)!important;opacity:0}
+[data-theme="dark"] .wc-fc{box-shadow:0 10px 24px rgba(0,0,0,.36)}
+.wc-fc.dragging{transition:none;box-shadow:0 4px 12px rgba(15,23,42,.12)}
+.wc-fc.fly-right{transform:translate3d(135%,16px,0) rotate(16deg)!important;opacity:0}
+.wc-fc.fly-left{transform:translate3d(-135%,16px,0) rotate(-16deg)!important;opacity:0}
+.wc-fc.fly-up{transform:translate3d(0,-130%,0) scale(.94)!important;opacity:0}
 .wc-stamp{
   position:absolute;top:20px;padding:6px 14px;border-radius:12px;font-weight:900;font-size:14px;
   letter-spacing:.06em;border:2.5px solid;opacity:0;pointer-events:none;
@@ -246,14 +249,11 @@ window.ETS_WORD_CARDS = (function () {
 `;
 
   function ensureStyles() {
-    if (typeof document === "undefined") return;
-    let st = document.getElementById(STYLE_ID);
-    if (!st) {
-      st = document.createElement("style");
-      st.id = STYLE_ID;
-      document.head.appendChild(st);
-    }
+    if (typeof document === "undefined" || document.getElementById(STYLE_ID)) return;
+    const st = document.createElement("style");
+    st.id = STYLE_ID;
     st.textContent = CSS;
+    document.head.appendChild(st);
   }
 
   const ST = {
@@ -269,23 +269,28 @@ window.ETS_WORD_CARDS = (function () {
     quizOpts: [],
     sessFlames: 0,
     listFilter: "all",
+    listLimit: 50,
     search: "",
     modal: null,        // null | "add" | "streak"
   };
 
   let activeRoot = null;
   let toastTimer = null;
+  let toastNode = null;
+  let searchTimer = null;
   let keyBound = false;
 
   function toast(msg) {
-    if (typeof document === "undefined") return;
-    document.querySelectorAll(".wc-toast").forEach((e) => e.remove());
-    const el = document.createElement("div");
-    el.className = "wc-toast";
-    el.textContent = msg;
-    document.body.appendChild(el);
+    if (typeof document === "undefined" || !document.body) return;
+    if (!toastNode || !toastNode.isConnected) {
+      toastNode = document.createElement("div");
+      toastNode.className = "wc-toast";
+      document.body.appendChild(toastNode);
+    }
+    toastNode.textContent = msg;
+    toastNode.style.display = "";
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.remove(), 2200);
+    toastTimer = setTimeout(() => { if (toastNode) toastNode.style.display = "none"; }, 1800);
   }
 
   function isLaptopWord(x) {
@@ -315,6 +320,7 @@ window.ETS_WORD_CARDS = (function () {
   function curItem() {
     const tk = curTask();
     if (!tk || !window.ETS_VOCAB) return null;
+    if (typeof ETS_VOCAB.findById === "function") return ETS_VOCAB.findById(tk.id);
     return ETS_VOCAB.activeItems().find((x) => x.id === tk.id) || null;
   }
 
@@ -334,7 +340,7 @@ window.ETS_WORD_CARDS = (function () {
     if (!forceSpeak && (ST.mode === "ctest" || dir === "ru2en")) return;
     setTimeout(() => {
       if (ST.session && curItem()?.id === c.id) ETS_VOCAB.speakWord(c.en, c.audio);
-    }, 110);
+    }, 90);
   }
 
   function prepQuizOpts() {
@@ -343,19 +349,30 @@ window.ETS_WORD_CARDS = (function () {
     const c = curItem();
     if (!c) return;
     const dir = effectiveDir();
+    const items = ETS_VOCAB.activeItems();
+    const seen = new Set();
+    const dist = [];
     if (dir === "ru2en") {
-      // Русский → выбрать английское слово
+      // Русский → выбрать английское слово (быстрый O(1) набор без квадратичных проверок)
       const okEn = String(c.en || "").trim();
-      const dist = [];
-      for (const x of ETS_VOCAB.activeItems()) {
+      seen.add(okEn.toLowerCase());
+      const startIdx = items.length ? Math.floor(Math.random() * items.length) : 0;
+      for (let k = 0; k < items.length && dist.length < 12; k++) {
+        const x = items[(startIdx + k) % items.length];
+        if (!x || x.id === c.id) continue;
         const v = String(x.en || "").trim();
-        if (x.id !== c.id && v && v.toLowerCase() !== okEn.toLowerCase() && !dist.includes(v)) dist.push(v);
+        const lv = v.toLowerCase();
+        if (v && !seen.has(lv)) { seen.add(lv); dist.push(v); }
       }
-      for (const d of (window.ETS_CARDS_DECKS || [])) {
-        for (const row of (d.words || [])) {
-          const v = String(row[0] || "").trim();
-          if (v && v.toLowerCase() !== okEn.toLowerCase() && !dist.includes(v)) dist.push(v);
-          if (dist.length >= 60) break;
+      if (dist.length < 3) {
+        for (const d of (window.ETS_CARDS_DECKS || [])) {
+          for (const row of (d.words || [])) {
+            const v = String(row[0] || "").trim();
+            const lv = v.toLowerCase();
+            if (v && !seen.has(lv)) { seen.add(lv); dist.push(v); }
+            if (dist.length >= 12) break;
+          }
+          if (dist.length >= 12) break;
         }
       }
       for (let i = dist.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [dist[i], dist[j]] = [dist[j], dist[i]]; }
@@ -365,14 +382,24 @@ window.ETS_WORD_CARDS = (function () {
       return;
     }
     const okRu = (c.ru || "").trim() || "(без перевода)";
-    const dist = [];
-    for (const x of ETS_VOCAB.activeItems()) {
-      if (x.id !== c.id && x.ru && x.ru.trim() !== okRu && !dist.includes(x.ru.trim())) dist.push(x.ru.trim());
+    seen.add(okRu.toLowerCase());
+    const startIdx = items.length ? Math.floor(Math.random() * items.length) : 0;
+    for (let k = 0; k < items.length && dist.length < 12; k++) {
+      const x = items[(startIdx + k) % items.length];
+      if (!x || x.id === c.id || !x.ru) continue;
+      const v = x.ru.trim();
+      const lv = v.toLowerCase();
+      if (v && !seen.has(lv)) { seen.add(lv); dist.push(v); }
     }
-    for (const d of (window.ETS_CARDS_DECKS || [])) {
-      for (const row of (d.words || [])) {
-        if (row[1] && row[1] !== okRu && !dist.includes(row[1])) dist.push(row[1]);
-        if (dist.length >= 50) break;
+    if (dist.length < 3) {
+      for (const d of (window.ETS_CARDS_DECKS || [])) {
+        for (const row of (d.words || [])) {
+          const v = String(row[1] || "").trim();
+          const lv = v.toLowerCase();
+          if (v && !seen.has(lv)) { seen.add(lv); dist.push(v); }
+          if (dist.length >= 12) break;
+        }
+        if (dist.length >= 12) break;
       }
     }
     for (let i = dist.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [dist[i], dist[j]] = [dist[j], dist[i]]; }
@@ -435,7 +462,7 @@ window.ETS_WORD_CARDS = (function () {
     ST.sessFlames = 0;
     ST.session = true;
     prepQuizOpts();
-    render();
+    renderSessionOnly();
     autoSpeakCurrent();
   }
 
@@ -452,7 +479,7 @@ window.ETS_WORD_CARDS = (function () {
       // После успешного EN→RU проверяем, не пора ли закрепить обратную сторону RU→EN через 4 карточки
       const hasRu = !!(c.ru && String(c.ru).trim() && String(c.ru).trim() !== "(без перевода)");
       const alreadyQueued = ST.queue.slice(ST.idx + 1).some((q) => q && q.id === c.id && q.dir === "ru2en");
-      const freshIt = ETS_VOCAB.activeItems().find((x) => x.id === c.id) || c;
+      const freshIt = (ETS_VOCAB.findById ? ETS_VOCAB.findById(c.id) : null) || c;
       if (hasRu && !alreadyQueued && ETS_VOCAB.isSideDue && ETS_VOCAB.isSideDue(freshIt, "ru2en", Date.now())) {
         ST.queue.splice(Math.min(ST.queue.length, ST.idx + 4), 0, { id: c.id, dir: "ru2en" });
       }
@@ -464,7 +491,7 @@ window.ETS_WORD_CARDS = (function () {
     ST.flipped = false;
     ST.answered = null;
     prepQuizOpts();
-    render();
+    renderSessionOnly();
     autoSpeakCurrent();
   }
 
@@ -538,8 +565,8 @@ window.ETS_WORD_CARDS = (function () {
       </div>`;
   }
 
-  function renderMyCards() {
-    const { all, learn, passed, learned, laptop } = buckets();
+  function renderMyCardsRows(bks) {
+    const { all, learn, passed, learned, laptop } = bks || buckets();
     const q = ST.search.trim().toLowerCase();
     let list = all.slice().sort((a, b) => ((a.box || 0) - (b.box || 0)) || ((b.ts || 0) - (a.ts || 0)));
     if (ST.listFilter === "learn") list = learn;
@@ -547,7 +574,36 @@ window.ETS_WORD_CARDS = (function () {
     else if (ST.listFilter === "learned") list = learned;
     else if (ST.listFilter === "laptop") list = laptop;
     if (q) list = list.filter((x) => x.en.toLowerCase().includes(q) || (x.ru || "").toLowerCase().includes(q));
+    const shown = list.slice(0, ST.listLimit || 50);
+    const more = list.length - shown.length;
+    const rowsHtml = shown.map((x) => {
+      const srs = ETS_VOCAB.ensureSrs ? ETS_VOCAB.ensureSrs(x) : null;
+      const enB = srs && ETS_VOCAB.stepToBox ? ETS_VOCAB.stepToBox(srs.en2ru) : (Number(x.box) || 0);
+      const ruB = srs && ETS_VOCAB.stepToBox ? ETS_VOCAB.stepToBox(srs.ru2en) : 0;
+      const clsOf = (v) => (v === 0 ? "learn" : (v <= 2 ? "pass" : "done"));
+      const nextTxt = srs && ETS_VOCAB.formatDueIn ? ETS_VOCAB.formatDueIn(Math.min(srs.en2ru.due || 0, srs.ru2en.due || 0)) : "";
+      return `<div class="wc-list-item">
+        <button type="button" style="font-size:17px;color:var(--wc-blue);flex-shrink:0;padding:4px" data-wc-sp="${esc(x.id)}">🔊</button>
+        <div style="min-width:0;flex:1">
+          <div style="font-weight:800;font-size:15px;color:var(--wc-ink)">${esc(x.en)}</div>
+          <div class="wc-sub" style="font-size:13.5px">${esc(x.ru || "…")}</div>
+        </div>
+        <div class="wc-dual-bat" title="Уровень EN→RU (${enB}/5) и RU→EN (${ruB}/5) · повтор ${esc(nextTxt)}">
+          <div class="wc-dual-dots"><span>EN</span><span class="wc-bat ${clsOf(enB)}"></span><span>RU</span><span class="wc-bat ${clsOf(ruB)}"></span></div>
+          <span>${esc(nextTxt)}</span>
+        </div>
+        <button type="button" style="color:var(--wc-mut);font-size:15px;padding:6px" data-wc-del="${esc(x.id)}">✕</button>
+      </div>`;
+    }).join("") || `<div class="wc-sub" style="text-align:center;padding:24px">Ничего не найдено</div>`;
+    const moreBtn = more > 0
+      ? `<div style="padding:10px 0 6px;text-align:center"><button type="button" class="wc-btn-soft" id="wcShowMoreCards" style="width:100%">Показать ещё ${Math.min(50, more)} (осталось ${more})</button></div>`
+      : "";
+    return rowsHtml + moreBtn;
+  }
 
+  function renderMyCards() {
+    const bks = buckets();
+    const { all, learn, passed, learned, laptop } = bks;
     return `
       <div class="wc-row wc-between" style="margin-bottom:10px">
         <button type="button" class="wc-btn-soft" id="wcBackHome">← Назад</button>
@@ -559,26 +615,8 @@ window.ETS_WORD_CARDS = (function () {
         ${[["all", `Все (${all.length})`], ["learn", `Учить (${learn.length})`], ["passed", `Пройдено (${passed.length})`], ["learned", `Выучено (${learned.length})`], ["laptop", `💻 С ноута (${laptop.length})`]]
           .map(([k, l]) => `<button type="button" class="wc-fchip ${ST.listFilter === k ? "on" : ""}" data-wc-lf="${k}">${l}</button>`).join("")}
       </div>
-      <div class="wc-box" style="padding:4px 14px;margin-top:8px">
-        ${list.slice(0, 150).map((x) => {
-          const srs = ETS_VOCAB.ensureSrs ? ETS_VOCAB.ensureSrs(x) : null;
-          const enB = srs && ETS_VOCAB.stepToBox ? ETS_VOCAB.stepToBox(srs.en2ru) : (Number(x.box) || 0);
-          const ruB = srs && ETS_VOCAB.stepToBox ? ETS_VOCAB.stepToBox(srs.ru2en) : 0;
-          const clsOf = (v) => (v === 0 ? "learn" : (v <= 2 ? "pass" : "done"));
-          const nextTxt = srs && ETS_VOCAB.formatDueIn ? ETS_VOCAB.formatDueIn(Math.min(srs.en2ru.due || 0, srs.ru2en.due || 0)) : "";
-          return `<div class="wc-list-item">
-            <button type="button" style="font-size:17px;color:var(--wc-blue);flex-shrink:0;padding:4px" data-wc-sp="${esc(x.id)}">🔊</button>
-            <div style="min-width:0;flex:1">
-              <div style="font-weight:800;font-size:15px;color:var(--wc-ink)">${esc(x.en)}</div>
-              <div class="wc-sub" style="font-size:13.5px">${esc(x.ru || "…")}</div>
-            </div>
-            <div class="wc-dual-bat" title="Уровень EN→RU (${enB}/5) и RU→EN (${ruB}/5) · повтор ${esc(nextTxt)}">
-              <div class="wc-dual-dots"><span>EN</span><span class="wc-bat ${clsOf(enB)}"></span><span>RU</span><span class="wc-bat ${clsOf(ruB)}"></span></div>
-              <span>${esc(nextTxt)}</span>
-            </div>
-            <button type="button" style="color:var(--wc-mut);font-size:15px;padding:6px" data-wc-del="${esc(x.id)}">✕</button>
-          </div>`;
-        }).join("") || `<div class="wc-sub" style="text-align:center;padding:24px">Ничего не найдено</div>`}
+      <div class="wc-box" id="wcCardsListBox" style="padding:4px 14px;margin-top:8px">
+        ${renderMyCardsRows(bks)}
       </div>`;
   }
 
@@ -698,7 +736,8 @@ window.ETS_WORD_CARDS = (function () {
   }
 
   function renderSessionOverlay() {
-    const stats = ETS_VOCAB.getVocabStats();
+    // O(1) чтение огоньков за сегодня (не гоняем getVocabStats по всем 430 словам на каждом свайпе!)
+    const flamesToday = (ETS_VOCAB.getFlamesToday ? ETS_VOCAB.getFlamesToday() : ETS_VOCAB.getVocabStats().flamesToday);
     const cur = curItem();
     const pct = ST.queue.length ? Math.min(100, Math.round((ST.idx / ST.queue.length) * 100)) : 100;
     const modeNames = { swipe: "Свайп", audio: "Слух", ctest: "C-Test", quiz: "Тест" };
@@ -708,13 +747,13 @@ window.ETS_WORD_CARDS = (function () {
         <div class="wc-sess-top">
           <button type="button" class="wc-top-icon" id="wcCloseSess">✕</button>
           <div class="wc-sess-prog"><i style="width:100%"></i></div>
-          <span class="wc-sess-flame">🔥 ${stats.flamesToday}</span>
+          <span class="wc-sess-flame">🔥 ${flamesToday}</span>
         </div>
         <div class="wc-arena">
           <div class="wc-box" style="width:100%;text-align:center;padding:34px 20px;border-radius:26px">
             <div style="font-size:48px">🔥</div>
             <div style="font-size:22px;font-weight:900;margin-top:6px">Раунд завершён! +${ST.sessFlames} 🔥</div>
-            <div class="wc-sub" style="margin:8px 0 22px">Сегодня уже <b>${stats.flamesToday} огоньков</b> — ограничений нет!</div>
+            <div class="wc-sub" style="margin:8px 0 22px">Сегодня уже <b>${flamesToday} огоньков</b> — ограничений нет!</div>
             <button type="button" class="wc-cta" id="wcContSess">ПРОДОЛЖИТЬ ЕЩЁ 20</button>
             <button type="button" class="wc-btn-soft" id="wcCloseSess2" style="width:100%;padding:12px">На главную</button>
           </div>
@@ -741,9 +780,9 @@ window.ETS_WORD_CARDS = (function () {
         : (isRu2En
           ? `<span class="wc-dir-badge ru2en">🇷🇺 RU → EN</span>`
           : `<span class="wc-dir-badge en2ru">🇬🇧 EN → RU</span>`);
-      const frontHtml = isAud && !ST.flipped
-        ? `<button type="button" class="wc-fc-speak" id="wcFcSpeak" style="width:72px;height:72px;font-size:30px">🔊</button>
-           <div class="wc-sub">Нажми карточку, чтобы увидеть слово</div>`
+      const frontHtml = isAud
+        ? `<button type="button" class="wc-fc-speak" id="wcFcSpeak" style="width:68px;height:68px;font-size:28px">🔊</button>
+           <div class="wc-sub" id="wcAudHint"${ST.flipped ? " hidden" : ""}>Нажми карточку, чтобы увидеть слово</div>`
         : (isRu2En
           ? `<div class="wc-fc-word" style="font-size:clamp(22px,6.2vw,30px)">${esc(cur.ru || "(без перевода)")}</div>
              <div class="wc-sub" style="font-size:12px">Вспомни перевод на английский</div>`
@@ -751,7 +790,7 @@ window.ETS_WORD_CARDS = (function () {
              ${cur.ipa ? `<div class="wc-sub" style="font-size:13px">${esc(cur.ipa)}</div>` : ""}
              <button type="button" class="wc-fc-speak" id="wcFcSpeak">🔊</button>`);
       const backHtml = isRu2En
-        ? `<div class="wc-fc-back">
+        ? `<div class="wc-fc-back" id="wcFcBack"${ST.flipped ? "" : " hidden"}>
              <div style="display:flex;align-items:center;justify-content:center;gap:10px">
                <div class="wc-fc-ru" style="font-size:25px">${esc(cur.en)}</div>
                <button type="button" class="wc-fc-speak" id="wcFcSpeak" style="width:38px;height:38px;min-height:38px;font-size:18px">🔊</button>
@@ -764,8 +803,8 @@ window.ETS_WORD_CARDS = (function () {
                <span class="wc-srs-pill">EF ${efCur}</span>
              </div>
            </div>`
-        : `<div class="wc-fc-back">
-             ${isAud ? `<div style="font-size:20px;font-weight:900;margin-bottom:4px">${esc(cur.en)}</div>` : ""}
+        : `<div class="wc-fc-back" id="wcFcBack"${ST.flipped ? "" : " hidden"}>
+             ${isAud ? `<div style="font-size:22px;font-weight:900;margin-bottom:4px;color:var(--wc-ink)">${esc(cur.en)}</div>${cur.ipa ? `<div class="wc-sub" style="margin-bottom:4px">${esc(cur.ipa)}</div>` : ""}` : ""}
              <div class="wc-fc-ru">${esc(cur.ru || "(без перевода)")}</div>
              ${cur.ctx ? `<div class="wc-fc-ctx">«${esc(cur.ctx)}»</div>` : ""}
              <div class="wc-srs-pills">
@@ -788,7 +827,8 @@ window.ETS_WORD_CARDS = (function () {
         </div>
         <div class="wc-fc-center">
           ${frontHtml}
-          ${ST.flipped ? backHtml : `<div class="wc-fc-hint">Тапни, чтобы перевернуть · Свайп ◀ / ▶</div>`}
+          ${backHtml}
+          <div class="wc-fc-hint" id="wcTapHint"${ST.flipped ? " hidden" : ""}>Тапни, чтобы перевернуть · Свайп ◀ / ▶</div>
         </div>
         <div class="wc-fc-hint" style="font-size:11px">◀ ${esc(pv.again)} &nbsp;·&nbsp; ▲ Выучено (${esc(pv.easy)}) &nbsp;·&nbsp; Знаю (${esc(pv.good)}) ▶</div>
       </div>`;
@@ -846,7 +886,7 @@ window.ETS_WORD_CARDS = (function () {
         <div class="wc-sess-prog"><i style="width:${pct}%"></i></div>
         ${(ST.mode === "swipe" || ST.mode === "quiz") ? `<button type="button" class="wc-sess-pill" id="wcCycleDir" title="Переключить направление EN⇄RU">${dirNames[ST.dirMode]}</button>` : ""}
         <button type="button" class="wc-sess-pill" id="wcCycleMode">${modeNames[ST.mode]} ▾</button>
-        <span class="wc-sess-flame">🔥 ${stats.flamesToday}</span>
+        <span class="wc-sess-flame">🔥 ${flamesToday}</span>
       </div>
       <div class="wc-arena">${inner}</div>
       ${footer}
@@ -881,15 +921,43 @@ window.ETS_WORD_CARDS = (function () {
     </div></div>`;
   }
 
+  /* Мгновенный переворот карточки (<0.3 мс) БЕЗ перерисовки DOM и БЕЗ JSON.parse */
+  function flipCardInPlace() {
+    const wasFlipped = ST.flipped;
+    ST.flipped = !ST.flipped;
+    const backEl = document.getElementById("wcFcBack");
+    const hintEl = document.getElementById("wcTapHint");
+    const audHint = document.getElementById("wcAudHint");
+    if (backEl) {
+      backEl.hidden = !ST.flipped;
+      if (hintEl) hintEl.hidden = ST.flipped;
+      if (audHint) audHint.hidden = ST.flipped;
+    } else {
+      renderSessionOnly();
+    }
+    if (!wasFlipped && ST.flipped && effectiveDir() === "ru2en") autoSpeakCurrent(true);
+  }
+
   function wireSwipe() {
     const card = document.getElementById("wcFlashcard");
     if (!card || (ST.mode !== "swipe" && ST.mode !== "audio")) return;
     const stOk = document.getElementById("wcStOk");
     const stNo = document.getElementById("wcStNo");
     const stUp = document.getElementById("wcStUp");
-    let sx = 0, sy = 0, dx = 0, dy = 0, on = false, moved = false;
+    let sx = 0, sy = 0, dx = 0, dy = 0, on = false, moved = false, committed = false, rafId = 0;
+
+    const applyFrame = () => {
+      rafId = 0;
+      if (!on) return;
+      const rot = Math.max(-16, Math.min(16, dx * 0.055));
+      card.style.transform = `translate3d(${dx}px,${dy}px,0) rotate(${rot}deg)`;
+      if (stOk) stOk.style.opacity = dx > 25 ? Math.min(1, (dx - 25) / 65) : 0;
+      if (stNo) stNo.style.opacity = dx < -25 ? Math.min(1, (-dx - 25) / 65) : 0;
+      if (stUp) stUp.style.opacity = (dy < -40 && Math.abs(dx) < 85) ? Math.min(1, (-dy - 40) / 60) : 0;
+    };
 
     const reset = () => {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
       card.classList.remove("dragging");
       card.style.transform = "";
       if (stOk) stOk.style.opacity = 0;
@@ -897,7 +965,7 @@ window.ETS_WORD_CARDS = (function () {
       if (stUp) stUp.style.opacity = 0;
     };
     card.addEventListener("pointerdown", (e) => {
-      if (e.target.closest("button")) return;
+      if (committed || e.target.closest("button")) return;
       on = true; moved = false; sx = e.clientX; sy = e.clientY; dx = 0; dy = 0;
       card.classList.add("dragging");
       try { card.setPointerCapture(e.pointerId); } catch (_) {}
@@ -905,28 +973,22 @@ window.ETS_WORD_CARDS = (function () {
     card.addEventListener("pointermove", (e) => {
       if (!on) return;
       dx = e.clientX - sx; dy = e.clientY - sy;
-      if (Math.hypot(dx, dy) > 8) moved = true;
+      if (!moved && (dx * dx + dy * dy) > 64) moved = true;
       if (!moved) return;
-      card.style.transform = `translate(${dx}px,${dy}px) rotate(${Math.max(-16, Math.min(16, dx * 0.055))}deg)`;
-      if (stOk) stOk.style.opacity = dx > 25 ? Math.min(1, (dx - 25) / 65) : 0;
-      if (stNo) stNo.style.opacity = dx < -25 ? Math.min(1, (-dx - 25) / 65) : 0;
-      if (stUp) stUp.style.opacity = (dy < -40 && Math.abs(dx) < 85) ? Math.min(1, (-dy - 40) / 60) : 0;
+      if (!rafId) rafId = requestAnimationFrame(applyFrame);
     });
     const finish = () => {
       if (!on) return;
       on = false;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
       if (!moved) {
         reset();
-        const wasFlipped = ST.flipped;
-        ST.flipped = !ST.flipped;
-        render();
-        // При перевороте RU→EN сразу озвучиваем правильное английское слово!
-        if (!wasFlipped && ST.flipped && effectiveDir() === "ru2en") autoSpeakCurrent(true);
+        flipCardInPlace();
         return;
       }
-      if (dx > 78) { card.classList.remove("dragging"); card.classList.add("fly-right"); setTimeout(() => gradeCurrent("good"), 190); }
-      else if (dx < -78) { card.classList.remove("dragging"); card.classList.add("fly-left"); setTimeout(() => gradeCurrent("again"), 190); }
-      else if (dy < -85 && Math.abs(dx) < 90) { card.classList.remove("dragging"); card.classList.add("fly-up"); setTimeout(() => gradeCurrent("easy"), 190); }
+      if (dx > 76) { committed = true; card.classList.remove("dragging"); card.classList.add("fly-right"); setTimeout(() => gradeCurrent("good"), 155); }
+      else if (dx < -76) { committed = true; card.classList.remove("dragging"); card.classList.add("fly-left"); setTimeout(() => gradeCurrent("again"), 155); }
+      else if (dy < -82 && Math.abs(dx) < 90) { committed = true; card.classList.remove("dragging"); card.classList.add("fly-up"); setTimeout(() => gradeCurrent("easy"), 155); }
       else reset();
     };
     card.addEventListener("pointerup", finish);
@@ -936,6 +998,7 @@ window.ETS_WORD_CARDS = (function () {
   async function doSync() {
     if (!window.ETS_SYNC) return;
     toast("🔄 Синхронизирую…");
+    if (window.ETS_VOCAB && ETS_VOCAB.flushNow) ETS_VOCAB.flushNow();
     await ETS_SYNC.syncNow();
     if (window.ETS_VOCAB) ETS_VOCAB.invalidateCache();
     render();
@@ -947,7 +1010,29 @@ window.ETS_WORD_CARDS = (function () {
     document.querySelectorAll("#wcSessionOverlay, #wcModalBg").forEach((e) => e.remove());
   }
 
-  function wire(root) {
+  function wireMyCardsList(box) {
+    if (!box) return;
+    box.querySelectorAll("[data-wc-sp]").forEach((b) => {
+      b.onclick = () => {
+        const it = ETS_VOCAB.findById ? ETS_VOCAB.findById(b.dataset.wcSp) : ETS_VOCAB.activeItems().find((x) => x.id === b.dataset.wcSp);
+        if (it) ETS_VOCAB.speakWord(it.en, it.audio);
+      };
+    });
+    box.querySelectorAll("[data-wc-del]").forEach((b) => {
+      b.onclick = () => {
+        ETS_VOCAB.removeWord(b.dataset.wcDel);
+        toast("Удалено");
+        render();
+      };
+    });
+    box.querySelector("#wcShowMoreCards")?.addEventListener("click", () => {
+      ST.listLimit = (ST.listLimit || 50) + 50;
+      box.innerHTML = renderMyCardsRows();
+      wireMyCardsList(box);
+    });
+  }
+
+  function wirePage(root) {
     root.querySelectorAll("[data-wc-tab]").forEach((b) => {
       b.onclick = () => { ST.tab = b.dataset.wcTab; ST.session = false; render(); };
     });
@@ -963,9 +1048,9 @@ window.ETS_WORD_CARDS = (function () {
     root.querySelector("#wcTriLearn")?.addEventListener("click", () => startSession("learn", "swipe"));
     root.querySelector("#wcTriPass")?.addEventListener("click", () => startSession("passed", "swipe"));
     root.querySelector("#wcTriDone")?.addEventListener("click", () => startSession("learned", "swipe"));
-    root.querySelector("#wcOpenMyCards")?.addEventListener("click", () => { ST.tab = "mycards"; render(); });
-    root.querySelector("#wcQuickAdd")?.addEventListener("click", () => { ST.modal = "add"; render(); setTimeout(() => document.getElementById("wcMEn")?.focus(), 40); });
-    root.querySelector("#wcOpenStreak")?.addEventListener("click", () => { ST.modal = "streak"; render(); });
+    root.querySelector("#wcOpenMyCards")?.addEventListener("click", () => { ST.tab = "mycards"; ST.listLimit = 50; render(); });
+    root.querySelector("#wcQuickAdd")?.addEventListener("click", () => { ST.modal = "add"; renderModalOnly(); setTimeout(() => document.getElementById("wcMEn")?.focus(), 40); });
+    root.querySelector("#wcOpenStreak")?.addEventListener("click", () => { ST.modal = "streak"; renderModalOnly(); });
     root.querySelector("#wcGoProfileFlame")?.addEventListener("click", () => { ST.tab = "profile"; render(); });
     root.querySelector("#wcQLaptop")?.addEventListener("click", () => startSession("laptop", "swipe"));
     root.querySelector("#wcQRuEn")?.addEventListener("click", () => startSession("smart", "swipe", "ru2en"));
@@ -977,18 +1062,21 @@ window.ETS_WORD_CARDS = (function () {
     if (sr) {
       sr.oninput = () => {
         ST.search = sr.value;
-        render();
-        const s2 = document.getElementById("wcSearch");
-        if (s2) { s2.focus(); s2.setSelectionRange(s2.value.length, s2.value.length); }
+        ST.listLimit = 50;
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+          const box = root.querySelector("#wcCardsListBox");
+          if (box) {
+            box.innerHTML = renderMyCardsRows();
+            wireMyCardsList(box);
+          }
+        }, 120);
       };
     }
-    root.querySelectorAll("[data-wc-lf]").forEach((b) => { b.onclick = () => { ST.listFilter = b.dataset.wcLf; render(); }; });
-    root.querySelectorAll("[data-wc-sp]").forEach((b) => {
-      b.onclick = () => { const it = ETS_VOCAB.activeItems().find((x) => x.id === b.dataset.wcSp); if (it) ETS_VOCAB.speakWord(it.en, it.audio); };
+    root.querySelectorAll("[data-wc-lf]").forEach((b) => {
+      b.onclick = () => { ST.listFilter = b.dataset.wcLf; ST.listLimit = 50; render(); };
     });
-    root.querySelectorAll("[data-wc-del]").forEach((b) => {
-      b.onclick = () => { ETS_VOCAB.removeWord(b.dataset.wcDel); toast("Удалено"); render(); };
-    });
+    wireMyCardsList(root.querySelector("#wcCardsListBox"));
 
     root.querySelector("#wcStudyLaptop")?.addEventListener("click", () => startSession("laptop", "swipe"));
     root.querySelector("#wcSyncBtn2")?.addEventListener("click", doSync);
@@ -1042,9 +1130,16 @@ window.ETS_WORD_CARDS = (function () {
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "toefl_cards.tsv"; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     });
+  }
 
+  function wireSession() {
     if (typeof document === "undefined") return;
-    const closeSess = () => { ST.session = false; render(); };
+    const closeSess = () => {
+      ST.session = false;
+      if (window.ETS_VOCAB && ETS_VOCAB.flushNow) ETS_VOCAB.flushNow();
+      document.getElementById("wcSessionOverlay")?.remove();
+      render();
+    };
     document.getElementById("wcCloseSess")?.addEventListener("click", closeSess);
     document.getElementById("wcCloseSess2")?.addEventListener("click", closeSess);
     document.getElementById("wcContSess")?.addEventListener("click", () => startSession(ST.source, ST.mode, ST.dirMode));
@@ -1057,7 +1152,7 @@ window.ETS_WORD_CARDS = (function () {
     document.getElementById("wcCycleMode")?.addEventListener("click", () => {
       const order = ["swipe", "audio", "ctest", "quiz"];
       ST.mode = order[(order.indexOf(ST.mode) + 1) % order.length];
-      ST.flipped = false; ST.answered = null; prepQuizOpts(); render(); autoSpeakCurrent();
+      ST.flipped = false; ST.answered = null; prepQuizOpts(); renderSessionOnly(); autoSpeakCurrent();
     });
     const cur = curItem();
     document.getElementById("wcFcSpeak")?.addEventListener("click", (e) => { e.stopPropagation(); if (cur) ETS_VOCAB.speakWord(cur.en, cur.audio); });
@@ -1072,12 +1167,12 @@ window.ETS_WORD_CARDS = (function () {
         ETS_VOCAB.gradeWord(cur.id, ok ? "good" : "again", dir);
         ST.sessFlames++;
         if (!ok) ST.queue.splice(Math.min(ST.queue.length, ST.idx + 3), 0, { id: cur.id, dir });
-        render();
+        renderSessionOnly();
         if (dir === "ru2en") autoSpeakCurrent(true);
       };
     });
     document.getElementById("wcNextStep")?.addEventListener("click", () => {
-      ST.idx++; ST.flipped = false; ST.answered = null; prepQuizOpts(); render(); autoSpeakCurrent();
+      ST.idx++; ST.flipped = false; ST.answered = null; prepQuizOpts(); renderSessionOnly(); autoSpeakCurrent();
     });
     const cBoxes = [...document.querySelectorAll("[data-wc-ci]")];
     if (cBoxes.length && !ST.answered) {
@@ -1099,12 +1194,15 @@ window.ETS_WORD_CARDS = (function () {
       ETS_VOCAB.gradeWord(cur.id, ok ? "good" : "again", "ru2en");
       ST.sessFlames++;
       if (!ok) ST.queue.splice(Math.min(ST.queue.length, ST.idx + 3), 0, { id: cur.id, dir: "ru2en" });
-      render();
+      renderSessionOnly();
       autoSpeakCurrent(true);
     });
     wireSwipe();
+  }
 
-    const closeM = () => { ST.modal = null; render(); };
+  function wireModal() {
+    if (typeof document === "undefined" || !ST.modal) return;
+    const closeM = () => { ST.modal = null; document.getElementById("wcModalBg")?.remove(); };
     document.getElementById("wcCloseModal")?.addEventListener("click", closeM);
     document.getElementById("wcModalBg")?.addEventListener("click", (e) => { if (e.target.id === "wcModalBg") closeM(); });
     document.getElementById("wcMTr")?.addEventListener("click", async () => {
@@ -1118,11 +1216,11 @@ window.ETS_WORD_CARDS = (function () {
       if (!en) return;
       if (!ru) { const r = await ETS_VOCAB.lookupTranslation(en); ru = r.ru || "(без перевода)"; }
       ETS_VOCAB.upsertWord({ en, ru, src: "TOEFL Cards" });
-      ST.modal = null; toast(`✓ ${en} — ${ru}`); render();
+      ST.modal = null; document.getElementById("wcModalBg")?.remove(); toast(`✓ ${en} — ${ru}`); render();
     });
     document.getElementById("wcMStSave")?.addEventListener("click", () => {
       const n = ETS_VOCAB.setTransferredStreak(Number(document.getElementById("wcMSt")?.value || 0));
-      ST.modal = null; toast(`☀️ Серия: ${n} дн.`); render();
+      ST.modal = null; document.getElementById("wcModalBg")?.remove(); toast(`☀️ Серия: ${n} дн.`); render();
     });
   }
 
@@ -1133,16 +1231,39 @@ window.ETS_WORD_CARDS = (function () {
       if (!ST.session || (ST.mode !== "swipe" && ST.mode !== "audio")) return;
       if (e.code === "Space") {
         e.preventDefault();
-        const was = ST.flipped;
-        ST.flipped = !ST.flipped;
-        render();
-        if (!was && ST.flipped && effectiveDir() === "ru2en") autoSpeakCurrent(true);
+        flipCardInPlace();
       }
       else if (e.key === "ArrowRight" || e.key === "3") { e.preventDefault(); gradeCurrent("good"); }
       else if (e.key === "ArrowLeft" || e.key === "1") { e.preventDefault(); gradeCurrent("again"); }
       else if (e.key === "ArrowUp" || e.key === "4") { e.preventDefault(); gradeCurrent("easy"); }
-      else if (e.key === "Escape") { ST.session = false; render(); }
+      else if (e.key === "Escape") {
+        ST.session = false;
+        if (window.ETS_VOCAB && ETS_VOCAB.flushNow) ETS_VOCAB.flushNow();
+        document.getElementById("wcSessionOverlay")?.remove();
+        render();
+      }
     });
+  }
+
+  /* Быстрая отрисовка ТОЛЬКО оверлея сессии — не трогает фоновую страницу и не пересчитывает 430 слов */
+  function renderSessionOnly() {
+    if (typeof document === "undefined" || !document.body) return;
+    ensureStyles();
+    document.getElementById("wcSessionOverlay")?.remove();
+    if (ST.session) {
+      document.body.insertAdjacentHTML("beforeend", renderSessionOverlay());
+      wireSession();
+    }
+  }
+
+  function renderModalOnly() {
+    if (typeof document === "undefined" || !document.body) return;
+    ensureStyles();
+    document.getElementById("wcModalBg")?.remove();
+    if (ST.modal) {
+      document.body.insertAdjacentHTML("beforeend", renderModalOverlay());
+      wireModal();
+    }
   }
 
   function render() {
@@ -1162,12 +1283,18 @@ window.ETS_WORD_CARDS = (function () {
         </div>
       </nav>
     </div>`;
+    wirePage(activeRoot);
     clearOverlays();
     if (typeof document !== "undefined" && document.body) {
-      if (ST.session) document.body.insertAdjacentHTML("beforeend", renderSessionOverlay());
-      if (ST.modal) document.body.insertAdjacentHTML("beforeend", renderModalOverlay());
+      if (ST.session) {
+        document.body.insertAdjacentHTML("beforeend", renderSessionOverlay());
+        wireSession();
+      }
+      if (ST.modal) {
+        document.body.insertAdjacentHTML("beforeend", renderModalOverlay());
+        wireModal();
+      }
     }
-    wire(activeRoot);
   }
 
   function mount(container) {
@@ -1177,6 +1304,7 @@ window.ETS_WORD_CARDS = (function () {
   }
 
   function goHome() {
+    if (ST.session && window.ETS_VOCAB && ETS_VOCAB.flushNow) ETS_VOCAB.flushNow();
     ST.tab = "home";
     ST.session = false;
     ST.modal = null;
@@ -1184,6 +1312,7 @@ window.ETS_WORD_CARDS = (function () {
   }
 
   function unmount() {
+    if (ST.session && window.ETS_VOCAB && ETS_VOCAB.flushNow) ETS_VOCAB.flushNow();
     ST.session = false;
     ST.modal = null;
     clearOverlays();
