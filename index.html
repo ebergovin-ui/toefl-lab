@@ -5893,17 +5893,66 @@ function buildTrainerLowerM2Groups(phase, seed){
 }
 
 function effectiveObjectiveGroups(t, phase, o){
+  if(o && Array.isArray(o.customGroups) && o.customGroups.length) return o.customGroups;
   const base = phase === "l" ? t.listening : t.reading;
   if(!o || !Array.isArray(o.lowerM2Groups) || !o.lowerM2Groups.length) return base;
   return base.concat(o.lowerM2Groups);
 }
 
 function objectiveModulesFor(phase, o){
+  if(o && Array.isArray(o.customGroups) && o.customGroups.length){
+    return [{ groups: o.customGroups.map((_, i) => i), minutes: o.customMinutes || 9, custom: true, label: o.customLabel || "" }];
+  }
   const baseMods = MOCK_MODULES[phase];
   if(!o || !Array.isArray(o.lowerM2Groups) || !o.lowerM2Groups.length || !Array.isArray(o.lowerM2Indices)) return baseMods;
   // По ETS Technical Manual 2026: Lower Module 2 Listening длится 7 мин (против 11 мин в Upper M2)
   const lowerMins = phase === "l" ? 7 : baseMods[1].minutes;
   return [baseMods[0], { groups: o.lowerM2Indices, minutes: lowerMins, lower: true }];
+}
+
+/* Подсчёт пропущенных (пустых) вопросов в сохранённом результате R/L */
+function countBlankMistakes(res){
+  if(!res || !Array.isArray(res.mistakes)) return 0;
+  return res.mistakes.filter(m => m && (m.given === undefined || m.given === null || String(m.given).trim() === "")).length;
+}
+
+/* Восстанавливает полную карту ответов answers[gi][qi] из сохранённых answers или из mistakes + ключей теста */
+function reconstructMockAnswers(groups, res){
+  if(!Array.isArray(groups)) return {};
+  if(res && res.answers && Object.keys(res.answers).length){
+    try{ return JSON.parse(JSON.stringify(res.answers)); }catch(_){}
+  }
+  const out = {};
+  const mMap = new Map();
+  (res?.mistakes || []).forEach(m => {
+    if(!m) return;
+    const k = String(m.prompt || "").trim() + "|||" + String(m.answer || "").trim();
+    if(!mMap.has(k)) mMap.set(k, []);
+    mMap.get(k).push(m);
+  });
+  groups.forEach((g, gi) => {
+    out[gi] = {};
+    (g.questions || []).forEach((q, qi) => {
+      const typed = typeof q.answer === "string";
+      const ansTxt = typed ? q.answer : (q.options?.[q.answer] ?? "");
+      const k = String(q.prompt || "").trim() + "|||" + String(ansTxt || "").trim();
+      const bucket = mMap.get(k);
+      if(bucket && bucket.length){
+        const m = bucket.shift();
+        if(m.given === undefined || m.given === null || String(m.given).trim() === ""){
+          // Пропущенный вопрос — оставляем undefined
+        } else if(typed){
+          out[gi][qi] = String(m.given);
+        } else {
+          const idx = Array.isArray(q.options) ? q.options.indexOf(m.given) : -1;
+          out[gi][qi] = idx >= 0 ? idx : -1;
+        }
+      } else {
+        out[gi][qi] = q.answer;
+      }
+    });
+  });
+  return out;
 }
 
 function objectiveModule(phase, index, o){
@@ -6018,7 +6067,7 @@ function renderObjective(t){
   return `<section class="card" data-exam>
     <div class="ets-bar">
       <div class="ets-bar-left">
-        <span class="ets-bar-sec">${listen?"Listening":"Reading"} · Module ${p.number}</span>
+        <span class="ets-bar-sec">${p.module.custom ? esc(p.module.label || (listen?"Listening · Досдача":"Reading · Модуль 2")) : `${listen?"Listening":"Reading"} · Module ${p.number}`}</span>
         <span class="ets-bar-q">${MOCK_REVIEW_OPEN?"Review Screen":`${esc(group.kind)} · ${progress}`}</span>
       </div>
       <div class="ets-bar-right">
@@ -6026,7 +6075,7 @@ function renderObjective(t){
         <button type="button" class="ets-bar-btn" id="mockHideTime">${MOCK_HIDE_TIME?"Show Time":"Hide Time"}</button>
         ${!listen ? `<button type="button" class="ets-bar-btn" id="mockReview">${MOCK_REVIEW_OPEN?"Return":"Review"}</button>` : ""}
         ${!listen && !MOCK_REVIEW_OPEN && !p.atStart ? `<button type="button" class="ets-bar-btn" id="mockPrev">← Back</button>` : ""}
-        ${!MOCK_REVIEW_OPEN ? `<button type="button" class="ets-bar-btn primary" id="mockNext" ${canNext?"":"disabled"}>${p.atEnd?(p.number===1?"Finish Module 1":"Finish Section"):"Next →"}</button>` : ""}
+        ${!MOCK_REVIEW_OPEN ? `<button type="button" class="ets-bar-btn primary" id="mockNext" ${canNext?"":"disabled"}>${p.atEnd?(p.module.custom?"Finish & Results":(p.number===1?"Finish Module 1":"Finish Section")):"Next →"}</button>` : ""}
       </div>
     </div>
     ${MOCK_REVIEW_OPEN && !listen ? buildReadingReviewHtml(groups, o, p) : `
@@ -6062,6 +6111,80 @@ function wireObjective(t){
   const answerSecondsFor=(group)=>/choose|response/i.test(String(group?.kind||"")) ? 20 : 35;
   const beginAnswer=(group=p.group)=>Date.now()+answerSecondsFor(group)*1000;
   const finish=()=>{
+    // Особая ветка для досдачи (фикс бага таймера Listening или симуляция тайминга Reading Module 2)
+    if(p.module.custom){
+      if(o.customMode === "l_recovery"){
+        const prevL = (S.sectionMocks && S.sectionMocks[t.id] && S.sectionMocks[t.id].l) || {};
+        const fullAns = reconstructMockAnswers(t.listening, prevL);
+        let recTotal = 0, recOk = 0;
+        (o.customGroups || []).forEach((cg, ci) => {
+          const origGi = cg.origGroupIdx;
+          fullAns[origGi] = fullAns[origGi] || {};
+          (cg.origQIndices || []).forEach((origQi, localQi) => {
+            const val = o.answers[ci]?.[localQi];
+            fullAns[origGi][origQi] = val;
+            recTotal++;
+            if(val === t.listening[origGi].questions[origQi].answer) recOk++;
+          });
+        });
+        const m1Idx = MOCK_MODULES.l[0].groups;
+        const m2Idx = MOCK_MODULES.l[1].groups;
+        const m1Res = objectiveResult(t.listening, fullAns, m1Idx);
+        const m2Res = objectiveResult(t.listening, fullAns, m2Idx);
+        const merged = objectiveResult(t.listening, fullAns, [...m1Idx, ...m2Idx]);
+        const newBand = ETS_CHECK.practiceBand(merged.correct, merged.max, "L");
+        const beforeFix = prevL.beforeBugFix || { correct: prevL.correct ?? 0, max: prevL.max ?? merged.max, band6: prevL.band6 ?? null };
+        S.sectionMocks = S.sectionMocks || {};
+        S.sectionMocks[t.id] = Object.assign({}, S.sectionMocks[t.id] || {}, {
+          l: Object.assign({}, prevL, merged, {
+            ts: Date.now(),
+            answers: fullAns,
+            rawBand: newBand,
+            band6: newBand,
+            m1Correct: m1Res.correct, m1Max: m1Res.max, m1Pct: Math.round((m1Res.correct / Math.max(1, m1Res.max)) * 100),
+            m2Correct: m2Res.correct, m2Max: m2Res.max, m2Pct: Math.round((m2Res.correct / Math.max(1, m2Res.max)) * 100),
+            beforeBugFix: beforeFix,
+            recoveredCount: recTotal,
+            recoveredCorrect: recOk,
+            graderVersion: ETS_CHECK.GRADER_VERSION || "v12.0-ets2026-audited",
+            graderSource: "objective_key",
+          })
+        });
+        S.studioLog.push({kind:"mock_section", id:t.id+"-l-recovered", section:"l", ts:Date.now(),
+          correct:merged.correct, max:merged.max, byType:merged.byType, band6:newBand, graderVersion:ETS_CHECK.GRADER_VERSION||"v12.0-ets2026-audited", graderSource:"objective_key"});
+        save();
+        recordLiveBandsSnapshot();
+        openFullMockReport(t.id);
+        return;
+      }
+      if(o.customMode === "r_m2_sim"){
+        const prevR = (S.sectionMocks && S.sectionMocks[t.id] && S.sectionMocks[t.id].r) || {};
+        const simAns = reconstructMockAnswers(t.reading, prevR);
+        (o.customGroups || []).forEach((cg, ci) => {
+          simAns[cg.origGroupIdx] = Object.assign({}, o.answers[ci] || {});
+        });
+        const m1Idx = MOCK_MODULES.r[0].groups;
+        const m2Idx = MOCK_MODULES.r[1].groups;
+        const m1Res = objectiveResult(t.reading, simAns, m1Idx);
+        const m2Res = objectiveResult(t.reading, simAns, m2Idx);
+        const simTotal = objectiveResult(t.reading, simAns, [...m1Idx, ...m2Idx]);
+        const simBand = ETS_CHECK.practiceBand(simTotal.correct, simTotal.max, "R");
+        S.sectionMocks = S.sectionMocks || {};
+        S.sectionMocks[t.id] = Object.assign({}, S.sectionMocks[t.id] || {}, {
+          rTimingSim: Object.assign({}, simTotal, {
+            ts: Date.now(),
+            answers: simAns,
+            m1Correct: m1Res.correct, m1Max: m1Res.max, m1Pct: Math.round((m1Res.correct / Math.max(1, m1Res.max)) * 100),
+            m2Correct: m2Res.correct, m2Max: m2Res.max, m2Pct: Math.round((m2Res.correct / Math.max(1, m2Res.max)) * 100),
+            band6: simBand,
+            elapsedSec: Math.round((Date.now() - (RUN.t0 || Date.now())) / 1000),
+          })
+        });
+        save();
+        openFullMockReport(t.id);
+        return;
+      }
+    }
     if(p.number===1){
       // Учебная маршрутизация тренажёра: < 60% в Модуле 1 реально загружает базовый Lower Module 2 (ETS не публикует точный порог!)
       const m1Groups = MOCK_MODULES[RUN.phase][0].groups;
@@ -6124,6 +6247,8 @@ function wireObjective(t){
     result.routeBranch = o.routeBranch || "upper";
     result.graderVersion = ETS_CHECK.GRADER_VERSION || "v12.0-ets2026-audited";
     result.graderSource = "objective_key";
+    // Сохраняем ВСЕ ответы для полного разбора теста («пролистать от Q1 до конца: мой ответ vs ключ»)
+    try{ result.answers = JSON.parse(JSON.stringify(o.answers || {})); }catch(_){ result.answers = {}; }
     result.routed = m1Pct !== null
       ? (isLowerBranch
           ? "Учебный Lower Module 2 (выбран отдельный базовый набор при M1 < 60% · правило тренажёра, ориентир ≤ 4.0)"
@@ -6241,7 +6366,7 @@ function wireObjective(t){
   };
   const forward=()=>{
     if(p.atEnd){
-      if(!listen && p.number===1){
+      if(!p.module.custom && !listen && p.number===1){
         let ansCnt=0, totCnt=0;
         p.module.groups.forEach(gi=>groups[gi].questions.forEach((qn,qi)=>{
           totCnt++;
@@ -6274,11 +6399,12 @@ function wireObjective(t){
         if(signal.aborted) return;
         const langs = ["en-US", "en-GB", "en-AU"];
         const voices = ["en-US-AriaNeural", "en-GB-RyanNeural", "en-AU-NatashaNeural", "en-US-GuyNeural"];
+        const audioIdx = Number.isInteger(groups[index].origGroupIdx) ? groups[index].origGroupIdx : index;
         if(groups[index].ttsOnly){
-          await playExamPrompt(line,{lang:langs[(index+i)%langs.length],voice:voices[(index+i)%voices.length],signal});
+          await playExamPrompt(line,{lang:langs[(audioIdx+i)%langs.length],voice:voices[(audioIdx+i)%voices.length],signal});
         } else {
-          try{ await playExamPrompt(line,{path:`${t.audioDir || "audio/mock-22"}/l${index}-${i}.mp3`,signal}); }
-          catch(error){ if(signal.aborted) throw error; await playExamPrompt(line,{lang:langs[(index+i)%langs.length],voice:voices[(index+i)%voices.length],signal}); }
+          try{ await playExamPrompt(line,{path:`${t.audioDir || "audio/mock-22"}/l${audioIdx}-${i}.mp3`,signal}); }
+          catch(error){ if(signal.aborted) throw error; await playExamPrompt(line,{lang:langs[(audioIdx+i)%langs.length],voice:voices[(audioIdx+i)%voices.length],signal}); }
         }
         completed++;
       }
@@ -6379,6 +6505,8 @@ function viewTestList(){
     };
     const all4Done = smRec.r?.band6!=null && smRec.l?.band6!=null && smRec.w?.band6!=null && effectiveSRec?.band6!=null;
     const ov4 = all4Done ? (Math.round((smRec.r.band6 + smRec.l.band6 + smRec.w.band6 + effectiveSRec.band6) / 2) / 2) : null;
+    const blankL = (smRec.l && !smRec.l.beforeBugFix) ? countBlankMistakes(smRec.l) : 0;
+    const blankR = smRec.r ? countBlankMistakes(smRec.r) : 0;
     const pillsHtml = hasAnyResult ? `<div class="row" style="gap:6px">
       <span class="pill" style="font-weight:800">R: ${smRec.r?.band6!=null?smRec.r.band6.toFixed(1):"—"}</span>
       <span class="pill" style="font-weight:800">L: ${smRec.l?.band6!=null?smRec.l.band6.toFixed(1):"—"}</span>
@@ -6393,8 +6521,16 @@ function viewTestList(){
         🖊 <b>Физическая маркерная доска ИЛИ белый лист в прозрачном файле + стираемый маркер</b> (обычная бумага запрещена, экранного блокнота на TOEFL нет!) ·
         ⏱ В Reading есть кнопка <b>Review</b> (сетка вопросов модуля), в Listening/BaS кнопки Back нет, перерыва нет.
       </div>` : ""}
+      ${blankL > 0 ? `<div style="margin-bottom:8px;padding:10px 12px;border-radius:11px;border:1.5px solid var(--warn-border);background:var(--warn-bg);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div style="font-size:13px;color:var(--ink)"><b>🎧 Досдача ${blankL} вопросов Listening (из-за бага таймера):</b> пройди только пропущенные вопросы — они честно добавятся к твоему Listening и пересчитают Overall!</div>
+        <button class="sm" data-l-recover="${formObj.id}" style="font-weight:800">▶︎ Досдать ${blankL} вопр. Listening →</button>
+      </div>` : ""}
+      ${(smRec.r && (blankR > 0 || !smRec.rTimingSim)) ? `<div style="margin-bottom:8px;padding:10px 12px;border-radius:11px;border:1px solid var(--gold-border);background:var(--gold-soft);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div style="font-size:13px;color:var(--ink)"><b>📖 Симуляция тайминга Reading Module 2 (9:00):</b> пройди отдельно Module 2 (20 вопр.), чтобы увидеть <b>второй Overall</b> «если бы уложился во время» (основной результат не сотрётся).</div>
+        <button class="sm ghost" data-r-m2sim="${formObj.id}" style="font-weight:800;border-color:var(--gold);color:var(--gold)">⏱ Пройти Reading Module 2 (9:00) →</button>
+      </div>` : ""}
       ${hasAnyResult ? `<div style="margin-bottom:10px">
-        <button class="sm" data-full-report="${formObj.id}" style="width:100%;padding:11px 14px;font-weight:800;font-size:13.5px">📊 Все результаты Пробника в одном окне (4 секции + аудио + правка диктовки + AI)</button>
+        <button class="sm" data-full-report="${formObj.id}" style="width:100%;padding:11px 14px;font-weight:800;font-size:13.5px">📊 Все результаты Пробника + полный тест (мои ответы vs ключи · аудио · правка)</button>
       </div>` : ""}
       <div style="display:grid;gap:8px">
         ${renderSecRow("r", "📖", "Reading", "50 вопросов · Модуль 1 (21 мин) + Модуль 2 (9 мин) · CTW + Daily Life + Academic + Review", smRec.r)}
@@ -6730,6 +6866,222 @@ async function regradeMockWritingFromReport(tid, kind, btn){
   }
 }
 
+let REPORT_SUB = "summary"; // "summary" | "full_r" | "full_l"
+let WALKTHROUGH_FILTER = "all"; // "all" | "wrong" | "blank" | "ok"
+let WALKTHROUGH_USE_SIM = false;
+
+/* Запуск досдачи ТОЛЬКО пропущенных (срезанных багом таймера) вопросов Listening с сохранением оригинальных MP3 */
+function startListeningRecovery(tid){
+  const t = D.tests.find(x => x.id === tid);
+  const lRec = S.sectionMocks?.[tid]?.l;
+  if(!t || !lRec) return;
+  const fullAns = reconstructMockAnswers(t.listening, lRec);
+  const allIndices = [...MOCK_MODULES.l[0].groups, ...MOCK_MODULES.l[1].groups];
+  const customGroups = [];
+  let totalMiss = 0;
+  allIndices.forEach(gi => {
+    const g = t.listening[gi];
+    if(!g) return;
+    const missQ = [];
+    (g.questions || []).forEach((qn, qi) => {
+      const v = fullAns[gi]?.[qi];
+      if(v === undefined || v === null || String(v).trim() === "") missQ.push(qi);
+    });
+    if(missQ.length){
+      totalMiss += missQ.length;
+      customGroups.push(Object.assign({}, g, {
+        origGroupIdx: gi,
+        origQIndices: missQ,
+        questions: missQ.map(qi => g.questions[qi]),
+      }));
+    }
+  });
+  if(!customGroups.length){
+    alert("В этом Listening нет пропущенных вопросов!");
+    return;
+  }
+  const mins = Math.max(4, Math.ceil((totalMiss * 45) / 60));
+  const optSeed = ((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 2027;
+  MOCK_REVIEW_OPEN = false;
+  RUN = {
+    tid, onlySection: "l", phase: "l", _initedPhase: "",
+    objective: {
+      layout: 2, index: 0, question: 0, answers: {}, played: [], optSeed,
+      deadline: Date.now() + mins * 60000,
+      customGroups, customMode: "l_recovery", customMinutes: mins,
+      customLabel: `Listening · Досдача ${totalMiss} вопр. (фикс бага таймера)`,
+    },
+    t0: Date.now(),
+  };
+  WD.locked = true;
+  saveActiveRun();
+  TAB = "tests";
+  render();
+  window.scrollTo(0, 0);
+}
+
+/* Запуск отдельной симуляции Reading Module 2 (20 вопросов · строгие 9:00) для расчёта второго Overall */
+function startReadingM2Sim(tid){
+  const t = D.tests.find(x => x.id === tid);
+  if(!t || !Array.isArray(t.reading)) return;
+  const m2Idx = MOCK_MODULES.r[1].groups;
+  const customGroups = m2Idx.map(gi => Object.assign({}, t.reading[gi], { origGroupIdx: gi }));
+  const optSeed = ((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 4049;
+  MOCK_REVIEW_OPEN = false;
+  RUN = {
+    tid, onlySection: "r", phase: "r", _initedPhase: "",
+    objective: {
+      layout: 2, index: 0, question: 0, answers: {}, played: [], optSeed,
+      deadline: Date.now() + 9 * 60000,
+      customGroups, customMode: "r_m2_sim", customMinutes: 9,
+      customLabel: "Reading · Module 2 (9:00 · симуляция тайминга)",
+    },
+    t0: Date.now(),
+  };
+  WD.locked = true;
+  saveActiveRun();
+  TAB = "tests";
+  render();
+  window.scrollTo(0, 0);
+}
+
+/* Полная интерактивная листалка теста: весь текст/скрипт + аудио + каждый вопрос + твой выбор + правильный ключ */
+function renderFullObjectiveWalkthrough(t, sec, res, opts = {}){
+  const isListen = sec === "l";
+  const groups = isListen ? t.listening : t.reading;
+  const mods = MOCK_MODULES[sec];
+  if(!res || !Array.isArray(groups)) return `<div class="card"><p class="note">Секция ещё не пройдена — после сдачи здесь откроется весь тест со всеми твоими ответами и ключами.</p></div>`;
+  const ansMap = reconstructMockAnswers(groups, res);
+  const filter = opts.filter || WALKTHROUGH_FILTER || "all";
+  let qCounter = 0;
+  let totOk = 0, totWrong = 0, totBlank = 0;
+  const modHtmls = mods.map((mod, mi) => {
+    const grpBlocks = mod.groups.map(gi => {
+      const g = groups[gi];
+      if(!g) return "";
+      const isCtw = Array.isArray(g.fragments);
+      const qStart = qCounter + 1;
+      const gStatuses = (g.questions || []).map((qn, qi) => {
+        qCounter++;
+        const typed = typeof qn.answer === "string";
+        const given = ansMap[gi]?.[qi];
+        const blank = given === undefined || given === null || String(given).trim() === "";
+        const ok = !blank && (typed
+          ? ((window.ETS_CHECK && ETS_CHECK.ctwMatch) ? ETS_CHECK.ctwMatch(qn.prefix || "", given, qn.answer, qn.alts) : String(given).trim().toLowerCase() === qn.answer.toLowerCase())
+          : given === qn.answer);
+        if(ok) totOk++; else if(blank) totBlank++; else totWrong++;
+        return { qNum: qCounter, qn, qi, typed, given, blank, ok };
+      });
+      const visibleQs = gStatuses.filter(s =>
+        filter === "all" ? true
+        : filter === "wrong" ? !s.ok
+        : filter === "blank" ? s.blank
+        : s.ok
+      );
+      if(!visibleQs.length) return "";
+      const gOk = gStatuses.filter(s => s.ok).length;
+      const gBadgeCol = gOk === gStatuses.length ? "var(--ok-ink)" : (gOk / gStatuses.length >= 0.6 ? "var(--warn-ink)" : "var(--bad-ink)");
+      let bodyHtml = "";
+      if(isCtw){
+        let slot = 0;
+        const paraHtml = g.fragments.map(part => {
+          if(typeof part === "string") return esc(part);
+          const st = gStatuses[slot++];
+          if(st.ok){
+            return `<span style="display:inline-block;padding:1px 6px;margin:1px;border-radius:6px;background:var(--ok-bg);border:1px solid var(--ok-border);color:var(--ok-ink);font-weight:700">${esc(part.prefix)}${esc(st.qn.answer)} ✓</span>`;
+          }
+          const gTxt = st.blank ? "—" : st.given;
+          return `<span style="display:inline-block;padding:1px 6px;margin:1px;border-radius:6px;background:var(--bad-bg);border:1px solid var(--bad-border);font-weight:700"><span style="color:var(--bad-ink);text-decoration:line-through">${esc(part.prefix)}${esc(gTxt)}</span> → <span style="color:var(--ok-ink)">${esc(part.prefix)}${esc(st.qn.answer)}</span></span>`;
+        }).join("");
+        bodyHtml = `<div style="padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg-card);line-height:1.9;font-size:14px">${paraHtml}</div>`;
+      } else {
+        const mediaHtml = isListen
+          ? `<div style="margin-bottom:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-sub)">
+              <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <button type="button" class="sm ghost" data-wt-play="${gi}">▶ Прослушать оригинальное аудио (${(g.script||[]).length} репл.)</button>
+                <span class="sub" data-wt-audio-st="${gi}"></span>
+              </div>
+              <details style="margin-top:8px"><summary class="sub" style="cursor:pointer;font-weight:700;color:var(--gold)">📝 Показать текст аудио (скрипт)</summary>
+                <div style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--ink);white-space:pre-line">${(g.script||[]).map((line, li) => (g.script.length > 1 ? `<b>#${li+1}:</b> ` : "") + esc(line)).join("\n")}</div>
+              </details>
+            </div>`
+          : (g.passage ? `<div style="margin-bottom:10px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface-sub);font-size:13.5px;line-height:1.65;white-space:pre-line;color:var(--ink)">${esc(g.passage)}</div>` : "");
+        const qsHtml = visibleQs.map(st => {
+          const optsHtml = (st.qn.options || []).map((optTxt, oi) => {
+            const isKey = oi === st.qn.answer;
+            const isPicked = !st.blank && oi === st.given;
+            let bg = "var(--bg-card)", bd = "var(--line)", badge = "";
+            if(isKey && isPicked){
+              bg = "var(--ok-bg)"; bd = "var(--ok-border)";
+              badge = `<span class="pill p-ok" style="font-size:11px;font-weight:800">✓ Твой ответ · Верно</span>`;
+            } else if(isKey){
+              bg = "var(--ok-bg)"; bd = "var(--ok-border)";
+              badge = `<span class="pill p-ok" style="font-size:11px;font-weight:800">✓ Правильный ответ</span>`;
+            } else if(isPicked){
+              bg = "var(--bad-bg)"; bd = "var(--bad-border)";
+              badge = `<span class="pill p-bad" style="font-size:11px;font-weight:800">✗ Твой выбор</span>`;
+            }
+            return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;border:1.5px solid ${bd};background:${bg};font-size:13px">
+              <span><b>${String.fromCharCode(65+oi)}.</b> ${esc(optTxt)}</span>
+              ${badge}
+            </div>`;
+          }).join("");
+          const headBadge = st.ok
+            ? `<span class="pill p-ok" style="font-size:11px;font-weight:800">✓ Верно</span>`
+            : (st.blank ? `<span class="pill p-warn" style="font-size:11px;font-weight:800">⚠ Пропущено</span>` : `<span class="pill p-bad" style="font-size:11px;font-weight:800">✗ Ошибка</span>`);
+          return `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg-card)">
+            <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px">
+              <div style="font-weight:700;font-size:13.5px;color:var(--ink)">Q${st.qNum}. ${esc(st.qn.prompt)}</div>
+              ${headBadge}
+            </div>
+            ${st.qn.sentence ? `<div class="note" style="margin:0 0 6px;padding:6px 8px;border-radius:6px;background:var(--gold-soft)"><b>Вставляемое предложение:</b> ${esc(st.qn.sentence)}</div>` : ""}
+            <div style="display:grid;gap:5px">${optsHtml}</div>
+          </div>`;
+        }).join("");
+        bodyHtml = mediaHtml + qsHtml;
+      }
+      return `<div style="margin-bottom:14px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg-card)">
+        <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+          <b style="color:var(--gold);font-size:14px">Module ${mi+1} · ${esc(g.kind)} (Q${qStart}${gStatuses.length>1?`–Q${qStart+gStatuses.length-1}`:""})</b>
+          <span style="font-weight:800;font-size:13px;color:${gBadgeCol}">${gOk} / ${gStatuses.length}</span>
+        </div>
+        ${bodyHtml}
+      </div>`;
+    }).filter(Boolean).join("");
+    if(!grpBlocks) return "";
+    return `<div style="margin-top:12px">
+      <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:8px 0">── Module ${mi+1} (${mod.minutes} мин) ──</div>
+      ${grpBlocks}
+    </div>`;
+  }).filter(Boolean).join("");
+
+  const hasSim = !isListen && !!(S.sectionMocks?.[t.id]?.rTimingSim);
+  return `<div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+      <div>
+        <h3 style="margin:0">${isListen ? "🎧 Полный тест Listening (все 47 вопросов)" : "📄 Полный тест Reading (все 50 вопросов)"}</h3>
+        <div class="sub">Листай весь тест целиком: исходные тексты/скрипты, аудио, твои отметки и правильные ключи.</div>
+      </div>
+      <div class="row" style="gap:6px;flex-wrap:wrap">
+        <span class="pill p-ok">✓ Верно: ${totOk}</span>
+        <span class="pill p-bad">✗ Ошибки: ${totWrong}</span>
+        ${totBlank ? `<span class="pill p-warn">⚠ Пропуски: ${totBlank}</span>` : ""}
+      </div>
+    </div>
+    ${hasSim ? `<div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap">
+      <button type="button" class="sm ${!WALKTHROUGH_USE_SIM?"":"ghost"}" data-wt-sim="0">Основной Reading (${S.sectionMocks[t.id].r.correct}/50)</button>
+      <button type="button" class="sm ${WALKTHROUGH_USE_SIM?"":"ghost"}" data-wt-sim="1">⏱ Симуляция тайминга M2 (${S.sectionMocks[t.id].rTimingSim.correct}/50)</button>
+    </div>` : ""}
+    <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap">
+      <button type="button" class="sm ${filter==="all"?"":"ghost"}" data-wt-filter="all">Все (${totOk+totWrong+totBlank})</button>
+      <button type="button" class="sm ${filter==="wrong"?"":"ghost"}" data-wt-filter="wrong">Только ошибки и пропуски (${totWrong+totBlank})</button>
+      ${totBlank ? `<button type="button" class="sm ${filter==="blank"?"":"ghost"}" data-wt-filter="blank">Только пропуски (${totBlank})</button>` : ""}
+      <button type="button" class="sm ${filter==="ok"?"":"ghost"}" data-wt-filter="ok">Только верные (${totOk})</button>
+    </div>
+    ${modHtmls || `<div class="note">По выбранному фильтру вопросов нет.</div>`}
+  </div>`;
+}
+
 function viewRunSummary(t){
   const row=(a,b)=>`<div class="kv"><span>${a}</span><span><b>${b}</b></span></div>`;
   const score = ETS_CHECK.formatPracticeBand;
@@ -6766,10 +7118,11 @@ function viewRunSummary(t){
     </details>`;
   };
 
-  // Единое выделенное окно ВСЕХ 4 секций Пробника (R + L + W + S с аудиоплеером, транскриптом, правкой диктовки и AI-проверкой!)
+  // Единое выделенное окно ВСЕХ 4 секций Пробника (R + L + W + S с аудиоплеером, 2 Overall и полной листалкой теста!)
   if(RUN.onlySection === "all" || !RUN.onlySection){
     const smRec = S.sectionMocks?.[t.id] || {};
     const rRes = smRec.r || RUN.r || null;
+    const rSim = smRec.rTimingSim || null;
     const lRes = smRec.l || RUN.l || null;
     const wRec = smRec.w || (RUN.basOk != null ? { basOk: RUN.basOk, basSec: RUN.basSec, basMissed: RUN.basMissed || [], emailRaw: RUN.emailRaw, emailBand: RUN.emailBand, emailWords: RUN.emailWords, discRaw: RUN.discRaw, discBand: RUN.discBand, discWords: RUN.discWords } : null);
     const sRec = smRec.s || {};
@@ -6782,49 +7135,116 @@ function viewRunSummary(t){
     const wb = wRec ? computeWritingMockBand(wRec.basOk, wRec.emailRaw, wRec.discRaw, wRec.emailBand, wRec.discBand) : null;
     const sb = computeSpeakingMockBand(lnrVal, tiVal, { needsReviewCount: Number(sRec.needsReviewCount || 0) });
     const rBand = rRes?.band6 ?? null;
+    const rSimBand = rSim?.band6 ?? null;
     const lBand = lRes?.band6 ?? null;
     const wBand = wb && !wb.partial ? wb.band6 : null;
     const sBand = sb && !sb.partial ? sb.band6 : null;
     const all4 = [rBand, lBand, wBand, sBand].every(Number.isFinite);
     const ov = all4 ? (Math.round((rBand + lBand + wBand + sBand) / 2) / 2) : null;
+    const all4Sim = [rSimBand, lBand, wBand, sBand].every(Number.isFinite);
+    const ovSim = all4Sim ? (Math.round((rSimBand + lBand + wBand + sBand) / 2) / 2) : null;
+    const blankL = (lRes && !lRes.beforeBugFix) ? countBlankMistakes(lRes) : 0;
+    const blankR = rRes ? countBlankMistakes(rRes) : 0;
     const hasUnscoredSpeech = [lnrJob, tiJob].some(j => j && (j.answers||[]).some((a,i) => j.blobs?.[i]?.size && (a === null || !Number.isInteger(a?.score))));
-    const objBlock = (anchor, icon, title, res, secCode) => {
+
+    const objBlock = (anchor, icon, title, res, secCode, fullTabKey) => {
       if(!res) return `<div class="card" id="${anchor}"><h3 style="margin:0">${icon} ${title}</h3><p class="note">Секция ещё не пройдена.</p></div>`;
       const pct = Math.round((res.correct / Math.max(1, res.max)) * 100);
       const col = ETS_CHECK.bandColor(res.band6);
+      const bugNote = res.beforeBugFix
+        ? `<div class="res ok" style="margin:8px 0;padding:8px 10px;font-size:12.5px">✓ Досданы <b>${res.recoveredCount}</b> пропущенных вопросов (из-за бага таймера): было <b>${res.beforeBugFix.correct}/${res.beforeBugFix.max}</b> → стало <b>${res.correct}/${res.max} (${pct}%)</b> (+${res.recoveredCorrect} верных!).</div>`
+        : "";
       return `<div class="card" id="${anchor}">
         <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
-          <div><h3 style="margin:0">${icon} ${title}</h3><div class="sub">M1: ${res.m1Correct??"—"}/${res.m1Max??"—"} (${res.m1Pct??"—"}%)${Number.isFinite(res.m2Correct)?` · M2: ${res.m2Correct}/${res.m2Max} (${res.m2Pct}%)`:""} · ${esc(res.routed||"")}</div></div>
-          <div style="text-align:right"><b style="font-size:20px;color:${col}">${res.correct}/${res.max} (${pct}%)</b><div class="sub">ориентир ≈ ${res.band6!=null?res.band6.toFixed(1):"—"} / 6</div></div>
+          <div><h3 style="margin:0">${icon} ${title}</h3><div class="sub">M1: ${res.m1Correct??"—"}/${res.m1Max??"—"} (${res.m1Pct??"—"}%)${Number.isFinite(res.m2Correct)?` · M2: ${res.m2Correct}/${res.m2Max} (${res.m2Pct}%)`:""}</div></div>
+          <div class="row" style="gap:10px;align-items:center">
+            <button type="button" class="sm ghost" data-rep-sub="${fullTabKey}">📄 Пролистать весь тест →</button>
+            <div style="text-align:right"><b style="font-size:20px;color:${col}">${res.correct}/${res.max} (${pct}%)</b><div class="sub">ориентир ≈ ${res.band6!=null?res.band6.toFixed(1):"—"} / 6</div></div>
+          </div>
         </div>
+        ${bugNote}
         <div class="qbox">${Object.entries(res.byType || {}).map(([k,x]) => row(esc(k), `<b>${x.correct} / ${x.max}</b> (${Math.round(x.correct/Math.max(1,x.max)*100)}%) · ≈ ${score(x.correct, x.max, secCode)}`)).join("")}</div>
-        ${res.mistakes?.length ? `<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">🔍 Разбор ошибок (${res.mistakes.length})</summary>
-          <ol style="margin-top:8px;display:grid;gap:6px;padding-left:20px">${res.mistakes.map(x=>`<li style="font-size:13px;line-height:1.45">${esc(x.prompt)}<br><span style="color:var(--bad-ink)">Твой ответ: ${esc(x.given??"пропущено")}</span> · <span style="color:var(--ok-ink);font-weight:700">Ключ: ${esc(x.answer)}</span></li>`).join("")}</ol></details>` : ""}
       </div>`;
     };
-    const tile = (icon, name, b, sub, href) => `<a href="#${href}" style="text-decoration:none;display:block;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:var(--surface-sub)">
-      <div style="font-size:12px;font-weight:700;color:var(--mut)">${icon} ${name}</div>
-      <div style="font-size:22px;font-weight:900;color:${ETS_CHECK.bandColor(b)};margin:2px 0">${Number.isFinite(b)?`≈ ${b.toFixed(1)}`:"⏳"} <span style="font-size:12px;color:var(--mut)">/ 6</span></div>
-      <div class="sub" style="font-size:11.5px">${sub}</div>
-    </a>`;
-    return `<div class="card">
-      <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+
+    const scoreTile = (icon, name, b, goal, sub, extra, clickTab) => {
+      const col = ETS_CHECK.bandColor(b);
+      const wPct = Number.isFinite(b) ? Math.min(100, Math.round((b / 6) * 100)) : 0;
+      const goalPct = Math.round((goal / 6) * 100);
+      const okGoal = Number.isFinite(b) && b >= goal;
+      return `<div style="padding:12px 13px;border-radius:12px;border:1.5px solid ${okGoal?"var(--ok-border)":"var(--line)"};background:var(--bg-card);display:flex;flex-direction:column;justify-content:space-between;gap:6px">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <span style="font-size:13px;font-weight:800;color:var(--ink)">${icon} ${name}</span>
+          <span class="sub" style="font-size:11px">цель ${goal.toFixed(1)}</span>
+        </div>
+        <div style="font-size:26px;font-weight:900;color:${col};line-height:1.05">${Number.isFinite(b)?b.toFixed(1):"⏳"} <span style="font-size:13px;font-weight:600;color:var(--mut)">/ 6.0</span></div>
+        <div style="position:relative;height:7px;border-radius:99px;background:var(--surface-sub);overflow:hidden">
+          <div style="width:${wPct}%;height:100%;background:${col};border-radius:99px"></div>
+          <div style="position:absolute;top:0;bottom:0;left:${goalPct}%;width:2px;background:var(--ink)" title="Планка SFU ${goal.toFixed(1)}"></div>
+        </div>
+        <div class="sub" style="font-size:11.5px;line-height:1.35">${sub}${extra?`<br><b style="color:var(--gold)">${extra}</b>`:""}</div>
+        ${clickTab ? `<button type="button" class="sm ghost" data-rep-sub="${clickTab}" style="padding:4px 8px;font-size:11.5px;margin-top:2px">📄 Открыть тест целиком</button>` : ""}
+      </div>`;
+    };
+
+    const headerHtml = `<div class="card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:12px">
         <div>
-          <h2 style="margin:0">📊 Полный разбор: ${esc(t.label)}</h2>
-          <div class="sub">Все 4 секции в одном окне: точные ответы, твои тексты, аудиоплеер Speaking, что расслышал Whisper и ручная правка диктовки.</div>
+          <h2 style="margin:0">🏆 Итоговое табло: ${esc(t.label)}</h2>
+          <div class="sub">Красивый разбор всех 4 секций + 2 Overall + полная листалка каждого вопроса с твоими ответами и ключами.</div>
         </div>
-        <div class="row" style="gap:8px">
-          ${ov!==null?`<span class="pill p-ok" style="font-size:14px;font-weight:900;padding:6px 12px">Overall ≈ ${ov.toFixed(1)} / 6</span>`:`<span class="pill p-warn" style="font-weight:800;padding:6px 12px">⏳ Не все секции оценены AI</span>`}
-          <button class="sm ghost" id="runBack">← К пробникам</button>
+        <button class="sm ghost" id="runBack">← К пробникам</button>
+      </div>
+
+      <div class="grid g2" style="gap:10px;margin-bottom:12px">
+        <div style="padding:14px 16px;border-radius:12px;border:2px solid ${ov!==null && ov>=4.5?"var(--ok-border)":"var(--gold-border)"};background:${ov!==null && ov>=4.5?"var(--ok-bg)":"var(--gold-soft)"}">
+          <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--gold)">🎯 Основной Overall (реальный${lRes?.beforeBugFix?" · после фикса бага Listening":""})</div>
+          <div style="font-size:34px;font-weight:900;color:${ETS_CHECK.bandColor(ov)};line-height:1.1;margin:4px 0">${ov!==null?`≈ ${ov.toFixed(1)} / 6.0`:"⏳ Не все 4 секции оценены"}</div>
+          <div class="sub">${ov!==null?(ov>=4.5 && rBand>=4 && lBand>=4 && wBand>=4 && sBand>=4?"✅ Выполняет порог SFU (4.5 overall + все ≥ 4.0)":"Цель SFU: 4.5 overall и каждая секция ≥ 4.0 (учебный ориентир тренажёра)"):"Нажми кнопки AI-проверки ниже для Writing и Speaking, чтобы увидеть точный Overall."}</div>
+        </div>
+        <div style="padding:14px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface-sub)">
+          <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)">⏱ Второй Overall («если бы уложился в тайминг Reading M2»)</div>
+          ${rSim ? `
+            <div style="font-size:34px;font-weight:900;color:${ETS_CHECK.bandColor(ovSim)};line-height:1.1;margin:4px 0">${ovSim!==null?`≈ ${ovSim.toFixed(1)} / 6.0`:`R ≈ ${rSimBand.toFixed(1)} / 6`}</div>
+            <div class="sub">Reading с таймингом M2: <b>${rSim.correct}/${rSim.max} (${Math.round(rSim.correct/rSim.max*100)}%)</b> (M1 ${rSim.m1Correct}/${rSim.m1Max} + новый M2 ${rSim.m2Correct}/${rSim.m2Max} за ${Math.floor((rSim.elapsedSec||0)/60)}:${String((rSim.elapsedSec||0)%60).padStart(2,"0")}) ${ov!==null && ovSim!==null && ovSim>ov?`· <b style="color:var(--ok-ink)">+${(ovSim-ov).toFixed(1)} к Overall!</b>`:""}</div>
+          ` : `
+            <div style="font-size:14px;font-weight:700;color:var(--ink);margin:6px 0">Пройди отдельно Reading Module 2 за 9:00</div>
+            <div class="sub" style="margin-bottom:8px">Посмотрим, какой Overall ты набираешь при правильном распределении времени (основной Reading 32/50 сохранится без изменений).</div>
+            <button type="button" class="sm" data-r-m2sim="${esc(t.id)}">⏱ Пройти Reading Module 2 (9:00) →</button>
+          `}
         </div>
       </div>
-      <div class="grid g4" style="gap:8px">
-        ${tile("📖", "Reading", rBand, rRes?`${rRes.correct}/${rRes.max} (${Math.round(rRes.correct/Math.max(1,rRes.max)*100)}%)`:"не сдан", "rep-r")}
-        ${tile("🎧", "Listening", lBand, lRes?`${lRes.correct}/${lRes.max} (${Math.round(lRes.correct/Math.max(1,lRes.max)*100)}%)`:"не сдан", "rep-l")}
-        ${tile("✍️", "Writing", wBand, wRec?`BaS ${wRec.basOk??"—"}/10 · ${wb?.doneParts||0}/3 AI`:"не сдан", "rep-w")}
-        ${tile("🎤", "Speaking", sBand, `LnR ${lnrVal??"—"}/35 · TI ${tiVal??"—"}/20`, "rep-s")}
+
+      ${blankL > 0 ? `<div style="margin-bottom:10px;padding:10px 12px;border-radius:11px;border:1.5px solid var(--warn-border);background:var(--warn-bg);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <span style="font-size:13px;color:var(--ink)"><b>🎧 Досдай ${blankL} пропущенных вопросов Listening</b> (срезанных багом таймера) — они честно обновят твой Listening и Overall!</span>
+        <button type="button" class="sm" data-l-recover="${esc(t.id)}" style="font-weight:800">▶︎ Досдать ${blankL} вопр. Listening →</button>
+      </div>` : ""}
+
+      <div class="grid g4" style="gap:8px;margin-bottom:12px">
+        ${scoreTile("📖", "Reading", rBand, 4.5, rRes?`${rRes.correct}/${rRes.max} (${Math.round(rRes.correct/Math.max(1,rRes.max)*100)}%) · M1 ${rRes.m1Pct??"—"}% · M2 ${rRes.m2Pct??"—"}%`:"не сдан", rSim?`⏱ с M2: ${rSim.correct}/50 (≈${rSim.band6.toFixed(1)})`:"", rRes?"full_r":"")}
+        ${scoreTile("🎧", "Listening", lBand, 4.5, lRes?`${lRes.correct}/${lRes.max} (${Math.round(lRes.correct/Math.max(1,lRes.max)*100)}%) · M1 ${lRes.m1Pct??"—"}% · M2 ${lRes.m2Pct??"—"}%`:"не сдан", lRes?.beforeBugFix?`✓ было ${lRes.beforeBugFix.correct}/47 (+${lRes.recoveredCorrect} после фикса)`:(blankL?`⚠ ${blankL} вопр. срезал баг`:""), lRes?"full_l":"")}
+        ${scoreTile("✍️", "Writing", wBand, 4.0, wRec?`BaS ${wRec.basOk??"—"}/10 · Em ${isValidRaw5(wRec.emailRaw)?fmtRaw5(wRec.emailRaw):"—"}/5 · Dc ${isValidRaw5(wRec.discRaw)?fmtRaw5(wRec.discRaw):"—"}/5`:"не сдан", wb?.partial?`⏳ нажми AI-оценку (${wb.doneParts}/3)`:"", "")}
+        ${scoreTile("🎤", "Speaking", sBand, 4.0, `LnR ${lnrVal??"—"}/35 · Interview ${tiVal??"—"}/20`, sb?.partial?`⏳ нажми AI-допроверку (${sb.doneParts}/2)`:"", "")}
       </div>
-    </div>
+
+      <div class="sec-sub-bar" style="margin:0">
+        <div class="sec-sub-seg" role="tablist">
+          <button type="button" role="tab" class="${REPORT_SUB==="summary"?"on":""}" data-rep-sub="summary">📊 Сводка 4 секций + Speaking / Writing</button>
+          <button type="button" role="tab" class="${REPORT_SUB==="full_r"?"on":""}" data-rep-sub="full_r">📄 Полный тест Reading (50 вопр.)</button>
+          <button type="button" role="tab" class="${REPORT_SUB==="full_l"?"on":""}" data-rep-sub="full_l">🎧 Полный тест Listening (47 вопр.)</button>
+        </div>
+      </div>
+    </div>`;
+
+    if(REPORT_SUB === "full_r"){
+      const showRes = (WALKTHROUGH_USE_SIM && rSim) ? rSim : rRes;
+      return headerHtml + renderFullObjectiveWalkthrough(t, "r", showRes, { filter: WALKTHROUGH_FILTER });
+    }
+    if(REPORT_SUB === "full_l"){
+      return headerHtml + renderFullObjectiveWalkthrough(t, "l", lRes, { filter: WALKTHROUGH_FILTER });
+    }
+
+    return headerHtml + `
     <div class="card" id="rep-s">
       <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
         <div>
@@ -6835,7 +7255,7 @@ function viewRunSummary(t){
       </div>
       <div class="qbox">
         ${row("1. Listen and Repeat (0–35)", lnrVal!==null ? `<span data-speech-summary="lnr"><b>${lnrVal} / 35</b> · ориентир ≈ ${score(lnrVal,35,"S")}</span>` : `<span data-speech-summary="lnr">⏳ не оценено / нет записей</span>`)}
-        ${row("2. Take an Interview (0–20)", tiVal!==null ? `<span data-speech-summary="ti"><b>${tiVal} / 20</b> · ориентир ≈ ${score(tiVal,20,"S")}</span>` : `<span data-speech-summary="ti">⏳ не оценено AI — нажми кнопку выше (Qwen должна быть онлайн)</span>`)}
+        ${row("2. Take an Interview (0–20)", tiVal!==null ? `<span data-speech-summary="ti"><b>${tiVal} / 20</b> · ориентир ≈ ${score(tiVal,20,"S")}</span>` : `<span data-speech-summary="ti">⏳ не оценено AI — нажми кнопку выше (Qwen уже онлайн)</span>`)}
       </div>
       ${renderLiveSpeechMount(lnrJob, "🎧 Listen and Repeat (7 фраз — плеер + правка)", true)}
       ${renderLiveSpeechMount(tiJob, "🎙 Take an Interview (4 вопроса — плеер + правка + AI)", true)}
@@ -6855,9 +7275,14 @@ function viewRunSummary(t){
       ${writingReview("email", "📧 Write an Email")}
       ${writingReview("disc", "💬 Academic Discussion")}
     </div>
-    ${objBlock("rep-r", "📖", "Reading (50 вопр.)", rRes, "R")}
-    ${objBlock("rep-l", "🎧", "Listening (47 вопр.)", lRes, "L")}
-    <div class="card"><div class="row" style="gap:8px"><button class="sm" id="runBack">← К списку пробников</button><button class="sm ghost" id="runAnal">Открыть аналитику</button></div></div>`;
+    ${objBlock("rep-r", "📖", "Reading (50 вопр.)", rRes, "R", "full_r")}
+    ${objBlock("rep-l", "🎧", "Listening (47 вопр.)", lRes, "L", "full_l")}
+    <div class="card"><div class="row" style="gap:8px;flex-wrap:wrap">
+      <button class="sm" id="runBack">← К списку пробников</button>
+      ${rRes?`<button class="sm ghost" data-rep-sub="full_r">📄 Полный тест Reading</button>`:""}
+      ${lRes?`<button class="sm ghost" data-rep-sub="full_l">🎧 Полный тест Listening</button>`:""}
+      <button class="sm ghost" id="runAnal">Открыть аналитику</button>
+    </div></div>`;
   }
 
   // Отдельный честный ETS-отчёт для полного секционного пробника (Reading / Listening / Writing)
@@ -6896,11 +7321,12 @@ function viewRunSummary(t){
           <ol style="margin-top:8px;display:grid;gap:6px;padding-left:20px">${res.mistakes.map(x =>
             `<li style="font-size:13px;line-height:1.45">${esc(x.prompt)}<br><span style="color:var(--bad-ink)">Твой ответ: ${esc(x.given ?? "пропущено")}</span> · <span style="color:var(--ok-ink);font-weight:700">Ключ: ${esc(x.answer)}</span></li>`
           ).join("")}</ol></details>` : `<div class="res ok" style="margin-top:10px"><b>Ни одной ошибки! Идеальный результат.</b></div>`}
-        <div class="row" style="margin-top:14px;gap:8px">
+        <div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap">
           <button class="sm" id="runBack">← К выбору следующей секции</button>
+          <button class="sm ghost" data-open-walkthrough="${esc(t.id)}:${sec}">📄 Пролистать весь тест целиком (мои ответы vs ключи)</button>
           <button class="sm ghost" id="runAnal">Открыть аналитику</button>
         </div>
-      </div>`;
+      </div>` + renderFullObjectiveWalkthrough(t, sec, res, { filter: WALKTHROUGH_FILTER });
     }
     if(sec === "s"){
       const sRec = S.sectionMocks?.[t.id]?.s || {};
@@ -7176,7 +7602,9 @@ function wireTests(){
       const [tid, sec] = b.dataset.secReport.split(":");
       openSectionMockReport(tid, sec);
     });
-    document.querySelectorAll("[data-full-report]").forEach(b=>b.onclick=()=>openFullMockReport(b.dataset.fullReport));
+    document.querySelectorAll("[data-full-report]").forEach(b=>b.onclick=()=>{ REPORT_SUB="summary"; openFullMockReport(b.dataset.fullReport); });
+    document.querySelectorAll("[data-l-recover]").forEach(b=>b.onclick=()=>startListeningRecovery(b.dataset.lRecover));
+    document.querySelectorAll("[data-r-m2sim]").forEach(b=>b.onclick=()=>startReadingM2Sim(b.dataset.rM2sim));
     document.querySelectorAll("[data-full-home]").forEach(b=>b.onclick=()=>startFullHomeMock(b.dataset.fullHome));
     document.querySelectorAll("[data-resume-ti]").forEach(b=>b.onclick=()=>resumeMockAtTI(b.dataset.resumeTi));
     const rb=$("runResumeBtn");
@@ -7208,7 +7636,37 @@ function wireTests(){
     const a=$("runAgain"); if(a) a.onclick=()=>startTest(RUN.tid);
     document.querySelectorAll("#runBack").forEach(b=>b.onclick=()=>{ RUN=null; WD.locked=false; render(); });
     document.querySelectorAll("#runAnal").forEach(c=>c.onclick=()=>{ TAB="analytics"; render(); });
-    document.querySelectorAll("[data-full-report]").forEach(b=>b.onclick=()=>openFullMockReport(b.dataset.fullReport));
+    document.querySelectorAll("[data-full-report]").forEach(b=>b.onclick=()=>{ REPORT_SUB="summary"; openFullMockReport(b.dataset.fullReport); });
+    document.querySelectorAll("[data-l-recover]").forEach(b=>b.onclick=()=>startListeningRecovery(b.dataset.lRecover));
+    document.querySelectorAll("[data-r-m2sim]").forEach(b=>b.onclick=()=>startReadingM2Sim(b.dataset.rM2sim));
+    document.querySelectorAll("[data-rep-sub]").forEach(b=>b.onclick=()=>{ REPORT_SUB=b.dataset.repSub; render(); window.scrollTo(0,0); });
+    document.querySelectorAll("[data-open-walkthrough]").forEach(b=>b.onclick=()=>{
+      const [mid, sec] = b.dataset.openWalkthrough.split(":");
+      REPORT_SUB = sec === "l" ? "full_l" : "full_r";
+      openFullMockReport(mid);
+    });
+    document.querySelectorAll("[data-wt-filter]").forEach(b=>b.onclick=()=>{ WALKTHROUGH_FILTER=b.dataset.wtFilter; render(); });
+    document.querySelectorAll("[data-wt-sim]").forEach(b=>b.onclick=()=>{ WALKTHROUGH_USE_SIM=(b.dataset.wtSim==="1"); render(); });
+    document.querySelectorAll("[data-wt-play]").forEach(b=>b.onclick=async()=>{
+      const gi = Number(b.dataset.wtPlay);
+      const grp = t?.listening?.[gi];
+      if(!grp) return;
+      objectiveAudio?.abort();
+      const ctrl = new AbortController();
+      objectiveAudio = ctrl;
+      const stEl = document.querySelector(`[data-wt-audio-st="${gi}"]`);
+      if(stEl) stEl.textContent = "🔊 Воспроизведение…";
+      try{
+        for(const [li, line] of (grp.script || []).entries()){
+          if(ctrl.signal.aborted) return;
+          try{ await playExamPrompt(line, { path: `${t.audioDir || "audio/mock-22"}/l${gi}-${li}.mp3`, signal: ctrl.signal }); }
+          catch(err){ if(ctrl.signal.aborted) throw err; await playExamPrompt(line, { lang: "en-US", voice: "en-US-AriaNeural", signal: ctrl.signal }); }
+        }
+        if(stEl) stEl.textContent = "✓ Готово";
+      }catch(_){
+        if(stEl && !ctrl.signal.aborted) stEl.textContent = "Остановлено";
+      }finally{ if(objectiveAudio === ctrl) objectiveAudio = null; }
+    });
     document.querySelectorAll("[data-mock-regrade-w]").forEach(b=>b.onclick=()=>{
       const [k, mid] = b.dataset.mockRegradeW.split(":");
       void regradeMockWritingFromReport(mid, k, b);
@@ -8470,7 +8928,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Проверка обновлений: НИКОГДА не перезагружает страницу сама за спиной — только аккуратная золотая кнопка «Обновить» сверху! */
-const APP_VERSION = "20261227c";
+const APP_VERSION = "20261227d";
 // Выход из полноэкранного режима реального TOEFL по клавише Esc
 document.addEventListener("keydown", (ev) => {
   if(ev.key === "Escape" && document.body.classList.contains("ets-fullscreen")){
