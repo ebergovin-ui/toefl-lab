@@ -4565,11 +4565,22 @@ function syncQueuedSpeaking(job){
     }
     const done=S.days[MOCK_DATE]?.completed;
     if(done?.speechJobs?.[job.kind]===job.key) done[job.kind]=total;
-    // Живое обновление отдельного Speaking-пробника, пока Whisper + Qwen допроверяют в фоне
+    // Живое обновление отдельного и полного Speaking-пробника, пока Whisper + Qwen допроверяют в фоне
     let updatedSecMock = false;
-    for(const [mid, mObj] of Object.entries(S.sectionMocks || {})){
-      const sRec = mObj && mObj.s;
-      if(sRec && sRec.speechJobs && sRec.speechJobs[job.kind] === job.key){
+    const allMockIds = new Set([
+      ...Object.keys(S.sectionMocks || {}),
+      ...(Array.isArray(window.ETS_SECTION_MOCKS) ? window.ETS_SECTION_MOCKS.map(m => m && m.id).filter(Boolean) : [])
+    ]);
+    for(const mid of allMockIds){
+      const mObj = (S.sectionMocks && S.sectionMocks[mid]) || {};
+      const sRecPrev = mObj.s || {};
+      const byKey = !!(sRecPrev.speechJobs && sRecPrev.speechJobs[job.kind] === job.key);
+      const byItem = job.itemId === (mid + "-" + job.kind) || job.itemId === (mid + "-" + (job.kind === "lnr" ? "l0" : "i0"));
+      if(byKey || byItem){
+        S.sectionMocks = S.sectionMocks || {};
+        S.sectionMocks[mid] = S.sectionMocks[mid] || {};
+        const sRec = S.sectionMocks[mid].s = Object.assign({}, sRecPrev);
+        sRec.speechJobs = Object.assign({}, sRec.speechJobs || {}, { [job.kind]: job.key });
         sRec[job.kind] = total;
         sRec[job.kind + "Scores"] = scores;
         sRec[job.kind + "Summary"] = summary;
@@ -4584,9 +4595,12 @@ function syncQueuedSpeaking(job){
         sRec.needsReviewCount = totNeedsRev;
         sRec.ts = Date.now();
         if(!sb.partial && Number.isInteger(sRec.lnr) && Number.isInteger(sRec.ti)){
-          S.studioLog.push({kind:"mock_section", id: mid + "-s", section: "s", ts: Date.now(),
-            correct: sRec.lnr + sRec.ti, max: 55, band6: sb.band6, needsReviewCount: totNeedsRev,
-            byType: {"Listen and Repeat": {correct: sRec.lnr, max: 35}, "Take an Interview": {correct: sRec.ti, max: 20}}});
+          const alreadyLogged = (S.studioLog || []).some(r => r && r.kind === "mock_section" && r.id === mid + "-s" && r.correct === (sRec.lnr + sRec.ti));
+          if(!alreadyLogged){
+            S.studioLog.push({kind:"mock_section", id: mid + "-s", section: "s", ts: Date.now(),
+              correct: sRec.lnr + sRec.ti, max: 55, band6: sb.band6, needsReviewCount: totNeedsRev,
+              byType: {"Listen and Repeat": {correct: sRec.lnr, max: 35}, "Take an Interview": {correct: sRec.ti, max: 20}}});
+          }
         }
         updatedSecMock = true;
       }
@@ -4594,16 +4608,17 @@ function syncQueuedSpeaking(job){
     save();
     refreshGuidedBannerInPlace();
     recordLiveBandsSnapshot();
-    if(TAB==="analytics" || (updatedSecMock && TAB==="tests" && (!RUN || (RUN.onlySection==="s" && RUN.phase==="done")))){
-      if(updatedSecMock && RUN?.onlySection==="s" && RUN.phase==="done"){
+    if(TAB==="analytics" || (updatedSecMock && TAB==="tests" && (!RUN || ((RUN.onlySection==="s" || RUN.onlySection==="all") && RUN.phase==="done")))){
+      const typingInsideReport = document.activeElement && (document.activeElement.tagName === "TEXTAREA" || document.activeElement.tagName === "INPUT");
+      if(updatedSecMock && (RUN?.onlySection==="s" || RUN?.onlySection==="all") && RUN.phase==="done"){
         const curS = S.sectionMocks?.[RUN.tid]?.s;
-        if(curS){ RUN.lnr = curS.lnr; RUN.ti = curS.ti; RUN.sBand6 = curS.band6; RUN.sRatio = curS.ratio; }
+        if(curS){ RUN.lnr = curS.lnr; RUN.ti = curS.ti; RUN.sBand6 = curS.band6; RUN.sRatio = curS.ratio; RUN.speechJobs = Object.assign({}, RUN.speechJobs || {}, curS.speechJobs || {}); }
       }
-      render();
+      if(!typingInsideReport) render();
     }
   }
   drawSpeakingHistory();
-  document.querySelectorAll('[data-queued-job="'+job.key+'"], [data-speech-live="'+job.key+'"]').forEach(container=>{
+  document.querySelectorAll('[data-queued-job="'+job.key+'"], [data-speech-live="'+job.key+'"], [data-mock-speech-mount="'+job.key+'"]').forEach(container=>{
     container.querySelectorAll("[data-speech-answer]").forEach(box=>{
       const answer=job.answers[Number(box.dataset.speechAnswer)];
       if(box.lastAnswer!==answer){ paintSpeechAnswer(box,job,Number(box.dataset.speechAnswer)); box.lastAnswer=answer; }
@@ -4955,6 +4970,8 @@ function mountSpeakingSet(box, kind, item){
   const continuePractice=()=>{
     if(mock && RUN===mock){
       mock[kind]=S[kind].find(row=>row.jobKey===job?.key)?.total ?? null;
+      const tObj = D.tests.find(x => x.id === mock.tid);
+      if(tObj) saveSpeakingSectionMock(tObj);
       nextPhase(repeat?"ti":"done");
       return;
     }
@@ -4992,7 +5009,12 @@ function mountSpeakingSet(box, kind, item){
         scenario:recorded.scenario,prompts:recordedPrompts,blobs:blobs.slice(),
         planStep:recorded===item && recordedPrompts.every((_,index)=>blobs[index]?.size)?guidedKey:null
       });
-      if(mock && RUN===mock){ (mock.speechJobs ||= {})[kind]=job.key; saveActiveRun(); }
+      if(mock && RUN===mock){
+        (mock.speechJobs ||= {})[kind]=job.key;
+        const tObj = D.tests.find(x => x.id === mock.tid);
+        if(tObj) saveSpeakingSectionMock(tObj);
+        saveActiveRun();
+      }
       if(box.isConnected){
         status.dataset.speechStatus=job.key;
         status.textContent="Запись сохранена. Проверяется ниже по каждой фразе…";
@@ -6120,20 +6142,29 @@ function wireObjective(t){
     if(RUN.onlySection){ nextPhase("done"); return; }
     nextPhase(listen?"bas":"l");
   };
+  // Пауза общего таймера модуля Listening во время прослушивания аудио (как на реальном TOEFL: 18/11/7 мин — время ОТВЕТОВ, а не аудио!)
+  let lastTickAt = Date.now();
   const tick=()=>{
     if(!clock.isConnected) return;
-    const left=objectiveSeconds();
+    const now = Date.now();
     const waiting=listen && !o.played.includes(o.index);
-    const answerLeft=listen && !waiting ? Math.max(0,Math.ceil((o.questionDeadline-Date.now())/1000)) : left;
+    if(waiting){
+      // Замораживаем дедлайн модуля на время воспроизведения/подготовки аудиодорожки
+      const dt = Math.max(0, Math.min(2000, now - lastTickAt));
+      o.deadline += dt;
+    }
+    lastTickAt = now;
+    const left=objectiveSeconds();
+    const answerLeft=listen && !waiting ? Math.max(0,Math.ceil((o.questionDeadline-now)/1000)) : left;
     if(MOCK_HIDE_TIME){
-      clock.textContent=waiting?"":"Hidden";
+      clock.textContent=waiting?"⏸ Audio":"Hidden";
       clock.className="ets-bar-clock hidden-time";
     } else {
-      clock.textContent=waiting?"":Math.floor(answerLeft/60)+":"+String(answerLeft%60).padStart(2,"0");
+      clock.textContent=waiting?"⏸ Audio":Math.floor(answerLeft/60)+":"+String(answerLeft%60).padStart(2,"0");
       clock.className="ets-bar-clock"+(answerLeft<=30 && !waiting ? " low" : "");
     }
-    if(!left){ finish(); return; }
-    if(!answerLeft){ forward(); return; }
+    if(!waiting && !left){ finish(); return; }
+    if(!waiting && !answerLeft){ forward(); return; }
     objectiveTimer=setTimeout(tick,250);
   };
   const store=(i,value)=>{
@@ -6311,14 +6342,26 @@ function viewTestList(){
   const buildSecMockCard = (formObj, isPrimary) => {
     if(!formObj) return "";
     const smRec = (S.sectionMocks && formObj) ? (S.sectionMocks[formObj.id] || {}) : {};
+    const liveLnrJob = findMockSpeechJob(formObj.id, "lnr");
+    const liveTiJob = findMockSpeechJob(formObj.id, "ti");
+    const effectiveSRec = smRec.s || ((liveLnrJob || liveTiJob) ? {
+      ts: Math.max(liveLnrJob?.ts || 0, liveTiJob?.ts || 0),
+      speechJobs: { lnr: liveLnrJob?.key || null, ti: liveTiJob?.key || null },
+      lnr: liveLnrJob && (liveLnrJob.answers||[]).every(a=>Number.isInteger(a?.score)) ? liveLnrJob.answers.reduce((s,a)=>s+a.score,0) : null,
+      ti: liveTiJob && (liveTiJob.answers||[]).every(a=>Number.isInteger(a?.score)) ? liveTiJob.answers.reduce((s,a)=>s+a.score,0) : null,
+      partial: true,
+      doneParts: (liveLnrJob && (liveLnrJob.answers||[]).every(a=>Number.isInteger(a?.score)) ? 1 : 0) + (liveTiJob && (liveTiJob.answers||[]).every(a=>Number.isInteger(a?.score)) ? 1 : 0),
+      totalParts: 2,
+    } : null);
+    const hasAnyResult = !!(smRec.r || smRec.l || smRec.w || effectiveSRec);
     const renderSecRow = (secKey, icon, title, meta, doneRec) => {
       const b6 = doneRec && Number.isFinite(doneRec.band6) ? doneRec.band6 : null;
       const col = b6 !== null ? ETS_CHECK.bandColor(b6) : "var(--mut)";
       const detailTxt = !doneRec ? "Ещё не сдан"
         : secKey === "w"
-          ? `BaS ${doneRec.basOk??"—"}/10 · Email ${doneRec.emailRaw??"—"}/5 · Disc ${doneRec.discRaw??"—"}/5${doneRec.partial?` · ⏳ частично (${doneRec.doneParts||0}/3)`:""}`
+          ? `BaS ${doneRec.basOk??"—"}/10 · Email ${isValidRaw5(doneRec.emailRaw)?fmtRaw5(doneRec.emailRaw):"—"}/5 · Disc ${isValidRaw5(doneRec.discRaw)?fmtRaw5(doneRec.discRaw):"—"}/5${doneRec.partial?` · ⏳ частично (${doneRec.doneParts||0}/3)`:""}`
           : secKey === "s"
-            ? (b6 !== null ? `LnR ${doneRec.lnr??"—"}/35 · Interview ${doneRec.ti??"—"}/20${doneRec.needsReviewCount?` · ⚠ проверь на слух (${doneRec.needsReviewCount})`:""}` : (doneRec.partial ? `⏳ Частично оценено (${doneRec.doneParts||0}/2) — ориентир не выставлен` : "⏳ Проверяется Whisper + Qwen в фоне…"))
+            ? (b6 !== null ? `LnR ${doneRec.lnr??"—"}/35 · Interview ${doneRec.ti??"—"}/20${doneRec.needsReviewCount?` · ⚠ проверь на слух (${doneRec.needsReviewCount})`:""}` : (doneRec.partial ? `LnR ${doneRec.lnr??"—"}/35 · TI ${doneRec.ti??"—"}/20 · ⏳ частично (${doneRec.doneParts||0}/2)` : "⏳ Проверяется Whisper + Qwen в фоне…"))
             : `${doneRec.correct}/${doneRec.max} (${Math.round(doneRec.correct/Math.max(1,doneRec.max)*100)}%)${Number.isFinite(doneRec.m1Pct)?` · M1: ${doneRec.m1Pct}%`:""}${Number.isFinite(doneRec.m2Pct)?` · M2: ${doneRec.m2Pct}%`:""}`;
       return `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:11px 13px;border-radius:11px;border:1px solid ${b6!==null?"var(--ok-border)":"var(--line)"};background:var(--bg-card)">
         <div style="flex:1;min-width:210px">
@@ -6334,13 +6377,13 @@ function viewTestList(){
         </div>
       </div>`;
     };
-    const all4Done = smRec.r?.band6!=null && smRec.l?.band6!=null && smRec.w?.band6!=null && smRec.s?.band6!=null;
-    const ov4 = all4Done ? (Math.round((smRec.r.band6 + smRec.l.band6 + smRec.w.band6 + smRec.s.band6) / 2) / 2) : null;
-    const pillsHtml = (smRec.r || smRec.l || smRec.w || smRec.s) ? `<div class="row" style="gap:6px">
+    const all4Done = smRec.r?.band6!=null && smRec.l?.band6!=null && smRec.w?.band6!=null && effectiveSRec?.band6!=null;
+    const ov4 = all4Done ? (Math.round((smRec.r.band6 + smRec.l.band6 + smRec.w.band6 + effectiveSRec.band6) / 2) / 2) : null;
+    const pillsHtml = hasAnyResult ? `<div class="row" style="gap:6px">
       <span class="pill" style="font-weight:800">R: ${smRec.r?.band6!=null?smRec.r.band6.toFixed(1):"—"}</span>
       <span class="pill" style="font-weight:800">L: ${smRec.l?.band6!=null?smRec.l.band6.toFixed(1):"—"}</span>
       <span class="pill" style="font-weight:800">W: ${smRec.w?.band6!=null?smRec.w.band6.toFixed(1):"—"}</span>
-      <span class="pill" style="font-weight:800">S: ${smRec.s?.band6!=null?smRec.s.band6.toFixed(1):"—"}</span>
+      <span class="pill" style="font-weight:800">S: ${effectiveSRec?.band6!=null?effectiveSRec.band6.toFixed(1):"—"}</span>
       ${ov4!==null?`<span class="pill p-ok" style="font-weight:900">Overall: ${ov4.toFixed(1)} / 6</span>`:""}
     </div>` : "";
     const inner = `
@@ -6350,11 +6393,14 @@ function viewTestList(){
         🖊 <b>Физическая маркерная доска ИЛИ белый лист в прозрачном файле + стираемый маркер</b> (обычная бумага запрещена, экранного блокнота на TOEFL нет!) ·
         ⏱ В Reading есть кнопка <b>Review</b> (сетка вопросов модуля), в Listening/BaS кнопки Back нет, перерыва нет.
       </div>` : ""}
+      ${hasAnyResult ? `<div style="margin-bottom:10px">
+        <button class="sm" data-full-report="${formObj.id}" style="width:100%;padding:11px 14px;font-weight:800;font-size:13.5px">📊 Все результаты Пробника в одном окне (4 секции + аудио + правка диктовки + AI)</button>
+      </div>` : ""}
       <div style="display:grid;gap:8px">
         ${renderSecRow("r", "📖", "Reading", "50 вопросов · Модуль 1 (21 мин) + Модуль 2 (9 мин) · CTW + Daily Life + Academic + Review", smRec.r)}
         ${renderSecRow("l", "🎧", "Listening", "47 вопросов · Модуль 1 (18 мин) + Модуль 2 (11 мин) · Choose + Conv + Ann + Talks (живые голоса)", smRec.l)}
         ${renderSecRow("w", "✍️", "Writing", "12 заданий · 23 мин: Build a Sentence (6:00) → Write an Email (7:00) → Academic Discussion (10:00) + AI", smRec.w)}
-        ${renderSecRow("s", "🎤", "Speaking", "11 заданий · ~8 мин: Listen and Repeat (7 фраз) → Take an Interview (4 × 45 с, без подготовки) + Whisper & Qwen", smRec.s)}
+        ${renderSecRow("s", "🎤", "Speaking", "11 заданий · ~8 мин: Listen and Repeat (7 фраз) → Take an Interview (4 × 45 с, без подготовки) + Whisper & Qwen", effectiveSRec)}
       </div>
       <div class="row" style="margin-top:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
         <span class="sub">${isPrimary?"Нужна генеральная репетиция выносливости?":"Можно пройти целиком подряд или открыть разбор ошибок."}</span>
@@ -6609,21 +6655,210 @@ function viewTests(){
   return head + viewRunSummary(t);
 }
 
+/* Ищет последнюю аудио-задачу Speaking (LnR или TI) для конкретного пробника в IndexedDB-очереди */
+function findMockSpeechJob(tid, kind){
+  if(!window.ETS_SPEECH_QUEUE || !tid) return null;
+  const list = ETS_SPEECH_QUEUE.list() || [];
+  const sRec = S.sectionMocks?.[tid]?.s;
+  const savedKey = (RUN?.tid === tid && RUN?.speechJobs?.[kind]) || sRec?.speechJobs?.[kind];
+  if(savedKey){
+    const hit = list.find(j => j && j.key === savedKey);
+    if(hit) return hit;
+  }
+  const altIds = new Set([tid + "-" + kind, tid + "-" + (kind === "lnr" ? "l0" : "i0")]);
+  const matches = list.filter(j => j && j.kind === kind && altIds.has(String(j.itemId || "")));
+  return matches.length ? matches[matches.length - 1] : null;
+}
+
+/* Допроверка Email / Academic Discussion через живой AI прямо из окна итогов Пробника с автообновлением S.sectionMocks[tid].w */
+async function regradeMockWritingFromReport(tid, kind, btn){
+  const t = D.tests.find(x => x.id === tid);
+  if(!t || !window.ETS_AI) return;
+  const promptObj = kind === "email" ? t.email : t.discussion;
+  const targetIds = new Set([promptObj?.id, tid + "-" + kind, tid + "-" + (kind === "disc" ? "discussion" : kind)].filter(Boolean));
+  const arr = S[kind] || [];
+  let idx = -1;
+  for(let i = arr.length - 1; i >= 0; i--){
+    if(arr[i] && targetIds.has(arr[i].id)){ idx = i; break; }
+  }
+  if(idx < 0 || !arr[idx]?.text) return;
+  const entry = arr[idx];
+  const oldLabel = btn ? btn.textContent : "";
+  if(btn){ btn.disabled = true; btn.textContent = "🤖 Оцениваю через AI (Qwen)…"; }
+  try{
+    const aiOut = await ETS_AI.gradeWriting(kind, promptObj, entry.text, entry.elapsed || (kind === "email" ? 420 : 600));
+    if(aiOut && aiOut.ai && aiOut.result && isValidRaw5(aiOut.result.raw_5)){
+      const r = aiOut.result;
+      const raw5 = Number(r.raw_5);
+      const b6 = ETS_CHECK.raw5ToApproxBand ? ETS_CHECK.raw5ToApproxBand(raw5) : ETS_CHECK.practiceBand(raw5, 5, "W");
+      const updated = Object.assign({}, entry, {
+        ai: true, status: "graded", raw5, band: b6, band6: b6,
+        verdict: r.verdict || "", nextStep: r.next_step || "",
+        errList: Array.isArray(r.errors) ? r.errors : [],
+        errors: Array.isArray(r.errors) ? r.errors.filter(e => e?.kind !== "style").length : 0,
+        bulletCheck: Array.isArray(r.bullet_check) ? r.bullet_check : [],
+        upgrades: Array.isArray(r.upgrades) ? r.upgrades : [],
+        modelRewrite: r.model_rewrite || "",
+        graderVersion: r.grader_version || ETS_CHECK.GRADER_VERSION || "v12.0-ets2026-audited",
+        graderSource: r.grader_source || "local_llm",
+        updatedAt: Date.now(),
+      });
+      arr[idx] = updated;
+      S.sectionMocks = S.sectionMocks || {};
+      S.sectionMocks[tid] = S.sectionMocks[tid] || {};
+      const wRec = S.sectionMocks[tid].w = Object.assign({}, S.sectionMocks[tid].w || {});
+      if(kind === "email"){ wRec.emailRaw = raw5; wRec.emailBand = b6; wRec.emailWords = updated.words || 0; }
+      else { wRec.discRaw = raw5; wRec.discBand = b6; wRec.discWords = updated.words || 0; }
+      const wb = computeWritingMockBand(wRec.basOk, wRec.emailRaw, wRec.discRaw, wRec.emailBand, wRec.discBand);
+      wRec.band6 = wb.band6; wRec.ratio = wb.ratio; wRec.partial = wb.partial; wRec.doneParts = wb.doneParts; wRec.totalParts = wb.totalParts;
+      wRec.ts = Date.now();
+      if(RUN && RUN.tid === tid){
+        if(kind === "email"){ RUN.emailRaw = raw5; RUN.emailBand = b6; }
+        else { RUN.discRaw = raw5; RUN.discBand = b6; }
+        RUN.wBand6 = wb.band6; RUN.wRatio = wb.ratio;
+      }
+      save();
+      recordLiveBandsSnapshot();
+      render();
+    } else {
+      alert((aiOut && aiOut.reason) || "Локальная LLM (порт 8080) сейчас запускается или недоступна. Попробуй через минуту.");
+      if(btn){ btn.disabled = false; btn.textContent = oldLabel; }
+    }
+  }catch(err){
+    alert("Ошибка AI-проверки: " + (err?.message || err));
+    if(btn){ btn.disabled = false; btn.textContent = oldLabel; }
+  }
+}
+
 function viewRunSummary(t){
   const row=(a,b)=>`<div class="kv"><span>${a}</span><span><b>${b}</b></span></div>`;
   const score = ETS_CHECK.formatPracticeBand;
   const total = (scores,max,sec)=>score(scores.every(Number.isInteger)?scores.reduce((sum,s)=>sum+s,0):null,max,sec);
   const writingReview = (kind,label)=>{
-    const targetId = kind === "email" ? (t.email?.id || t.id+"-email") : (t.discussion?.id || t.id+"-disc");
-    const entry = (S[kind]||[]).findLast(item=>item.id===targetId || item.id===t.id+"-"+kind);
-    if(!entry) return "";
-    return `<details open style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">${label} (${entry.words||0} слов · ${isValidRaw5(entry.raw5)?fmtRaw5(entry.raw5)+"/5":"офлайн"})</summary>
+    const targetIds = new Set([kind === "email" ? t.email?.id : t.discussion?.id, t.id + "-" + kind, t.id + "-" + (kind === "disc" ? "discussion" : kind)].filter(Boolean));
+    const entry = (S[kind]||[]).findLast(item => item && targetIds.has(item.id));
+    if(!entry) return `<div class="note" style="margin-top:8px">${label}: ответ пока не найден.</div>`;
+    const isGraded = !!entry.ai && entry.status !== "ungraded" && isValidRaw5(entry.raw5);
+    return `<details open style="margin-top:10px;padding:10px 12px;border-radius:11px;border:1px solid ${isGraded?"var(--line)":"var(--warn-border)"};background:${isGraded?"var(--surface-sub)":"var(--warn-bg)"}">
+      <summary style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:700;color:var(--gold)">
+        <span>${label} (${entry.words||0} слов · ${isGraded ? `рубрика ETS ${fmtRaw5(entry.raw5)}/5` : "⚠ не оценено AI"})</span>
+      </summary>
+      <div class="row" style="margin:8px 0 6px;gap:8px;align-items:center">
+        <button type="button" class="sm ${isGraded?"ghost":""}" data-mock-regrade-w="${kind}:${esc(t.id)}">${isGraded?"↻ Перепроверить через AI (Qwen)":"🤖 Оценить через AI (Qwen) и обновить балл"}</button>
+        ${!isGraded?`<span class="sub">Локальная Qwen проверит по рубрике ETS 0–5 и сразу обновит итог Writing.</span>`:""}
+      </div>
       ${entry.verdict?`<div class="note" style="margin:6px 0;color:var(--ink)"><b>Вердикт AI:</b> ${esc(entry.verdict)}</div>`:""}
+      ${(entry.bulletCheck && entry.bulletCheck.length) ? `<div class="qbox" style="margin:6px 0;padding:8px 10px"><b>Проверка пунктов задания:</b>${entry.bulletCheck.map(b=>{
+        const st = b.status || (b.covered ? "done" : "missing");
+        const col = st==="done" ? "var(--ok-ink)" : (st==="partial" ? "var(--warn-ink)" : "var(--bad-ink)");
+        return `<div class="kv" style="font-size:12.5px"><span style="color:${col}">${st==="done"?"✓":(st==="partial"?"◐":"✗")} ${esc(b.requirement||b.text||"")}</span><span class="sub">${esc(b.note||"")}</span></div>`;
+      }).join("")}</div>` : ""}
       <div class="w-annot" style="margin-top:6px">${renderAnnotatedText(entry.text||"", entry.errList||[], entry.upgrades||[], entry.bulletCheck||[])}</div>
       ${entry.nextStep?`<p class="note"><b>Главный фокус:</b> ${esc(entry.nextStep)}</p>`:""}
-      ${entry.modelRewrite?`<details style="margin-top:6px"><summary class="sub" style="cursor:pointer;color:var(--ok-ink);font-weight:700">✨ Образцовый ответ 6.0 (сравни со своим)</summary><div class="note" style="white-space:pre-wrap;margin-top:6px;color:var(--ink)">${esc(entry.modelRewrite)}</div></details>`:""}
+      ${entry.modelRewrite?`<details style="margin-top:6px"><summary class="sub" style="cursor:pointer;color:var(--ok-ink);font-weight:700">✨ Пример переформулировки 5/5 (сравни со своим)</summary><div class="note" style="white-space:pre-wrap;margin-top:6px;color:var(--ink)">${esc(entry.modelRewrite)}</div></details>`:""}
     </details>`;
   };
+  const renderLiveSpeechMount = (job, titleLabel, openByDefault = true) => {
+    if(!job) return `<div class="note" style="margin-top:8px">${titleLabel}: аудиозаписей этого пробника на этом устройстве пока нет.</div>`;
+    return `<details ${openByDefault?"open":""} style="margin-top:10px;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--surface-sub)">
+      <summary style="cursor:pointer;font-weight:800;color:var(--gold);font-size:14px">${titleLabel} · <span class="sub" data-speech-status="${esc(job.key)}">${esc(queuedSpeechStatus(job))}</span></summary>
+      <div style="margin-top:8px" data-mock-speech-mount="${esc(job.key)}"></div>
+    </details>`;
+  };
+
+  // Единое выделенное окно ВСЕХ 4 секций Пробника (R + L + W + S с аудиоплеером, транскриптом, правкой диктовки и AI-проверкой!)
+  if(RUN.onlySection === "all" || !RUN.onlySection){
+    const smRec = S.sectionMocks?.[t.id] || {};
+    const rRes = smRec.r || RUN.r || null;
+    const lRes = smRec.l || RUN.l || null;
+    const wRec = smRec.w || (RUN.basOk != null ? { basOk: RUN.basOk, basSec: RUN.basSec, basMissed: RUN.basMissed || [], emailRaw: RUN.emailRaw, emailBand: RUN.emailBand, emailWords: RUN.emailWords, discRaw: RUN.discRaw, discBand: RUN.discBand, discWords: RUN.discWords } : null);
+    const sRec = smRec.s || {};
+    const lnrJob = findMockSpeechJob(t.id, "lnr");
+    const tiJob = findMockSpeechJob(t.id, "ti");
+    const lnrScores = lnrJob ? (lnrJob.answers || []).map(a => Number.isInteger(a?.score) ? a.score : null) : null;
+    const tiScores = tiJob ? (tiJob.answers || []).map(a => Number.isInteger(a?.score) ? a.score : null) : null;
+    const lnrVal = (lnrScores && lnrScores.length && lnrScores.every(Number.isInteger)) ? lnrScores.reduce((a,b)=>a+b,0) : (Number.isInteger(sRec.lnr) ? sRec.lnr : (Number.isInteger(RUN.lnr) ? RUN.lnr : null));
+    const tiVal = (tiScores && tiScores.length && tiScores.every(Number.isInteger)) ? tiScores.reduce((a,b)=>a+b,0) : (Number.isInteger(sRec.ti) ? sRec.ti : (Number.isInteger(RUN.ti) ? RUN.ti : null));
+    const wb = wRec ? computeWritingMockBand(wRec.basOk, wRec.emailRaw, wRec.discRaw, wRec.emailBand, wRec.discBand) : null;
+    const sb = computeSpeakingMockBand(lnrVal, tiVal, { needsReviewCount: Number(sRec.needsReviewCount || 0) });
+    const rBand = rRes?.band6 ?? null;
+    const lBand = lRes?.band6 ?? null;
+    const wBand = wb && !wb.partial ? wb.band6 : null;
+    const sBand = sb && !sb.partial ? sb.band6 : null;
+    const all4 = [rBand, lBand, wBand, sBand].every(Number.isFinite);
+    const ov = all4 ? (Math.round((rBand + lBand + wBand + sBand) / 2) / 2) : null;
+    const hasUnscoredSpeech = [lnrJob, tiJob].some(j => j && (j.answers||[]).some((a,i) => j.blobs?.[i]?.size && (a === null || !Number.isInteger(a?.score))));
+    const objBlock = (anchor, icon, title, res, secCode) => {
+      if(!res) return `<div class="card" id="${anchor}"><h3 style="margin:0">${icon} ${title}</h3><p class="note">Секция ещё не пройдена.</p></div>`;
+      const pct = Math.round((res.correct / Math.max(1, res.max)) * 100);
+      const col = ETS_CHECK.bandColor(res.band6);
+      return `<div class="card" id="${anchor}">
+        <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <div><h3 style="margin:0">${icon} ${title}</h3><div class="sub">M1: ${res.m1Correct??"—"}/${res.m1Max??"—"} (${res.m1Pct??"—"}%)${Number.isFinite(res.m2Correct)?` · M2: ${res.m2Correct}/${res.m2Max} (${res.m2Pct}%)`:""} · ${esc(res.routed||"")}</div></div>
+          <div style="text-align:right"><b style="font-size:20px;color:${col}">${res.correct}/${res.max} (${pct}%)</b><div class="sub">ориентир ≈ ${res.band6!=null?res.band6.toFixed(1):"—"} / 6</div></div>
+        </div>
+        <div class="qbox">${Object.entries(res.byType || {}).map(([k,x]) => row(esc(k), `<b>${x.correct} / ${x.max}</b> (${Math.round(x.correct/Math.max(1,x.max)*100)}%) · ≈ ${score(x.correct, x.max, secCode)}`)).join("")}</div>
+        ${res.mistakes?.length ? `<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">🔍 Разбор ошибок (${res.mistakes.length})</summary>
+          <ol style="margin-top:8px;display:grid;gap:6px;padding-left:20px">${res.mistakes.map(x=>`<li style="font-size:13px;line-height:1.45">${esc(x.prompt)}<br><span style="color:var(--bad-ink)">Твой ответ: ${esc(x.given??"пропущено")}</span> · <span style="color:var(--ok-ink);font-weight:700">Ключ: ${esc(x.answer)}</span></li>`).join("")}</ol></details>` : ""}
+      </div>`;
+    };
+    const tile = (icon, name, b, sub, href) => `<a href="#${href}" style="text-decoration:none;display:block;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:var(--surface-sub)">
+      <div style="font-size:12px;font-weight:700;color:var(--mut)">${icon} ${name}</div>
+      <div style="font-size:22px;font-weight:900;color:${ETS_CHECK.bandColor(b)};margin:2px 0">${Number.isFinite(b)?`≈ ${b.toFixed(1)}`:"⏳"} <span style="font-size:12px;color:var(--mut)">/ 6</span></div>
+      <div class="sub" style="font-size:11.5px">${sub}</div>
+    </a>`;
+    return `<div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+        <div>
+          <h2 style="margin:0">📊 Полный разбор: ${esc(t.label)}</h2>
+          <div class="sub">Все 4 секции в одном окне: точные ответы, твои тексты, аудиоплеер Speaking, что расслышал Whisper и ручная правка диктовки.</div>
+        </div>
+        <div class="row" style="gap:8px">
+          ${ov!==null?`<span class="pill p-ok" style="font-size:14px;font-weight:900;padding:6px 12px">Overall ≈ ${ov.toFixed(1)} / 6</span>`:`<span class="pill p-warn" style="font-weight:800;padding:6px 12px">⏳ Не все секции оценены AI</span>`}
+          <button class="sm ghost" id="runBack">← К пробникам</button>
+        </div>
+      </div>
+      <div class="grid g4" style="gap:8px">
+        ${tile("📖", "Reading", rBand, rRes?`${rRes.correct}/${rRes.max} (${Math.round(rRes.correct/Math.max(1,rRes.max)*100)}%)`:"не сдан", "rep-r")}
+        ${tile("🎧", "Listening", lBand, lRes?`${lRes.correct}/${lRes.max} (${Math.round(lRes.correct/Math.max(1,lRes.max)*100)}%)`:"не сдан", "rep-l")}
+        ${tile("✍️", "Writing", wBand, wRec?`BaS ${wRec.basOk??"—"}/10 · ${wb?.doneParts||0}/3 AI`:"не сдан", "rep-w")}
+        ${tile("🎤", "Speaking", sBand, `LnR ${lnrVal??"—"}/35 · TI ${tiVal??"—"}/20`, "rep-s")}
+      </div>
+    </div>
+    <div class="card" id="rep-s">
+      <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <div>
+          <h3 style="margin:0">🎤 Speaking — аудиоплеер, расшифровка Whisper и правка диктовки</h3>
+          <div class="sub">Послушай любую свою фразу (▶), сравни с тем, что услышал Whisper, и если он ослышался — раскрой «✏️ Сверить / поправить расшифровку вручную» и нажми «Применить и пересчитать»!</div>
+        </div>
+        ${hasUnscoredSpeech ? `<button type="button" class="sm" data-mock-retry-speaking>🤖 Допроверить все неоценённые записи Speaking (AI)</button>` : ""}
+      </div>
+      <div class="qbox">
+        ${row("1. Listen and Repeat (0–35)", lnrVal!==null ? `<span data-speech-summary="lnr"><b>${lnrVal} / 35</b> · ориентир ≈ ${score(lnrVal,35,"S")}</span>` : `<span data-speech-summary="lnr">⏳ не оценено / нет записей</span>`)}
+        ${row("2. Take an Interview (0–20)", tiVal!==null ? `<span data-speech-summary="ti"><b>${tiVal} / 20</b> · ориентир ≈ ${score(tiVal,20,"S")}</span>` : `<span data-speech-summary="ti">⏳ не оценено AI — нажми кнопку выше (Qwen должна быть онлайн)</span>`)}
+      </div>
+      ${renderLiveSpeechMount(lnrJob, "🎧 Listen and Repeat (7 фраз — плеер + правка)", true)}
+      ${renderLiveSpeechMount(tiJob, "🎙 Take an Interview (4 вопроса — плеер + правка + AI)", true)}
+    </div>
+    <div class="card" id="rep-w">
+      <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <div><h3 style="margin:0">✍️ Writing — Build a Sentence + Email + Discussion</h3><div class="sub">Если Email или Discussion остались без оценки AI, нажми кнопку «🤖 Оценить через AI (Qwen)» прямо ниже.</div></div>
+        <b style="font-size:18px;color:${ETS_CHECK.bandColor(wBand)}">${wBand!==null?`≈ ${wBand.toFixed(1)} / 6`:`⏳ ${wb?.doneParts||0} из 3 частей`}</b>
+      </div>
+      ${wRec ? `<div class="qbox">
+        ${row("1. Build a Sentence", `<b>${wRec.basOk??0} / 10</b> (ср. ${wRec.basSec??0} с/пункт)`)}
+        ${row("2. Write an Email (рубрика 0–5)", isValidRaw5(wRec.emailRaw)?`<b>${fmtRaw5(wRec.emailRaw)} / 5</b> · ${wRec.emailWords||0} сл.`:"⚠ не оценено AI")}
+        ${row("3. Academic Discussion (рубрика 0–5)", isValidRaw5(wRec.discRaw)?`<b>${fmtRaw5(wRec.discRaw)} / 5</b> · ${wRec.discWords||0} сл.`:"⚠ не оценено AI")}
+      </div>` : ""}
+      ${(wRec?.basMissed && wRec.basMissed.length) ? `<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">🔍 Ошибки в Build a Sentence (${wRec.basMissed.length})</summary>
+        <div style="display:grid;gap:6px;margin-top:8px">${wRec.basMissed.map(m=>`<div style="font-size:13px"><b>#${m.n}.</b> <span style="color:var(--ok-ink);font-weight:700">${esc(m.answer||"")}</span>${m.given?` <span class="sub">(твой: ${esc(m.given)})</span>`:""}</div>`).join("")}</div></details>` : ""}
+      ${writingReview("email", "📧 Write an Email")}
+      ${writingReview("disc", "💬 Academic Discussion")}
+    </div>
+    ${objBlock("rep-r", "📖", "Reading (50 вопр.)", rRes, "R")}
+    ${objBlock("rep-l", "🎧", "Listening (47 вопр.)", lRes, "L")}
+    <div class="card"><div class="row" style="gap:8px"><button class="sm" id="runBack">← К списку пробников</button><button class="sm ghost" id="runAnal">Открыть аналитику</button></div></div>`;
+  }
 
   // Отдельный честный ETS-отчёт для полного секционного пробника (Reading / Listening / Writing)
   if(RUN.onlySection){
@@ -6679,39 +6914,14 @@ function viewRunSummary(t){
       const pending = ETS_SPEECH_QUEUE ? ETS_SPEECH_QUEUE.getPendingStats().pendingItems : 0;
       const lnrSum = sRec.lnrSummary;
       const tiSum = sRec.tiSummary;
-      const renderMockSpeechDetails = (jobKey, titleLabel, kindCode) => {
-        if(!jobKey || !window.ETS_SPEECH_QUEUE) return "";
-        const rec = ETS_SPEECH_QUEUE.list().find(j => j.key === jobKey);
-        if(!rec || !rec.prompts?.length) return "";
-        const itemsHtml = rec.prompts.map((promptText, idx) => {
-          const ans = rec.answers?.[idx];
-          const rev = ans?.review;
-          const fb = ans?.feedback || rev?.feedback;
-          const sc = Number.isInteger(ans?.score) ? ans.score : null;
-          const tr = rev?.transcript || fb?.transcript || "";
-          const nr = !!rev?.needs_review;
-          return `<div class="sp-review-item" style="${nr?"border-color:var(--warn-border);background:var(--warn-bg)":""}">
-            <div class="sp-review-top">
-              <b style="font-size:13px;color:var(--gold)">${kindCode==="lnr"?"Фраза":"Вопрос"} #${idx+1}${nr?" · ⚠ прослушай аудио!":""}</b>
-              ${spScorePillHtml(sc)}
-            </div>
-            ${renderSpeechCompareBlock({
-              kind: kindCode, promptText, transcript: tr,
-              diff: rev?.diff || (fb?.missed_words?.length ? { missed: fb.missed_words, extra: [] } : null),
-              wpm: rev?.metrics?.wpm, pending: ans === null
-            })}
-            ${fb?.verdict ? `<div class="note" style="margin-top:4px;color:var(--ink)">${esc(fb.verdict)}</div>` : ""}
-          </div>`;
-        }).join("");
-        return `<details style="margin-top:10px" ${totNeedsRev>0?"open":""}><summary style="cursor:pointer;font-weight:700;color:var(--gold)">${titleLabel}</summary>${itemsHtml}</details>`;
-      };
-      const lnrJobKey = RUN.speechJobs?.lnr || sRec.speechJobs?.lnr;
-      const tiJobKey = RUN.speechJobs?.ti || sRec.speechJobs?.ti;
+      const lnrJob = findMockSpeechJob(t.id, "lnr");
+      const tiJob = findMockSpeechJob(t.id, "ti");
+      const hasUnscoredSpeech = [lnrJob, tiJob].some(j => j && (j.answers||[]).some((a,i) => j.blobs?.[i]?.size && (a === null || !Number.isInteger(a?.score))));
       return `<div class="card">
         <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
           <div>
             <h2 style="margin:0">📊 Результат: Speaking (полный срез · 11 заданий)</h2>
-            <div class="sub">Учебный ориентир тренажёра (условные веса 50/50 · ETS не публикует формулу; Whisper не измеряет разборчивость речи — прослушивай свои записи!)</div>
+            <div class="sub">Слушай записи (▶), проверяй расшифровку Whisper и при ошибке диктовки правь текст вручную и пересчитывай балл прямо здесь!</div>
           </div>
           <div style="text-align:right">
             <div style="font-size:30px;font-weight:900;color:${col};line-height:1">${band6!==null?`≈ ${band6.toFixed(1)} / 6`:"⏳ Частично"}</div>
@@ -6719,7 +6929,8 @@ function viewRunSummary(t){
           </div>
         </div>
         ${pending > 0 ? `<div class="res" style="margin:12px 0;padding:10px 12px;border-color:var(--gold-border);background:var(--gold-soft)"><b>🤖 Автопроверка Whisper + Qwen идёт в фоне (осталось ${pending} записей)</b> — итоговый ориентир появится только после проверки ОБЕИХ частей (LnR + Interview).</div>` : ""}
-        ${totNeedsRev > 0 ? `<div class="res" style="margin:10px 0;padding:10px 12px;border-color:var(--warn-border);background:var(--warn-bg);color:var(--warn-ink)"><b>⚠ Есть ${totNeedsRev} сомнит. записей (низкая уверенность ASR / качество звука):</b> открой «Speaking → Записи и проверка» и прослушай их ушами — не доверяй цифре вслепую!</div>` : ""}
+        ${hasUnscoredSpeech ? `<div style="margin:10px 0"><button type="button" class="sm" data-mock-retry-speaking>🤖 Допроверить все неоценённые записи Speaking через AI (Qwen)</button></div>` : ""}
+        ${totNeedsRev > 0 ? `<div class="res" style="margin:10px 0;padding:10px 12px;border-color:var(--warn-border);background:var(--warn-bg);color:var(--warn-ink)"><b>⚠ Есть ${totNeedsRev} сомнит. записей (низкая уверенность ASR / качество звука):</b> обязательно прослушай их ниже кнопкой ▶ и при необходимости поправь расшифровку!</div>` : ""}
         <div class="qbox" style="margin-top:12px">
           ${row("1. Listen and Repeat (сырые баллы 0–35)", lnrVal!==null ? `<span data-speech-summary="lnr"><b>${lnrVal} / 35</b> · ориентир ≈ ${score(lnrVal, 35, "S")}${lnrSum?.avgWpm?` · ${lnrSum.avgWpm} сл/мин`:""}</span>` : `<span data-speech-summary="lnr">⏳ проверяется / не оценено</span>`)}
           ${row("2. Take an Interview (сырые баллы 0–20)", tiVal!==null ? `<span data-speech-summary="ti"><b>${tiVal} / 20</b> · ориентир ≈ ${score(tiVal, 20, "S")}${tiSum?.avgWpm?` · ${tiSum.avgWpm} сл/мин`:""}</span>` : `<span data-speech-summary="ti">⏳ проверяется / не оценено</span>`)}
@@ -6727,12 +6938,11 @@ function viewRunSummary(t){
         ${lnrSum?.missedTop?.length ? `<div class="note" style="margin-top:8px"><b>Выпавшие слова в Listen & Repeat:</b> <code>${esc(lnrSum.missedTop.join(", "))}</code></div>` : ""}
         ${tiSum?.mainVerdict ? `<div class="note" style="margin-top:6px"><b>Вердикт по Interview:</b> ${esc(tiSum.mainVerdict)}</div>` : ""}
         ${tiSum?.mainTip ? `<div class="note" style="margin-top:4px"><b>Главный фокус Speaking:</b> ${esc(tiSum.mainTip)}</div>` : ""}
-        ${renderMockSpeechDetails(lnrJobKey, "🎧 Разбор Listen & Repeat: оригинал vs как ты повторил (7 фраз)", "lnr")}
-        ${renderMockSpeechDetails(tiJobKey, "🎙 Разбор Take an Interview: вопрос и твой ответ (4 вопроса)", "ti")}
-        <div class="note" style="margin-top:8px">Аудиозаписи и ручная правка расшифровки также доступны во вкладке <b>«Speaking → Записи и проверка»</b>.</div>
+        ${renderLiveSpeechMount(lnrJob, "🎧 Разбор Listen & Repeat: аудиоплеер + оригинал vs Whisper + правка (7 фраз)", true)}
+        ${renderLiveSpeechMount(tiJob, "🎙 Разбор Take an Interview: аудиоплеер + расшифровка + AI (4 вопроса)", true)}
         <div class="row" style="margin-top:14px;gap:8px">
           <button class="sm" id="runBack">← К сводке всех 4 секций</button>
-          <button class="sm ghost" data-go="speaking">🎤 Прослушать свои записи</button>
+          <button class="sm ghost" data-full-report="${esc(t.id)}">📊 Все 4 секции в одном окне</button>
           <button class="sm ghost" id="runAnal">Открыть аналитику</button>
         </div>
       </div>`;
@@ -6828,8 +7038,36 @@ function startSectionMock(tid, sec){
   window.scrollTo(0, 0);
 }
 
+function openFullMockReport(tid){
+  const sm = S.sectionMocks?.[tid] || {};
+  const lnrJob = findMockSpeechJob(tid, "lnr");
+  const tiJob = findMockSpeechJob(tid, "ti");
+  RUN = {
+    tid, onlySection: "all", phase: "done",
+    r: sm.r || null, l: sm.l || null,
+    basOk: sm.w?.basOk, basSec: sm.w?.basSec, basMissed: sm.w?.basMissed || [],
+    emailRaw: sm.w?.emailRaw, emailBand: sm.w?.emailBand, emailWords: sm.w?.emailWords,
+    discRaw: sm.w?.discRaw, discBand: sm.w?.discBand, discWords: sm.w?.discWords,
+    wBand6: sm.w?.band6, wRatio: sm.w?.ratio,
+    lnr: sm.s?.lnr ?? null, ti: sm.s?.ti ?? null,
+    speechJobs: Object.assign({}, sm.s?.speechJobs || {}, { lnr: lnrJob?.key || sm.s?.speechJobs?.lnr, ti: tiJob?.key || sm.s?.speechJobs?.ti }),
+    sBand6: sm.s?.band6 ?? null, sRatio: sm.s?.ratio ?? null,
+  };
+  TAB = "tests";
+  render();
+  window.scrollTo(0, 0);
+}
+
 function openSectionMockReport(tid, sec){
   const rec = S.sectionMocks?.[tid]?.[sec];
+  if(!rec && sec === "s"){
+    const lnrJob = findMockSpeechJob(tid, "lnr");
+    const tiJob = findMockSpeechJob(tid, "ti");
+    if(!lnrJob && !tiJob) return;
+    RUN = { tid, onlySection: "s", phase: "done", lnr: null, ti: null, speechJobs: { lnr: lnrJob?.key, ti: tiJob?.key } };
+    TAB = "tests"; render(); window.scrollTo(0, 0);
+    return;
+  }
   if(!rec) return;
   RUN = { tid, onlySection: sec, phase: "done" };
   if(sec === "r" || sec === "l"){
@@ -6938,6 +7176,7 @@ function wireTests(){
       const [tid, sec] = b.dataset.secReport.split(":");
       openSectionMockReport(tid, sec);
     });
+    document.querySelectorAll("[data-full-report]").forEach(b=>b.onclick=()=>openFullMockReport(b.dataset.fullReport));
     document.querySelectorAll("[data-full-home]").forEach(b=>b.onclick=()=>startFullHomeMock(b.dataset.fullHome));
     document.querySelectorAll("[data-resume-ti]").forEach(b=>b.onclick=()=>resumeMockAtTI(b.dataset.resumeTi));
     const rb=$("runResumeBtn");
@@ -6967,8 +7206,25 @@ function wireTests(){
   else if(RUN.phase==="ti") tiRender();
   else {
     const a=$("runAgain"); if(a) a.onclick=()=>startTest(RUN.tid);
-    const b=$("runBack"); if(b) b.onclick=()=>{ RUN=null; WD.locked=false; render(); };
-    const c=$("runAnal"); if(c) c.onclick=()=>{ TAB="analytics"; render(); };
+    document.querySelectorAll("#runBack").forEach(b=>b.onclick=()=>{ RUN=null; WD.locked=false; render(); });
+    document.querySelectorAll("#runAnal").forEach(c=>c.onclick=()=>{ TAB="analytics"; render(); });
+    document.querySelectorAll("[data-full-report]").forEach(b=>b.onclick=()=>openFullMockReport(b.dataset.fullReport));
+    document.querySelectorAll("[data-mock-regrade-w]").forEach(b=>b.onclick=()=>{
+      const [k, mid] = b.dataset.mockRegradeW.split(":");
+      void regradeMockWritingFromReport(mid, k, b);
+    });
+    document.querySelectorAll("[data-mock-retry-speaking]").forEach(b=>b.onclick=()=>{
+      b.disabled = true;
+      b.textContent = "🤖 Запускаю AI-допроверку Speaking…";
+      if(window.ETS_SPEECH_QUEUE) void ETS_SPEECH_QUEUE.retryUnscored();
+    });
+    if(window.ETS_SPEECH_QUEUE){
+      const allJobs = ETS_SPEECH_QUEUE.list();
+      document.querySelectorAll("[data-mock-speech-mount]").forEach(el => {
+        const job = allJobs.find(j => j && j.key === el.dataset.mockSpeechMount);
+        if(job) mountSpeechJobItems(el, job);
+      });
+    }
   }
 }
 
@@ -8214,7 +8470,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Проверка обновлений: НИКОГДА не перезагружает страницу сама за спиной — только аккуратная золотая кнопка «Обновить» сверху! */
-const APP_VERSION = "20261227b";
+const APP_VERSION = "20261227c";
 // Выход из полноэкранного режима реального TOEFL по клавише Esc
 document.addEventListener("keydown", (ev) => {
   if(ev.key === "Escape" && document.body.classList.contains("ets-fullscreen")){
