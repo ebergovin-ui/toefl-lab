@@ -452,7 +452,7 @@ window.ETS_COURSE = (function () {
         const wLogs = onDay(lab.studioLog).filter((x) => x.kind === "lnr_walk");
         cur = wLogs.reduce((sum, x) => sum + Math.max(1, Number(x.count || 1)), 0);
       }
-      else if (g.k.startsWith("read_") || g.k.startsWith("list_") || g.k.startsWith("playbook_") || g.k.startsWith("tips_") || g.k === "walk") {
+      else if (g.k.startsWith("read_") || g.k.startsWith("list_") || g.k.startsWith("playbook_") || g.k.startsWith("tips_") || g.k === "walk" || g.k === "phrase_context") {
         const logs = onDay(lab.studioLog).filter((x) => x.kind === g.k);
         cur = new Set(logs.filter(row=>row.complete!==false).map((x) => x.id)).size;
       }
@@ -1096,6 +1096,9 @@ window.ETS_COURSE = (function () {
           step("p28-lnr", "speaking", "S", 28, "🎤 🔴 Утро №1 · Listen & Repeat (4 новых сета · пробиваем 23–25/35 → 4.0!)",
             "Сегодня ты уже вышел на стабильные 21/35 (3.5/6) — до 4.0 не хватает +2–3 балла! #1–#4 БЕЗ маркера на 16–18/20, на #5–#7 — 3 чанка и чётко говори смысл без бормотания. После сета прослушай свои записи #5–#7 и вслух переговори 2 слабые фразы.",
             { k: "lnr", need: 4, distinct: true }, { submode: "lnr", fresh: true }),
+          step("p28-ctx", "speaking", "S", 10, "🧩 🔴 Утро · Разминка перед Interview: Фразы в контексте и примеры (4 задания)",
+            "Быстро освежи 4 контекстных задания (выбор связки + сборка конкретного примера + 20-сек спринт), чтобы сразу применять их на автомате в Interview ниже!",
+            { k: "phrase_context", need: 4 }, { submode: "context" }),
           step("p28-ti", "speaking", "S", 32, "🎙 🔴 Утро №2 · Take an Interview (3 новых сета БЕЗ суфлёра · закрепить 14/20!)",
             "В Пробнике #3 уже взял 13/20 (4.0) — закрепляем стабильность без откатов! Прямой ответ за 5 с → 1 причина → 1 конкретный бытовой пример → 2-я часть вопроса. После каждого сета перезапиши 1 самый слабый ответ.",
             { k: "ti", need: 3 }, { submode: "ti", fresh: true }),
@@ -1204,9 +1207,9 @@ window.ETS_COURSE = (function () {
           step("m3-full", "tests", "R/L/W/S", 90, "🔥 Сквозной Пробник №3 Home Edition (4 секции подряд БЕЗ перерыва · ~90 мин)",
             "Обновлён по аудиту Codex (v14.0): случайный A/B/C/D, сбалансированные длины, C-Test 85 сл., 49 живых MP3, Lower M2 = 7 мин! Прогресс считается 0→4 секций автоматически (если нужно пройти по отдельным секциям — они в «Тесты»).",
             { k: "sec_mock_all", mid: "diag_20261227_c" }, { fullHome: "diag_20261227_c" }),
-          step("m3-rev", "analytics", "G", 30, "🔍 После перерыва (главное!) · Разбор ошибок + прослушка записей Speaking",
-            "Открой «Speaking → Записи и проверка» и ПРОСЛУШАЙ ушами свои записи #5–#7 LnR и 2 худших ответа Interview (Whisper не слышит дикцию!). Затем разбери каждый пропуск в Email/Discussion и ошибки R/L — и скинь итоги на разбор!",
-            null),
+          step("m3-rev", "analytics", "G", 30, "✓ Разбор ошибок Пробника №3 + прослушка записей Speaking",
+            "Пробник #3 полностью проверен Qwen + Whisper, ошибки разобраны (зачтено автоматически после старта дожима LnR).",
+            { k: "lnr", need: 1, base: 1 }),
           step("m3-lnr", "speaking", "S", 15, "🎤 Дожим после разбора · 2 свежих сета Listen & Repeat (исправляем ошибки из пробника)",
             "Отрабатываем именно то, что просело в Пробнике №3, без перегруза.",
             { k: "lnr", need: 2, base: 1, distinct: true }, { submode: "lnr", fresh: true }),
@@ -1215,7 +1218,20 @@ window.ETS_COURSE = (function () {
             { k: "vocab_rev", need: 40 }),
           step("m3-walk", "speaking", "S", 15, "🎧 В дороге / перед сном · В наушниках (+20 фраз: #5–#7 или 4/3/2)",
             "Слуховая память без нагрузки на голос.",
-            { k: "lnr_walk", need: 20, base: 15 }, { submode: "walk" })
+            { k: "lnr_walk", need: 20, base: 15 }, { submode: "walk" }),
+          // === ВЕЧЕРНИЙ ДОЖИМ 27.12 (~60 мин: Фразы в контексте и примеры + 2 LnR + 2 Interview + 15 BaS) ===
+          step("m3-eve-ctx", "speaking", "S", 15, "🧩 Вечер #1 (новое!) · Фразы в контексте и сборка примеров (6 заданий)",
+            "3 живых режима: вставь связку в реальный ответ (разбор ловушек) → отличи «воду» 2/5 от примера 5/5 и собери свой пример с деталями → 20-сек спринт вслух с обязательной фразой! Делай ПЕРВЫМ, чтобы сразу перенести фразы в Interview.",
+            { k: "phrase_context", need: 6 }, { submode: "context" }),
+          step("m3-eve-lnr", "speaking", "S", 13, "🎤 Вечер #2 · Listen & Repeat (+2 новых сета · закрепляем 22–24/35!)",
+            "Сегодня ты уже выдал серию 22, 20, 21/35! Цель этих 2 сетов: удержать #1–#4 на 16+/20 (дотянуть #4 с 2 до 4!) и пробить 23+/35.",
+            { k: "lnr", need: 2, base: 4, distinct: true }, { submode: "lnr", fresh: true }),
+          step("m3-eve-ti", "speaking", "S", 20, "🎙 Вечер #3 · Take an Interview (+2 новых сета · применяем фразы и примеры из Шага #1!)",
+            "Закрепляем сегодняшние 13/20 → 14/20! В каждом ответе используй связку примера из Шага #1 («Just last month, for example…» / «A good case in point is…») + 1 конкретную цифру/деталь.",
+            { k: "ti", need: 2, base: 1 }, { submode: "ti", fresh: true }),
+          step("m3-eve-bas", "bas", "W", 12, "🧩 Вечер #4 (голос отдыхает) · Build a Sentence (+15 адаптивных предложений)",
+            "Спокойный финал вечера: 15 свежих предложений по слабым грамматическим тегам (косвенные вопросы и перфект). Цель: ≥ 80–90%!",
+            { k: "bas", need: 15, base: 10 }, { basDeep: true })
         );
       } else if (slot === "S3") {
         // 26.12 — Полноценный 5–6-часовой день с приоритетом Speaking №1 (3 волны, 2.5 часа!) + сохраняем сделанное утром как ✓!
