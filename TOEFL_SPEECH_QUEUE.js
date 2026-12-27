@@ -79,22 +79,28 @@ window.ETS_SPEECH_QUEUE = (() => {
       grade = grader;
       notify = listener;
       await ready;
-      // Однократно ставим на автодопроверку старые записи, у которых раньше оценка откладывалась (score = null)
+      // При старте автоматически допроверяем:
+      // 1) старые записи до v52 без балла;
+      // 2) любые свежие записи (за последние 24 ч), упавшие с сетевой ошибкой (ans.error) из-за перезапуска сервера!
+      const nowMs = Date.now();
       for (const job of [...records.values()]) {
-        if (job.regradedVer !== "v52") {
-          let changed = false;
-          const answers = (job.answers || []).slice();
-          for (let i = 0; i < answers.length; i++) {
-            const ans = answers[i];
-            if (job.blobs?.[i]?.size && (!ans || !Number.isInteger(ans.score))) {
-              answers[i] = null;
-              changed = true;
-            }
+        const isLegacy = job.regradedVer !== "v52";
+        const isFresh = (nowMs - Number(job.ts || 0)) < 24 * 3600 * 1000;
+        let changed = false;
+        const answers = (job.answers || []).slice();
+        for (let i = 0; i < answers.length; i++) {
+          const ans = answers[i];
+          if (!job.blobs?.[i]?.size) continue;
+          const needLegacyRetry = isLegacy && (!ans || !Number.isInteger(ans.score));
+          const needErrRetry = isFresh && ans && (ans.error || (ans.status === "ungraded" && !Number.isInteger(ans.score)));
+          if (needLegacyRetry || needErrRetry) {
+            answers[i] = null;
+            changed = true;
           }
-          if (changed) {
-            await persist({...job, answers, regradedVer: "v52"});
-            continue;
-          }
+        }
+        if (changed) {
+          await persist({...job, answers, regradedVer: "v52"});
+          continue;
         }
         notify(job);
       }
