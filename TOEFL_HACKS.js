@@ -70,7 +70,7 @@ window.ETS_HACKS = (function () {
 
   /* Универсальный каркас Academic Discussion (8 блоков · 110–140 слов · подходит на 100% тем) */
   const DISC_TOP8 = [
-    { tag: "1. Позиция + студент", en: "In my view, [clear stance], so I strongly agree with [Name]'s point about [their idea].", trap: "Или контраст: While [Name] raises a fair concern about [X], I believe [stance] is more practical.", ru: "На мой взгляд…, поэтому я полностью согласен с точкой зрения [Имя] о…" },
+    { tag: "1. Позиция + студент (100% тем!)", en: "In my view, [clear stance], so I strongly agree with [Name]'s point about [their idea].", trap: "ОДНА схема на все темы! Выбирай того из 2 студентов, чью сторону легче доказывать. Ставь тезис в середину (НЕ пиши «In my view, I strongly agree» подряд!).", ru: "На мой взгляд…, поэтому я полностью согласен с точкой зрения [Имя] о…" },
     { tag: "2. Свой аргумент (ключ к 5/5!)", en: "Building on that, one crucial factor that has not been mentioned yet is that [my new reason].", trap: "ETS снижает балл, если просто пересказать студента — добавь СВОЙ фактор!", ru: "Развивая эту мысль, важный неупомянутый фактор в том, что…" },
     { tag: "3. Механизм / раскрытие", en: "In practical terms, this means that [group] can [concrete effect] without [drawback].", trap: "Раскрывай причину в 2–3 фразах, не бросай её одной строкой!", ru: "На практике это означает, что [группа] сможет… без…" },
     { tag: "4. Живой пример", en: "For instance, when [specific group] [concrete action], the result is [clear outcome].", trap: "Проверяй орфографию: For instance (НЕ 'instanse')!", ru: "Например, когда… делают…, результатом становится…" },

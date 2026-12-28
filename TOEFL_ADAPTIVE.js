@@ -407,11 +407,9 @@ window.ETS_ADAPTIVE = (function () {
       }
 
       const openOpts = [
-        opt(isFriendly
-          ? `I wanted to send you a quick message about ${subjLow}.`
-          : `I am writing to ask for some information about ${subjLow}.`, "Простая и точная цель письма", "append"),
-        opt(ctx.openingHint, "Адаптировано под тон задания", "append"),
-        opt(`I am sending you this email regarding ${subjLow} to share a quick update.`, "Универсально и делово", "append"),
+        opt(`I am writing to ask whether it would be possible to [действие] regarding ${subjLow}.`, "🎯 Единая схема Email · Запрос / позитив", "append"),
+        opt(`I am writing to let you know about a brief issue with ${subjLow}.`, "🎯 Единая схема Email · Проблема / отказ", "append"),
+        opt(ctx.openingHint, "Доп. вариант под контекст", "append"),
       ];
 
       // Приветствие засчитывается только когда дописано целиком (есть запятая или перенос строки после 2+ слов!)
@@ -425,31 +423,51 @@ window.ETS_ADAPTIVE = (function () {
 
       const reqs = ctx.requirements.slice(0, 3);
       const steps = [
-        { title: "Приветствие", goalRu: `Кому пишем: ${it.to || "адресату"} (${ctx.register}).`, done: hasGreet, options: greetOpts },
-        { title: "Цель письма", goalRu: "Сразу в 1-й фразе скажи, зачем пишешь — экзаменатор проверяет это первым.", done: hasOpen, options: openOpts },
-        { title: "Пункт 1", goalRu: `Раскрой по смыслу: «${reqs[0] || "главная деталь"}».`, done: hasB1, options: optionsForBullet(reqs[0], 0) },
-        { title: "Пункт 2", goalRu: `Раскрой по смыслу: «${reqs[1] || "вторая деталь"}».`, done: hasB2, options: optionsForBullet(reqs[1], 1) },
-        { title: "Пункт 3", goalRu: `Раскрой по смыслу: «${reqs[2] || "третья деталь"}».`, done: hasB3, options: optionsForBullet(reqs[2], 2) },
+        { title: "Приветствие", goalRu: `Кому пишем: ${it.to || "адресату"} (${ctx.register}). Всегда запятая в конце!`, done: hasGreet, options: greetOpts },
+        { title: "Цель письма", goalRu: "Выбирай 1 из 2 веток своей единой схемы «I am writing to…» (запрос vs проблема).", done: hasOpen, options: openOpts },
         {
-          title: "Просьба / срок",
-          goalRu: "Вежливо попроси об ответе и (если уместно) укажи простой срок.",
+          title: "Пункт 1",
+          goalRu: `Раскрой конкретно: «${reqs[0] || "главная деталь"}».`,
+          done: hasB1,
+          options: [
+            opt(`First, I wanted to share one specific detail regarding ${subjLow}: [конкретный факт / дата].`, "🎯 Единая схема Email · Блок 3", "append"),
+            ...optionsForBullet(reqs[0], 0).slice(0, 2),
+          ],
+        },
+        {
+          title: "Пункт 2",
+          goalRu: `Раскрой конкретно: «${reqs[1] || "вторая деталь"}».`,
+          done: hasB2,
+          options: [
+            opt("In addition, I would like to suggest [конкретная идея / 2 времени], as it would [польза].", "🎯 Единая схема Email · Блок 4", "append"),
+            ...optionsForBullet(reqs[1], 1).slice(0, 2),
+          ],
+        },
+        {
+          title: "Пункт 3",
+          goalRu: `Раскрой конкретно: «${reqs[2] || "третья деталь"}».`,
+          done: hasB3,
+          options: [
+            opt("Could you please let me know whether [подлежащее + глагол без do/does]?", "🎯 Единая схема Email · Блок 5 (прямой порядок + ?)", "append"),
+            ...optionsForBullet(reqs[2], 2).slice(0, 2),
+          ],
+        },
+        {
+          title: "Гибкость",
+          goalRu: "Если обсуждаешь время/встречу — добавь 1 вежливую строку про гибкость.",
           done: hasAsk,
           options: [
+            opt("If that option does not fit your schedule, I would be happy to adjust to another time.", "🎯 Единая схема Email · Блок 6 (If + Present Simple!)", "append"),
             opt(ctx.askHint, "Подходит под эту ситуацию", "append"),
-            opt("Please let me know if you need any more details from me.", "Очень полезная и вежливая (+11 слов)", "append"),
-            opt("If possible, could you please reply to me before Friday afternoon?", "Мягкий срок (поменяй день недели)", "append"),
+            opt("Could you please let me know when [подлежащее + глагол]?", "Косвенный вопрос о времени", "append"),
           ],
         },
         {
           title: "Финал и подпись",
-          goalRu: "Поблагодари и закрой письмо — это сразу даёт +12–16 лёгких слов!",
+          goalRu: "Один и тот же финал на 100% писем — закрывает за 6 секунд без ошибок!",
           done: hasClose,
           options: [
-            opt(isFriendly
-              ? "Thanks so much for your help!\n\nBest,\nYahor"
-              : "Thank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor", "Золотой финал TOEFL (+18 слов!)", "append"),
-            opt(ctx.closing, "Классический короткий финал", "append"),
-            opt("I really appreciate your quick help with this.\n\nKind regards,\nYahor", "Тёплый и аккуратный вариант", "append"),
+            opt("Thank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor", "🎯 Единая схема Email · Блоки 7–8 (на 100% писем!)", "append"),
           ],
         },
       ];
@@ -458,65 +476,52 @@ window.ETS_ADAPTIVE = (function () {
       return { steps, activeIdx, ctx, wc, targetMin: 105, targetMax: 150 };
     }
 
-    // ACADEMIC DISCUSSION (5 шагов)
+    // ACADEMIC DISCUSSION — ЕДИНАЯ СХЕМА НА 100% ТЕМ (4 шага, 1-в-1 как в Шпаргалках и Конструкторе!)
     const ctx = detectDiscussionContext(it);
-    const hasStance = wc >= 16;
-    const hasPeer = (ctx.peerA !== "the first student" && new RegExp("\\b" + ctx.peerA + "\\b", "i").test(t)) ||
+    const hasStance = wc >= 16 && (
+      (ctx.peerA !== "the first student" && new RegExp("\\b" + ctx.peerA + "\\b", "i").test(t)) ||
       (ctx.peerB !== "the other student" && new RegExp("\\b" + ctx.peerB + "\\b", "i").test(t)) ||
-      /agree|makes a good point|while |disagree/i.test(t);
-    const hasReason = wc >= 50 && /(reason|because|since|important|another|also)/i.test(t);
-    const hasEx = /(for example|for instance|such as|experience|in my life|when i)/i.test(t);
-    const hasWrap = wc >= 95 && /(for these reasons|for all of these|overall|therefore|in conclusion|in short)/i.test(t);
+      /strongly agree|in my view/i.test(t)
+    );
+    const hasReason = wc >= 42 && /(building on|crucial factor|another|reason|because|since)/i.test(t);
+    const hasEx = /(in practical terms|for instance|for example|when )/i.test(t) && wc >= 72;
+    const hasWrap = wc >= 95 && /(therefore|firmly believe|effective way forward|for all of these|overall)/i.test(t);
+
+    const peerPick = ctx.peerA !== "the first student" ? ctx.peerA : "[Name]";
+    const peerAlt = ctx.peerB !== "the other student" ? ctx.peerB : "";
 
     const steps = [
       {
-        title: "Твоя позиция",
-        goalRu: "В 1-й же фразе ясно скажи, какую сторону выбираешь (не сиди на двух стульях!).",
+        title: "1. Позиция + имя",
+        goalRu: `Выбери того из 2 студентов (${peerPick}${peerAlt ? " или " + peerAlt : ""}), с кем легче согласиться, и поставь тезис в середину (БЕЗ «In my view, I strongly agree» подряд!).`,
         done: hasStance,
         options: [
-          opt("In my opinion, the better choice here is clearly [твоя позиция].", "Самый простой и чёткий старт", "append"),
-          opt("I strongly believe that [кто] should [что делать] because [главный плюс].", "Уверенный тезис сразу с причиной", "append"),
-          opt("Overall, I think [твоя позиция] is much more helpful in everyday life.", "Очень естественно и просто", "append"),
+          opt(`In my view, [твой чёткий тезис], so I strongly agree with ${peerPick}'s point about [их мысль].`, `🎯 Единая схема · Блок 1 (с ${peerPick})`, "append"),
+          ...(peerAlt ? [opt(`In my view, [твой чёткий тезис], so I strongly agree with ${peerAlt}'s point about [их мысль].`, `🎯 Единая схема · Блок 1 (с ${peerAlt})`, "append")] : []),
         ],
       },
       {
-        title: `Реакция на ${ctx.peerA}`,
-        goalRu: `Упомяни ${ctx.peerA}${ctx.peerB !== "the other student" ? " или " + ctx.peerB : ""} по имени и коротко свяжи со своей мыслью.`,
-        done: hasPeer,
-        options: [
-          opt(`I agree with ${ctx.peerA} that [1 их мысль], and I would also like to add that [твоё дополнение].`, "Согласие + своя мысль (+14 слов!)", "append"),
-          opt(`While ${ctx.peerA} makes a good point, I still think that [почему ты видишь иначе].`, "Вежливое несогласие (+11 слов)", "append"),
-          opt(`Unlike ${ctx.peerB !== "the other student" ? ctx.peerB : ctx.peerA}, I believe that [твой взгляд] matters much more.`, "Чёткое противопоставление", "append"),
-        ],
-      },
-      {
-        title: "Главная причина",
-        goalRu: "Добавь свою причину (не повторяй слово в слово аргументы студентов!).",
+        title: "2. Свой аргумент",
+        goalRu: "Добавь ОДИН СВОЙ новый реалистичный фактор (не повторяй студентов и не пиши «bad things»!).",
         done: hasReason,
         options: [
-          opt("The main reason I feel this way is that [объясни простыми словами].", "Идеальная фраза (+9 слов)", "append"),
-          opt("In addition to that, it helps people save a lot of time and effort.", "Плюс про время и силы (+14 слов)", "append"),
-          opt("In the long run, the benefits are much bigger than the small downsides.", "Взрослая простая фраза (+13 слов)", "append"),
+          opt("Building on that, one crucial factor that has not been mentioned yet is that [твой новый аргумент].", "🎯 Единая схема · Блок 2 (100% тем!)", "append"),
         ],
       },
       {
-        title: "Простой пример",
-        goalRu: "Приведи 1 короткий, живой пример из учёбы или обычной жизни.",
+        title: "3. Механизм + пример",
+        goalRu: "Объясни на практике за 1 фразу + приведи 1 конкретный пример с цифрой или фактом.",
         done: hasEx,
         options: [
-          opt("For example, in my own experience as a student, [что случилось у тебя].", "Личный пример (+10 слов — ETS обожает!)", "append"),
-          opt("To give a simple example from everyday life, when people [действие], they [результат].", "Универсальный пример (+12 слов)", "append"),
-          opt("As a result, it becomes much easier to [полезный итог].", "Показывает результат примера", "append"),
+          opt("In practical terms, this means that [механизм / эффект]. For instance, when [конкретная ситуация], the result is [результат].", "🎯 Единая схема · Блок 3 (ключ к 5/5!)", "append"),
         ],
       },
       {
-        title: "Короткий вывод",
-        goalRu: "Закрой ответ одной ясной финальной фразой.",
+        title: "4. Точка (8:30!)",
+        goalRu: "Ровно на 8:30 закрой этой фразой и потрать последние 90 с ТОЛЬКО на вычитку опечаток!",
         done: hasWrap,
         options: [
-          opt("For all of these reasons, I definitely think [повтори выбор своими словами].", "Чистая концовка (+9 слов)", "append"),
-          opt("Therefore, [твоя позиция] is the smartest and most practical option overall.", "Академично и просто (+10 слов)", "append"),
-          opt("That is why I fully support this idea.", "Если осталось мало времени", "append"),
+          opt("Therefore, I firmly believe that [короткий тезис] is the most effective way forward.", "🎯 Единая схема · Блок 4 (чистая точка!)", "append"),
         ],
       },
     ];

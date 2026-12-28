@@ -1,15 +1,15 @@
-/* TOEFL_WRITE_DRILL.js — Интерактивный пошаговый конструктор Writing по частям (v14.9).
-   Два полноценных мастер-класса (32 уникальных упражнения: 16 Academic Discussion + 16 Write an Email):
-   - Трек "disc" (Academic Discussion):
-       Этап 1 · Позиция + связь с однокурсником (4)
-       Этап 2 · Свой НОВЫЙ аргумент (4)
-       Этап 3 · Конкретный пример / механизм на 5/5 (4)
-       Этап 4 · 60-сек Вычитка «Убийцы баллов» (4)
-   - Трек "email" (Write an Email):
-       Этап 1 · Тон и старт письма (4)
-       Этап 2 · Все 3 буллета и скрытые подвопросы (4)
-       Этап 3 · Вежливый косвенный вопрос + детали (4)
-       Этап 4 · 60-сек Вычитка опечаток (4)
+/* TOEFL_WRITE_DRILL.js — Интерактивный пошаговый конструктор Writing по частям (v14.10).
+   Строго ОДНА универсальная схема на 100% тем (слово в слово как в TOEFL_HACKS.js и подсказках редактора):
+   - Трек "disc" (Academic Discussion · 16 заданий = 4 этапа × 4 контекста):
+       1. In my view, [тезис], so I strongly agree with [Name]'s point about [идея].
+       2. Building on that, one crucial factor that has not been mentioned yet is that [новый довод].
+       3. In practical terms, this means that [механизм]. For instance, when [пример], the result is [результат].
+       4. Вычитка за 60 с (тексты строго в твоём же каркасе + финал Therefore, I firmly believe...).
+   - Трек "email" (Write an Email · 16 заданий = 4 этапа × 4 контекста):
+       1. Dear [Name / Team], + I am writing to ask whether... / let you know about a brief issue with...
+       2. First, I wanted to share one specific detail regarding... / In addition, I would like to suggest..., as it would...
+       3. Could you please let me know whether/when...? + If that option does not fit your schedule... + Thank you very much... Best regards, Yahor
+       4. Вычитка за 60 с (тексты строго в твоём же каркасе EMAIL_TOP8).
    Автоматически фиксирует выполнение в studioLog (kind: "write_drill_disc" / "write_drill_email"). */
 window.ETS_WRITE_DRILL = (function () {
   "use strict";
@@ -30,6 +30,9 @@ window.ETS_WRITE_DRILL = (function () {
 .wd-stages{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .wd-sbtn{padding:6px 11px;border-radius:9px;border:1px solid var(--line);background:var(--bg-card);color:var(--mut);font-size:12px;font-weight:700;cursor:pointer;min-height:32px;box-shadow:none}
 .wd-sbtn.on{background:var(--gold-soft);color:var(--gold);border-color:var(--gold-border)}
+.wd-frame{margin-top:10px;padding:10px 13px;border-radius:12px;background:var(--surface-sub);border:1px solid var(--line);font-size:12.6px;line-height:1.55;color:var(--ink-soft)}
+.wd-frame b{color:var(--ink)}
+.wd-frame code{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--bg-card);padding:1px 5px;border-radius:5px;border:1px solid var(--line);color:var(--ets-teal)}
 .wd-card{background:var(--bg-card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--card-shadow)}
 .wd-prompt{padding:12px 14px;border-radius:12px;background:var(--gold-soft);border:1px solid var(--gold-border);margin-bottom:12px}
 .wd-tag{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--gold)}
@@ -67,325 +70,317 @@ window.ETS_WRITE_DRILL = (function () {
   }
 
   /* =========================================================================
-     ТРЕК 1: ACADEMIC DISCUSSION ПО ЧАСТЯМ (16 заданий = 4 этапа × 4 темы)
+     ТРЕК 1: ACADEMIC DISCUSSION — ЕДИНАЯ СХЕМА НА 100% ТЕМ (16 заданий)
+     1) In my view, [тезис], so I strongly agree with [Name]'s point about [идея].
+     2) Building on that, one crucial factor that has not been mentioned yet is that [свой довод].
+     3) In practical terms, this means that [механизм]. For instance, when [пример], the result is [результат].
+     4) Therefore, I firmly believe that [тезис] is the most effective way forward.
      ========================================================================= */
   const DISC_DRILLS = [
-    // --- Этап 1: Позиция + связь с однокурсником (4) ---
+    // --- Этап 1: Единый старт «In my view, [тезис], so I strongly agree with [Name]'s point about...» (4) ---
     {
       id: "wd-d1-1", track: "disc", stage: "1", type: "choice_write",
-      badge: "Этап 1 · Позиция + связь с однокурсником",
+      badge: "Этап 1 · Единый старт (тема: курс личных финансов)",
       question: "Professor: Should universities require all students to take at least one course in personal finance?",
       context: "Maya: Yes, young adults struggle with budgets and debt. | Liam: No, universities should focus only on academic majors.",
-      step1Title: "Шаг 1 · Выбери ЧИСТЫЙ старт на 5/5 (лови тавтологии и неверную сторону!):",
+      step1Title: "Шаг 1 · Выбери ПРАВИЛЬНУЮ подстановку в твой единый каркас (лови тавтологию и неверного студента!):",
       choices: [
-        { ok: false, text: "In my view, I believe that personal finance is a good thing, and I agree with Liam that everyone should learn budgeting.", why: "Две ошибки сразу: «In my view, I believe» (тавтология!) + ты сказал «agree with Liam», хотя Лиам ПРОТИВ курса!" },
-        { ok: true, text: "In my view, requiring a basic personal finance course is a smart investment, so I strongly agree with Maya's point about helping students avoid debt.", why: "Идеал 5/5! Чёткая позиция, без тавтологии, правильная опора на Майю по смыслу." },
-        { ok: false, text: "Personal finance is very important in modern society for many people around the world.", why: "Вода (2/5): нет ни прямого ответа профессору, ни упоминания однокурсника." },
+        { ok: false, text: "In my view, I strongly agree with Liam that universities should require personal finance to avoid debt.", why: "Две ошибки сразу: ① «In my view, I strongly agree» подряд без тезиса звучит как тавтология (ставь тезис в середину: «In my view, [тезис], so I strongly agree…»); ② ты выбрал Liam, а Liam ПРОТИВ курса!" },
+        { ok: true, text: "In my view, requiring a basic personal finance course is essential for graduates, so I strongly agree with Maya's point about helping students avoid debt.", why: "Идеал 5/5 строго по твоей схеме! Тезис стоит между «In my view,» и «so I strongly agree with Maya's point about…» — ни грамма тавтологии!" },
+        { ok: false, text: "In my view, I believe that personal finance is a good thing in modern society.", why: "Тавтология «In my view, I believe», разговорное «good thing» и нет имени однокурсника!" },
       ],
       starters: [
-        "In my view, universities should require a personal finance course, so I strongly agree with Maya's point that",
-        "While Liam raises a fair concern about academic focus, I believe requiring personal finance is more practical because",
+        "In my view, requiring a personal finance course is essential, so I strongly agree with Maya's point about",
       ],
-      hint: "Напиши 1 чистую стартовую фразу (14+ слов) с именем Maya или Liam и БЕЗ «In my view, I believe»!",
-      model: "While Liam raises a fair concern about keeping degrees focused on academic majors, I believe a short mandatory finance course is essential because almost every graduate must manage rent, taxes, and student loans.",
+      hint: "Заполни ТВОЙ единый каркас (≥ 15 слов): «In my view, [тезис], so I strongly agree with Maya's (или Liam's) point about [их мысль].» — БЕЗ «In my view, I strongly agree / I believe» подряд!",
+      model: "In my view, requiring a short personal finance course is essential for every graduate, so I strongly agree with Maya's point about managing budgets and avoiding debt.",
       checkRules: [
+        { label: "Старт «In my view, [тезис]» (БЕЗ «I believe / I strongly agree» сразу после запятой!)", test: (t) => /^in my view,\s+/i.test(t.trim()) && !/\bin my view,?\s+i\s+(believe|think|strongly agree|agree)\b/i.test(t) },
+        { label: "Связка «so I strongly agree with» (или «agree with»)", test: (t) => /\b(so\s+i\s+strongly\s+agree\s+with|i\s+strongly\s+agree\s+with|agree\s+with)\b/i.test(t) },
         { label: "Упомянут однокурсник (Maya / Liam)", test: (t) => /\b(maya|liam)\b/i.test(t) },
-        { label: "Нет тавтологии «In my view, I believe»", test: (t) => !/\bin my view,?\s+i\s+(believe|think)\b/i.test(t) },
-        { label: "Есть ясная позиция (should / believe / agree)", test: (t) => /\b(should|agree|believe|support|essential|important|practical|smart)\b/i.test(t) },
-        { label: "Полная фраза (≥ 14 слов)", test: (t, w) => w >= 14 },
+        { label: "Полная фраза (≥ 15 слов)", test: (t, w) => w >= 15 },
       ],
     },
     {
       id: "wd-d1-2", track: "disc", stage: "1", type: "choice_write",
-      badge: "Этап 1 · Позиция + мягкий контраст",
+      badge: "Этап 1 · Единый старт (тема: машины в центре города)",
       question: "Professor: Should city centers ban private cars and allow only public transit, bikes, and pedestrians?",
       context: "Elena: Yes, it cuts pollution and makes streets safer. | Sam: No, families and delivery workers rely on cars.",
-      step1Title: "Шаг 1 · Какой старт показывает зрелый баланс уровня 5/5?",
+      step1Title: "Шаг 1 · Выбери чистую подстановку твоего единого каркаса (5/5):",
       choices: [
-        { ok: true, text: "While Sam raises a fair concern about families and deliveries, I believe restricting private cars in downtown areas is the better long-term choice.", why: "Чистые 5/5! Мягкая уступка «While Sam raises…» + ясная позиция — золотой стандарт ETS." },
-        { ok: false, text: "I think Elena is right and Sam is also right, so both options are good.", why: "Уход от выбора! Профессор задал вопрос «Should city centers ban…?» — займи ясную сторону!" },
-        { ok: false, text: "In my point of view, I think cars are bad things for cities.", why: "Тавтология «In my point of view, I think» + разговорное «bad things» + нет имени студента." },
+        { ok: true, text: "In my view, restricting private cars in city centers is a smart long-term policy, so I strongly agree with Elena's point about cleaner air and safer streets.", why: "5/5! Одна и та же идеальная конструкция — меняется только контекст (Elena + cleaner air and safer streets)!" },
+        { ok: false, text: "In my view, both Elena and Sam are right, so I strongly agree with everyone.", why: "Уход от позиции! Всегда выбирай ОДНОГО студента, чью сторону легче доказать." },
+        { ok: false, text: "In my view, I strongly agree with Elena because cars are bad things for cities.", why: "Повтор «In my view, I strongly agree» без тезиса + разговорное «bad things»." },
       ],
       starters: [
-        "While Sam raises a fair concern about deliveries, I believe limiting private cars in city centers is wiser because",
-        "In my view, keeping city centers car-free is much safer, so I strongly agree with Elena's point about",
+        "In my view, restricting private cars in downtown streets is a smart policy, so I strongly agree with Elena's point about",
       ],
-      hint: "Собери 1 стартовое предложение (14+ слов) с именем Elena или Sam — без «bad things» и тавтологии!",
+      hint: "Подставь эту тему в ТВОЙ единый каркас (≥ 15 слов): «In my view, [тезис], so I strongly agree with Elena's (или Sam's) point about [их мысль].»",
       model: "In my view, restricting private cars in downtown streets is a smart policy, so I strongly agree with Elena's point about cleaner air and pedestrian safety.",
       checkRules: [
+        { label: "Старт «In my view, [тезис]» без тавтологии", test: (t) => /^in my view,\s+/i.test(t.trim()) && !/\bin my view,?\s+i\s+(believe|think|strongly agree|agree)\b/i.test(t) },
+        { label: "Связка «so I strongly agree with»", test: (t) => /\b(so\s+i\s+strongly\s+agree\s+with|strongly\s+agree\s+with|agree\s+with)\b/i.test(t) },
         { label: "Упомянут однокурсник (Elena / Sam)", test: (t) => /\b(elena|sam)\b/i.test(t) },
-        { label: "Нет «In my view, I believe» / «bad things»", test: (t) => !/\bin my (point of )?view,?\s+i\s+(believe|think)\b|\bbad things\b/i.test(t) },
-        { label: "Чёткая позиция по теме", test: (t) => /\b(car|transit|downtown|city|restrict|ban|limit|pedestrian|agree|believe)\b/i.test(t) },
-        { label: "Полная фраза (≥ 14 слов)", test: (t, w) => w >= 14 },
+        { label: "Полная фраза (≥ 15 слов)", test: (t, w) => w >= 15 },
       ],
     },
     {
       id: "wd-d1-3", track: "disc", stage: "1", type: "choice_write",
-      badge: "Этап 1 · Позиция в сложной теме (как космос на Arno!)",
+      badge: "Этап 1 · Единый старт (тема космоса из твоего Arno!)",
       question: "Professor: Should private companies be allowed to mine asteroids in space for profit?",
       context: "Megan: Yes, private funding speeds up space innovation. | David: No, space should stay a shared scientific commons like Antarctica.",
-      step1Title: "Шаг 1 · Исправляем реальный старт из твоего Arno! Какой вариант на 5/5?",
+      step1Title: "Шаг 1 · Исправляем реальный старт из Arno в ТВОЁМ едином каркасе (5/5):",
       choices: [
-        { ok: false, text: "In my view, I believe that celestial bodies should be protected as to Antarctica, so I agree with David.", why: "Две реальные ошибки из Arno: «In my view, I believe» (тавтология) и «as to Antarctica» (нужно «like Antarctica»!)." },
-        { ok: true, text: "In my view, celestial bodies should be protected as a shared scientific commons like Antarctica, so I strongly agree with David's concern about corporate monopolies.", why: "Идеал 5/5! Чистая грамматика («like Antarctica»), без тавтологии, ясная связь с Дэвидом." },
-        { ok: false, text: "Megan says private companies are fast, and space mining is very interesting for science.", why: "Нет собственной позиции — просто пересказ Меган." },
+        { ok: false, text: "In my view, I believe that asteroids should be protected as to Antarctica, so I strongly agree with David.", why: "Две ошибки из Arno: тавтология «In my view, I believe» и неверное «as to Antarctica» (нужно «like Antarctica»!)." },
+        { ok: true, text: "In my view, asteroids should be protected as a shared scientific commons like Antarctica, so I strongly agree with David's point about preventing corporate monopolies.", why: "Идеал 5/5! Твоя же схема, чистая грамматика («like Antarctica»), без тавтологии!" },
+        { ok: false, text: "In my view, Megan says private companies are fast, so space is interesting.", why: "Нет ясной позиции и сломан каркас «so I strongly agree with [Name]'s point about…»." },
       ],
       starters: [
         "In my view, space resources should remain protected like Antarctica, so I strongly agree with David's point about",
-        "While David raises a valid concern about monopolies, I believe regulated private mining is practical because",
       ],
-      hint: "Напиши чистый старт (14+ слов) про астероиды с именем David или Megan — используй «like Antarctica», НЕ «as to»!",
-      model: "While David raises a fair concern about corporate monopolies, I believe tightly regulated private space mining could accelerate clean technology if governments enforce clear international rules.",
+      hint: "Подставь тему космоса в ТВОЙ единый каркас (≥ 15 слов) с именем David или Megan — используй «like Antarctica», НЕ «as to»!",
+      model: "In my view, space resources should remain protected like Antarctica, so I strongly agree with David's point about keeping celestial bodies as a shared scientific commons.",
       checkRules: [
-        { label: "Упомянут однокурсник (David / Megan)", test: (t) => /\b(david|megan)\b/i.test(t) },
-        { label: "Нет «as to» и нет «In my view, I believe»", test: (t) => !/\bas to antarctica\b|\bin my view,?\s+i\s+(believe|think)\b/i.test(t) },
-        { label: "Ясная позиция", test: (t) => /\b(should|agree|believe|protect|regulate|allow|ban|mining|space)\b/i.test(t) },
-        { label: "Полная фраза (≥ 14 слов)", test: (t, w) => w >= 14 },
+        { label: "Старт «In my view, [тезис]» без тавтологии", test: (t) => /^in my view,\s+/i.test(t.trim()) && !/\bin my view,?\s+i\s+(believe|think|strongly agree|agree)\b/i.test(t) },
+        { label: "Связка «so I strongly agree with»", test: (t) => /\b(so\s+i\s+strongly\s+agree\s+with|strongly\s+agree\s+with|agree\s+with)\b/i.test(t) },
+        { label: "Упомянут David или Megan и нет «as to antarctica»", test: (t) => /\b(david|megan)\b/i.test(t) && !/\bas to antarctica\b/i.test(t) },
+        { label: "Полная фраза (≥ 15 слов)", test: (t, w) => w >= 15 },
       ],
     },
     {
       id: "wd-d1-4", track: "disc", stage: "1", type: "choice_write",
-      badge: "Этап 1 · Позиция о 4-дневной рабочей неделе",
+      badge: "Этап 1 · Единый старт (тема: 4-дневная рабочая неделя)",
       question: "Professor: Should companies switch from a five-day workweek to a four-day workweek with the same pay?",
       context: "Chloe: Yes, rested workers are far more productive. | Ben: No, customer-facing firms would lose revenue and miss deadlines.",
-      step1Title: "Шаг 1 · Выбери лучший старт для Academic Discussion:",
+      step1Title: "Шаг 1 · Подставь эту тему в ТВОЙ единый каркас (5/5):",
       choices: [
-        { ok: false, text: "Dear Professor, I am writing to tell you that a four-day week is nice.", why: "Это старт для Write an Email! В Academic Discussion НИКОГДА не пишем «Dear Professor»!" },
-        { ok: false, text: "Chloe is right because four days is less than five days.", why: "Слишком примитивно и нет нового смысла." },
-        { ok: true, text: "While Ben makes a fair point about customer-facing businesses, I believe a four-day workweek is far more effective for knowledge-based teams.", why: "5/5! Мягкая уступка + умное уточнение (knowledge-based teams) сразу задают высокий уровень." },
+        { ok: false, text: "Dear Professor, I am writing to say a four-day workweek is better.", why: "Это старт для Write an Email! В Discussion ВСЕГДА начинаем с «In my view, [тезис], so I strongly agree with…»!" },
+        { ok: false, text: "In my view, I strongly agree with Chloe because four days is shorter.", why: "Тавтология «In my view, I strongly agree» без тезиса в середине + примитивное объяснение." },
+        { ok: true, text: "In my view, switching to a four-day workweek is a practical move for modern offices, so I strongly agree with Chloe's point about higher employee productivity.", why: "Чистые 5/5! Четвёртый раз подряд одна и та же схема — рука уже запоминает её на автомате!" },
       ],
       starters: [
-        "While Ben raises a fair concern about client deadlines, I believe a four-day workweek works better because",
-        "In my view, a four-day schedule boosts focus, so I strongly agree with Chloe's point about",
+        "In my view, switching to a four-day workweek is a practical move, so I strongly agree with Chloe's point about",
       ],
-      hint: "Напиши 1 сильный старт (14+ слов) с именем Chloe или Ben — без «Dear Professor»!",
-      model: "In my view, switching to a four-day workweek is a practical move for modern offices, so I strongly agree with Chloe's point that rested employees work with higher focus.",
+      hint: "Напиши старт строго по ТВОЕМУ единому каркасу (≥ 15 слов) с именем Chloe или Ben — без «Dear Professor»!",
+      model: "In my view, switching to a four-day workweek is a practical move for modern offices, so I strongly agree with Chloe's point about higher focus and productivity.",
       checkRules: [
+        { label: "Старт «In my view, [тезис]» без тавтологии и без «Dear»", test: (t) => /^in my view,\s+/i.test(t.trim()) && !/\bdear professor\b|\bin my view,?\s+i\s+(believe|think|strongly agree|agree)\b/i.test(t) },
+        { label: "Связка «so I strongly agree with»", test: (t) => /\b(so\s+i\s+strongly\s+agree\s+with|strongly\s+agree\s+with|agree\s+with)\b/i.test(t) },
         { label: "Упомянут однокурсник (Chloe / Ben)", test: (t) => /\b(chloe|ben)\b/i.test(t) },
-        { label: "Нет «Dear Professor» и тавтологий", test: (t) => !/\bdear professor\b|\bin my view,?\s+i\s+(believe|think)\b/i.test(t) },
-        { label: "Есть ясная позиция", test: (t) => /\b(four-day|workweek|schedule|agree|believe|effective|productive|practical)\b/i.test(t) },
-        { label: "Полная фраза (≥ 14 слов)", test: (t, w) => w >= 14 },
+        { label: "Полная фраза (≥ 15 слов)", test: (t, w) => w >= 15 },
       ],
     },
 
-    // --- Этап 2: Свой НОВЫЙ аргумент (4) ---
+    // --- Этап 2: Единый ввод СВОЕГО нового аргумента «Building on that, one crucial factor that has not been mentioned yet is that...» (4) ---
     {
       id: "wd-d2-1", track: "disc", stage: "2", type: "choice_write",
-      badge: "Этап 2 · Свой НОВЫЙ аргумент (убиваем «вирусы и bad things»!)",
+      badge: "Этап 2 · Единый Блок 2 (тема космоса — без «вирусов и bad things»!)",
       question: "Professor: Should private companies be allowed to mine asteroids in space for profit?",
-      context: "David already mentioned corporate monopolies and inequality. You need ONE NEW logical argument against private mining!",
-      step1Title: "Шаг 1 · Какой НОВЫЙ аргумент получит 5/5 на ETS (а какой утопит пост в 2.5/6)?",
+      context: "David уже сказал про корпоративные монополии. Добавь ОДИН СВОЙ новый реалистичный фактор через единый Блок 2!",
+      step1Title: "Шаг 1 · Выбери сильное продолжение ТВОЕЙ схемы (5/5):",
       choices: [
-        { ok: false, text: "Building on that, nobody know what is inside such thing, and there can be viruses or other bad things for our planet.", why: "Реальная причина 2.5/6 на Arno: выдуманный аргумент про вирусы, «nobody know» (-s!) и разговорное «bad things»!" },
-        { ok: true, text: "Building on that, one crucial factor that has not been mentioned yet is that unregulated commercial mining could destroy pristine scientific samples before researchers ever study how the solar system formed.", why: "5/5! Реальный научный аргумент, взрослый словарь (unregulated, pristine scientific samples), не повторяет Дэвида!" },
-        { ok: false, text: "Also, rich companies will create monopolies and make global inequality even worse.", why: "Повтор! Это слово в слово аргумент Дэвида — ETS снижает балл, если нет СВОЕГО фактора." },
+        { ok: false, text: "Building on that, nobody know what is inside such thing, and there can be viruses or other bad things for our planet.", why: "Реальная причина 2.5/6 на Arno: выдумка про вирусы, «nobody know» (-s!) и разговорное «bad things»!" },
+        { ok: true, text: "Building on that, one crucial factor that has not been mentioned yet is that unregulated commercial mining could destroy pristine scientific samples before researchers study how the solar system formed.", why: "5/5! Твоя же единая фраза «Building on that, one crucial factor that has not been mentioned yet is that…» + сильный научный довод!" },
+        { ok: false, text: "Building on that, one crucial factor that has not been mentioned yet is that rich companies will create monopolies.", why: "Повтор аргумента Дэвида! После «has not been mentioned yet» ОБЯЗАТЕЛЬНО идёт НОВЫЙ фактор!" },
       ],
       starters: [
         "Building on that, one crucial factor that has not been mentioned yet is that",
-        "Another major drawback that David did not mention is that",
       ],
-      hint: "Сформулируй 1 РЕАЛИСТИЧНЫЙ новый аргумент (15+ слов): научная ценность, космический мусор, расходы на контроль или отсутствие законов — БЕЗ «bad things / good things»!",
+      hint: "Допиши ТВОЮ единую фразу (≥ 16 слов) РЕАЛИСТИЧНЫМ новым фактором (научные образцы, космический мусор на орбите, риск для спутников) — БЕЗ «bad things / good things»!",
       model: "Building on that, one crucial factor that has not been mentioned yet is that commercial extraction could leave hazardous debris in orbit, putting vital weather and communication satellites at risk.",
       checkRules: [
-        { label: "Ввод нового довода (Building on / Another / Crucial)", test: (t) => /\b(building on|crucial|factor|another|moreover|furthermore|beyond|addition)\b/i.test(t) },
-        { label: "Нет разговорного мусора (bad/good things, such thing)", test: (t) => !/\b(bad things?|good things?|such thing)\b/i.test(t) },
-        { label: "Согласование верно (нет «nobody know»)", test: (t) => !/\b(nobody|everyone|someone)\s+know\b/i.test(t) },
-        { label: "Развёрнутая мысль (≥ 15 слов)", test: (t, w) => w >= 15 },
+        { label: "Единая связка «Building on that, one crucial factor…»", test: (t) => /\bbuilding on that\b/i.test(t) && /\bcrucial factor\b/i.test(t) },
+        { label: "Нет «bad/good things» и «such thing»", test: (t) => !/\b(bad things?|good things?|such thing)\b/i.test(t) },
+        { label: "Верное согласование (нет «nobody know»)", test: (t) => !/\b(nobody|everyone|someone)\s+know\b/i.test(t) },
+        { label: "Развёрнутая мысль (≥ 16 слов)", test: (t, w) => w >= 16 },
       ],
     },
     {
       id: "wd-d2-2", track: "disc", stage: "2", type: "choice_write",
-      badge: "Этап 2 · Свой НОВЫЙ аргумент про ИИ в школах",
+      badge: "Этап 2 · Единый Блок 2 (тема: ИИ в школах)",
       question: "Professor: Should high schools allow students to use AI tools when drafting essays?",
       context: "Anna: Yes, AI helps students brainstorm faster. | Mark: No, students will cheat instead of thinking.",
-      step1Title: "Шаг 1 · Какой довод добавляет РЕАЛЬНУЮ глубину (не повторяет Anna и Mark)?",
+      step1Title: "Шаг 1 · Какой новый довод в ТВОЕЙ схеме даёт 5/5?",
       choices: [
-        { ok: true, text: "Building on that, one crucial factor that has not been mentioned yet is that universities and employers already expect graduates to verify and edit AI output critically rather than avoid it completely.", why: "5/5! Новый угол (будущая карьера и критическая проверка AI) — мощнее простого «brainstorm faster»!" },
-        { ok: false, text: "AI is a very modern technology and can help students brainstorm ideas much faster.", why: "Повтор аргумента Анны без нового фактора." },
-        { ok: false, text: "AI can be dangerous and cause many bad things for education in the future.", why: "Пустая вода («dangerous / bad things») без конкретного механизма." },
+        { ok: true, text: "Building on that, one crucial factor that has not been mentioned yet is that universities and employers already expect graduates to verify and edit AI output critically rather than avoid it completely.", why: "5/5! Твоя же связка + новый угол (требования вузов и работодателей) — не повторяет Анну и Марка!" },
+        { ok: false, text: "Building on that, one crucial factor that has not been mentioned yet is that AI helps students brainstorm ideas faster.", why: "Повтор Анны слово в слово — ETS снижает балл за отсутствие новой мысли!" },
+        { ok: false, text: "Building on that, AI can cause many bad things for education in the future.", why: "Пустая вода («bad things») без конкретного фактора." },
       ],
       starters: [
         "Building on that, one crucial factor that has not been mentioned yet is that",
-        "Another important point to consider is that",
       ],
-      hint: "Напиши 1 новый аргумент (15+ слов): проверка своих ошибок, равный доступ для учеников без репетиторов, или навык критической проверки ИИ!",
+      hint: "Допиши ТВОЮ единую фразу (≥ 16 слов) новым доводом: обратная связь по грамматике, равный доступ без дорогих репетиторов или навык проверки ИИ для карьеры!",
       model: "Building on that, one crucial factor that has not been mentioned yet is that guided AI feedback gives students from lower-income families instant grammar help that previously required expensive private tutors.",
       checkRules: [
-        { label: "Связка нового довода", test: (t) => /\b(building on|crucial|factor|another|important|beyond|furthermore)\b/i.test(t) },
+        { label: "Единая связка «Building on that, one crucial factor…»", test: (t) => /\bbuilding on that\b/i.test(t) && /\bcrucial factor\b/i.test(t) },
         { label: "Нет «bad/good things»", test: (t) => !/\b(bad things?|good things?)\b/i.test(t) },
-        { label: "Конкретная идея (feedback/skill/career/tutor/edit/critical)", test: (t) => /\b(feedback|grammar|tutor|career|job|employer|university|critical|verify|edit|skill|equal|access|mistake|rule)\b/i.test(t) },
-        { label: "Полная мысль (≥ 15 слов)", test: (t, w) => w >= 15 },
+        { label: "Конкретная идея (feedback/grammar/career/tutor/edit/critical)", test: (t) => /\b(feedback|grammar|tutor|career|job|employer|university|critical|verify|edit|skill|equal|access|mistake|rule)\b/i.test(t) },
+        { label: "Полная мысль (≥ 16 слов)", test: (t, w) => w >= 16 },
       ],
     },
     {
       id: "wd-d2-3", track: "disc", stage: "2", type: "choice_write",
-      badge: "Этап 2 · Свой НОВЫЙ аргумент про удалённую учёбу",
+      badge: "Этап 2 · Единый Блок 2 (тема: онлайн-курсы vs очные пары)",
       question: "Professor: Are online university courses just as effective as traditional in-person classes?",
       context: "Sara: Online saves commuting time and costs. | Tom: In-person is better for focus and discussions.",
-      step1Title: "Шаг 1 · Какой новый аргумент сильнее всех?",
+      step1Title: "Шаг 1 · Какой новый аргумент в ТВОЕЙ схеме самый сильный (5/5)?",
       choices: [
-        { ok: false, text: "Online classes are good because students do not need to take the bus every day.", why: "Повтор аргумента Сары («saves commuting time»)." },
-        { ok: false, text: "In-person classes are nice because classrooms have teachers and students.", why: "Трюизм (2/5) — очевидный факт без аргумента." },
-        { ok: true, text: "Building on that, one crucial factor that has not been mentioned yet is that recorded online lectures allow students to pause, replay complex formulas, and learn at their own pace.", why: "5/5! Чёткий учебный механизм (pause & replay complex formulas) — совершенно новый довод!" },
+        { ok: false, text: "Building on that, one crucial factor that has not been mentioned yet is that online students do not need to take the bus every day.", why: "Повтор аргумента Сары («saves commuting time»)." },
+        { ok: false, text: "Building on that, in-person classes are nice because classrooms have teachers and desks.", why: "Трюизм (2/5) — очевидный факт без аргумента." },
+        { ok: true, text: "Building on that, one crucial factor that has not been mentioned yet is that recorded online lectures allow students to pause, replay complex formulas, and learn at their own pace.", why: "5/5! Твоя же связка + конкретный учебный механизм (pause & replay complex formulas)!" },
       ],
       starters: [
         "Building on that, one crucial factor that has not been mentioned yet is that",
-        "Beyond saving travel time, another clear advantage is that",
       ],
-      hint: "Добавь СВОЙ фактор (15+ слов) — например: запись лекций на паузу, доступ к лабораториям/практике вживую, или живой нетворкинг!",
+      hint: "Допиши ТВОЮ единую фразу (≥ 16 слов): запись лекций на паузу, доступ к лабораториям/оборудованию вживую или нетворкинг!",
       model: "Building on that, one crucial factor that has not been mentioned yet is that in-person courses give science and engineering students hands-on access to lab equipment that no video screen can replace.",
       checkRules: [
-        { label: "Связка нового довода", test: (t) => /\b(building on|crucial|factor|another|beyond|moreover)\b/i.test(t) },
+        { label: "Единая связка «Building on that, one crucial factor…»", test: (t) => /\bbuilding on that\b/i.test(t) && /\bcrucial factor\b/i.test(t) },
         { label: "Нет «bad/good things»", test: (t) => !/\b(bad things?|good things?)\b/i.test(t) },
         { label: "Конкретная учебная деталь", test: (t) => /\b(record|replay|pause|pace|lab|equipment|hands-on|network|peer|mentor|project|formula|question)\b/i.test(t) },
-        { label: "Развёрнутая мысль (≥ 15 слов)", test: (t, w) => w >= 15 },
+        { label: "Развёрнутая мысль (≥ 16 слов)", test: (t, w) => w >= 16 },
       ],
     },
     {
       id: "wd-d2-4", track: "disc", stage: "2", type: "choice_write",
-      badge: "Этап 2 · Свой НОВЫЙ аргумент про городские налоги и парки",
+      badge: "Этап 2 · Единый Блок 2 (тема: парки vs библиотеки)",
       question: "Professor: Should cities spend surplus funds on expanding public parks or upgrading public libraries?",
       context: "Noah: Parks improve physical health and exercise. | Mia: Libraries offer free books and study rooms.",
-      step1Title: "Шаг 1 · Выбери свежий нетривиальный аргумент (5/5):",
+      step1Title: "Шаг 1 · Выбери лучший новый фактор в ТВОЕЙ схеме (5/5):",
       choices: [
-        { ok: true, text: "Building on that, one crucial factor that has not been mentioned yet is that modern libraries serve residents year-round regardless of freezing winters or heavy rain, providing free internet and job-training workshops.", why: "5/5! Убийственный практический аргумент: круглогодичность (зима/дождь) + бесплатный интернет и воркшопы!" },
-        { ok: false, text: "Libraries are important because people like reading books in quiet rooms.", why: "Повтор Мии без новизны." },
-        { ok: false, text: "Parks have trees and green grass, which is a good thing for society.", why: "Банальность + «good thing»." },
+        { ok: true, text: "Building on that, one crucial factor that has not been mentioned yet is that modern libraries serve residents year-round regardless of freezing winters or heavy rain, providing free internet and workshops.", why: "5/5! Четвёртый раз подряд одна и та же связка + сильный практический фактор (погода/круглый год + Wi-Fi)!" },
+        { ok: false, text: "Building on that, one crucial factor that has not been mentioned yet is that libraries offer free books.", why: "Повтор Мии без новизны." },
+        { ok: false, text: "Building on that, parks have green grass, which is a good thing.", why: "Банальность + «good thing»." },
       ],
       starters: [
         "Building on that, one crucial factor that has not been mentioned yet is that",
-        "Another practical factor that deserves attention is that",
       ],
-      hint: "Напиши СВОЙ довод (15+ слов): круглый год / погода, охлаждение города летом (тень деревьев), бесплатный Wi-Fi, или рост стоимости района!",
+      hint: "Допиши ТВОЮ единую фразу (≥ 16 слов): круглый год/зима/дождь, тень деревьев в летнюю жару, бесплатный Wi-Fi или воркшопы!",
       model: "Building on that, one crucial factor that has not been mentioned yet is that urban tree canopy lowers summer street temperatures and reduces stormwater runoff during heavy downpours.",
       checkRules: [
-        { label: "Связка нового довода", test: (t) => /\b(building on|crucial|factor|another|moreover|beyond)\b/i.test(t) },
+        { label: "Единая связка «Building on that, one crucial factor…»", test: (t) => /\bbuilding on that\b/i.test(t) && /\bcrucial factor\b/i.test(t) },
         { label: "Нет «good/bad things»", test: (t) => !/\b(bad things?|good things?)\b/i.test(t) },
         { label: "Конкретный городской эффект", test: (t) => /\b(winter|weather|rain|summer|temperature|shade|internet|wifi|workshop|year-round|drainage|heat|community|elderly|children)\b/i.test(t) },
-        { label: "Полная мысль (≥ 15 слов)", test: (t, w) => w >= 15 },
+        { label: "Полная мысль (≥ 16 слов)", test: (t, w) => w >= 16 },
       ],
     },
 
-    // --- Этап 3: Конкретный пример / механизм на 5/5 (4) ---
+    // --- Этап 3: Единый Блок 3 «In practical terms, this means that... For instance, when..., the result is...» (4) ---
     {
       id: "wd-d3-1", track: "disc", stage: "3", type: "choice_write",
-      badge: "Этап 3 · Пример / механизм на 5/5 (GitHub vs CV)",
+      badge: "Этап 3 · Единый Блок 3 (Механизм + Пример: GitHub vs CV)",
       question: "Thesis: Online portfolios on GitHub prove real skills better than a traditional CV.",
-      context: "Нужно раскрыть этот тезис за 1–2 конкретных предложения (механизм ИЛИ живой пример с фактами)!",
-      step1Title: "Шаг 1 · Какое раскрытие мгновенно поднимает пост с 3/5 до 5/5?",
+      context: "Отрабатываем ТВОЮ единую связку Блока 3: «In practical terms, this means that [механизм]. For instance, when [пример], the result is [результат].»",
+      step1Title: "Шаг 1 · Какая подстановка в ТВОЮ связку поднимает пост до 5/5?",
       choices: [
-        { ok: false, text: "In practical terms, this means that a person can work for companies that accept GitHub or LinkedIn.", why: "Слабо (3/5): просто пересказ вопроса без механизма — ПОЧЕМУ GitHub убедительнее резюме?" },
-        { ok: true, text: "For instance, when an engineering student uploads a clean Python robotics project to GitHub, recruiters can inspect actual code and documentation in five minutes instead of trusting vague bullet points on paper.", why: "Чистые 5/5! Конкретный объект (Python robotics project), действие рекрутера (inspect code in 5 minutes) и контраст с бумажным резюме!" },
-        { ok: false, text: "For example, many programmers in modern society use GitHub because technology is growing fast.", why: "Вода (2/5): ни одного факта или механизма." },
+        { ok: false, text: "In practical terms, this means that a person can work for companies that accept GitHub.", why: "Слабо (3/5): пересказ вопроса без механизма и без конкретного примера «For instance, when…»." },
+        { ok: true, text: "In practical terms, this means that recruiters can verify real coding ability before the interview. For instance, when an engineering student uploads a documented Python robotics project to GitHub, the result is immediate proof of skill instead of vague resume bullets.", why: "Чистые 5/5! Точно твоя связка «In practical terms, this means that… For instance, when…, the result is…» с живой конкретикой!" },
+        { ok: false, text: "For example, many programmers use GitHub because technology is growing fast.", why: "Вода (2/5): ни механизма, ни конкретной ситуации." },
       ],
       starters: [
-        "For instance, when a candidate uploads",
-        "In practical terms, this means that recruiters can",
+        "In practical terms, this means that recruiters can verify real skills before the interview. For instance, when",
       ],
-      hint: "Напиши 1–2 конкретных предложения (18+ слов): [Кто] + [какой конкретный проект/действие] + [какой результат/контраст с бумажным CV]!",
-      model: "In practical terms, this means that hiring managers can verify real problem-solving ability before the first interview. For instance, a student who posts documented 3D-printed prototypes and test logs immediately stands out from fifty applicants with identical resumes.",
+      hint: "Напиши 2 фразы строго по ТВОЕЙ связке (≥ 20 слов): «In practical terms, this means that [механизм]. For instance, when [конкретный проект/действие], the result is [результат].»",
+      model: "In practical terms, this means that hiring managers can verify real problem-solving ability before the first interview. For instance, when a student uploads documented 3D-printed prototypes and test logs to GitHub, the result is an instant advantage over fifty identical resumes.",
       checkRules: [
-        { label: "Якорь примера / механизма (For instance / In practical terms)", test: (t) => /\b(for instance|for example|in practical terms|specifically|case in point)\b/i.test(t) },
-        { label: "Есть конкретика (code/project/recruiter/portfolio/minutes/applicant)", test: (t) => /\b(code|project|recruiter|manager|portfolio|github|linkedin|interview|resume|cv|prototype|repository|minutes?|five|ten|fifty|\d+)\b/i.test(t) },
-        { label: "Есть механизм / результат (verify/inspect/prove/compare/save/stand out)", test: (t) => /\b(verify|inspect|review|prove|show|demonstrate|compare|save|stand out|invite|hire|trust|see)\b/i.test(t) },
-        { label: "Достаточная глубина (≥ 18 слов)", test: (t, w) => w >= 18 },
+        { label: "Единая связка «In practical terms, this means that…»", test: (t) => /\bin practical terms\b/i.test(t) },
+        { label: "Единый ввод примера «For instance,»", test: (t) => /\bfor instance\b/i.test(t) },
+        { label: "Конкретика (code/project/recruiter/github/resume/prototype)", test: (t) => /\b(code|coding|project|recruiter|manager|portfolio|github|interview|resume|cv|prototype|repository|minutes?|fifty|\d+)\b/i.test(t) },
+        { label: "Достаточная глубина (≥ 20 слов)", test: (t, w) => w >= 20 },
       ],
     },
     {
       id: "wd-d3-2", track: "disc", stage: "3", type: "choice_write",
-      badge: "Этап 3 · Пример / механизм про общественный транспорт",
+      badge: "Этап 3 · Единый Блок 3 (Механизм + Пример: общественный транспорт)",
       question: "Thesis: Dedicated bus lanes persuade commuters to leave private cars at home.",
-      context: "Подкрепи тезис конкретным механизмом или примером с цифрами!",
-      step1Title: "Шаг 1 · Какой пример даёт 5/5?",
+      context: "Подставь эту тему в ТВОЮ единую связку: «In practical terms, this means that… For instance, when…, the result is…»",
+      step1Title: "Шаг 1 · Какой вариант даёт 5/5?",
       choices: [
-        { ok: true, text: "For instance, when my city introduced a dedicated bus lane along the main avenue last year, my morning commute to school dropped from forty minutes to twenty-two, which convinced several neighbors to stop driving downtown.", why: "5/5! Чёткие цифры (40 мин → 22 мин) + реальный эффект на поведение людей (stopped driving downtown)!" },
-        { ok: false, text: "For example, buses are good for the environment and reduce traffic for many residents.", why: "Это повтор тезиса (2.5/5), а не пример." },
-        { ok: false, text: "In practical terms, people can sit on a bus instead of sitting in a car.", why: "Очевидный факт без доказательства эффективности." },
+        { ok: true, text: "In practical terms, this means that predictable arrival times beat traffic jams every morning. For instance, when my city added a dedicated bus lane on the main avenue, the result was that my commute dropped from forty minutes to twenty-two.", why: "5/5! Твоя же связка + точные цифры (40 мин → 22 мин)!" },
+        { ok: false, text: "In practical terms, this means that buses are good for the environment and reduce traffic.", why: "Повтор тезиса (2.5/5) без примера и цифр." },
+        { ok: false, text: "For instance, people sit on a bus instead of driving a car.", why: "Нет механизма и нет доказательства эффективности." },
       ],
       starters: [
-        "For instance, when my city added",
-        "In practical terms, this means that commuters who previously spent",
+        "In practical terms, this means that commuters save time every rush hour. For instance, when",
       ],
-      hint: "Напиши 1–2 фразы (18+ слов) с цифрами (время/деньги: 40 → 20 минут, цена парковки) и результатом!",
-      model: "In practical terms, predictable arrival times matter far more than ticket prices. For instance, if a rapid bus cuts a daily commute from forty-five minutes to twenty, even car owners gladly switch during rush hour.",
+      hint: "Собери 2 фразы по ТВОЕЙ связке (≥ 20 слов) с цифрами (например, 45 → 20 минут)!",
+      model: "In practical terms, this means that predictable arrival times matter far more than ticket prices. For instance, when a rapid bus lane cuts a daily commute from forty-five minutes to twenty, the result is that even car owners switch during rush hour.",
       checkRules: [
-        { label: "Якорь примера / механизма", test: (t) => /\b(for instance|for example|in practical terms|specifically)\b/i.test(t) },
-        { label: "Есть цифра или конкретное время/место", test: (t) => /\b(\d+|twenty|thirty|forty|fifty|ten|fifteen|half|minutes?|hours?|dollars?|avenue|metro|subway|downtown|rush hour|school|lane)\b/i.test(t) },
-        { label: "Есть явный эффект (dropped/cut/saved/switched/reduced)", test: (t) => /\b(drop|dropped|cut|save|saved|switch|switched|reduce|reduced|avoid|faster|quicker|convince)\b/i.test(t) },
-        { label: "Достаточная глубина (≥ 18 слов)", test: (t, w) => w >= 18 },
+        { label: "Единая связка «In practical terms»", test: (t) => /\bin practical terms\b/i.test(t) },
+        { label: "Единый ввод примера «For instance»", test: (t) => /\bfor instance\b/i.test(t) },
+        { label: "Цифра или конкретное время/место", test: (t) => /\b(\d+|twenty|thirty|forty|fifty|ten|fifteen|half|minutes?|hours?|avenue|metro|downtown|rush hour|school|lane)\b/i.test(t) },
+        { label: "Достаточная глубина (≥ 20 слов)", test: (t, w) => w >= 20 },
       ],
     },
     {
       id: "wd-d3-3", track: "disc", stage: "3", type: "choice_write",
-      badge: "Этап 3 · Пример / механизм про учёбу с ИИ",
+      badge: "Этап 3 · Единый Блок 3 (Механизм + Пример: учёба с ИИ)",
       question: "Thesis: Using AI as a proofreading coach after writing your own draft accelerates language learning.",
-      context: "Покажи на конкретном примере (например, из твоей подготовки к TOEFL!), как это работает!",
-      step1Title: "Шаг 1 · Какой пример получит 5/5?",
+      context: "Подставь свой опыт подготовки к TOEFL в ТВОЮ единую связку Блока 3!",
+      step1Title: "Шаг 1 · Какой вариант даёт 5/5?",
       choices: [
-        { ok: false, text: "For example, AI tools are very smart and students like using them on laptops.", why: "Вода (2/5) — нет механизма обучения." },
-        { ok: false, text: "In practical terms, AI writes the essay and students get a high grade quickly.", why: "Это противоречит твоему же тезису («after writing your own draft»)!" },
-        { ok: true, text: "For instance, when I finish a timed English essay myself and then ask an AI tool to explain my recurring article and verb-agreement slips, I stop repeating those exact mistakes within a week.", why: "5/5! Чёткий пошаговый механизм: сначала свой черновик → разбор повторяющихся ошибок → измеримый результат за неделю!" },
+        { ok: false, text: "In practical terms, this means that AI tools are smart and students like laptops.", why: "Вода (2/5) — нет механизма обучения." },
+        { ok: false, text: "In practical terms, this means that AI writes the whole essay so students get a high grade.", why: "Противоречит тезису («after writing your own draft»)!" },
+        { ok: true, text: "In practical terms, this means that learners catch recurring patterns instead of guessing blindly. For instance, when I finish a timed essay myself and review my article slips with AI, the result is far fewer mistakes within a week.", why: "5/5! Чёткий механизм + твой реальный пример + измеримый результат!" },
       ],
       starters: [
-        "For instance, when I write a practice essay first and then",
-        "In practical terms, this means that a student who",
+        "In practical terms, this means that students spot recurring grammar patterns quickly. For instance, when",
       ],
-      hint: "Напиши 1–2 предложения (18+ слов): [пишешь сам] → [что проверяет ИИ] → [какой конкретный результат]!",
-      model: "For instance, when a student drafts a physics explanation independently and uses an AI tutor only to spot unclear logic or missing steps, they retain the method far better than by copying ready-made answers.",
+      hint: "Напиши 2 фразы по ТВОЕЙ связке (≥ 20 слов): «In practical terms, this means that… For instance, when…, the result is…»",
+      model: "In practical terms, this means that students fix weak grammar patterns instead of repeating them blindly. For instance, when a student drafts an essay independently and uses an AI coach only to check missing articles, the result is faster improvement within a week.",
       checkRules: [
-        { label: "Якорь примера / механизма", test: (t) => /\b(for instance|for example|in practical terms|specifically)\b/i.test(t) },
-        { label: "Есть учебная конкретика (draft/grammar/mistake/essay/math/physics)", test: (t) => /\b(draft|essay|grammar|mistake|error|article|spelling|homework|math|physics|exam|week|days?)\b/i.test(t) },
-        { label: "Есть результат обучения", test: (t) => /\b(learn|remember|retain|improve|fix|spot|understand|faster|better|avoid|stop)\b/i.test(t) },
-        { label: "Достаточная глубина (≥ 18 слов)", test: (t, w) => w >= 18 },
+        { label: "Единая связка «In practical terms»", test: (t) => /\bin practical terms\b/i.test(t) },
+        { label: "Единый ввод примера «For instance»", test: (t) => /\bfor instance\b/i.test(t) },
+        { label: "Учебная конкретика (draft/essay/grammar/mistake/article/week)", test: (t) => /\b(draft|essay|grammar|mistake|error|article|spelling|homework|math|physics|exam|week|days?)\b/i.test(t) },
+        { label: "Достаточная глубина (≥ 20 слов)", test: (t, w) => w >= 20 },
       ],
     },
     {
       id: "wd-d3-4", track: "disc", stage: "3", type: "choice_write",
-      badge: "Этап 3 · Пример / механизм про налог на одноразовый пластик",
+      badge: "Этап 3 · Единый Блок 3 (Механизм + Пример: плата за пластиковые пакеты)",
       question: "Thesis: Charging a small fee for disposable plastic bags changes shopper behavior faster than awareness campaigns.",
-      context: "Покажи механизм или пример с конкретной ценой и привычкой покупателей!",
-      step1Title: "Шаг 1 · Выбери раскрытие на 5/5:",
+      context: "Подставь эту тему в ТВОЮ единую связку: «In practical terms, this means that… For instance, when…, the result is…»",
+      step1Title: "Шаг 1 · Выбери эталон 5/5 строго в ТВОЕЙ схеме:",
       choices: [
-        { ok: true, text: "In practical terms, even a fifteen-cent charge creates an immediate reminder at checkout: after paying extra twice, most shoppers start keeping two reusable tote bags in their backpack or car trunk.", why: "5/5! Точная сумма (15 cents) + психологический механизм (reminder at checkout) + конкретная бытовая привычка!" },
-        { ok: false, text: "For example, plastic pollution is a huge problem for oceans and animals.", why: "Не доказывает, почему именно плата работает лучше рекламных кампаний!" },
-        { ok: false, text: "For instance, shops sell bags and customers buy groceries every day.", why: "Нет аргументации." },
+        { ok: true, text: "In practical terms, this means that even a small charge creates an immediate reminder at checkout. For instance, when local supermarkets began charging twenty cents per plastic bag, the result was that most shoppers switched to reusable cloth bags within a month.", why: "5/5! Четвёртый раз подряд ровно одна твоя конструкция — с ценой (20 cents) и поведением покупателей!" },
+        { ok: false, text: "In practical terms, this means that plastic pollution harms oceans and animals.", why: "Не доказывает, почему плата работает лучше рекламных постеров!" },
+        { ok: false, text: "For instance, stores sell bags and customers buy food every day.", why: "Нет аргументации." },
       ],
       starters: [
-        "In practical terms, even a small ten-cent fee",
-        "For instance, after local supermarkets started charging",
+        "In practical terms, this means that even a twenty-cent charge reminds shoppers immediately. For instance, when",
       ],
-      hint: "Напиши 1–2 фразы (18+ слов) с конкретной ценой/привычкой и результатом!",
-      model: "For instance, when supermarkets in my neighborhood began charging twenty cents per plastic bag, almost everyone started bringing a foldable cloth bag within a month, whereas years of posters had barely reduced waste.",
+      hint: "Напиши 2 фразы по ТВОЕЙ связке (≥ 20 слов) с ценой (15–20 cents) и привычкой покупателей!",
+      model: "In practical terms, this means that even a small checkout fee triggers an immediate habit change. For instance, when supermarkets in my neighborhood began charging twenty cents per plastic bag, the result was that almost everyone started bringing a reusable cloth bag within a month.",
       checkRules: [
-        { label: "Якорь примера / механизма", test: (t) => /\b(for instance|for example|in practical terms|specifically)\b/i.test(t) },
+        { label: "Единая связка «In practical terms»", test: (t) => /\bin practical terms\b/i.test(t) },
+        { label: "Единый ввод примера «For instance»", test: (t) => /\bfor instance\b/i.test(t) },
         { label: "Конкретика (cent/fee/checkout/supermarket/reusable/cloth bag)", test: (t) => /\b(cent|cents|dollar|fee|charge|checkout|supermarket|store|shop|reusable|cloth|tote|backpack|month|week|\d+)\b/i.test(t) },
-        { label: "Показано изменение поведения", test: (t) => /\b(bring(?:ing|s)?|brought|keep(?:ing|s)?|remember(?:ing|ed|s)?|switch(?:ing|ed|es)?|drop(?:ped|ping|s)?|reduc(?:e|ed|es|ing)|cut(?:s|ting)?|stop(?:ped|ping|s)?|habits?|behaviors?|shoppers?|chang(?:e|ed|es|ing))\b/i.test(t) },
-        { label: "Достаточная глубина (≥ 18 слов)", test: (t, w) => w >= 18 },
+        { label: "Достаточная глубина (≥ 20 слов)", test: (t, w) => w >= 20 },
       ],
     },
 
-    // --- Этап 4: 60-сек Вычитка «Убийцы баллов» (4) ---
+    // --- Этап 4: 60-сек Вычитка «Убийцы баллов» (ВСЕ 4 текста строго в твоей единой схеме!) (4) ---
     {
       id: "wd-d4-1", track: "disc", stage: "4", type: "proofread",
-      badge: "Этап 4 · 60-сек Вычитка (реальные ошибки из твоего Arno!)",
+      badge: "Этап 4 · 60-сек Вычитка (твой единый каркас · ошибки из Arno!)",
       question: "Исправь ВСЕ 4 ошибки в тексте ниже за 60 секунд (прямо в поле ввода!):",
-      context: "Подсказка: ищи тавтологию в старте, «as to», согласование глагола с «nobody» и сломанную концовку!",
-      brokenText: "In my view, I believe that asteroids should be protected as to Antarctica, so I agree with David's point about corporate monopolies. Building on that, nobody know how mining could disturb delicate orbits. For instance, uncontrolled dust clouds could damage scientific probes studying early solar history. Therefore, protecting these bodies as shared commons, is the best way.",
-      model: "In my view, asteroids should be protected like Antarctica, so I agree with David's point about corporate monopolies. Building on that, nobody knows how mining could disturb delicate orbits. For instance, uncontrolled dust clouds could damage scientific probes studying early solar history. Therefore, protecting these bodies as shared commons is the best way forward.",
+      context: "Ищи: тавтологию в старте, «as to», согласование «nobody know» и лишнюю запятую в финале «Therefore, I firmly believe…»!",
+      brokenText: "In my view, I believe that asteroids should be protected as to Antarctica, so I strongly agree with David's point about corporate monopolies. Building on that, one crucial factor that has not been mentioned yet is that nobody know how mining could disturb delicate orbits. For instance, uncontrolled dust clouds could damage scientific probes. Therefore, I firmly believe that protecting space as shared commons, is the most effective way forward.",
+      model: "In my view, asteroids should be protected like Antarctica, so I strongly agree with David's point about corporate monopolies. Building on that, one crucial factor that has not been mentioned yet is that nobody knows how mining could disturb delicate orbits. For instance, uncontrolled dust clouds could damage scientific probes. Therefore, I firmly believe that protecting space as shared commons is the most effective way forward.",
       bugs: [
         { label: "Убрана тавтология «In my view, I believe»", fixed: (t) => !/\bin my view,?\s+i\s+believe\b/i.test(t) },
         { label: "Исправлено «as to Antarctica» → «like / similar to Antarctica»", fixed: (t) => !/\bas to antarctica\b/i.test(t) && /\b(like|similar to)\s+antarctica\b/i.test(t) },
         { label: "Исправлено «nobody know» → «nobody knows»", fixed: (t) => /\bnobody\s+knows\b/i.test(t) },
-        { label: "Убрана лишняя запятая перед «is» в концовке (целая фраза!)", fixed: (t) => !/commons,\s+is\b/i.test(t) },
+        { label: "Убрана лишняя запятая перед «is» в концовке", fixed: (t) => !/commons,\s+is\b/i.test(t) },
       ],
     },
     {
       id: "wd-d4-2", track: "disc", stage: "4", type: "proofread",
-      badge: "Этап 4 · 60-сек Вычитка (опечатки и артикли из GitHub-поста!)",
+      badge: "Этап 4 · 60-сек Вычитка (твой единый каркас · опечатки и артикли!)",
       question: "Исправь ВСЕ 4 ошибки за 60 секунд:",
-      context: "Ищи 2 опечатки (outweight / tht) и 2 пропущенных артикля (a / the)!",
-      brokenText: "In my view, personal branding on GitHub is more valuable than a traditional CV, so I agree with Grace that long-term benefits outweight the initial effort. Building on tht, ideal solution is to keep both profiles updated. In practical terms, this means that person can showcase real code on GitHub while using a resume for HR screening.",
-      model: "In my view, personal branding on GitHub is more valuable than a traditional CV, so I agree with Grace that long-term benefits outweigh the initial effort. Building on that, the ideal solution is to keep both profiles updated. In practical terms, this means that a person can showcase real code on GitHub while using a resume for HR screening.",
+      context: "Ищи 2 опечатки (outweight / tht) и 2 пропущенных артикля (the / a)!",
+      brokenText: "In my view, personal branding on GitHub is more valuable than a traditional CV, so I strongly agree with Grace's point that long-term benefits outweight the initial effort. Building on tht, one crucial factor that has not been mentioned yet is that ideal solution is to keep both profiles updated. In practical terms, this means that person can showcase real code on GitHub. Therefore, I firmly believe that maintaining an online portfolio is the most effective way forward.",
+      model: "In my view, personal branding on GitHub is more valuable than a traditional CV, so I strongly agree with Grace's point that long-term benefits outweigh the initial effort. Building on that, one crucial factor that has not been mentioned yet is that the ideal solution is to keep both profiles updated. In practical terms, this means that a person can showcase real code on GitHub. Therefore, I firmly believe that maintaining an online portfolio is the most effective way forward.",
       bugs: [
         { label: "Исправлено «outweight» → «outweigh»", fixed: (t) => /\boutweigh\b/i.test(t) && !/\boutweight\b/i.test(t) },
         { label: "Исправлено «tht» → «that»", fixed: (t) => !/\btht\b/i.test(t) && /\bbuilding on that\b/i.test(t) },
@@ -395,13 +390,13 @@ window.ETS_WRITE_DRILL = (function () {
     },
     {
       id: "wd-d4-3", track: "disc", stage: "4", type: "proofread",
-      badge: "Этап 4 · 60-сек Вычитка (разговорный стиль и «much more easier»)",
+      badge: "Этап 4 · 60-сек Вычитка (твой единый каркас · личный анти-лист Arno!)",
       question: "Найди и исправь ВСЕ 4 ошибки за 60 секунд:",
-      context: "Ищи двойную сравнительную, «affectionately», «bad things» и «Even though… but»!",
-      brokenText: "Even though online tools can distract students, but I still think guided AI use makes grammar practice much more easier. Building on that, checking drafts helps teenagers study more affectionately. Without clear rules, copying essays causes bad things for learning, so teachers should require rough drafts.",
-      model: "Even though online tools can distract students, I still think guided AI use makes grammar practice much easier. Building on that, checking drafts helps teenagers study more effectively. Without clear rules, copying essays causes serious setbacks for learning, so teachers should require rough drafts.",
+      context: "Ищи: «In my view, I strongly agree» подряд без тезиса, «much more easier», «affectionately» и «bad things»!",
+      brokenText: "In my view, I strongly agree with Anna's point about AI tutors making grammar practice much more easier. Building on that, one crucial factor that has not been mentioned yet is that reviewing drafts helps teenagers study more affectionately. In practical terms, copying essays causes bad things for learning, so teachers should require rough drafts. Therefore, I firmly believe that guided AI feedback is the most effective way forward.",
+      model: "In my view, guided AI tools make grammar practice much easier, so I strongly agree with Anna's point about faster feedback. Building on that, one crucial factor that has not been mentioned yet is that reviewing drafts helps teenagers study more effectively. In practical terms, copying essays causes serious setbacks for learning, so teachers should require rough drafts. Therefore, I firmly believe that guided AI feedback is the most effective way forward.",
       bugs: [
-        { label: "Убрано «but» после «Even though»", fixed: (t) => !/\beven though\b[^.!?]+\bbut\b/i.test(t) },
+        { label: "Убрана тавтология «In my view, I strongly agree» подряд", fixed: (t) => !/\bin my view,?\s+i\s+strongly\s+agree\b/i.test(t) },
         { label: "Исправлено «much more easier» → «much easier»", fixed: (t) => !/\bmore\s+easier\b/i.test(t) && /\beasier\b/i.test(t) },
         { label: "Исправлено «affectionately» → «effectively»", fixed: (t) => !/\baffectionately\b/i.test(t) && /\beffectively\b/i.test(t) },
         { label: "Заменено разговорное «bad things» на академическое слово", fixed: (t) => !/\bbad things\b/i.test(t) },
@@ -409,325 +404,323 @@ window.ETS_WRITE_DRILL = (function () {
     },
     {
       id: "wd-d4-4", track: "disc", stage: "4", type: "proofread",
-      badge: "Этап 4 · 60-сек Вычитка (опечатки, согласование и пунктуация)",
+      badge: "Этап 4 · 60-сек Вычитка (твой единый каркас · опечатки и согласование)",
       question: "Исправь ВСЕ 4 ошибки за 60 секунд:",
-      context: "Проверь: «for instanse», «everyone need», «however» и заглавную «i»!",
-      brokenText: "In my view, expanding public buses is smarter than building wider highways. For instanse, when our avenue added a bus lane, i saved twenty minutes every morning. Admittedly, drivers want faster roads, however, adding lanes rarely solves traffic. In the long run, everyone need reliable transit.",
-      model: "In my view, expanding public buses is smarter than building wider highways. For instance, when our avenue added a bus lane, I saved twenty minutes every morning. Admittedly, drivers want faster roads; however, adding lanes rarely solves traffic. In the long run, everyone needs reliable transit.",
+      context: "Проверь: «for instanse», маленькую «i», «everyone need» и «firmly believes»!",
+      brokenText: "In my view, expanding public buses is smarter than widening highways, so I strongly agree with Elena's point about lower traffic. Building on that, one crucial factor that has not been mentioned yet is that everyone need reliable morning transit. For instanse, when our avenue added a bus lane, i saved twenty minutes daily. Therefore, I firmly believes that dedicated bus lanes are the most effective way forward.",
+      model: "In my view, expanding public buses is smarter than widening highways, so I strongly agree with Elena's point about lower traffic. Building on that, one crucial factor that has not been mentioned yet is that everyone needs reliable morning transit. For instance, when our avenue added a bus lane, I saved twenty minutes daily. Therefore, I firmly believe that dedicated bus lanes are the most effective way forward.",
       bugs: [
+        { label: "Исправлено «everyone need» → «everyone needs»", fixed: (t) => /\beveryone\s+needs\b/i.test(t) },
         { label: "Исправлено «instanse» → «instance»", fixed: (t) => !/\binstanse\b/i.test(t) && /\binstance\b/i.test(t) },
         { label: "Заглавная «I saved» (не маленькая «i»)", fixed: (t) => !/(^|[^A-Za-z])i\s+saved/.test(t) && /\bI\s+saved\b/.test(t) },
-        { label: "Точка или точка с запятой перед «however» (нет comma splice!)", fixed: (t) => !/roads,\s*however,/i.test(t) },
-        { label: "Исправлено «everyone need» → «everyone needs»", fixed: (t) => /\beveryone\s+needs\b/i.test(t) },
+        { label: "Исправлено «I firmly believes» → «I firmly believe»", fixed: (t) => /\bi\s+firmly\s+believe\b/i.test(t) && !/\bi\s+firmly\s+believes\b/i.test(t) },
       ],
     },
   ];
 
   /* =========================================================================
-     ТРЕК 2: WRITE AN EMAIL ПО ЧАСТЯМ (16 заданий = 4 этапа × 4 темы)
+     ТРЕК 2: WRITE AN EMAIL — ЕДИНАЯ СХЕМА НА 100% ПИСЕМ (16 заданий)
+     1) Dear [Name / Team],
+     2) Запрос/новость: I am writing to ask whether... / share...
+        Проблема/отказ: I am writing to let you know about a brief issue with...
+     3) First, I wanted to share one specific detail regarding [тема]: [факт].
+     4) In addition, I would like to suggest [идея / 2 времени], as it would [польза].
+     5) Could you please let me know whether/when [подлежащее + глагол]?
+        (+ If that option does not fit your schedule, I would be happy to adjust to another time.)
+     6) Thank you very much for your time and help. I look forward to hearing from you soon.
+        Best regards, / Yahor
      ========================================================================= */
   const EMAIL_DRILLS = [
-    // --- Этап 1: Тон и старт письма (4) ---
+    // --- Этап 1: Единый старт «Dear [Name], + I am writing to…» (позитив vs проблема!) (4) ---
     {
       id: "wd-e1-1", track: "email", stage: "1", type: "choice_write",
-      badge: "Этап 1 · Тон и старт (исправляем реальный случай из Arno!)",
-      question: "Scenario: You just received a dream summer internship offer at a marketing firm. Email your academic advisor Dr. Miller to ask if it counts toward your degree requirement.",
-      context: "Это ПОЗИТИВНАЯ новость + деловой запрос. Какой тон правильный?",
-      step1Title: "Шаг 1 · Выбери старт с правильным тоном (5/5):",
+      badge: "Этап 1 · Единый старт Email (запрос по позитивной новости — случай из Arno!)",
+      question: "Scenario: You just received a summer internship offer at a marketing firm. Email Dr. Miller to ask whether it fulfills your degree's practical experience requirement.",
+      context: "Запрос / позитивная новость → берём первую ветку твоей единой схемы: «Dear Dr. Miller, I am writing to ask whether…» (БЕЗ «brief issue / Unfortunately»!).",
+      step1Title: "Шаг 1 · Выбери правильный старт строго по ТВОЕЙ схеме (5/5):",
       choices: [
-        { ok: false, text: "Dear Dr. Miller, I am writing to let you know about a brief issue with my practical experience. Unfortunately, I received an internship offer.", why: "Реальная ошибка из Arno! Оффер мечты — НЕ «brief issue» и НЕ «Unfortunately»! Шаблон сломал регистр." },
-        { ok: true, text: "Dear Dr. Miller, I am writing to share exciting news about a summer internship offer I just received at a local marketing firm and to ask whether it can fulfill my degree's practical experience requirement.", why: "Чистые 5/5! Идеальный позитивный деловой тон + сразу понятна цель письма." },
-        { ok: false, text: "Hi Miller! I got a job at a marketing farm, can it count for credits?", why: "Слишком фамильярно («Hi Miller!»), опечатка «farm» вместо «firm», нет официального тона." },
+        { ok: false, text: "Dear Dr. Miller,\n\nI am writing to let you know about a brief issue with my practical experience. Unfortunately, I got an internship offer.", why: "Реальная ловушка из Arno! Оффер мечты — НЕ проблема! Для запроса/позитива берём ветку «I am writing to ask whether…»!" },
+        { ok: true, text: "Dear Dr. Miller,\n\nI am writing to ask whether a summer internship offer I just received at a local marketing firm can fulfill my major's practical experience requirement.", why: "Идеал 5/5! Ровно твоя схема «Dear [Name], + I am writing to ask whether…» — чистый тон, ноль ошибок!" },
+        { ok: false, text: "Hi Miller! I got a job at a marketing farm, can it count for credits?", why: "Фамильярное «Hi Miller!», опечатка «farm» вместо «firm», сломан формат." },
       ],
       starters: [
         "Dear Dr. Miller,\n\nI am writing to ask whether a summer internship offer I recently received at a local marketing firm can",
-        "Dear Dr. Miller,\n\nI hope you are doing well. I am writing regarding a summer internship offer I just accepted at",
       ],
-      hint: "Напиши приветствие (с запятой!) + 1–2 стартовых предложения с правильным позитивным тоном — БЕЗ «issue / unfortunately» и БЕЗ «farm / intership»!",
-      model: "Dear Dr. Miller,\n\nI am writing to share that I recently received a summer internship offer as a junior analyst at a local marketing firm, and I would like to ask whether this role fulfills my major's practical experience requirement.",
+      hint: "Напиши старт строго по ТВОЕЙ схеме (≥ 16 слов): «Dear Dr. Miller,» + «I am writing to ask whether…» (БЕЗ «issue / unfortunately / intership / farm»!).",
+      model: "Dear Dr. Miller,\n\nI am writing to ask whether a summer internship offer I recently received at a local marketing firm can fulfill my major's practical experience requirement.",
       checkRules: [
-        { label: "Формальное приветствие с запятой (Dear Dr. Miller,)", test: (t) => /dear\s+dr\.?\s*miller,/i.test(t) },
-        { label: "НЕТ неуместных «issue / unfortunately»", test: (t) => !/\b(brief issue|unfortunately)\b/i.test(t) },
-        { label: "Верная орфография (internship + firm)", test: (t) => /\binternship\b/i.test(t) && !/\bintership\b|\bfarm\b/i.test(t) },
+        { label: "Единое приветствие «Dear Dr. Miller,»", test: (t) => /dear\s+dr\.?\s*miller,/i.test(t) },
+        { label: "Единая ветка запроса «I am writing to ask whether…»", test: (t) => /\bi am writing to ask whether\b/i.test(t) },
+        { label: "НЕТ «brief issue / unfortunately» и верные «internship / firm»", test: (t) => !/\b(brief issue|unfortunately|intership|farm)\b/i.test(t) && /\binternship\b/i.test(t) },
         { label: "Полный старт (≥ 16 слов)", test: (t, w) => w >= 16 },
       ],
     },
     {
       id: "wd-e1-2", track: "email", stage: "1", type: "choice_write",
-      badge: "Этап 1 · Тон при жалобе / проблеме в общежитии",
-      question: "Scenario: The heating in your dorm room has been broken for three days during freezing weather. Email the Housing Office politely to report the issue.",
-      context: "Здесь РЕАЛЬНАЯ проблема — нужен вежливый, но твёрдый деловой тон.",
-      step1Title: "Шаг 1 · Выбери лучший деловой старт (5/5):",
+      badge: "Этап 1 · Единый старт Email (реальная проблема в общежитии)",
+      question: "Scenario: The heating in your dorm room (Room 215, Oak Hall) has been broken for three days. Email the Housing Office.",
+      context: "Здесь РЕАЛЬНАЯ проблема → берём вторую ветку твоей схемы: «Dear Housing Office, I am writing to let you know about a brief issue with…»!",
+      step1Title: "Шаг 1 · Выбери лучший старт по ТВОЕЙ единой схеме (5/5):",
       choices: [
-        { ok: true, text: "Dear Housing Office,\n\nI am writing to report an urgent issue with the heating system in my dorm room (Room 304, Maple Hall), which has not been working since Monday evening.", why: "5/5! Вежливо, конкретно (номер комнаты, корпус, с какого дня) и правильный тон для проблемы." },
-        { ok: false, text: "Hello, my room is freezing and this is unacceptable! Fix it today.", why: "Грубый императив («Fix it today!») режет балл за Social Conventions в ETS Email!" },
-        { ok: false, text: "Dear Housing Office, I am very excited to tell you that my heater broke.", why: "Неадекватный радостный тон для поломки." },
+        { ok: true, text: "Dear Housing Office,\n\nI am writing to let you know about a brief issue with the heating in Room 215 of Oak Hall, where the radiator has been cold for three days.", why: "5/5! Ровно твоя схема «Dear [Team], + I am writing to let you know about a brief issue with…» + конкретная комната и срок!" },
+        { ok: false, text: "Hello, my room is freezing and this is unacceptable! Fix it today.", why: "Грубый тон («Fix it today!») режет балл за Social Conventions!" },
+        { ok: false, text: "Dear Housing Office,\n\nI am writing to ask whether my heater is broken for three days.", why: "Странно спрашивать, сломана ли батарея — о поломке сообщаем через «let you know about a brief issue with…»." },
       ],
       starters: [
-        "Dear Housing Office,\n\nI am writing to report an issue with the heating in my room",
-        "Dear Housing Team,\n\nI am writing to let you know about an ongoing heating problem in",
+        "Dear Housing Office,\n\nI am writing to let you know about a brief issue with the heating in",
       ],
-      hint: "Напиши приветствие с запятой + вежливое сообщение о проблеме с конкретной деталью (номер комнаты / с какого дня)!",
-      model: "Dear Housing Office,\n\nI am writing to let you know about a heating issue in Room 215 of Oak Hall, where the radiator has remained completely cold for the past three days.",
+      hint: "Напиши старт строго по ТВОЕЙ схеме (≥ 16 слов): «Dear Housing Office,» + «I am writing to let you know about a brief issue with…» + номер комнаты!",
+      model: "Dear Housing Office,\n\nI am writing to let you know about a brief issue with the heating in Room 215 of Oak Hall, where the radiator has remained completely cold for three days.",
       checkRules: [
-        { label: "Вежливое приветствие с запятой", test: (t) => /dear\s+[a-z\s.]+,/i.test(t) },
-        { label: "Чёткое описание проблемы (report / issue / problem / heating)", test: (t) => /\b(report|issue|problem|broken|working|heating|radiator)\b/i.test(t) },
-        { label: "Нет грубого приказа («Fix it now»)", test: (t) => !/\bfix it\b|\bunacceptable\b/i.test(t) },
-        { label: "Полный старт (≥ 15 слов)", test: (t, w) => w >= 15 },
+        { label: "Единое приветствие «Dear Housing Office,»", test: (t) => /dear\s+housing\s+(office|team),/i.test(t) },
+        { label: "Единая ветка проблемы «I am writing to let you know about a brief issue with…»", test: (t) => /\bi am writing to let you know about a brief issue with\b/i.test(t) },
+        { label: "Есть деталь (heating / radiator / room)", test: (t) => /\b(heating|radiator|room|hall|cold|days?)\b/i.test(t) },
+        { label: "Полный старт (≥ 16 слов)", test: (t, w) => w >= 16 },
       ],
     },
     {
       id: "wd-e1-3", track: "email", stage: "1", type: "choice_write",
-      badge: "Этап 1 · Вежливый отказ другу / руководителю клуба",
-      question: "Scenario: Your friend Anna invited you to help organize the campus music festival on Saturday, but you have a family event out of town. Write a warm, polite decline.",
-      context: "Письмо другу — полуформальный тёплый тон (БЕЗ «Dear Sir or Madam»!).",
-      step1Title: "Шаг 1 · Выбери естественный полуформальный старт (5/5):",
+      badge: "Этап 1 · Единый старт Email (вежливый отказ руководителю клуба / другу)",
+      question: "Scenario: Anna invited you to volunteer at Saturday's campus music festival, but you have a family gathering out of town. Write a polite decline.",
+      context: "Отмена участия = небольшая накладка в расписании → та же ветка «Dear Anna, I am writing to let you know about a brief scheduling issue…»!",
+      step1Title: "Шаг 1 · Выбери чистый старт строго по ТВОЕЙ схеме (5/5):",
       choices: [
-        { ok: false, text: "Dear Sir or Madam, I formally decline your invitation to the musical event.", why: "Слишком канцелярский тон для друга! ETS проверяет соответствие регистра адресату." },
-        { ok: false, text: "Hi Anna, I can't come Saturday. Bye.", why: "Слишком сухо и грубо — нет благодарности за приглашение и причины." },
-        { ok: true, text: "Hi Anna,\n\nThank you so much for inviting me to help with Saturday's music festival! Unfortunately, I won't be able to make it because my family is traveling out of town for my grandfather's birthday.", why: "5/5! Идеальный дружеский регистр: благодарность + мягкое «Unfortunately» (здесь УМЕСТНО!) + конкретная причина." },
+        { ok: false, text: "Dear Sir or Madam, I formally reject your musical invitation.", why: "Нелепый канцеляризм («Dear Sir or Madam» для Анны + «reject»)." },
+        { ok: false, text: "Hi Anna, I can't come Saturday. Bye.", why: "Слишком сухо и грубо — нет благодарности и объяснения." },
+        { ok: true, text: "Dear Anna,\n\nThank you for inviting me to Saturday's music festival. I am writing to let you know about a brief scheduling issue, as I have a family gathering out of town that afternoon.", why: "5/5! Та же самая единая фраза «I am writing to let you know about a brief… issue» мягко и вежливо закрыла отказ!" },
       ],
       starters: [
-        "Hi Anna,\n\nThanks so much for inviting me to help with the music festival! Unfortunately,",
-        "Dear Anna,\n\nThank you for asking me to join the festival team this Saturday. Sadly,",
+        "Dear Anna,\n\nThank you for inviting me to Saturday's music festival. I am writing to let you know about a brief scheduling issue with",
       ],
-      hint: "Напиши тёплый старт другу (Hi/Dear Anna,) + благодарность + вежливую причину отказа (≥ 16 слов)!",
-      model: "Hi Anna,\n\nThank you so much for thinking of me for Saturday's music festival! Unfortunately, I have a family gathering out of town that afternoon, so I won't be able to volunteer in person.",
+      hint: "Напиши старт по ТВОЕЙ схеме (≥ 16 слов): «Dear Anna,» + благодарность + «I am writing to let you know about a brief… issue» + причина (family gathering)!",
+      model: "Dear Anna,\n\nThank you for inviting me to Saturday's music festival. I am writing to let you know about a brief scheduling issue, as I have a family gathering out of town and will be unable to attend.",
       checkRules: [
-        { label: "Тёплое приветствие с запятой (Hi/Dear Anna,)", test: (t) => /(hi|dear)\s+anna,/i.test(t) },
-        { label: "Есть благодарность (thank / thanks)", test: (t) => /\b(thank|thanks)\b/i.test(t) },
-        { label: "Есть причина (family / town / event / because)", test: (t) => /\b(family|town|event|because|gathering|trip|unable|won't|cannot)\b/i.test(t) },
+        { label: "Приветствие с запятой «Dear Anna,» (или «Hi Anna,»)", test: (t) => /(dear|hi)\s+anna,/i.test(t) },
+        { label: "Единая фраза «I am writing to let you know about a brief…»", test: (t) => /\bi am writing to let you know about a brief\b/i.test(t) },
+        { label: "Указана причина (family / town / gathering)", test: (t) => /\b(family|town|gathering|event|trip|unable|attend)\b/i.test(t) },
         { label: "Полный старт (≥ 16 слов)", test: (t, w) => w >= 16 },
       ],
     },
     {
       id: "wd-e1-4", track: "email", stage: "1", type: "choice_write",
-      badge: "Этап 1 · Просьба о переносе экзамена / дедлайна",
-      question: "Scenario: You caught a high fever and have a doctor's note, so you will miss Thursday's physics quiz. Email Professor Carter to explain and request a makeup date.",
-      context: "Формальный уважительный тон к профессору + конкретный факт (справка от врача).",
-      step1Title: "Шаг 1 · Выбери лучший старт (5/5):",
+      badge: "Этап 1 · Единый старт Email (просьба о переносе квиза по болезни)",
+      question: "Scenario: You caught a high fever (with a doctor's note) and will miss Thursday's physics quiz. Email Professor Carter to ask about a makeup quiz.",
+      context: "Здесь запрос к профессору → твоя первая ветка «Dear Professor Carter, I am writing to ask whether it would be possible to…»!",
+      step1Title: "Шаг 1 · Выбери эталон 5/5 строго в ТВОЕЙ схеме:",
       choices: [
-        { ok: true, text: "Dear Professor Carter,\n\nI am writing to inform you that I have come down with a high fever and will be unable to attend Thursday's physics quiz, though I have a doctor's note documenting my illness.", why: "5/5! Вежливый академический тон, конкретная причина и упоминание справки." },
-        { ok: false, text: "Hey Carter, I'm sick so move my quiz to next week please.", why: "Неуважительное обращение + приказ «move my quiz»." },
-        { ok: false, text: "Dear Professor Carter, I am writing to share exciting news about my fever.", why: "Нелепый тон для болезни." },
+        { ok: true, text: "Dear Professor Carter,\n\nI am writing to ask whether it would be possible to take a makeup physics quiz next week, as I have a high fever and a signed doctor's note.", why: "5/5! Точная формула из твоей шпаргалки «I am writing to ask whether it would be possible to…» + конкретная причина!" },
+        { ok: false, text: "Hey Carter, I'm sick so move my quiz to next week please.", why: "Неуважительное «Hey Carter» и приказ «move my quiz»." },
+        { ok: false, text: "Dear Professor Carter, I am very excited to share my high fever.", why: "Абсурдный радостный тон для болезни." },
       ],
       starters: [
-        "Dear Professor Carter,\n\nI am writing to let you know that I will unfortunately miss Thursday's physics quiz because",
-        "Dear Professor Carter,\n\nI am writing to inform you that due to a sudden fever, I will be unable to attend",
+        "Dear Professor Carter,\n\nI am writing to ask whether it would be possible to reschedule Thursday's physics quiz, as",
       ],
-      hint: "Напиши приветствие с запятой + объяснение пропуска с упоминанием справки от врача (≥ 16 слов)!",
-      model: "Dear Professor Carter,\n\nI am writing to let you know that I have a high fever and a signed doctor's note advising rest, so I will unfortunately miss Thursday's physics quiz.",
+      hint: "Напиши старт строго по ТВОЕЙ схеме (≥ 16 слов): «Dear Professor Carter,» + «I am writing to ask whether it would be possible to…» + причина (fever + doctor's note)!",
+      model: "Dear Professor Carter,\n\nI am writing to ask whether it would be possible to reschedule Thursday's physics quiz, as I have a high fever and a signed doctor's note advising rest.",
       checkRules: [
-        { label: "Формальное приветствие (Dear Professor Carter,)", test: (t) => /dear\s+professor\s+carter,/i.test(t) },
-        { label: "Указана причина (fever / ill / sick / doctor)", test: (t) => /\b(fever|ill|sick|doctor|medical|note)\b/i.test(t) },
-        { label: "Вежливый регистр (без «Hey / move my quiz»)", test: (t) => !/\bhey\b|\bmove my quiz\b/i.test(t) },
+        { label: "Единое приветствие «Dear Professor Carter,»", test: (t) => /dear\s+professor\s+carter,/i.test(t) },
+        { label: "Единая формула «I am writing to ask whether it would be possible to…»", test: (t) => /\bi am writing to ask whether it would be possible to\b/i.test(t) },
+        { label: "Есть причина (fever / doctor / note)", test: (t) => /\b(fever|doctor|medical|note|ill|sick)\b/i.test(t) },
         { label: "Полный старт (≥ 16 слов)", test: (t, w) => w >= 16 },
       ],
     },
 
-    // --- Этап 2: Все 3 буллета и скрытые подвопросы (4) ---
+    // --- Этап 2: Все 3 буллета строго через твои Блоки 3–5 EMAIL_TOP8 (4) ---
     {
       id: "wd-e2-1", track: "email", stage: "2", type: "choice_write",
-      badge: "Этап 2 · Поймай пропущенный 3-й буллет (как в Arno!)",
+      badge: "Этап 2 · Поймай пропущенный 3-й буллет и закрой ЕДИНОЙ фразой (случай Arno!)",
       question: "Bullets: (1) Describe your marketing internship details, (2) Ask if it fulfills the practical requirement, (3) Request the approval steps and required paperwork.",
-      context: "Черновик письма:\n«Dear Dr. Miller, I just received a summer internship offer as a social media analyst at BrightWave Marketing (25 hours/week). Could you please let me know whether this position fulfills our major's practical experience requirement? Thank you, Yahor»",
-      step1Title: "Шаг 1 · Какой обязательный пункт ПРОПУЩЕН в этом черновике (и срезал бы балл до 3.5)?",
+      context: "Черновик:\n«Dear Dr. Miller, I am writing to ask whether my summer internship at BrightWave Marketing fulfills our practical experience requirement. First, I wanted to share one specific detail regarding this role: I will work 25 hours per week as a junior analyst. Best regards, Yahor»",
+      step1Title: "Шаг 1 · Какой обязательный пункт ПРОПУЩЕН (и срезал балл в Arno)?",
       choices: [
-        { ok: false, text: "Пропущено описание стажировки (Буллет #1).", why: "Буллет #1 на месте: названа роль (social media analyst), компания (BrightWave) и часы (25 h/wk)." },
-        { ok: true, text: "Пропущен запрос про шаги одобрения и нужные документы (Буллет #3)!", why: "В точку! Именно пропуск 3-го буллета отнял у тебя целый балл в Arno — всегда ставь галочку напротив КАЖДОГО пункта!" },
-        { ok: false, text: "Пропущен вопрос о зачёте практики (Буллет #2).", why: "Буллет #2 уже закрыт фразой «whether this position fulfills…»." },
+        { ok: false, text: "Пропущено описание стажировки (Буллет #1).", why: "Буллет #1 есть («25 hours per week as a junior analyst at BrightWave»)." },
+        { ok: true, text: "Пропущен Буллет #3 — запрос про шаги одобрения и нужные документы (approval steps & paperwork)!", why: "Точно! Закрываем его ТВОЕЙ единой фразой Блока 5: «Could you please let me know…?»!" },
+        { ok: false, text: "Пропущен вопрос о зачёте практики (Буллет #2).", why: "Буллет #2 уже закрыт в старте." },
       ],
       starters: [
-        "If it qualifies, could you also please let me know what approval steps and paperwork I need to",
-        "In addition, could you outline the official approval process and tell me which forms I should",
+        "Could you please let me know what approval steps I need to follow and whether",
       ],
-      hint: "Допиши 1–2 вежливых предложения, которые на 100% закрывают Буллет #3 (и шаги одобрения, И документы/формы)!",
-      model: "If the internship qualifies, could you also please outline the approval steps and let me know which specific forms or employer letters I need to submit before the deadline?",
+      hint: "Допиши Буллет #3 строго ТВОЕЙ единой фразой (≥ 12 слов): «Could you please let me know [шаги одобрения + какие формы/документы нужны]?»",
+      model: "Could you please let me know what approval steps I need to follow and whether any specific paperwork or employer forms are required before the deadline?",
       checkRules: [
-        { label: "Спросил про шаги / процедуру (steps / process / procedure)", test: (t) => /\b(steps?|process|procedure|approval|approve)\b/i.test(t) },
-        { label: "Спросил про документы / формы (paperwork / forms / documents)", test: (t) => /\b(paperwork|forms?|documents?|letters?|submit)\b/i.test(t) },
-        { label: "Вежливый вопрос со знаком «?»", test: (t) => /\?/.test(t) && /\b(could|would|please|let me know)\b/i.test(t) },
-        { label: "Полная фраза (≥ 12 слов)", test: (t, w) => w >= 12 },
+        { label: "Единая формула «Could you please let me know…»", test: (t) => /\bcould you please let me know\b/i.test(t) },
+        { label: "Закрыты шаги / одобрение (steps / process / approval)", test: (t) => /\b(steps?|process|procedure|approval|approve)\b/i.test(t) },
+        { label: "Закрыты документы / формы (paperwork / forms / documents)", test: (t) => /\b(paperwork|forms?|documents?|letters?|submit)\b/i.test(t) },
+        { label: "Знак «?» в конце и ≥ 12 слов", test: (t, w) => /\?\s*$/.test(t.trim()) && w >= 12 },
       ],
     },
     {
       id: "wd-e2-2", track: "email", stage: "2", type: "choice_write",
-      badge: "Этап 2 · Двойной буллет (2 скрытых подвопроса в одном пункте!)",
-      question: "Bullets: (1) Explain when/where you lost your jacket, (2) Describe two identifying details, (3) Ask about lost-and-found pickup hours AND whether you need to bring your student ID.",
-      context: "Черновик:\n«I left my black Nike jacket with white stripes in the men's locker room after Saturday's game. Could you please let me know what the lost-and-found pickup hours are next week?»",
-      step1Title: "Шаг 1 · Что забыл ученик (из-за чего ETS поставит 3.5 вместо 5.0)?",
+      badge: "Этап 2 · Двойной буллет (закрываем «First, I wanted to share…» + «Could you please let me know…»)",
+      question: "Bullets: (1) Explain when/where you lost your jacket, (2) Describe two identifying details, (3) Ask about pickup hours AND whether you need your student ID.",
+      context: "Черновик:\n«First, I wanted to share one specific detail regarding my jacket: it is a black Nike jacket with white stripes left in Locker Room B on Saturday. Could you please let me know when the lost-and-found desk opens?»",
+      step1Title: "Шаг 1 · Какая ПОЛОВИНА Буллета #3 потерялась?",
       choices: [
-        { ok: true, text: "Забыл ВТОРУЮ половину Буллета #3 — спросить, нужно ли брать с собой студенческий билет (student ID)!", why: "Точно! ETS обожает класть ДВА подвопроса в один буллет через слово «AND» — всегда проверяй обе половины!" },
-        { ok: false, text: "Забыл описать цвет куртки.", why: "Цвет и полосы указаны («black Nike jacket with white stripes»)." },
-        { ok: false, text: "Забыл указать место пропажи.", why: "Место указано («men's locker room after Saturday's game»)." },
+        { ok: true, text: "Потерялась вторая половина Буллета #3 — вопрос, нужно ли приносить студенческий билет (student ID)!", why: "В точку! Всегда проверяй слово «AND» в буллете и закрывай оба вопроса через «Could you please let me know whether…?»!" },
+        { ok: false, text: "Не указан цвет куртки.", why: "Цвет и полосы указаны." },
+        { ok: false, text: "Не указано место пропажи.", why: "Указаны Locker Room B и суббота." },
       ],
       starters: [
-        "Could you also please let me know whether I need to bring my student ID when",
-        "Additionally, I would like to ask whether a student ID card is required to",
+        "Could you please let me know whether I need to bring my student ID when",
       ],
-      hint: "Допиши 1 вежливое предложение про student ID (прямой порядок слов после «whether» + знак «?» в конце)!",
-      model: "Additionally, could you please let me know whether I need to bring my student ID card or any other proof of ownership when I come to pick it up?",
+      hint: "Закрой вторую половину Буллета #3 строго ТВОЕЙ фразой (≥ 11 слов): «Could you please let me know whether [прямой порядок слов + student ID]?»",
+      model: "Could you please let me know whether I need to bring my student ID card when I come to pick up the jacket?",
       checkRules: [
+        { label: "Единая формула «Could you please let me know whether…»", test: (t) => /\bcould you please let me know whether\b/i.test(t) },
         { label: "Упомянут student ID", test: (t) => /\bstudent\s+id\b|\bid\s+card\b/i.test(t) },
-        { label: "Косвенный вопрос с «whether / if»", test: (t) => /\b(whether|if)\b/i.test(t) },
-        { label: "Прямой порядок слов (нет «whether do I»)", test: (t) => !/\b(whether|if)\s+(do|does|did)\b/i.test(t) },
-        { label: "Полная фраза (≥ 10 слов)", test: (t, w) => w >= 10 },
+        { label: "Прямой порядок слов (нет «whether do I»)", test: (t) => !/\bwhether\s+(do|does|did)\b/i.test(t) },
+        { label: "Знак «?» в конце и ≥ 11 слов", test: (t, w) => /\?\s*$/.test(t.trim()) && w >= 11 },
       ],
     },
     {
       id: "wd-e2-3", track: "email", stage: "2", type: "choice_write",
-      badge: "Этап 2 · Конкретика в Буллете #2 (2 варианта времени!)",
-      question: "Bullets: (1) Explain why you missed the lab safety briefing, (2) Suggest TWO specific times to make it up, (3) Ask what items to bring.",
-      context: "Черновик:\n«I missed Tuesday's safety briefing because of a sudden dentist appointment. I would like to attend a makeup session sometime next week. Could you let me know what equipment or ID I should bring?»",
-      step1Title: "Шаг 1 · Почему Буллет #2 здесь зачтут только как «partial»?",
+      badge: "Этап 2 · Конкретика в Буллете #2 через ЕДИНЫЙ Блок 4 («In addition, I would like to suggest…»)",
+      question: "Bullets: (1) Explain why you missed the lab briefing, (2) Suggest TWO specific times to make it up, (3) Ask what to bring.",
+      context: "Черновик:\n«First, I wanted to share one specific detail regarding Tuesday's briefing: I missed it due to an urgent dentist visit. I would like to attend sometime next week. Could you please let me know what items I need to bring?»",
+      step1Title: "Шаг 1 · Почему Буллет #2 здесь даёт только «partial» (и как исправить ТВОЕЙ фразой)?",
       choices: [
-        { ok: false, text: "Не объяснена причина пропуска.", why: "Причина указана (sudden dentist appointment)." },
-        { ok: false, text: "Нет вопроса про вещи.", why: "Вопрос про equipment/ID на месте." },
-        { ok: true, text: "Написано расплывчатое «sometime next week» вместо ДВУХ конкретных дней и часов!", why: "В точку! Если задание просит «two specific times», назови прямо 2 дня и времени (например, Wednesday at 4 PM or Friday at 2 PM)!" },
+        { ok: false, text: "Не указана причина пропуска.", why: "Причина есть (urgent dentist visit)." },
+        { ok: false, text: "Нет вопроса про вещи.", why: "Вопрос про вещи есть." },
+        { ok: true, text: "«Sometime next week» — вода! Нужно назвать ДВА конкретных дня и часа через твой Блок 4: «In addition, I would like to suggest…, as it would…»!", why: "Точно! Одна и та же конструкция «In addition, I would like to suggest…» идеально подаёт и идеи, и 2 слота времени!" },
       ],
       starters: [
-        "To make up the briefing, I am available either on Wednesday at 4:00 PM or on",
-        "Would it be possible to reschedule for Tuesday at 2:00 PM or Thursday at",
+        "In addition, I would like to suggest meeting either on Wednesday at 4:00 PM or on Friday at 2:00 PM, as it would",
       ],
-      hint: "Напиши 1 конкретное предложение с ДВУМЯ днями и часами + гибкость («whichever fits your schedule better»)!",
-      model: "To make up the safety briefing, I am available either on Wednesday at 4:00 PM or on Friday at 2:00 PM, whichever fits your schedule better.",
+      hint: "Напиши Буллет #2 строго по ТВОЕМУ Блоку 4 (≥ 14 слов): «In addition, I would like to suggest [2 дня и времени], as it would [удобство/польза].»",
+      model: "In addition, I would like to suggest rescheduling the briefing for Wednesday at 4:00 PM or Friday at 2:00 PM, as it would allow me to complete the safety test before Monday's lab.",
       checkRules: [
+        { label: "Единая формула «In addition, I would like to suggest…»", test: (t) => /\bin addition,\s+i would like to suggest\b/i.test(t) },
         { label: "Названы 2 конкретных дня недели", test: (t) => (t.match(/\b(monday|tuesday|wednesday|thursday|friday|saturday)\b/gi) || []).length >= 2 },
-        { label: "Указано время (часы / AM / PM)", test: (t) => /\b(\d{1,2}(:\d{2})?\s*(a\.?m\.?|p\.?m\.?)?|morning|afternoon|noon|two|three|four|five)\b/i.test(t) },
-        { label: "Вежливая подача", test: (t) => /\b(available|possible|schedule|convenient|either|or)\b/i.test(t) },
-        { label: "Полная фраза (≥ 12 слов)", test: (t, w) => w >= 12 },
+        { label: "Указано время + «as it would»", test: (t) => /\b(\d{1,2}(:\d{2})?\s*(a\.?m\.?|p\.?m\.?)?|morning|afternoon)\b/i.test(t) && /\bas\s+(it|this)\s+would\b/i.test(t) },
+        { label: "Полная фраза (≥ 14 слов)", test: (t, w) => w >= 14 },
       ],
     },
     {
       id: "wd-e2-4", track: "email", stage: "2", type: "choice_write",
-      badge: "Этап 2 · Конкретное предложение + его польза",
-      question: "Bullets: (1) Praise one aspect of the campus library, (2) Suggest ONE specific improvement and explain how it helps students, (3) Offer to join a student feedback meeting.",
-      context: "Черновик:\n«I really appreciate the quiet third-floor reading zone. I think the library should be better for students. I would also be happy to join next week's feedback meeting.»",
-      step1Title: "Шаг 1 · Какой пункт провален из-за «воды»?",
+      badge: "Этап 2 · Конкретное предложение + польза через ЕДИНЫЙ Блок 4",
+      question: "Bullets: (1) Praise one aspect of the campus library, (2) Suggest ONE specific improvement and explain how it helps students, (3) Offer to join a feedback meeting.",
+      context: "Черновик:\n«First, I wanted to share one specific detail regarding the third-floor reading zone: the quiet atmosphere really helps during finals. I think the library should be better for students.»",
+      step1Title: "Шаг 1 · Какой буллет провален и чем его закрыть?",
       choices: [
-        { ok: true, text: "Буллет #2 («library should be better») — нет ни КОНКРЕТНОГО улучшения, ни объяснения пользы!", why: "Абсолютно верно! Всегда называй 1 зримую вещь (розетки, продление часов до 22:00, переговорки) + конкретный плюс!" },
-        { ok: false, text: "Буллет #1 — не похвалил библиотеку.", why: "Похвала есть («quiet third-floor reading zone»)." },
-        { ok: false, text: "Буллет #3 — не предложил участие.", why: "Участие предложено («happy to join next week's feedback meeting»)." },
+        { ok: true, text: "Буллет #2 («should be better») — пустая вода! Закрываем ТВОИМ Блоком 4: «In addition, I would like to suggest [конкретное улучшение], as it would [польза].»", why: "Идеально! Блок 4 из твоей шпаргалки закрывает все предложения в Email на 100%!" },
+        { ok: false, text: "Буллет #1 — нет похвалы.", why: "Похвала есть (quiet third-floor reading zone)." },
+        { ok: false, text: "Нет подписи.", why: "Вопрос про содержание буллета — именно «should be better» не даёт конкретики." },
       ],
       starters: [
-        "In addition, I would like to suggest extending evening hours until 10:00 PM during exam weeks, as this would",
-        "One specific improvement I would suggest is adding more power outlets along the window desks, because",
+        "In addition, I would like to suggest adding extra power outlets on the second floor, as it would",
       ],
-      hint: "Напиши 1–2 конкретных предложения для Буллета #2: [конкретная идея] + [как именно поможет студентам]!",
-      model: "In addition, I would like to suggest adding extra power outlets and desk lamps on the second floor, as this would allow more students to study comfortably on their laptops during exam week.",
+      hint: "Напиши Буллет #2 строго по ТВОЕМУ Блоку 4 (≥ 15 слов): «In addition, I would like to suggest [розетки / часы до 22:00 / лампы], as it would [конкретная польза].»",
+      model: "In addition, I would like to suggest adding extra power outlets and desk lamps on the second floor, as it would allow more students to study comfortably on their laptops during exam week.",
       checkRules: [
-        { label: "Вежливое предложение (suggest / recommend / improvement)", test: (t) => /\b(suggest|recommend|improvement|propose|idea|adding|extending)\b/i.test(t) },
-        { label: "Конкретная деталь (hours/outlets/rooms/lighting/wifi/desks)", test: (t) => /\b(hours?|outlets?|charg|rooms?|lamps?|light|wifi|desks?|computers?|booths?|10|9|evening)\b/i.test(t) },
-        { label: "Объяснена польза (because / as / so that / allow / help)", test: (t) => /\b(because|as |since |so that|allow|help|enable)\b/i.test(t) },
+        { label: "Единая формула «In addition, I would like to suggest…»", test: (t) => /\bin addition,\s+i would like to suggest\b/i.test(t) },
+        { label: "Конкретная деталь (hours/outlets/rooms/lamps/wifi/desks)", test: (t) => /\b(hours?|outlets?|charg|rooms?|lamps?|light|wifi|desks?|computers?|booths?|10|9|evening)\b/i.test(t) },
+        { label: "Связка пользы «as it would» (или «as this would»)", test: (t) => /\bas\s+(it|this)\s+would\b/i.test(t) },
         { label: "Полная фраза (≥ 15 слов)", test: (t, w) => w >= 15 },
       ],
     },
 
-    // --- Этап 3: Вежливый косвенный вопрос + порядок слов (4) ---
+    // --- Этап 3: Единый Блок 5–8 (Косвенный вопрос + Гибкость + Финал) (4) ---
     {
       id: "wd-e3-1", track: "email", stage: "3", type: "choice_write",
-      badge: "Этап 3 · Косвенный вопрос (золотой стандарт Email!)",
-      question: "Преврати два прямых вопроса в ОДИН вежливый косвенный вопрос: «When does the pickup desk open? Do I need a receipt?»",
-      context: "Главное правило ETS: после «Could you please let me know + when/where/whether» ВСЕГДА прямой порядок слов (БЕЗ do/does/did)!",
-      step1Title: "Шаг 1 · Какой вариант грамматически безупречен (5/5)?",
+      badge: "Этап 3 · Единый Блок 5 («Could you please let me know…?» · часы и чек)",
+      question: "Склей два прямых вопроса в ТВОЙ единый Блок 5: «When does the pickup desk open? Do I need a receipt?»",
+      context: "Правило ETS: после «Could you please let me know + when/whether» ВСЕГДА прямой порядок слов (БЕЗ does/do) + знак «?» в конце!",
+      step1Title: "Шаг 1 · Выбери грамматический идеал строго в ТВОЕЙ формуле (5/5):",
       choices: [
-        { ok: false, text: "Could you please let me know when does the pickup desk open and do I need a receipt?", why: "Частая ошибка! Внутри косвенного вопроса НЕЛЬЗЯ ставить «does / do» — правильно «when the pickup desk opens and whether I need»!" },
-        { ok: true, text: "Could you please let me know when the pickup desk opens and whether I need to bring my receipt?", why: "Безупречно (5/5)! Прямой порядок слов (`desk opens`, `I need`), `whether`, и знак `?` в самом конце!" },
-        { ok: false, text: "Tell me when the pickup desk opens and if I need a receipt.", why: "Слишком грубый приказ («Tell me») — режет Social Conventions." },
+        { ok: false, text: "Could you please let me know when does the pickup desk open and do I need a receipt?", why: "Ошибка порядка слов! Внутри косвенного вопроса НЕЛЬЗЯ писать «does / do» — только «when the pickup desk opens and whether I need»!" },
+        { ok: true, text: "Could you please let me know when the pickup desk opens and whether I need to bring my receipt?", why: "Безупречно (5/5)! Ровно твоя формула Блока 5, прямой порядок слов и знак «?» в конце!" },
+        { ok: false, text: "Tell me when the pickup desk opens and if I need a receipt.", why: "Грубый приказ «Tell me» режет Register." },
       ],
       starters: [
         "Could you please let me know when the pickup desk opens and whether",
-        "I would appreciate it if you could let me know when",
       ],
-      hint: "Напиши свой вежливый косвенный вопрос про часы работы и чек/квитанцию (БЕЗ «does/do» внутри + знак «?» в конце)!",
+      hint: "Напиши вопрос строго по ТВОЕМУ Блоку 5: «Could you please let me know when… and whether…?» (БЕЗ «does/do» + знак «?» в конце!).",
       model: "Could you please let me know when the pickup desk opens tomorrow and whether I need to bring my original receipt?",
       checkRules: [
-        { label: "Вежливая рамка (Could you please / Would you)", test: (t) => /\b(could you|would you|appreciate it if)\b/i.test(t) },
+        { label: "Единая формула «Could you please let me know…»", test: (t) => /\bcould you please let me know\b/i.test(t) },
         { label: "Прямой порядок слов (нет «when does / whether do»)", test: (t) => !/\b(when|where|whether|if)\s+(do|does|did)\b/i.test(t) },
-        { label: "Есть «whether / if» + «receipt»", test: (t) => /\b(whether|if)\b/i.test(t) && /\breceipt\b/i.test(t) },
+        { label: "Есть «whether» и «receipt»", test: (t) => /\bwhether\b/i.test(t) && /\breceipt\b/i.test(t) },
         { label: "Знак «?» в конце вопроса", test: (t) => /\?\s*$/.test(t.trim()) },
       ],
     },
     {
       id: "wd-e3-2", track: "email", stage: "3", type: "choice_write",
-      badge: "Этап 3 · Косвенный вопрос про регистрацию и оплату",
-      question: "Сделай вежливый косвенный вопрос: «How much does the workshop cost? Where is it located?»",
-      context: "Следи за 3-м лицом (`costs`, `is located`) и отсутствием `does`!",
-      step1Title: "Шаг 1 · Выбери грамматический идеал (5/5):",
+      badge: "Этап 3 · Единый Блок 5 («Could you please let me know…?» · цена и место)",
+      question: "Подставь в ТВОЙ единый Блок 5: «How much does the workshop cost? Where is it located?»",
+      context: "Та же самая формула «Could you please let me know…»! Следи за «costs» и «it is located» (БЕЗ does / is it)!",
+      step1Title: "Шаг 1 · Выбери идеал 5/5:",
       choices: [
-        { ok: true, text: "Could you also please let me know how much the workshop costs and where it is located?", why: "5/5! «how much the workshop costs» + «where it is located» — чистый прямой порядок слов!" },
-        { ok: false, text: "Could you let me know how much does the workshop cost and where is it located?", why: "Две инверсии («does ... cost» и «is it») внутри косвенного вопроса — грамматическая ошибка!" },
-        { ok: false, text: "How much the workshop costs and where it is located?", why: "Без вежливой рамки получился обрывок без вспомогательного глагола." },
+        { ok: true, text: "Could you please let me know how much the workshop costs and where it is located?", why: "5/5! Точная твоя формула Блока 5 + чистый прямой порядок («the workshop costs», «it is located»)!" },
+        { ok: false, text: "Could you please let me know how much does the workshop cost and where is it located?", why: "Две инверсии («does… cost» и «is it») внутри косвенного вопроса!" },
+        { ok: false, text: "How much the workshop costs and where it is located?", why: "Без «Could you please let me know» получился обрывок." },
       ],
       starters: [
-        "Could you also please let me know how much the workshop costs and where",
-        "Would you mind letting me know how much the session costs and",
+        "Could you please let me know how much the workshop costs and where",
       ],
-      hint: "Напиши вежливый косвенный вопрос про стоимость (`costs`) и место (`it is located / held`) + знак «?»!",
-      model: "Could you also please let me know how much the workshop costs for students and where the session will be held?",
+      hint: "Напиши строго по ТВОЕМУ Блоку 5: «Could you please let me know how much… costs and where it is located/held?»",
+      model: "Could you please let me know how much the workshop costs for students and where it is located?",
       checkRules: [
-        { label: "Вежливая рамка", test: (t) => /\b(could you|would you)\b/i.test(t) },
-        { label: "НЕТ инверсии («does ... cost» / «is it»)", test: (t) => !/\bhow much\s+does\b|\bwhere\s+is\s+it\b/i.test(t) },
-        { label: "Упомянуты стоимость и место", test: (t) => /\b(cost|costs|fee|price)\b/i.test(t) && /\b(where|room|building|located|held)\b/i.test(t) },
+        { label: "Единая формула «Could you please let me know…»", test: (t) => /\bcould you please let me know\b/i.test(t) },
+        { label: "НЕТ инверсии («does… cost» / «where is it»)", test: (t) => !/\bhow much\s+does\b|\bwhere\s+is\s+it\b/i.test(t) },
+        { label: "Упомянуты стоимость (costs/fee) и место (where/located/held)", test: (t) => /\b(cost|costs|fee|price)\b/i.test(t) && /\b(where|room|building|located|held)\b/i.test(t) },
         { label: "Знак «?» в конце", test: (t) => /\?\s*$/.test(t.trim()) },
       ],
     },
     {
       id: "wd-e3-3", track: "email", stage: "3", type: "choice_write",
-      badge: "Этап 3 · Вежливый запрос с предложением альтернативы",
-      question: "Попроси перенести встречу на четверг и вежливо добавь гибкость, если четверг неудобен.",
-      context: "Комбинация «Would it be possible to…» + «If that time does not fit your schedule…» = мгновенные 5/5 за Register!",
-      step1Title: "Шаг 1 · Какая связка звучит как настоящий B2+/C1?",
+      badge: "Этап 3 · Единый Блок 5 + Блок 6 (Вопрос + Гибкость расписания)",
+      question: "Спроси, подходит ли четверг в 15:00, и добавь ТВОЙ единый Блок 6 про гибкость, если время не подходит.",
+      context: "Ровно две фразы из твоей шпаргалки: «Could you please let me know whether Thursday at 3:00 PM works for you? If that option does not fit your schedule, I would be happy to adjust to another time.»",
+      step1Title: "Шаг 1 · Какая связка 100% верна по грамматике и стилю (5/5)?",
       choices: [
-        { ok: false, text: "If Thursday will not work for you, I can come other day.", why: "Ошибка времени: после «If» НЕ ставим «will»! И пропущен артикль «another day»." },
-        { ok: false, text: "I want to move our meeting to Thursday. Let me know.", why: "Слишком резко («I want to move…»)." },
-        { ok: true, text: "Would it be possible to move our meeting to Thursday at 3:00 PM? If that time does not fit your schedule, I would be happy to adjust to another afternoon.", why: "Эталон 5/5! Вежливая просьба + чистый «If + Present Simple (does not fit)» + готовность подстроиться." },
+        { ok: false, text: "If that option will not fit your schedule, I can come other day.", why: "После «If» НЕ ставим «will»! И нужен артикль «another day»." },
+        { ok: false, text: "I want to meet on Thursday at 3:00 PM. Let me know.", why: "Слишком резко («I want to…»)." },
+        { ok: true, text: "Could you please let me know whether Thursday at 3:00 PM works for you? If that option does not fit your schedule, I would be happy to adjust to another time.", why: "Эталон 5/5 слово в слово из твоей шпаргалки EMAIL_TOP8 (Блок 5 + Блок 6)!" },
       ],
       starters: [
-        "Would it be possible to reschedule our meeting to Thursday at 3:00 PM? If that does not fit your schedule,",
-        "Could we possibly move our meeting to Thursday afternoon? If that option does not work for you,",
+        "Could you please let me know whether Thursday at 3:00 PM works for you? If that option does not fit your schedule, I would be happy to adjust to",
       ],
-      hint: "Напиши 2 вежливых предложения: просьба о четверге + гибкость через «If that does not…» (БЕЗ «if ... will»!)!",
-      model: "Would it be possible to reschedule our appointment to Thursday at 2:30 PM? If that time does not fit your schedule, I would be happy to meet at any other time that works for you.",
+      hint: "Напиши связку Блок 5 + Блок 6 (≥ 18 слов): «Could you please let me know whether Thursday…?» + «If that option does not fit your schedule, I would be happy to adjust…» (БЕЗ «if ... will»!).",
+      model: "Could you please let me know whether Thursday at 3:00 PM works for you? If that option does not fit your schedule, I would be happy to adjust to another time.",
       checkRules: [
-        { label: "Вежливая просьба (Would it be possible / Could we)", test: (t) => /\b(would it be possible|could we|could you)\b/i.test(t) },
+        { label: "Единый Блок 5 «Could you please let me know whether…»", test: (t) => /\bcould you please let me know whether\b/i.test(t) },
         { label: "Упомянут четверг (Thursday)", test: (t) => /\bthursday\b/i.test(t) },
-        { label: "Гибкость через «If» БЕЗ «will»", test: (t) => /\bif\b/i.test(t) && !/\bif\b[^.!?]{0,40}\bwill\b/i.test(t) },
+        { label: "Единый Блок 6 «If that option does not fit…» (БЕЗ will!)", test: (t) => /\bif\b/i.test(t) && !/\bif\b[^.!?]{0,40}\bwill\b/i.test(t) && /\badjust|another\b/i.test(t) },
         { label: "Полная связка (≥ 18 слов)", test: (t, w) => w >= 18 },
       ],
     },
     {
       id: "wd-e3-4", track: "email", stage: "3", type: "choice_write",
-      badge: "Этап 3 · Идеальное закрытие и подпись письма",
-      question: "Напиши безупречную концовку делового письма (благодарность + «look forward to…» + подпись).",
+      badge: "Этап 3 · Единый Блок 7 + Блок 8 (Финал и подпись на 100% писем)",
+      question: "Набери дословно ТВОЙ единый финал и подпись из шпаргалки EMAIL_TOP8.",
       context: "Главная ловушка ETS: «I look forward to HEARING» (-ing!), а НЕ «to hear»! И запятая после «Best regards,»!",
-      step1Title: "Шаг 1 · Выбери безошибочный финал (5/5):",
+      step1Title: "Шаг 1 · Выбери безошибочный единый финал (5/5):",
       choices: [
-        { ok: false, text: "Thanks for help. I look forward to hear from you soon. Best regards Yahor.", why: "3 ошибки в 2 строках: «to hear» (нужно «hearing»!), нет запятой после «Best regards,», нет переноса строки." },
-        { ok: true, text: "Thank you very much for your time and assistance. I look forward to hearing from you soon.\n\nBest regards,\nYahor", why: "Золотой стандарт ETS (5/5)! «hearing», вежливая благодарность, запятая после «Best regards,» и имя с новой строки." },
-        { ok: false, text: "At the end of the day, that is why I need your answer. Goodbye.", why: "Устный филлер из Speaking неуместен в Email!" },
+        { ok: false, text: "Thanks for help. I look forward to hear from you soon. Best regards Yahor.", why: "3 ошибки: «to hear» (нужно «hearing»!), нет запятой после «Best regards,», имя в той же строке." },
+        { ok: true, text: "Thank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor", why: "Твой золотой финал на 100% писем TOEFL! Выучил один раз — и закрываешь любое письмо за 6 секунд!" },
+        { ok: false, text: "Therefore, I firmly believe that you will reply soon. Goodbye.", why: "Это финал из Academic Discussion — в Email пишем «Thank you very much… Best regards, Yahor»!" },
       ],
       starters: [
         "Thank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor",
       ],
-      hint: "Набери вручную чистый финал письма: благодарность + «look forward to hearing» + «Best regards,» + имя с новой строки!",
-      model: "Thank you very much for your time and guidance. I look forward to hearing from you soon.\n\nBest regards,\nYahor",
+      hint: "Набери вручную ТВОЙ единый финал без единой опечатки: «Thank you very much for your time and help. I look forward to hearing from you soon.» + «Best regards,» + «Yahor»!",
+      model: "Thank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor",
       checkRules: [
-        { label: "Вежливая благодарность (Thank you)", test: (t) => /\bthank you\b/i.test(t) },
+        { label: "Единая благодарность «Thank you very much for your time and help.»", test: (t) => /\bthank you very much for your time\b/i.test(t) },
         { label: "Верный герундий «look forward to hearing» (НЕ «to hear»!)", test: (t) => /\blook forward to hearing\b/i.test(t) && !/\bto hear\b/i.test(t) },
-        { label: "Запятая после «Best regards, / Sincerely,»", test: (t) => /\b(best regards|sincerely|kind regards),/i.test(t) },
-        { label: "Есть имя в подписи", test: (t) => /\b(yahor|egor)\b/i.test(t) },
+        { label: "Запятая после «Best regards,»", test: (t) => /\bbest regards,/i.test(t) },
+        { label: "Есть имя в подписи (Yahor)", test: (t) => /\b(yahor|egor)\b/i.test(t) },
       ],
     },
 
-    // --- Этап 4: 60-сек Вычитка опечаток Email (4) ---
+    // --- Этап 4: 60-сек Вычитка опечаток Email (ВСЕ 4 письма строго в твоей единой схеме EMAIL_TOP8!) (4) ---
     {
       id: "wd-e4-1", track: "email", stage: "4", type: "proofread",
-      badge: "Этап 4 · 60-сек Вычитка (реальные опечатки из твоего Arno!)",
+      badge: "Этап 4 · 60-сек Вычитка (твой каркас EMAIL_TOP8 · ошибки из Arno!)",
       question: "Исправь ВСЕ 4 опечатки в этом письме за 60 секунд:",
-      context: "Ищи: intership, marketing farm, find oud, if was!",
-      brokenText: "Dear Dr. Miller,\n\nYesterday I received an offer for a summer intership at a local marketing farm, and if was my dream opportunity. I would like to find oud whether this role fulfills our major's practical experience requirement and what forms I should submit.\n\nBest regards,\nYahor",
-      model: "Dear Dr. Miller,\n\nYesterday I received an offer for a summer internship at a local marketing firm, and it was my dream opportunity. I would like to find out whether this role fulfills our major's practical experience requirement and what forms I should submit.\n\nBest regards,\nYahor",
+      context: "Ищи: intership, marketing farm, if was, find oud!",
+      brokenText: "Dear Dr. Miller,\n\nI am writing to ask whether a summer intership offer at a local marketing farm fulfills my major's requirement. First, I wanted to share one specific detail regarding this role: if was my dream offer for 25 hours per week. Could you please let me know how I can find oud what forms to submit?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor",
+      model: "Dear Dr. Miller,\n\nI am writing to ask whether a summer internship offer at a local marketing firm fulfills my major's requirement. First, I wanted to share one specific detail regarding this role: it was my dream offer for 25 hours per week. Could you please let me know how I can find out what forms to submit?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor",
       bugs: [
         { label: "Исправлено «intership» → «internship»", fixed: (t) => /\binternship\b/i.test(t) && !/\bintership\b/i.test(t) },
         { label: "Исправлено «marketing farm» → «marketing firm»", fixed: (t) => /\bmarketing\s+firm\b/i.test(t) && !/\bfarm\b/i.test(t) },
@@ -737,11 +730,11 @@ window.ETS_WRITE_DRILL = (function () {
     },
     {
       id: "wd-e4-2", track: "email", stage: "4", type: "proofread",
-      badge: "Этап 4 · 60-сек Вычитка (пунктуация и косвенный вопрос)",
+      badge: "Этап 4 · 60-сек Вычитка (твой каркас · пунктуация и косвенный вопрос)",
       question: "Исправь ВСЕ 4 ошибки за 60 секунд:",
-      context: "Ищи: отсутствие запятой после приветствия, «when does ... open», «to hear», отсутствие запятой в подписи!",
-      brokenText: "Dear Sports Manager\n\nI left my blue backpack in Locker Room B after Friday's practice. Could you please let me know when does the lost-and-found desk open tomorrow?\n\nI look forward to hear from you soon.\n\nBest regards\nYahor",
-      model: "Dear Sports Manager,\n\nI left my blue backpack in Locker Room B after Friday's practice. Could you please let me know when the lost-and-found desk opens tomorrow?\n\nI look forward to hearing from you soon.\n\nBest regards,\nYahor",
+      context: "Ищи: отсутствие запятой после приветствия, «when does ... open», «to hear», отсутствие запятой после «Best regards»!",
+      brokenText: "Dear Sports Manager\n\nI am writing to let you know about a brief issue with my lost backpack. First, I wanted to share one specific detail regarding the bag: I left my blue backpack in Locker Room B on Friday. Could you please let me know when does the lost-and-found desk open tomorrow?\n\nThank you very much for your time and help. I look forward to hear from you soon.\n\nBest regards\nYahor",
+      model: "Dear Sports Manager,\n\nI am writing to let you know about a brief issue with my lost backpack. First, I wanted to share one specific detail regarding the bag: I left my blue backpack in Locker Room B on Friday. Could you please let me know when the lost-and-found desk opens tomorrow?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor",
       bugs: [
         { label: "Запятая после «Dear Sports Manager,»", fixed: (t) => /dear\s+sports\s+manager,/i.test(t) },
         { label: "Прямой порядок «when the lost-and-found desk opens»", fixed: (t) => !/\bwhen\s+does\b/i.test(t) && /\bdesk\s+opens\b/i.test(t) },
@@ -751,28 +744,28 @@ window.ETS_WRITE_DRILL = (function () {
     },
     {
       id: "wd-e4-3", track: "email", stage: "4", type: "proofread",
-      badge: "Этап 4 · 60-сек Вычитка (типичные опечатки под таймером)",
+      badge: "Этап 4 · 60-сек Вычитка (твой каркас · опечатки под таймером)",
       question: "Исправь ВСЕ 4 ошибки за 60 секунд:",
-      context: "Ищи: «wrining», «availible», «wheter», «If it will not fit»!",
-      brokenText: "Dear Professor Brooks,\n\nI am wrining to ask wheter I could take the lab safety test on Wednesday at 4:00 PM, as I am availible all afternoon. If it will not fit your schedule, I can easily adjust to Friday.\n\nBest regards,\nYahor",
-      model: "Dear Professor Brooks,\n\nI am writing to ask whether I could take the lab safety test on Wednesday at 4:00 PM, as I am available all afternoon. If it does not fit your schedule, I can easily adjust to Friday.\n\nBest regards,\nYahor",
+      context: "Ищи: «wrining», «wheter», «availible», «If that option will not fit»!",
+      brokenText: "Dear Professor Brooks,\n\nI am wrining to ask wheter it would be possible to take the lab safety test on Wednesday at 4:00 PM. First, I wanted to share one specific detail regarding my schedule: I am availible all afternoon. If that option will not fit your schedule, I would be happy to adjust to another time.\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor",
+      model: "Dear Professor Brooks,\n\nI am writing to ask whether it would be possible to take the lab safety test on Wednesday at 4:00 PM. First, I wanted to share one specific detail regarding my schedule: I am available all afternoon. If that option does not fit your schedule, I would be happy to adjust to another time.\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor",
       bugs: [
         { label: "Исправлено «wrining» → «writing»", fixed: (t) => /\bwriting\b/i.test(t) && !/\bwrining\b/i.test(t) },
         { label: "Исправлено «wheter» → «whether»", fixed: (t) => /\bwhether\b/i.test(t) && !/\bwheter\b/i.test(t) },
         { label: "Исправлено «availible» → «available»", fixed: (t) => /\bavailable\b/i.test(t) && !/\bavailible\b/i.test(t) },
-        { label: "Убрано «will» после «If» («If it does not fit»)", fixed: (t) => !/\bif\s+it\s+will\s+not\b/i.test(t) && /\bdoes\s+not\s+fit\b/i.test(t) },
+        { label: "Убрано «will» после «If» («If that option does not fit»)", fixed: (t) => !/\bif\s+that\s+option\s+will\s+not\b/i.test(t) && /\bdoes\s+not\s+fit\b/i.test(t) },
       ],
     },
     {
       id: "wd-e4-4", track: "email", stage: "4", type: "proofread",
-      badge: "Этап 4 · 60-сек Вычитка (тон, артикли и знак вопроса)",
+      badge: "Этап 4 · 60-сек Вычитка (твой каркас · тон, согласование и знак «?»)",
       question: "Исправь ВСЕ 4 ошибки за 60 секунд:",
-      context: "Ищи: «Unfortunately» в поздравлении, «our group do not», потерянный знак «?», маленькую «i»!",
-      brokenText: "Dear Club Coordinator,\n\nUnfortunately, i am excited to share that our robotics team won first place and would like to book room 204 for a showcase. At the moment, our group do not have a projector. Could you please let me know whether we can borrow one for Friday.\n\nBest regards,\nYahor",
-      model: "Dear Club Coordinator,\n\nI am excited to share that our robotics team won first place and would like to book Room 204 for a showcase. At the moment, our group does not have a projector. Could you please let me know whether we can borrow one for Friday?\n\nBest regards,\nYahor",
+      context: "Ищи: неуместное «Unfortunately», маленькую «i», «our group do not», потерянный знак «?»!",
+      brokenText: "Dear Club Coordinator,\n\nUnfortunately, i am writing to ask whether our robotics team can book Room 204 after winning first place. First, I wanted to share one specific detail regarding our setup: our group do not have a projector. Could you please let me know whether we can borrow one for Friday.\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor",
+      model: "Dear Club Coordinator,\n\nI am writing to ask whether our robotics team can book Room 204 after winning first place. First, I wanted to share one specific detail regarding our setup: our group does not have a projector. Could you please let me know whether we can borrow one for Friday?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor",
       bugs: [
-        { label: "Убрано неуместное «Unfortunately»", fixed: (t) => !/\bunfortunately\b/i.test(t) },
-        { label: "Заглавная «I am excited»", fixed: (t) => !/(^|[^A-Za-z])i\s+am\s+excited/.test(t) && /\bI\s+am\s+excited\b/.test(t) },
+        { label: "Убрано неуместное «Unfortunately» из позитивного письма", fixed: (t) => !/\bunfortunately\b/i.test(t) },
+        { label: "Заглавная «I am writing»", fixed: (t) => !/(^|[^A-Za-z])i\s+am\s+writing/.test(t) && /\bI\s+am\s+writing\b/.test(t) },
         { label: "Исправлено «our group do not» → «our group does not»", fixed: (t) => /\bour\s+group\s+does\s+not\b/i.test(t) },
         { label: "Знак «?» в конце вопроса про проектор", fixed: (t) => /friday\?/i.test(t) },
       ],
@@ -789,7 +782,6 @@ window.ETS_WRITE_DRILL = (function () {
     text: "",
     checked: null,
     showModel: false,
-    // 60-сек таймер для этапа 4 (Вычитка)
     sec: 60,
     timer: null,
   };
@@ -905,6 +897,27 @@ window.ETS_WRITE_DRILL = (function () {
     return { okCnt, maxCnt: results.length, wc, results, passed: okCnt >= results.length - 1 && okCnt >= 3 };
   }
 
+  function frameCheatHtml(track) {
+    if (track === "email") {
+      return `<div class="wd-frame">
+        <b>🎯 Твоя ЕДИНАЯ схема Email (на 100% писем — учим 1 раз!):</b><br>
+        1. <code>Dear [Name / Team],</code><br>
+        2. Запрос: <code>I am writing to ask whether [запрос]…</code> · Проблема/отказ: <code>I am writing to let you know about a brief issue with [тема].</code><br>
+        3. <code>First, I wanted to share one specific detail regarding [тема]: [факт].</code><br>
+        4. <code>In addition, I would like to suggest [идея / 2 времени], as it would [польза].</code><br>
+        5. <code>Could you please let me know whether/when [подлежащее + глагол]?</code> · <code>If that option does not fit your schedule, I would be happy to adjust to another time.</code><br>
+        6. <code>Thank you very much for your time and help. I look forward to hearing from you soon. Best regards, Yahor</code>
+      </div>`;
+    }
+    return `<div class="wd-frame">
+      <b>🎯 Твоя ЕДИНАЯ схема Discussion (на 100% тем — всегда соглашайся с 1 из 2 студентов!):</b><br>
+      1. <code>In my view, [твой тезис], so I strongly agree with [Name]'s point about [их идея].</code> <i>(тезис в середину — без «In my view, I strongly agree» подряд!)</i><br>
+      2. <code>Building on that, one crucial factor that has not been mentioned yet is that [твой НОВЫЙ довод].</code><br>
+      3. <code>In practical terms, this means that [механизм]. For instance, when [конкретный пример], the result is [результат].</code><br>
+      4. <code>Therefore, I firmly believe that [короткий тезис] is the most effective way forward.</code> <i>(точка ровно на 8:30!)</i>
+    </div>`;
+  }
+
   function renderBody(item) {
     if (item.type === "proofread") {
       const chk = ST.checked;
@@ -934,7 +947,7 @@ window.ETS_WRITE_DRILL = (function () {
         ` : ""}
         ${ST.showModel ? `
           <div class="qbox" style="margin-top:10px">
-            <b style="color:var(--ok-ink)">🏆 Чистый эталон 5/5:</b>
+            <b style="color:var(--ok-ink)">🏆 Чистый эталон 5/5 (строго в твоей схеме):</b>
             <div class="wd-draft" style="background:var(--bg-card)">${esc(item.model)}</div>
           </div>
         ` : ""}
@@ -972,12 +985,12 @@ window.ETS_WRITE_DRILL = (function () {
 
       ${rightPicked ? `
         <hr class="sep" style="margin:14px 0">
-        <div style="font-size:13.5px;font-weight:800;color:var(--ink)">Шаг 2 · Наработай руку — напиши этот блок сам (1–2 предложения):</div>
+        <div style="font-size:13.5px;font-weight:800;color:var(--ink)">Шаг 2 · Набей руку в СВОЕЙ схеме — заполни под этот контекст:</div>
         <div class="sub" style="margin:4px 0 6px">${esc(item.hint)}</div>
         <div class="wd-chips">
-          ${(item.starters || []).map((st, si) => `<button type="button" class="wd-chip" data-wd-st="${si}">+ ${esc(st.slice(0, 58))}…</button>`).join("")}
+          ${(item.starters || []).map((st, si) => `<button type="button" class="wd-chip" data-wd-st="${si}">+ Вставить каркас: ${esc(st.slice(0, 68))}…</button>`).join("")}
         </div>
-        <textarea class="wd-ta" id="wdTa" placeholder="Кликни на каркас выше и допиши свою мысль — проверим мгновенно…">${esc(ST.text)}</textarea>
+        <textarea class="wd-ta" id="wdTa" placeholder="Кликни на свой каркас выше и допиши под этот контекст — проверим мгновенно…">${esc(ST.text)}</textarea>
         <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">
           <button type="button" class="sm" id="wdCheckBtn">✓ Проверить блок</button>
           <button type="button" class="sm ghost" id="wdToggleModel">${ST.showModel ? "▲ Скрыть эталон" : "💡 Показать эталон 5/5"}</button>
@@ -995,7 +1008,7 @@ window.ETS_WRITE_DRILL = (function () {
 
         ${ST.showModel ? `
           <div class="qbox" style="margin-top:10px">
-            <b style="color:var(--ok-ink)">🏆 Эталонный блок 5/5:</b>
+            <b style="color:var(--ok-ink)">🏆 Эталонный блок 5/5 (строго в твоей схеме):</b>
             <div class="wd-draft" style="background:var(--bg-card)">${esc(item.model)}</div>
           </div>
         ` : ""}
@@ -1011,15 +1024,15 @@ window.ETS_WRITE_DRILL = (function () {
     const aDone = doneIds(ST.track).size;
     const totalTr = allForTrack(ST.track).length;
     const stageLabels = ST.track === "email"
-      ? [["all", "Все этапы (16)"], ["1", "1. Тон и старт (4)"], ["2", "2. 3 буллета (4)"], ["3", "3. Вопросы (4)"], ["4", "4. Вычитка 60с (4)"]]
-      : [["all", "Все этапы (16)"], ["1", "1. Позиция + имя (4)"], ["2", "2. Новый довод (4)"], ["3", "3. Пример 5/5 (4)"], ["4", "4. Вычитка 60с (4)"]];
+      ? [["all", "Все этапы (16)"], ["1", "1. Старт (4)"], ["2", "2. 3 буллета (4)"], ["3", "3. Вопрос+Финал (4)"], ["4", "4. Вычитка 60с (4)"]]
+      : [["all", "Все этапы (16)"], ["1", "1. In my view… (4)"], ["2", "2. Building on that… (4)"], ["3", "3. In practical terms… (4)"], ["4", "4. Вычитка 60с (4)"]];
 
     mountEl.innerHTML = `<div class="wd-wrap">
       <div class="card" style="padding:13px 16px">
         <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
           <div>
-            <h2 style="margin:0;font-size:16.5px">🧩 Конструктор Writing по частям (набиваем руку на 5/5)</h2>
-            <div class="sub" style="margin-top:2px">Отрабатываем каждый блок структуры отдельно, потом собираем полные боевые тексты без ошибок и «воды»</div>
+            <h2 style="margin:0;font-size:16.5px">🧩 Конструктор Writing по частям · 1 единая схема на 100% тем</h2>
+            <div class="sub" style="margin-top:2px">Не распыляемся на 10 шаблонов — набиваем до автоматизма ОДИН универсальный каркас под разные контексты TOEFL</div>
           </div>
           <div class="row" style="gap:6px">
             <span class="pill ${tDone >= 6 ? "p-ok" : "p-acc"}">Сегодня: ${tDone}</span>
@@ -1036,6 +1049,8 @@ window.ETS_WRITE_DRILL = (function () {
           ${stageLabels.map(([k, lbl]) => `<button type="button" class="wd-sbtn ${ST.stage === k ? "on" : ""}" data-wd-stage="${k}">${lbl}</button>`).join("")}
           <button type="button" class="wd-sbtn" id="wdSkipBtn">Пропустить ↷</button>
         </div>
+
+        ${frameCheatHtml(ST.track)}
       </div>
 
       <div class="wd-card">
@@ -1078,29 +1093,32 @@ window.ETS_WRITE_DRILL = (function () {
     });
     mountEl.querySelectorAll("[data-wd-stage]").forEach((b) => {
       b.onclick = () => {
-        if (ST.stage === b.dataset.wdStage) return;
         buildQueue(ST.track, b.dataset.wdStage);
         render();
       };
     });
-    mountEl.querySelector("#wdSkipBtn")?.addEventListener("click", () => goNext(false));
+    mountEl.querySelector("#wdSkipBtn")?.addEventListener("click", () => goNext(false, item));
+
     mountEl.querySelectorAll("[data-wd-pick]").forEach((b) => {
       b.onclick = () => {
         ST.choice = Number(b.dataset.wdPick);
         render();
       };
     });
+
+    const ta = mountEl.querySelector("#wdTa");
+    if (ta) {
+      ta.addEventListener("input", () => { ST.text = ta.value; });
+    }
     mountEl.querySelectorAll("[data-wd-st]").forEach((b) => {
       b.onclick = () => {
         const st = (item.starters || [])[Number(b.dataset.wdSt)] || "";
         ST.text = st + (st.endsWith(" ") || st.endsWith("\n") ? "" : " ");
         render();
-        const ta2 = mountEl.querySelector("#wdTa");
-        if (ta2) { ta2.focus(); ta2.setSelectionRange(ta2.value.length, ta2.value.length); }
+        const tEl = mountEl.querySelector("#wdTa");
+        if (tEl) { tEl.focus(); tEl.selectionStart = tEl.selectionEnd = tEl.value.length; }
       };
     });
-    const ta = mountEl.querySelector("#wdTa");
-    if (ta) ta.oninput = () => { ST.text = ta.value; };
     mountEl.querySelector("#wdCheckBtn")?.addEventListener("click", () => {
       const val = (mountEl.querySelector("#wdTa")?.value || ST.text || "").trim();
       ST.text = val;
