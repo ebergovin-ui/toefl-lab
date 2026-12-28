@@ -969,7 +969,7 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v14.13 · ETS 2026</div>
+        <div class="brand-sub">v14.14 · ETS 2026</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -7839,11 +7839,12 @@ function render(){
   if(TAB==="today") v.innerHTML=viewToday();
   else if(TAB==="reading"){
     const bar = sectionTopBarHtml("reading", "Reading", "R");
-    const subProg = renderSectionSubProgress("reading");
+    const subProgRaw = renderSectionSubProgress("reading");
+    const subProg = subProgRaw ? `<div style="margin-top:18px">${subProgRaw}</div>` : "";
     if(SEC_VIEW.reading === "hacks"){
-      v.innerHTML = bar + subProg + window.ETS_HACKS.view("reading");
+      v.innerHTML = bar + window.ETS_HACKS.view("reading") + subProg;
     } else {
-      v.innerHTML = bar + subProg + ETS_STUDIOS.viewReading();
+      v.innerHTML = bar + ETS_STUDIOS.viewReading() + subProg;
       ETS_STUDIOS.wireReading(render);
     }
     wireSectionTopBar(v, "reading");
@@ -7853,14 +7854,15 @@ function render(){
       ? `<button type="button" class="sm ${LISTENING_WALK?"":"ghost"}" id="lsWalkToggle">${LISTENING_WALK?"← К заданиям Listening":"🎧 В наушниках"}</button>`
       : "";
     const bar = sectionTopBarHtml("listening", "Listening", "L", walkToggle);
-    const subProg = renderSectionSubProgress("listening");
+    const subProgRaw = renderSectionSubProgress("listening");
+    const subProg = subProgRaw ? `<div style="margin-top:18px">${subProgRaw}</div>` : "";
     if(SEC_VIEW.listening === "hacks"){
-      v.innerHTML = bar + subProg + window.ETS_HACKS.view("listening");
+      v.innerHTML = bar + window.ETS_HACKS.view("listening") + subProg;
     } else if(LISTENING_WALK){
-      v.innerHTML = bar + subProg + ETS_STUDIOS.viewWalk();
+      v.innerHTML = bar + ETS_STUDIOS.viewWalk() + subProg;
       ETS_STUDIOS.wireWalk(render);
     } else {
-      v.innerHTML = bar + subProg + ETS_STUDIOS.viewListening();
+      v.innerHTML = bar + ETS_STUDIOS.viewListening() + subProg;
       ETS_STUDIOS.wireListening(render);
     }
     wireSectionTopBar(v, "listening");
@@ -7869,9 +7871,10 @@ function render(){
   }
   else if(TAB==="writing"){
     const bar = sectionTopBarHtml("writing", "Writing", "W");
-    const subProg = renderSectionSubProgress("writing");
+    const subProgRaw = renderSectionSubProgress("writing");
+    const subProg = subProgRaw ? `<div style="margin-top:18px">${subProgRaw}</div>` : "";
     if(SEC_VIEW.writing === "hacks"){
-      v.innerHTML = bar + subProg + window.ETS_HACKS.view("writing");
+      v.innerHTML = bar + window.ETS_HACKS.view("writing") + subProg;
       wireSectionTopBar(v, "writing");
     } else {
       const subBar = `<div class="sec-sub-bar">
@@ -7885,10 +7888,10 @@ function render(){
       </div>`;
       if(WRITING_SUB === "bas"){
         if(!BAS.set.length && !loadBasSession()){ basStart(); return; }
-        v.innerHTML = bar + subProg + subBar + viewBas();
+        v.innerHTML = bar + subBar + viewBas() + subProg;
         basRender();
       } else if(WRITING_SUB === "wdrill"){
-        v.innerHTML = bar + subProg + subBar + `<div id="wDrillBox"></div>`;
+        v.innerHTML = bar + subBar + `<div id="wDrillBox"></div>` + subProg;
         const wdb = $("wDrillBox");
         if(wdb && window.ETS_WRITE_DRILL){
           window.ETS_WRITE_DRILL.mount(wdb, (entry) => {
@@ -7900,7 +7903,7 @@ function render(){
           });
         }
       } else if(WRITING_SUB === "details"){
-        v.innerHTML = bar + subProg + subBar + `<div id="wDetailGymBox"></div>`;
+        v.innerHTML = bar + subBar + `<div id="wDetailGymBox"></div>` + subProg;
         const dgb = $("wDetailGymBox");
         if(dgb && window.ETS_DETAIL_GYM){
           window.ETS_DETAIL_GYM.mount(dgb, (entry) => {
@@ -7915,7 +7918,7 @@ function render(){
         WD.tab = WRITING_SUB; WD.item = null; WD.locked = false; WD.onSave = null; WD.drafts = WD.drafts || {};
         const state = writingDraft(WRITING_SUB);
         WD.idx = state.idx; WD.text = state.draft.text; WD.t0 = state.draft.t0; WD.noHints = !!(WD.drafts[WRITING_SUB] && WD.drafts[WRITING_SUB].noHints);
-        v.innerHTML = bar + subProg + subBar + viewWrite(WRITING_SUB);
+        v.innerHTML = bar + subBar + viewWrite(WRITING_SUB) + subProg;
         wireWrite();
       }
       wireSectionTopBar(v, "writing");
@@ -7931,9 +7934,10 @@ function render(){
       ? `<button type="button" class="sm ghost" id="spkQuickFs" title="Развернуть чистый экран реального TOEFL без боковой панели">⛶ Режим TOEFL</button>`
       : "";
     const bar = sectionTopBarHtml("speaking", "Speaking", "S", fsBtn);
-    const subProg = (SPEAKING_SUB === "walk" && SEC_VIEW.speaking === "practice") ? "" : renderSectionSubProgress("speaking");
+    const subProgRaw = (SPEAKING_SUB === "walk" && SEC_VIEW.speaking === "practice") ? "" : renderSectionSubProgress("speaking");
+    const subProg = subProgRaw ? `<div style="margin-top:18px">${subProgRaw}</div>` : "";
     if(SEC_VIEW.speaking === "hacks"){
-      v.innerHTML = bar + subProg + window.ETS_HACKS.view("speaking");
+      v.innerHTML = bar + window.ETS_HACKS.view("speaking") + subProg;
       wireSectionTopBar(v, "speaking");
     } else {
       WD.locked=false; WD.onSave=null; WD.lnrItem=null; WD.tiItem=null;
@@ -7955,7 +7959,7 @@ function render(){
             : (SPEAKING_SUB==="details" ? `<div id="spkDetailGymBox"></div>`
               : (SPEAKING_SUB==="walk" ? `<div id="lnrWalkBox"></div>`
                 : `<div class="card"><h2>Записи и проверка Speaking</h2><div id="speakingHistory"></div></div>`))));
-      v.innerHTML = bar + subProg + subBar + bodyHtml;
+      v.innerHTML = bar + subBar + bodyHtml + subProg;
       wireSectionTopBar(v, "speaking");
       v.querySelectorAll("[data-spk-sub]").forEach(b=>b.onclick=()=>{
         if(activeSpeaking){ try{ activeSpeaking.abort(); }catch(_){} }
@@ -9115,7 +9119,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Проверка обновлений: НИКОГДА не перезагружает страницу сама за спиной — только аккуратная золотая кнопка «Обновить» сверху! */
-const APP_VERSION = "20261228h";
+const APP_VERSION = "20261228i";
 // Выход из полноэкранного режима реального TOEFL по клавише Esc
 document.addEventListener("keydown", (ev) => {
   if(ev.key === "Escape" && document.body.classList.contains("ets-fullscreen")){
