@@ -816,7 +816,8 @@ window.ETS_CONTEXT_DRILL = (function () {
     present_perfect: { label: "Present Perfect (have/has + V3 / been + -ing)", short: "Present Perfect" },
     past_perfect: { label: "Past Perfect (had + V3)", short: "Past Perfect" },
     second_cond: { label: "Second Conditional (If + Past → would + V1)", short: "Second Conditional" },
-    contrast: { label: "Contrast (Whereas / Even though / Although)", short: "Contrast (Whereas / Even though)" },
+    contrast: { label: "Contrast (Even though / While / Whereas)", short: "Even though / While" },
+    used_to: { label: "Used to (Раньше vs Сейчас · без much more easier!)", short: "I used to …" },
   };
 
   function detectGrammar(text, kind) {
@@ -832,6 +833,9 @@ window.ETS_CONTEXT_DRILL = (function () {
     }
     if (kind === "contrast") {
       return /\b(whereas|even though|although|while|despite|even if|on the other hand|compared to|unlike)\b/i.test(t);
+    }
+    if (kind === "used_to") {
+      return /\bused\s+to\s+[a-z]+\b/i.test(t);
     }
     return false;
   }
@@ -1137,6 +1141,114 @@ window.ETS_CONTEXT_DRILL = (function () {
       promptHint: "Собери 1 фразу-уступку на любую тему Q3/Q4: «Even though [проблема], I still think…» (БЕЗ «but»!)",
       modelOwn: "Even though smartphones can easily distract teenagers during homework, I still think they do more good than harm when you turn off notifications.",
     },
+    {
+      id: "ctx-grm-11",
+      mode: "grammar",
+      badge: "Q1–Q2 Раньше vs Сейчас · I used to … (анти-Arno!)",
+      grammarType: "used_to",
+      question: "How has your way of studying for exams changed over the past few years?",
+      flatAnswer: "Before I studied late at night. Now I study in the morning and it is much more easier.",
+      pattern: "I used to [V1], but once I started [V-ing], it became much easier to [V1].",
+      patternRu: "Раньше я [делал], но как только начал [делать], стало гораздо проще… (Запомни: MUCH EASIER, без more!)",
+      choices: [
+        { ok: false, text: "I used to studying at night, and now studying is much more easier for me.", why: "Две ошибки: после «used to» нужен инфинитив V1 (used to study), и НЕЛЬЗЯ говорить «much more easier» (только «much easier»!)." },
+        { ok: true, text: "I used to study late at night, but once I started reviewing flashcards for 20 minutes every morning, remembering new words became much easier.", why: "4.5–5/5 простыми словами! Чистое «used to study» + «much easier» + конкретика «20 minutes every morning»!" },
+        { ok: false, text: "I use to study late, so now I study affectionately in the morning.", why: "Ошибка «use to» (нужно «used to») и ложный друг «affectionately» вместо «effectively»!" },
+      ],
+      starter: "I used to",
+      promptHint: "Скажи в микрофон 1 простую фразу про любую свою привычку: «I used to [V1], but now… much easier / faster»!",
+      modelOwn: "I used to cram the night before physics tests, but once I started solving five problems every evening, preparing became much easier.",
+    },
+    {
+      id: "ctx-grm-12",
+      mode: "grammar",
+      badge: "Q2 Выбор · If I had to choose, I would …",
+      grammarType: "second_cond",
+      question: "Would you prefer to live in a big city or a small quiet town?",
+      flatAnswer: "I want to live in a big city because there are many universities and jobs.",
+      pattern: "If I had to choose, I would pick [выбор] because [простая причина + деталь].",
+      patternRu: "Если бы пришлось выбирать, я бы выбрал…, потому что… — самая универсальная фраза на 100% вопросов Q2!",
+      choices: [
+        { ok: false, text: "If I would have to choose, I will pick a big city because of labs.", why: "Ловушка! После «If» НЕ ставим «would» — правильно «If I had to choose, I would pick…»!" },
+        { ok: true, text: "If I had to choose, I would definitely pick a big city because I can reach universities and robotics labs in 25 minutes by metro.", why: "Идеал 4.5–5/5! Простые слова, правильный Second Conditional и живая деталь (25 minutes by metro)!" },
+        { ok: false, text: "If I choose big city, it would be good for many things.", why: "Смешаны времена и «many things» без конкретики." },
+      ],
+      starter: "If I had to choose, I would",
+      promptHint: "Скажи вслух 1 фразу выбора на любую тему (город/деревня, дом/кино, онлайн/офлайн): «If I had to choose, I would… because…»!",
+      modelOwn: "If I had to choose, I would prefer studying alone because I can finish 15 math problems in one hour without distractions.",
+    },
+    {
+      id: "ctx-grm-13",
+      mode: "grammar",
+      badge: "Q1–Q3 Личный опыт · Over the past year, I have …",
+      grammarType: "present_perfect",
+      question: "What useful skill or habit have you developed recently?",
+      flatAnswer: "Last year I learn Python and now I use it for projects.",
+      pattern: "Over the past year, I have [V3], which has helped me [результат].",
+      patternRu: "За последний год я [сделал], что помогло мне… — живой Present Perfect (БЕЗ «I has»!).",
+      choices: [
+        { ok: false, text: "Over the past year, I has already learned Python for my projects.", why: "Твоя реальная оговорка из Arno! С «I» ВСЕГДА «I have» (или «I've»), НИКОГДА «I has»!" },
+        { ok: true, text: "Over the past year, I have practiced English for an hour every day, which has helped me speak much faster without freezing.", why: "Идеал 4.5–5/5! «I have practiced» + «which has helped me» — простые слова, мощная грамматика!" },
+        { ok: false, text: "Over the past year, I am learning Python and it is nice.", why: "Present Continuous вместо Present Perfect — теряешь балл за разнообразие времён." },
+      ],
+      starter: "Over the past year, I have",
+      promptHint: "Скажи вслух про любой навык (английский, плавание, Python, 3D-печать): «Over the past year, I have [V3]…»!",
+      modelOwn: "Over the past year, I have built two small robotics projects with Python, which has helped me solve real engineering problems much faster.",
+    },
+    {
+      id: "ctx-grm-14",
+      mode: "grammar",
+      badge: "Q2–Q3 Простое сравнение · While A …, B …",
+      grammarType: "contrast",
+      question: "Do you prefer buying things online or shopping in a regular store?",
+      flatAnswer: "Online shopping is cheap. Regular stores let you touch things. I like online.",
+      pattern: "While [вариант A] lets you [плюс A], [вариант B] saves you [плюс B].",
+      patternRu: "В то время как [A] даёт…, [B] экономит… — заменяет 2 рубленных предложения одной красивой фразой!",
+      choices: [
+        { ok: false, text: "While shopping in a store lets you try clothes, but online shopping is cheaper.", why: "Лишнее «but»! После «While» запятой достаточно — слово «but» убираем!" },
+        { ok: true, text: "While regular stores let you try on a jacket right away, online shops let me compare five prices in 10 minutes and save $20.", why: "4.5–5/5! Простейшие слова + идеальное сравнение + живые цифры (5 prices, 10 minutes, $20)!" },
+        { ok: false, text: "Online is good and store is also good for some things.", why: "Плоский синтаксис и «some things»." },
+      ],
+      starter: "While",
+      promptHint: "Скажи вслух 1 сравнение без «but»: «While [A]…, [B]…» (онлайн vs магазин, поезд vs самолёт, дом vs офис)!",
+      modelOwn: "While watching movies at a cinema gives you a huge screen, watching at home lets me pause anytime and turn on English subtitles.",
+    },
+    {
+      id: "ctx-grm-15",
+      mode: "grammar",
+      badge: "Q1–Q2 Живой поворот · Before I tried it, I had already …",
+      grammarType: "past_perfect",
+      question: "Tell me about a time you tried something new that surprised you.",
+      flatAnswer: "I went to a coding club. Before that, I think it was boring, but I liked it.",
+      pattern: "Before I [Past Simple], I had assumed / had never [V3], so I was surprised when…",
+      patternRu: "До того как я [сделал], я думал / никогда не [делал] — простейший Past Perfect для живых историй!",
+      choices: [
+        { ok: false, text: "Before I tried 3D printing, I has already thought it was too hard.", why: "Опять «I has»! Для прошлого до прошлого всегда «I had» (I had thought / I had never tried)!" },
+        { ok: true, text: "Before I joined my school robotics club last year, I had never written real C++ code, so I was amazed when my arm worked on the first day.", why: "Чистые 5/5! Простой естественный «had never written» + живая эмоция!" },
+        { ok: false, text: "Before I join the club, I never write code.", why: "Нет прошедшего времени вообще (Present Simple вместо Past Simple + Past Perfect)." },
+      ],
+      starter: "Before I",
+      promptHint: "Скажи вслух 1 короткую историю: «Before I [Past], I had never / had assumed [V3]…»!",
+      modelOwn: "Before I started using flashcards on the bus, I had never realized how many words you can learn in just 15 minutes a day.",
+    },
+    {
+      id: "ctx-grm-16",
+      mode: "grammar",
+      badge: "Q3–Q4 Мягкое условие · If schools / cities [Past], people would …",
+      grammarType: "second_cond",
+      question: "How could your city encourage more people to use public transport or bikes?",
+      flatAnswer: "The city should build more bus lanes so people take the bus more.",
+      pattern: "If our city [Past Simple], far more people would [V1] instead of [V-ing].",
+      patternRu: "Если бы наш город [сделал], намного больше людей стали бы [делать] вместо… — идеальный ответ на Q4!",
+      choices: [
+        { ok: false, text: "If our city would add bus lanes, people would take buses more.", why: "После «If» НЕ ставим «would»! Только Past Simple: «If our city added bus lanes, people would…»!" },
+        { ok: true, text: "If our city added two more dedicated bus lanes on the main avenues, far more commuters would leave their cars at home to save 20 minutes every morning.", why: "Чистые 5/5! Просто, понятно, точная грамматика «If + added → would leave» + цифра «20 minutes»!" },
+        { ok: false, text: "If city add bus lane, people will happy.", why: "Пропущены артикль, глагол «be» и согласование." },
+      ],
+      starter: "If our city",
+      promptHint: "Скажи вслух предложение на Q4: «If our city / schools [Past Simple], more people would [V1]…»!",
+      modelOwn: "If schools started at 8:45 AM instead of 8:00 AM, teenagers would get an extra 45 minutes of sleep and focus much better in class.",
+    },
   ];
 
   /* =========================================================================
@@ -1354,11 +1466,19 @@ window.ETS_CONTEXT_DRILL = (function () {
     sprText: "",
     sprShowModel: false,
     sprDone: false,
-    // Режим grammar (4→5/5)
+    // Режим grammar (4→5/5 · теперь и с микрофоном 15 с!)
     grmChoice: null,
     grmText: "",
     grmCheck: null,
     grmShowModel: false,
+    grmRecOn: false,
+    grmRecSec: 15,
+    grmRecTimer: null,
+    grmRecBusy: false,
+    grmRecStatus: "",
+    grmMr: null,
+    grmStream: null,
+    grmChunks: [],
     // Режим brief (45 с с микрофоном и Qwen)
     brSec: 45,
     brRecording: false,
@@ -1386,7 +1506,93 @@ window.ETS_CONTEXT_DRILL = (function () {
     ST.sprRunning = false;
   }
 
+  function stopGrmRec(abort) {
+    if (ST.grmRecTimer) { clearInterval(ST.grmRecTimer); ST.grmRecTimer = null; }
+    if (abort && ST.grmMr && ST.grmMr.state === "recording") {
+      try { ST.grmMr.onstop = null; ST.grmMr.stop(); } catch (_) {}
+    }
+    ST.grmMr = null;
+    if (ST.grmStream) {
+      try { ST.grmStream.getTracks().forEach((t) => t.stop()); } catch (_) {}
+      ST.grmStream = null;
+    }
+    ST.grmRecOn = false;
+  }
+
+  async function toggleGrmMic(item) {
+    if (ST.grmRecOn) {
+      if (ST.grmMr && ST.grmMr.state === "recording") {
+        try { ST.grmMr.stop(); } catch (_) {}
+      }
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      ST.grmRecStatus = "Микрофон недоступен — напечатай фразу и проговори её вслух!";
+      render();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      ST.grmStream = stream;
+      ST.grmChunks = [];
+      const mr = new MediaRecorder(stream);
+      ST.grmMr = mr;
+      ST.grmRecOn = true;
+      ST.grmRecSec = 15;
+      ST.grmRecStatus = "🎙 Произнеси 1 живую фразу вслух с этой конструкцией (15 с)…";
+      mr.ondataavailable = (e) => { if (e.data && e.data.size > 0) ST.grmChunks.push(e.data); };
+      mr.onstop = async () => {
+        stopGrmRec(false);
+        const blob = new Blob(ST.grmChunks, { type: mr.mimeType || "audio/webm" });
+        ST.grmRecBusy = true;
+        ST.grmRecStatus = "⏳ Распознаю твою речь через Whisper…";
+        render();
+        try {
+          const reader = new FileReader();
+          const b64 = await new Promise((res, rej) => {
+            reader.onload = () => res(String(reader.result || "").split(",")[1] || "");
+            reader.onerror = rej;
+            reader.readAsDataURL(blob);
+          });
+          const base = (window.ETS_AI && ETS_AI.loadCfg ? ETS_AI.loadCfg().serverUrl : "").replace(/\/$/, "");
+          const resp = await fetch(base + "/api/transcribe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ audio_b64: b64, mime: blob.type || "audio/webm" }),
+          });
+          const data = await resp.json();
+          const tr = String(data.text || data.transcript || "").trim();
+          if (tr) {
+            ST.grmText = tr;
+            ST.grmCheck = evaluateGrammarSentence(tr, item);
+            ST.grmRecStatus = "✓ Распознано! Смотри проверку конструкции ниже.";
+          } else {
+            ST.grmRecStatus = "Речь не распознана — скажи чуть громче или напечатай.";
+          }
+        } catch (_) {
+          ST.grmRecStatus = "Локальный Whisper недоступен — напечатай фразу в поле выше.";
+        }
+        ST.grmRecBusy = false;
+        render();
+      };
+      mr.start();
+      ST.grmRecTimer = setInterval(() => {
+        ST.grmRecSec = Math.max(0, ST.grmRecSec - 1);
+        const btn = document.getElementById("cdGrmMicBtn");
+        if (btn) btn.textContent = `⏹ Стоп (${ST.grmRecSec} с)`;
+        if (ST.grmRecSec <= 0 && ST.grmMr && ST.grmMr.state === "recording") {
+          try { ST.grmMr.stop(); } catch (_) {}
+        }
+      }, 1000);
+      render();
+    } catch (_) {
+      ST.grmRecStatus = "Нет доступа к микрофону — напечатай фразу в поле выше.";
+      render();
+    }
+  }
+
   function stopBriefMedia(keepBlob) {
+    stopGrmRec(true);
     if (ST.brTimer) { clearInterval(ST.brTimer); ST.brTimer = null; }
     if (ST.brRecorder && ST.brRecorder.state === "recording") {
       try { ST.brRecorder.onstop = null; ST.brRecorder.stop(); } catch (_) {}
@@ -1486,6 +1692,9 @@ window.ETS_CONTEXT_DRILL = (function () {
     ST.grmText = "";
     ST.grmCheck = null;
     ST.grmShowModel = false;
+    ST.grmRecSec = 15;
+    ST.grmRecBusy = false;
+    ST.grmRecStatus = "";
     ST.brSec = 45;
     ST.brText = "";
     ST.brShowModel = false;
@@ -1577,12 +1786,14 @@ window.ETS_CONTEXT_DRILL = (function () {
     const words = raw.match(/[A-Za-z']+/g) || [];
     const hasTarget = detectGrammar(raw, item.grammarType);
     const lenOk = words.length >= 10;
-    const trapEvenThoughBut = item.grammarType === "contrast" && /\b(even though|although)\b[^.!?]+\bbut\b/i.test(raw);
+    const trapEvenThoughBut = item.grammarType === "contrast" && /\b(even though|although|while)\b[^.!?]+\bbut\b/i.test(raw);
     const trapIfWould = item.grammarType === "second_cond" && /\bif\s+[a-z]+\s+would\b/i.test(raw);
-    const cleanOk = !trapEvenThoughBut && !trapIfWould;
+    const trapArno = /\bmuch\s+more\s+easier\b|\bi\s+has\b|\baffectionately\b/i.test(raw);
+    const cleanOk = !trapEvenThoughBut && !trapIfWould && !trapArno;
     const score = (hasTarget ? 3 : 0) + (lenOk ? 1 : 0) + (cleanOk ? 1 : 0);
     let verdict = "";
-    if (trapEvenThoughBut) verdict = "Попалась ловушка! Убери «but» после «Even though / Although» — в английском их нельзя ставить вместе.";
+    if (trapArno) verdict = "Поймана твоя личная ловушка из Arno! Проверь: «much easier» (без more), «I have» (не I has), «effectively» (не affectionately)!";
+    else if (trapEvenThoughBut) verdict = "Попалась ловушка! Убери «but» после «Even though / Although / While» — в английском их нельзя ставить вместе.";
     else if (trapIfWould) verdict = "Попалась ловушка! После «If» нужен Past Simple (без «would»), а «would» — во второй части фразы.";
     else if (hasTarget && lenOk) verdict = "Красивая конструкция уровня 5/5! Проговори её вслух 2 раза, чтобы на интервью вылетала на автомате.";
     else if (hasTarget) verdict = "Конструкция поймана верно — допиши чуть конкретнее (минимум 10 слов), чтобы звучало как живой ответ.";
@@ -1661,20 +1872,22 @@ window.ETS_CONTEXT_DRILL = (function () {
       ${isRight ? `
         <hr class="sep" style="margin:14px 0">
         <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-          <div style="font-size:13.5px;font-weight:800;color:var(--ink)">Шаг 2 · Вставь эту базу в 1 фразу ПРО СЕБЯ (и проговори вслух!):</div>
-          <button type="button" class="sm ghost" id="cdSpeakGrmBest">🔊 Прослушать эталон 5/5</button>
+          <div style="font-size:13.5px;font-weight:800;color:var(--ink)">Шаг 2 · ПРОГОВОРИ эту конструкцию ВСЛУХ в микрофон (15 с) — тренируем именно речь!</div>
+          <button type="button" class="sm ghost" id="cdSpeakGrmBest">🔊 Прослушать эталон</button>
         </div>
         <div class="sub" style="margin-bottom:6px">${esc(item.promptHint)}</div>
         <div class="cd-starters">
           <button type="button" class="cd-stbtn" id="cdGrmInsertBase">+ ${esc(item.starter)}…</button>
         </div>
-        <textarea class="cd-ta" id="cdGrmTa" style="min-height:74px" placeholder="Кликни на базу сверху и допиши 1 своё предложение — тренажёр сразу проверит ${esc(meta.short)}…">${esc(ST.grmText)}</textarea>
+        <textarea class="cd-ta" id="cdGrmTa" style="min-height:74px" placeholder="Нажми «🎤 Сказать вслух (15 с)» и произнеси 1 живую фразу — или напечатай вручную…">${esc(ST.grmText)}</textarea>
         <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">
-          <button type="button" class="sm" id="cdGrmCheck">✓ Проверить конструкцию</button>
-          <button type="button" class="sm ghost" id="cdGrmToggleModel">${ST.grmShowModel ? "▲ Скрыть пример" : "💡 Показать ещё 1 пример"}</button>
+          <button type="button" class="sm" id="cdGrmMicBtn" style="${ST.grmRecOn ? "background:var(--bad);border-color:var(--bad);color:#FFFFFF" : "background:var(--ets-teal);border-color:var(--ets-teal);color:#FFFFFF"}" ${ST.grmRecBusy ? "disabled" : ""}>${ST.grmRecOn ? `⏹ Стоп (${ST.grmRecSec} с)` : "🎤 Сказать вслух (15 с)"}</button>
+          <button type="button" class="sm ghost" id="cdGrmCheck">✓ Проверить текст</button>
+          <button type="button" class="sm ghost" id="cdGrmToggleModel">${ST.grmShowModel ? "▲ Скрыть пример" : "💡 Простой пример"}</button>
           ${chk ? `<button type="button" class="sm ghost" id="cdGrmSpeakMine">🔊 Озвучить мою фразу</button>` : ""}
           <button type="button" class="sm" id="cdNextItem" style="background:var(--ok);border-color:var(--ok);color:#FFFFFF">Зачесть и дальше →</button>
         </div>
+        ${ST.grmRecStatus ? `<div class="sub" style="margin-top:6px;font-weight:700;color:var(--ets-teal)">${esc(ST.grmRecStatus)}</div>` : ""}
 
         ${chk ? `
           <div class="cd-why ${chk.score >= 4 ? "ok" : "bad"}" style="margin-top:10px">
@@ -2231,6 +2444,7 @@ window.ETS_CONTEXT_DRILL = (function () {
         const t2 = mountEl.querySelector("#cdGrmTa");
         if (t2) { t2.focus(); t2.setSelectionRange(t2.value.length, t2.value.length); }
       });
+      mountEl.querySelector("#cdGrmMicBtn")?.addEventListener("click", () => { void toggleGrmMic(item); });
       mountEl.querySelector("#cdGrmCheck")?.addEventListener("click", () => {
         const val = (mountEl.querySelector("#cdGrmTa")?.value || ST.grmText || "").trim();
         ST.grmText = val;
