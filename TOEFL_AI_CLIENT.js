@@ -276,22 +276,39 @@ Return ONLY valid JSON:
     const cfg = loadCfg();
     const base = cfg.serverUrl.replace(/\/$/, "");
 
-    // 1. Локальный сервер (Gemini аудио ИЛИ локальный Whisper EN + локальная LLM)
+    // 1. Локальный сервер (Gemini аудио ИЛИ локальный Whisper EN + локальная LLM) с жёстким таймаутом против зависаний
     if (STATUS.server) {
+      const ctrl = new AbortController();
+      const timeoutMs = payload.kind === "lnr" ? 35000 : 95000;
+      const tm = setTimeout(() => ctrl.abort(), timeoutMs);
+      const onExtAbort = () => ctrl.abort();
+      if (signal) {
+        if (signal.aborted) { clearTimeout(tm); throw new DOMException("Aborted", "AbortError"); }
+        signal.addEventListener("abort", onExtAbort, { once: true });
+      }
       try {
         const r = await fetch(base + "/api/grade-speaking", {
           method: "POST",
-          signal,
+          signal: ctrl.signal,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(Object.assign({}, payload, { gemini_api_key: cfg.geminiKey || undefined })),
         });
+        clearTimeout(tm);
+        if (signal) signal.removeEventListener("abort", onExtAbort);
         if (r.ok) {
           const d = await r.json();
           if (d.ai && d.result) return { ai: true, result: d.result };
           if (d.speaking_review) return { ai: false, review: d };
           if (d.reason) return { ai: false, reason: d.reason };
         }
-      } catch (e) { if(signal?.aborted) throw e; }
+      } catch (e) {
+        clearTimeout(tm);
+        if (signal) signal.removeEventListener("abort", onExtAbort);
+        if (signal?.aborted) throw e;
+        if (e && e.name === "AbortError") {
+          return { ai: false, reason: "Проверка заняла слишком много времени (таймаут) — запись сохранена, нажми «Повторить проверку»." };
+        }
+      }
     }
 
     // 2. Прямой мультимодальный вызов Gemini из браузера по сырому аудио!

@@ -452,6 +452,11 @@ window.ETS_COURSE = (function () {
         const wLogs = onDay(lab.studioLog).filter((x) => x.kind === "lnr_walk");
         cur = wLogs.reduce((sum, x) => sum + Math.max(1, Number(x.count || 1)), 0);
       }
+      else if (g.k === "detail_gym") {
+        // Тренажёр простых деталей на 4.0–4.5 (с опциональным фильтром g.track: disc | email | interview)
+        const dLogs = onDay(lab.studioLog).filter((x) => x.kind === "detail_gym" && x.complete !== false && (!g.track || x.track === g.track));
+        cur = new Set(dLogs.map((x) => x.id)).size;
+      }
       else if (g.k.startsWith("read_") || g.k.startsWith("list_") || g.k.startsWith("playbook_") || g.k.startsWith("tips_") || g.k.startsWith("write_drill_") || g.k === "walk" || g.k === "phrase_context") {
         const logs = onDay(lab.studioLog).filter((x) => x.kind === g.k);
         cur = new Set(logs.filter(row=>row.complete!==false).map((x) => x.id)).size;
@@ -1048,69 +1053,69 @@ window.ETS_COURSE = (function () {
 
       const deepSteps = [];
       if (slot === "P28") {
-        // 28.12 — 💬 ДЕНЬ ACADEMIC DISCUSSION (80% в 1 формат: по частям → 3 боевых → доводка до 5/5! + 20% поддержка)
+        // 28.12 — 💬 ДЕНЬ ACADEMIC DISCUSSION (простые детали на 4.0–4.5 + единый каркас → боевые посты!)
         deepSteps.push(
-          step("p28-wd1", "writing", "W", 20, "🧩 Часть 1/2 · Конструктор Discussion: Позиция + Свой новый аргумент (6 заданий)",
-            "Отрабатываем первые 2 опоры структуры: чистый старт с именем студента (БЕЗ «In my view, I believe») + сильный реалистичный аргумент (БЕЗ «bad things» и повторов однокурсника).",
+          step("p28-wd1", "writing", "W", 20, "🧩 Часть 1/2 · Каркас Discussion: Позиция + Свой аргумент (6 заданий)",
+            "Закрепляем твою единую схему («In my view, [тезис], so I strongly agree…» + «Building on that…»).",
             { k: "write_drill_disc", need: 6 }, { submode: "wdrill", track: "disc", stage: "1" }),
-          step("p28-wd2", "writing", "W", 24, "🧩 Часть 2/2 · Конструктор Discussion: Конкретный пример 5/5 + Вычитка 60 с (6 заданий)",
-            "Учимся разворачивать тезис в конкретный пример/механизм с цифрами + набиваем глаз на 60-секундной вычитке («nobody knows», артикли, целая концовка)!",
+          step("p28-wd2", "writing", "W", 20, "🧩 Часть 2/2 · Каркас Discussion: Пример + Вычитка 60 с (6 заданий)",
+            "Отрабатываем связку «In practical terms… For instance…» и 60-сек вычитку ошибок.",
             { k: "write_drill_disc", need: 12 }, { submode: "wdrill", track: "disc", stage: "3" }),
-          step("p28-disc-3", "disc", "W", 45, "💬 БОЕВАЯ СЕРИЯ · 3 полных Academic Discussion (10:00 → в 8:30 СТОП + 90 с вычитки!)",
-            "После конструктора сразу закрепляем навык на 3 разных боевых темах! Пиши по твоим 4 опорам, ровно на 8:30 темпометр переключит в вычитку — проверяем на новом честном оценщике v14.8 без придирок. Цель: минимум 2 из 3 на 4.5–5/5!",
+          step("p28-dg-disc", "writing", "W", 25, "🎯 Тренажёр ПРОСТЫХ ДЕТАЛЕЙ Discussion (15 из 24 карточек · уровень 4.0–4.5!)",
+            "Без сложных слов! Учимся за 20 секунд придумывать простые конкретные детали по формуле [КТО + ЧТО + ЦИФРА + РЕЗУЛЬТАТ] — именно они поднимают Discussion с 2.5 до 4.5!",
+            { k: "detail_gym", track: "disc", need: 15 }, { submode: "details", track: "disc" }),
+          step("p28-disc-3", "disc", "W", 36, "💬 БОЕВАЯ СЕРИЯ · 3 полных Academic Discussion (10:00 → в 8:30 СТОП + 90 с вычитки!)",
+            "Пиши простыми точными словами строго по твоему единому каркасу + 1 конкретная деталь с цифрой! Цель: 4.0–4.5 на каждом посте!",
             { k: "disc", at: 3 }, { fresh: true }),
-          step("p28-disc-fix", "disc", "W", 18, "🔥 Доводка до 5/5 (6.0) · Доведи 1 самый слабый пост (или напиши 4-й контрольный) до 5/5!",
-            "Если в серии выше один пост вышел на 3.5–4/5 — посмотри жёлтые вставки по 4 опорам и доведи его до чистых 5/5 (6.0), чтобы рука запомнила ощущение эталонного поста!",
-            { k: "disc", at: 4 }, { fresh: true }),
           step("p28-m-lnr", "speaking", "S", 14, "🎤 Поддержка слуха (20%) · 2 быстрых сета Listen & Repeat",
-            "Короткая поддержка слуховой памяти (береги «the» и «must» на #1–#4), чтобы Speaking не остывал.",
+            "Короткая поддержка слуховой памяти (TTS теперь с кешем и таймаутом — больше не виснет!).",
             { k: "lnr", need: 2, distinct: true }, { submode: "lnr", fresh: true }),
           step("p28-m-cards", "vocab", "V", 12, "🃏 Поддержка словаря (20%) · 30 новых слов из Arno Mock #1 в DuoCards",
-            "Закрепляем все 30 слов, которые встретились/просели на Arno (impervious, aquifer, promptly, internship, firm, effectively и др.).",
+            "Закрепляем все 30 слов из Arno Mock #1.",
             { k: "vocab_rev", need: 30 })
         );
       } else if (slot === "P29") {
         // 29.12 — ✉️ ДЕНЬ WRITE AN EMAIL + СКОРОСТНОЙ BUILD A SENTENCE (закрываем весь Writing на 4.5–5.0!)
         deepSteps.push(
-          step("p29-we1", "writing", "W", 22, "🧩 Часть 1/2 · Конструктор Email: Тон письма + Все 3 буллета и скрытые подвопросы (6 заданий)",
-            "Выжигаем ловушку «brief issue / unfortunately» на позитивных письмах и учимся видеть двойные буллеты («ask WHEN ... AND WHETHER ...») на 100%!",
-            { k: "write_drill_email", need: 6 }, { submode: "wdrill", track: "email", stage: "1" }),
-          step("p29-we2", "writing", "W", 22, "🧩 Часть 2/2 · Конструктор Email: Косвенные вопросы + Вычитка опечаток 60 с (6 заданий)",
-            "Доводим до автомата «Could you please let me know when/whether...» (прямой порядок слов!) и 60-сек охоту на опечатки (internship/firm/out/it/hearing).",
-            { k: "write_drill_email", need: 12 }, { submode: "wdrill", track: "email", stage: "3" }),
-          step("p29-email-3", "email", "W", 34, "✉️ БОЕВАЯ СЕРИЯ · 3 полных Write an Email (7:00 → в 5:50 СТОП + 70 с вычитки!)",
-            "Закрываем Write an Email на железобетонные 4.5–5/5: 115–130 слов, галочка напротив КАЖДОГО из 3 буллетов, чистый тон и 70 с чистки опечаток!",
+          step("p29-dg-em", "writing", "W", 25, "🎯 Тренажёр ПРОСТЫХ ДЕТАЛЕЙ Email (15 из 18 карточек · размеры, приметы, 2 времени!)",
+            "Выжигаем размытые «specific dimensions / sometime next week» — учимся мгновенно писать 35×45 mm, black Nike size M, Room 215, Wednesday 4 PM or Friday 2 PM!",
+            { k: "detail_gym", track: "email", need: 15 }, { submode: "details", track: "email" }),
+          step("p29-we1", "writing", "W", 20, "🧩 Каркас Email по частям · 8 заданий (единая схема + вычитка 60 с)",
+            "Закрепляем твою единую схему EMAIL_TOP8 и охоту на опечатки (internship/firm/find out/hearing).",
+            { k: "write_drill_email", need: 8 }, { submode: "wdrill", track: "email", stage: "1" }),
+          step("p29-email-3", "email", "W", 30, "✉️ БОЕВАЯ СЕРИЯ · 3 полных Write an Email (7:00 → в 5:50 СТОП + 70 с вычитки!)",
+            "Закрываем Email на 4.5–5.0: простыми словами, но с КОНКРЕТНЫМИ деталями в каждом из 3 буллетов!",
             { k: "email", at: 3 }, { fresh: true }),
           step("p29-bas-25", "bas", "W", 20, "🧩 Скоростной Build a Sentence · 25 предложений строго по темпометру ≤ 30 с/фразу!",
-            "После Arno (4 пустых) выводим скорость и точность BaS на 9/10 за ≤ 25 с/фразу — весь Writing (Email + Discussion + BaS) закрыт!",
+            "Выводим скорость и точность BaS на 9/10 за ≤ 25 с/фразу — весь Writing закрыт!",
             { k: "bas", need: 25 }, { basDeep: true }),
-          step("p29-disc-chk", "disc", "W", 12, "💬 Контроль вчерашнего · 1 боевая Academic Discussion (подтвердить 4.5–5/5!)",
-            "Быстрая проверка спустя 24 часа, что вчерашний навык Discussion закрепился на автомате.",
+          step("p29-disc-chk", "disc", "W", 12, "💬 Контроль вчерашнего · 1 боевая Academic Discussion (подтвердить 4.5!)",
+            "Проверяем спустя 24 часа, что простые детали + единый каркас работают на автомате.",
             { k: "disc", at: 1 }, { fresh: true }),
           step("p29-m-lnr", "speaking", "S", 14, "🎤 Поддержка Speaking (20%) · 2 сета Listen & Repeat",
-            "Поддерживаем темп и точность #1–#4.",
+            "Держим слух и ритм.",
             { k: "lnr", need: 2, distinct: true }, { submode: "lnr", fresh: true }),
           step("p29-m-cards", "vocab", "V", 12, "🃏 Словарь · 30 карточек DuoCards EN ⇄ RU",
-            "Повторяем вчерашние 30 слов Arno + академическую базу.",
+            "Повторяем словарь.",
             { k: "vocab_rev", need: 30 })
         );
       } else if (slot === "P30") {
-        // 30.12 — 🎙 ДЕНЬ TAKE AN INTERVIEW (выводим Language Use 2.0→4.0 и общий балл на 15–16/20!)
+        // 30.12 — 🎙 ДЕНЬ TAKE AN INTERVIEW (простые детали вслух за 20 с → Грамматика → 4 боевых сета 15–16/20!)
         deepSteps.push(
-          step("p30-grm", "speaking", "S", 25, "💎 Часть 1 · Грамматика Interview 4→5 (8 карточек: Present/Past Perfect, Conditional, Whereas)",
-            "Прокачиваем Language Use (в Arno 2.0/6 — единственный якорь Interview!): I had already + V3, Ever since…, If… would…, Whereas/Even though + анти-лист effectively / much easier!",
-            { k: "phrase_context", need: 8 }, { submode: "context", ctxMode: "grammar" }),
-          step("p30-brf", "speaking", "S", 30, "🎙 Часть 2 · Бриф → Ответ 45 с (6 карточек Q2, Q3, Q4 с живой проверкой Qwen!)",
-            "Тренируем 4-фазный темпометр 45 с: 0–6с Ответ → 6–18с Причина+грамматика → 18–37с Пример → 37–45с короткая точка (3–5 слов, без обрыва!).",
-            { k: "phrase_context", need: 14 }, { submode: "context", ctxMode: "brief" }),
+          step("p30-dg-int", "speaking", "S", 25, "🎯 Тренажёр ПРОСТЫХ ДЕТАЛЕЙ Interview ВСЛУХ (15 из 18 карточек · микрофон 20 с!)",
+            "Наговаривай 1–2 простые фразы с цифрой/фактом по формуле [КТО + ЧТО + ЦИФРА + РЕЗУЛЬТАТ] прямо в микрофон (Whisper проверяет мгновенно!) — убирает ступор и паузы на Q1–Q4!",
+            { k: "detail_gym", track: "interview", need: 15 }, { submode: "details", track: "interview" }),
+          step("p30-grm", "speaking", "S", 20, "💎 Часть 2 · Грамматика Interview 4→5 (6 карточек: Past/Present Perfect, Conditional)",
+            "Подтягиваем Language Use простыми проверенными связками (I had already…, Ever since…, If… would…).",
+            { k: "phrase_context", need: 6 }, { submode: "context", ctxMode: "grammar" }),
           step("p30-ti-4", "speaking", "S", 40, "🎙 БОЕВАЯ СЕРИЯ · 4 полных сета Take an Interview → цель [4, 4, 4, 4] = 16/20!",
-            "После каждого сета прослушай 1 самый слабый ответ и переговори его чище! Выходим на стабильные 15–16/20.",
+            "Простые слова + конкретный мини-пример с цифрой в каждом ответе + короткая точка за 3–5 слов!",
             { k: "ti", need: 4 }, { submode: "ti", fresh: true }),
           step("p30-m-lnr", "speaking", "S", 14, "🎤 Поддержка · 2 сета Listen & Repeat",
             "Держим слуховую память в тонусе.",
             { k: "lnr", need: 2, distinct: true }, { submode: "lnr", fresh: true }),
           step("p30-m-email", "email", "W", 10, "✉️ Контроль вчерашнего · 1 боевой Email (7:00)",
-            "Подтверждаем стабильные 4.5–5/5 спустя 24 часа.",
+            "Подтверждаем стабильные 4.5–5/5.",
             { k: "email", at: 1 }, { fresh: true }),
           step("p30-m-cards", "vocab", "V", 12, "🃏 Словарь · 30 карточек DuoCards EN ⇄ RU",
             "Быстрый прогон активной лексики.",
