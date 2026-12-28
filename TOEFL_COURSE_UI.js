@@ -457,7 +457,12 @@ window.ETS_COURSE = (function () {
         const dLogs = onDay(lab.studioLog).filter((x) => x.kind === "detail_gym" && x.complete !== false && (!g.track || x.track === g.track));
         cur = new Set(dLogs.map((x) => x.id)).size;
       }
-      else if (g.k.startsWith("read_") || g.k.startsWith("list_") || g.k.startsWith("playbook_") || g.k.startsWith("tips_") || g.k.startsWith("write_drill_") || g.k === "walk" || g.k === "phrase_context") {
+      else if (g.k === "phrase_context") {
+        // Поддерживаем фильтр g.mode ("grammar" | "brief" | "slots" | "builder" | "sprint"), чтобы карточки Грамматики не зачитывались как Бриф 45 с!
+        const cLogs = onDay(lab.studioLog).filter((x) => x.kind === "phrase_context" && x.complete !== false && (!g.mode || x.mode === g.mode));
+        cur = new Set(cLogs.map((x) => x.id)).size;
+      }
+      else if (g.k.startsWith("read_") || g.k.startsWith("list_") || g.k.startsWith("playbook_") || g.k.startsWith("tips_") || g.k.startsWith("write_drill_") || g.k === "walk") {
         const logs = onDay(lab.studioLog).filter((x) => x.kind === g.k);
         cur = new Set(logs.filter(row=>row.complete!==false).map((x) => x.id)).size;
       }
@@ -1066,14 +1071,14 @@ window.ETS_COURSE = (function () {
             "Закрыто днём!",
             { k: "vocab_rev", need: 30 }),
           step("p28-eve-grm", "speaking", "S", 20, "🔥 Вечер 1/4 (20 мин) · 🎤 Грамматика В РЕЧИ вслух (12 карточек · микрофон 15 с!)",
-            "Ставим 6 классических конструкций прямо в РОТ (Even though, If I had to choose I would, Over the past year I have, I used to, While…, Before I… had): нажимай 🎤 и произноси вслух — Whisper сразу проверит грамматику и поймает «much more easier / I has»!",
-            { k: "phrase_context", need: 12 }, { submode: "context", ctxMode: "grammar" }),
+            "Ставим 6 классических конструкций прямо в РОТ (Even though, If I had to choose I would, Over the past year I have, I used to, While…, Before I… had): нажимай 🎤 и произноси вслух — Whisper + Qwen проверят всю грамматику целиком!",
+            { k: "phrase_context", mode: "grammar", need: 12 }, { submode: "context", ctxMode: "grammar" }),
           step("p28-eve-dg-int", "speaking", "S", 20, "🔥 Вечер 2/4 (20 мин) · 🎯 Простые детали Interview ВСЛУХ (12 карточек · микрофон 20 с!)",
             "Без сложных слов и понтов: наговаривай в микрофон 1–2 живые фразы по формуле [КТО/ГДЕ + ЧТО + ЦИФРА + РЕЗУЛЬТАТ] — убирает паузы и «воздух»!",
             { k: "detail_gym", track: "interview", need: 12 }, { submode: "details", track: "interview" }),
           step("p28-eve-brf", "speaking", "S", 15, "🔥 Вечер 3/4 (15 мин) · 🎙 Бриф → Ответ 45 с (4 карточки Q2–Q4 под Whisper + Qwen)",
             "Склеиваем в 45 секунд: прямой ответ (5с) → классическая конструкция + причина (15с) → простой пример с цифрой (20с) → короткая точка (3–5 слов)!",
-            { k: "phrase_context", need: 16 }, { submode: "context", ctxMode: "brief" }),
+            { k: "phrase_context", mode: "brief", need: 4 }, { submode: "context", ctxMode: "brief" }),
           step("p28-eve-ti", "speaking", "S", 35, "🔥 Вечер 4/4 (35 мин) · 🎙 Боевая серия: 3 полных сета Take an Interview (12 × 45 с → 14–15/20!)",
             "Закрепляем все 6 конструкций и простые детали в реальном таймере ETS — цель: поднять Language Use с 2.0 до 3.5–4.0 и общий балл Interview до 14–15/20!",
             { k: "ti", need: 3 }, { submode: "ti", fresh: true })
@@ -1086,7 +1091,7 @@ window.ETS_COURSE = (function () {
             { k: "detail_gym", track: "interview", need: 15 }, { submode: "details", track: "interview" }),
           step("p29-brf", "speaking", "S", 25, "🎙 Часть 2 · Бриф → Ответ 45 с (6 карточек Q2, Q3, Q4 простыми словами!)",
             "Тренируем 4-фазный ритм 45 с: 0–6с Ответ → 6–18с Причина → 18–37с Простой пример с цифрой → 37–45с короткая точка (3–5 слов).",
-            { k: "phrase_context", need: 6 }, { submode: "context", ctxMode: "brief" }),
+            { k: "phrase_context", mode: "brief", need: 6 }, { submode: "context", ctxMode: "brief" }),
           step("p29-ti-4", "speaking", "S", 40, "🎙 БОЕВАЯ СЕРИЯ · 4 полных сета Take an Interview → цель [4, 4, 4, 4] = 15–16/20!",
             "Простой, понятный, живой английский без лишних понтов — главное: закрыть обе части вопроса + 1 конкретная цифра/факт!",
             { k: "ti", need: 4 }, { submode: "ti", fresh: true }),

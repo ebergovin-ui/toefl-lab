@@ -44,11 +44,15 @@ window.ETS_STUDIOS = (function () {
       if (statusEl) statusEl.textContent = "Генерация голоса носителя…";
       try {
         const base = window.ETS_AI.loadCfg().serverUrl.replace(/\/$/, "");
+        const ctrl = new AbortController();
+        const tm = setTimeout(() => ctrl.abort(), 6500);
         const r = await fetch(base + "/api/tts", {
           method: "POST",
+          signal: ctrl.signal,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text, voice: voice || "en-US-AriaNeural", rate: rate || "-4%" }),
         });
+        clearTimeout(tm);
         if (r.ok) {
           const url = URL.createObjectURL(await r.blob());
           TTS_CACHE[key] = url;

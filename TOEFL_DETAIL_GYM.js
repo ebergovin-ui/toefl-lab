@@ -649,6 +649,8 @@ window.ETS_DETAIL_GYM = (function () {
     stopRec(true);
     ST.text = "";
     ST.checked = null;
+    ST.aiCheck = null;
+    ST.aiBusy = false;
     ST.showGood = false;
     ST.recSec = 20;
     ST.recBusy = false;
@@ -662,14 +664,63 @@ window.ETS_DETAIL_GYM = (function () {
     const hasTopicDetail = item.mustRe ? item.mustRe.test(raw) : true;
     const hasFact = RE_FACT.test(raw);
     const hasEffect = RE_EFFECT.test(raw) && wc >= (item.minWords || 13);
+    // Быстрый детектор явных грамматических ошибок (чтобы кривой английский НЕ получал молчаливые 3/3!)
+    const hasGrammarTrap = /\b(much\s+more\s+easier|more\s+(?:better|easier|worse|bigger)|i\s+has|had\s+went|have\s+went|buyed|affectionately)\b|\b(even though|although|while)\b[^.!?]+\bbut\b|\bif\s+[a-z]+\s+would\b/i.test(raw);
 
     const results = [
       { label: item.mustLabel + (noVague ? "" : " (убери общие «bad/good things»!)"), ok: hasTopicDetail && noVague },
       { label: "Есть конкретная цифра / дата / время / размер / имя", ok: hasFact },
       { label: `Есть логика/результат и объём (≥ ${item.minWords || 13} слов · сейчас ${wc})`, ok: hasEffect },
     ];
+    if (hasGrammarTrap) {
+      results.push({ label: "Грамматическая ловушка! Проверь форму глагола / сравнение (had gone, bought, much easier, I have, без «Even though…but»)", ok: false });
+    }
     const okCnt = results.filter((r) => r.ok).length;
-    return { okCnt, maxCnt: 3, wc, results, passed: okCnt === 3 };
+    const maxCnt = results.length;
+    const passed = okCnt === maxCnt && !hasGrammarTrap;
+    // Не блокируем переход навсегда, если синоним не попал в regex — главное не меньше 10 слов и без явной ловушки
+    const canAdvance = (passed || (okCnt >= 2 && wc >= 10 && noVague)) && !hasGrammarTrap;
+    return { okCnt, maxCnt, wc, results, passed, canAdvance, hasGrammarTrap };
+  }
+
+  async function runAiGrammarCheck(item) {
+    const raw = String(ST.text || "").trim();
+    if (!raw || ST.aiBusy) return;
+    ST.aiBusy = true;
+    ST.aiCheck = null;
+    render();
+    try {
+      const base = (window.ETS_AI && ETS_AI.loadCfg ? ETS_AI.loadCfg().serverUrl : "").replace(/\/$/, "");
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 45000);
+      const resp = await fetch(base + "/api/check-grammar-sentence", {
+        method: "POST",
+        signal: ctrl.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: raw,
+          question: item.topic + ": " + item.ask,
+          pattern: "Clear B1+/B2 English with 1 concrete fact/number and result",
+          target_label: "Clean B2 Detail Sentence",
+          is_spoken: ST.track === "interview",
+        }),
+      });
+      clearTimeout(tm);
+      if (resp.ok) {
+        const d = await resp.json();
+        if (d && d.ok) {
+          ST.aiCheck = d;
+          ST.aiBusy = false;
+          render();
+          return;
+        }
+      }
+      ST.aiCheck = { error: "Локальный Qwen сейчас недоступен (порт 8080)." };
+    } catch (_) {
+      ST.aiCheck = { error: "Локальный Qwen не ответил вовремя — базовая проверка деталей работает выше." };
+    }
+    ST.aiBusy = false;
+    render();
   }
 
   function recordDone(item, okCnt) {
@@ -723,11 +774,16 @@ window.ETS_DETAIL_GYM = (function () {
             reader.onerror = rej;
             reader.readAsDataURL(blob);
           });
-          const resp = await fetch("/api/transcribe", {
+          const base = (window.ETS_AI && ETS_AI.loadCfg ? ETS_AI.loadCfg().serverUrl : "").replace(/\/$/, "");
+          const tCtrl = new AbortController();
+          const tTm = setTimeout(() => tCtrl.abort(), 25000);
+          const resp = await fetch(base + "/api/transcribe", {
             method: "POST",
+            signal: tCtrl.signal,
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ audio_b64: b64, mime: blob.type || "audio/webm" }),
           });
+          clearTimeout(tTm);
           const data = await resp.json();
           const tr = String(data.text || data.transcript || "").trim();
           if (tr) {
@@ -820,8 +876,9 @@ window.ETS_DETAIL_GYM = (function () {
         <div class="row" style="gap:8px;flex-wrap:wrap">
           ${ST.track === "interview" ? `<button type="button" class="sm ${ST.recOn ? "dg-rec" : "ghost"}" id="dgMicBtn" ${ST.recBusy ? "disabled" : ""}>${ST.recOn ? `⏹ Стоп (${ST.recSec} с)` : "🎤 Сказать вслух (20 с)"}</button>` : ""}
           <button type="button" class="sm" id="dgCheckBtn">✓ Проверить детали</button>
+          <button type="button" class="sm ghost" id="dgAiBtn" ${ST.aiBusy ? "disabled" : ""}>${ST.aiBusy ? "⏳ Qwen проверяет…" : "🤖 Грамматика (Qwen)"}</button>
           <button type="button" class="sm ghost" id="dgModelBtn">${ST.showGood ? "▲ Скрыть пример" : "💡 Простой пример на 4.5"}</button>
-          ${chk && chk.passed ? `<button type="button" class="sm" id="dgNextBtn" style="background:var(--ok);border-color:var(--ok);color:#FFFFFF">✓ Зачесть и дальше →</button>` : ""}
+          ${chk && chk.canAdvance ? `<button type="button" class="sm" id="dgNextBtn" style="background:var(--ok);border-color:var(--ok);color:#FFFFFF">✓ Зачесть и дальше →</button>` : ""}
         </div>
 
         ${ST.recStatus ? `<div class="sub" style="font-weight:700;color:var(--ets-teal)">${esc(ST.recStatus)}</div>` : ""}
@@ -831,6 +888,14 @@ window.ETS_DETAIL_GYM = (function () {
             ${chk.results.map((r) => `<div class="dg-chk ${r.ok ? "ok" : "warn"}">${r.ok ? "✓" : "⚠"} ${esc(r.label)}</div>`).join("")}
           </div>
         ` : ""}
+
+        ${ST.aiCheck ? (ST.aiCheck.error ? `<div class="dg-bad">${esc(ST.aiCheck.error)}</div>` : `
+          <div class="dg-good" style="${ST.aiCheck.grammar_ok ? "" : "background:var(--warn-bg);border-color:var(--warn-border);color:var(--ink)"}">
+            <b>🤖 Qwen · Грамматика: ${ST.aiCheck.score_5}/5${ST.aiCheck.detected_tense ? " · " + esc(ST.aiCheck.detected_tense) : ""}</b> — ${esc(ST.aiCheck.verdict_ru || "")}
+            ${(ST.aiCheck.errors && ST.aiCheck.errors.length) ? `<div style="margin-top:6px;display:grid;gap:4px">${ST.aiCheck.errors.map((e) => `<div><b style="color:var(--bad-ink)">✕ ${esc(e.wrong)}</b> → <b style="color:var(--ok-ink)">${esc(e.fix)}</b>${e.why_ru ? ` <span class="sub">· ${esc(e.why_ru)}</span>` : ""}</div>`).join("")}</div>` : ""}
+            ${ST.aiCheck.corrected && ST.aiCheck.corrected.toLowerCase().trim() !== (ST.text || "").toLowerCase().trim() ? `<div style="margin-top:6px"><b>✅ Без ошибок:</b> ${esc(ST.aiCheck.corrected)}</div>` : ""}
+          </div>
+        `) : ""}
 
         ${ST.showGood ? `
           <div class="dg-good">
@@ -881,6 +946,12 @@ window.ETS_DETAIL_GYM = (function () {
       ST.text = val;
       ST.checked = evaluate(item, val);
       render();
+    });
+    mountEl.querySelector("#dgAiBtn")?.addEventListener("click", () => {
+      const val = (mountEl.querySelector("#dgTa")?.value || ST.text || "").trim();
+      ST.text = val;
+      ST.checked = evaluate(item, val);
+      void runAiGrammarCheck(item);
     });
     mountEl.querySelector("#dgModelBtn")?.addEventListener("click", () => {
       ST.showGood = !ST.showGood;

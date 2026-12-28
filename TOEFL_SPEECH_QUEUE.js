@@ -91,8 +91,9 @@ window.ETS_SPEECH_QUEUE = (() => {
         for (let i = 0; i < answers.length; i++) {
           const ans = answers[i];
           if (!job.blobs?.[i]?.size) continue;
+          const st = ans && (ans.status || ans.review?.status);
           const needLegacyRetry = isLegacy && (!ans || !Number.isInteger(ans.score));
-          const needErrRetry = isFresh && ans && (ans.error || (ans.status === "ungraded" && !Number.isInteger(ans.score)));
+          const needErrRetry = isFresh && ans && (ans.error || (st === "ungraded" && !Number.isInteger(ans.score)));
           if (needLegacyRetry || needErrRetry) {
             answers[i] = null;
             changed = true;

@@ -83,14 +83,14 @@ window.ETS_CHECK = (function(){
     {re:/\b(he|she|it)\s+(are|were)\b/i, msg:"подлежащее и глагол не согласованы", fix:"he/she/it → is/was"},
     {re:/\bthere\s+is\s+(\w+\s+)?(many|several|few|two|three|four|five|six|seven|eight|nine|ten|numerous|various|multiple)\b/i, msg:"there is + множественное число", fix:"there are"},
     {re:/\bpeople\s+(is|was|has)\b/i, msg:"people всегда во множественном числе", fix:"people are / people have"},
-    {re:/\bmuch\s+(people|students|information|advice|equipment|research|homework|traffic|feedback)\b/i, msg:"much + исчисляемое", fix:"many students / much information"},
+    {re:/\bmuch\s+(people|students|books|cars|friends|days|hours|years|questions|problems|reasons|examples|things|ideas|mistakes|words|options)\b/i, msg:"much + исчисляемое во мн. ч.", fix:"many $1"},
     {re:/\b(informations|advices|equipments|furnitures|softwares|researches|homeworks|staffs|peoples)\b/i, msg:"неисчисляемое во множественном числе", fix:"information, advice, equipment, research"},
-    {re:/\bmore\s+(better|worse|bigger|easier|higher|larger|cheaper|harder|faster|slower)\b/i, msg:"двойное сравнение", fix:"better, easier, cheaper"},
-    {re:/\bmost\s+(best|worst|easiest|hardest|biggest|smallest)\b/i, msg:"двойное превосходство", fix:"the best, the easiest"},
+    {re:/\bmore\s+(better|worse|bigger|easier|higher|larger|cheaper|harder|faster|slower)\b/i, msg:"двойное сравнение", fix:"$1"},
+    {re:/\bmost\s+(best|worst|easiest|hardest|biggest|smallest)\b/i, msg:"двойное превосходство", fix:"the $1"},
     {re:/\bmore\s+easier\b/i, msg:"двойное сравнение", fix:"easier"},
     {re:/\bcan\s+able\s+to\b/i, msg:"can able to", fix:"can / be able to"},
     {re:/\b(want|need|plan|decided|hope|intend|offer|wish|expect|choose|try|manage)\s+(?!to\b)(me\s+|us\s+|you\s+)?(see|go|make|take|know|apply|join|send|write|visit|attend|get|buy|use|meet|learn|start|ask|request|prepare|choose|understand|discuss|try)\b/i, msg:"после want/need/plan нужен to", fix:"want to see"},
-    {re:/\bwould like\s+(?!to\b)\w+/i, msg:"после would like нужен to", fix:"would like to see"},
+    {re:/\bwould like\s+(see|go|make|take|know|apply|join|send|write|visit|attend|get|buy|use|meet|learn|start|ask|request|prepare|choose|understand|discuss|try|suggest|share|thank|apologize|confirm|schedule|reschedule)\b/i, msg:"после would like перед глаголом нужен to", fix:"would like to $1"},
     {re:/\blook forward to\s+(hear|see|meet|receive|work|discuss|read|get|learn|know)\b/i, msg:"look forward to + глагол без -ing", fix:"look forward to hearing / to seeing"},
     {re:/\bto\s+to\b/i, msg:"двойное to", fix:"to"},
     {re:/\b(am|is|are)\s+not\s+agree\b/i, msg:"agree не работает с am", fix:"do not agree"},
@@ -133,8 +133,8 @@ window.ETS_CHECK = (function(){
     {re:/\bon\s+the\s+ther\s+hsnd\b/i, msg:"опечатка", fix:"on the other hand"},
     {re:/\b(AI|it|this|that)\s+it\s+is\b/i, msg:"двойное подлежащее (убери it)", fix:"AI is / this is"},
     {re:/\bunderstand\s+[A-Z][a-z]+\s+to\b/i, msg:"«тоже» пишется too (две o)!", fix:"... too"},
-    {re:/\b(since|for)\s+(\w+)\s+(\w+)\s+ago\b/i, msg:"since … ago", fix:"for … ago"},
-    {re:/\bworked|studied|lived|attended|visited|traveled|travelled\b[^.!?]{0,20}\bsince\b/i, msg:"since + прошедшее время", fix:"have worked since"},
+    {re:/\b(since|for)\s+(\w+)\s+(\w+)\s+ago\b/i, msg:"since/for не сочетается с ago", fix:"two years ago / for two years"},
+    {re:/(?<!\b(?:have|has|had|'ve|'s|'d)\s)\b(worked|studied|lived|attended|visited|traveled|travelled)\b[^.!?]{0,20}\bsince\b/i, msg:"since + прошедшее время", fix:"have $1 since"},
     {re:/\b(am|is|are)\s+\w+ing\s+since\b/i, msg:"since требует Present Perfect", fix:"have been working since"},
     {re:/\byesterday\b[^.!?]{0,25}\b(i|we)\s+(go|work|study|visit|meet|call|write|finish|send)\b/i, msg:"вчера — прошедшее время", fix:"I went / I called"},
     {re:/\btomorrow\b[^.!?]{0,25}\b(i|we)\s+(went|came|did|saw)\b/i, msg:"завтра — будущее время", fix:"I will go"},
@@ -142,11 +142,11 @@ window.ETS_CHECK = (function(){
     {re:/\bbecause\b[^.!?]{0,60}\bso\b/i, msg:"because + so", fix:"одно из двух: because или so"},
     {re:/\bdespite\b[^.!?]{0,60}\bhowever\b/i, msg:"despite + however", fix:"одно из двух"},
     {re:/\b(don't|doesn't|didn't|can't|won't|cannot)\s+\w+\s+no\b/i, msg:"двойное отрицание", fix:"don't … any"},
-    {re:/\bno\s+(one|body|thing)\s+(can|will|do|has)\b/i, msg:"двойное отрицание", fix:"nobody can"},
+    {re:/\bno\s+(one|body|thing)\s+(?:can't|cannot|won't|didn't|doesn't|haven't|hasn't|never)\b/i, msg:"двойное отрицание", fix:"no one can / nobody has"},
     {re:/\beach\s+of\s+the\s+\w+\s+have\b/i, msg:"each of … have", fix:"has"},
     {re:/\bnumber\s+of\s+\w+\s+are\b/i, msg:"the number of … are", fix:"is"},
     {re:/\ba\s+(hour|honest|honor)\b/i, msg:"a + звук гласной", fix:"an hour / an honest"},
-    {re:/\ban\s+(?!hour|honest|honor|heir|hourly|honestly|honesty)[bcdfghjklmnpqrstvwxyz]\w+/i, msg:"an + согласный звук", fix:"a university / a book"},
+    {re:/\ban\s+(?!hour|honest|honor|heir|hourly|honestly|honesty|mba\b|ngo\b|led\b|lcd\b|mri\b|sms\b|html\b|mp3\b|fbi\b|nfl\b|sos\b|x-?ray\b)[bcdfghjklmnpqrstvwxyz]\w+/i, msg:"an + согласный звук", fix:"a university / a book"},
     {re:/\ba\s+(apple|email|error|exam|exercise|event|idea|item|island|english|example|email)\b/i, msg:"a + звук гласной", fix:"an error / an idea"},
     {re:/\bthe\s+most\s+unique\b/i, msg:"most + абсолютная степень", fix:"unique"},
     {re:/\bvery\s+unique\b/i, msg:"unique не требует very", fix:"unique"},
@@ -490,11 +490,11 @@ window.ETS_CHECK = (function(){
       const hasConcl = /\btherefore\b|\bfor this reason\b|\bin conclusion\b|\bthat is why\b|\bin the end\b|\boverall\b/.test(txt);
       metrics.structure = {thesis:hasThesis, reason:hasReason, example:hasExample, conclusion:hasConcl};
       let sPen = 0;
-      if(!hasThesis) sPen+=1; if(!hasReason) sPen+=0.5; if(!hasExample) sPen+=1; if(!hasConcl) sPen+=0.5;
+      if(!hasThesis) sPen+=1; if(!hasReason) sPen+=0.5; if(!hasExample) sPen+=1;
+      // По официальной рубрике ETS 2026 в Take an Interview формальный вывод НЕ обязателен — штраф не ставим!
       comp = Math.max(1, 6 - sPen);
-      if(!hasThesis) notes.push("Нет тезиса в начале — ETS ставит за это меньше всего, но ответ без тезиса теряет баллы.");
+      if(!hasThesis) notes.push("Нет чёткой позиции в начале — ответь прямо в первые 5 секунд.");
       if(!hasExample) notes.push("Нет конкретного примера — это ключевая часть ответа.");
-      if(!hasConcl) notes.push("Нет вывода.");
       if(cmp) metrics.words = cmp.words;
       if(au){
         metrics.duration=au.duration; metrics.pauses=au.pauseCount; metrics.longestPause=au.longestPause;

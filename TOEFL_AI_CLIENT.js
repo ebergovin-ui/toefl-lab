@@ -226,9 +226,12 @@ Return ONLY valid JSON:
       try { await refreshStatus(); } catch (e) {}
     }
     if (STATUS.server) {
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 120000);
       try {
         const r = await fetch(base + "/api/grade-writing", {
           method: "POST",
+          signal: ctrl.signal,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             kind,
@@ -238,12 +241,18 @@ Return ONLY valid JSON:
             gemini_api_key: cfg.geminiKey || undefined,
           }),
         });
+        clearTimeout(tm);
         if (r.ok) {
           const d = await r.json();
           if (d.ai && d.result) return { ai: true, result: d.result };
           if (d.reason) return { ai: false, reason: d.reason };
         }
-      } catch (e) {}
+      } catch (e) {
+        clearTimeout(tm);
+        if (e && e.name === "AbortError") {
+          return { ai: false, status: "ungraded", reason: "Проверка Writing заняла слишком много времени (таймаут 120 с) — текст сохранён, нажми «Перепроверить»." };
+        }
+      }
     }
 
     // 2. Прямой вызов Gemini из браузера (если ключ введён)

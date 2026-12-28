@@ -225,23 +225,23 @@ window.ETS_ADAPTIVE = (function () {
       steps: [
         {
           k: "stance",
-          label: "Чёткая позиция в 1-м предложении",
-          sample: "In my view, [твоя позиция], primarily because [главная причина].",
+          label: `1. Единый старт: позиция + согласие с ${peerA}${names[1] ? " / " + peerB : ""}`,
+          sample: `In my view, [твой тезис], so I strongly agree with ${peerA}'s point about [их идея].`,
         },
         {
           k: "engage",
-          label: `Живая реакция на ${peerA}${names[1] ? " / " + peerB : ""}`,
-          sample: `While ${peerA} makes a valid point about …, I think this overlooks …`,
+          label: "2. Свой НОВЫЙ аргумент (не пересказ однокурсника!)",
+          sample: "Building on that, one crucial factor that has not been mentioned yet is that [твой новый довод].",
         },
         {
           k: "example",
-          label: "Свой конкретный аргумент + пример (не повтор чужого!)",
-          sample: "For instance, in my own experience with …, this led to …",
+          label: "3. Практический механизм + простой пример с цифрой",
+          sample: "In practical terms, this means that [механизм]. For instance, when [простой пример + цифра], the result is [результат].",
         },
         {
           k: "wrap",
-          label: "Короткий вывод (1 фраза)",
-          sample: "For these reasons, … is the more practical approach overall.",
+          label: "4. Короткий завершённый вывод (точка в 8:30!)",
+          sample: "Therefore, I firmly believe that [короткий тезис] is the most effective way forward.",
         },
       ],
     };
@@ -299,7 +299,7 @@ window.ETS_ADAPTIVE = (function () {
       return `${ctx.greetings[0]}\n\n${ctx.openingHint}\n\n[Пункт 1: ${ctx.requirements[0] || "опиши ситуацию"}]\n\n[Пункт 2: ${ctx.requirements[1] || "добавь детали"}]\n\n[Пункт 3: ${ctx.requirements[2] || ctx.askHint}]\n\n${ctx.closing}`;
     }
     const ctx = detectDiscussionContext(it);
-    return `In my view, [твоя чёткая позиция], mainly because [главная причина].\n\nWhile ${ctx.peerA} raises a good point about …, I believe [твой новый аргумент]. For example, [конкретный пример из жизни или учёбы].\n\nTherefore, [короткий итог в 1 фразу].`;
+    return `In my view, [твой чёткий тезис], so I strongly agree with ${ctx.peerA}'s point about [их главная идея].\n\nBuilding on that, one crucial factor that has not been mentioned yet is that [твой новый аргумент]. In practical terms, this means that [как это работает на практике]. For instance, when [конкретный простой пример + цифра], the result is [результат].\n\nTherefore, I firmly believe that [короткий тезис] is the most effective way forward.`;
   }
 
   /* =========================================================================

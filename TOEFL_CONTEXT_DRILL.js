@@ -1560,11 +1560,15 @@ window.ETS_CONTEXT_DRILL = (function () {
             reader.readAsDataURL(blob);
           });
           const base = (window.ETS_AI && ETS_AI.loadCfg ? ETS_AI.loadCfg().serverUrl : "").replace(/\/$/, "");
+          const tCtrl = new AbortController();
+          const tTm = setTimeout(() => tCtrl.abort(), 25000);
           const resp = await fetch(base + "/api/transcribe", {
             method: "POST",
+            signal: tCtrl.signal,
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ audio_b64: b64, mime: blob.type || "audio/webm" }),
           });
+          clearTimeout(tTm);
           const data = await resp.json();
           const tr = String(data.text || data.transcript || "").trim();
           if (tr) {
@@ -1771,22 +1775,25 @@ window.ETS_CONTEXT_DRILL = (function () {
       /\b(last|yesterday|ago|when i|minutes?|hours?|days?|weeks?|months?|years?|two|three|four|five|ten|twenty|thirty|forty|fifty|hundred|\d+|exam|class|school|bus|metro|swim|pool|coach|team|partner|repair|fix|project|client|lab|library)\b/i.test(low);
     const hasPastOrAction = /\b(had|went|did|built|fixed|wrote|spent|worked|started|finished|saved|learned|noticed|dropped|switched|helped|used|prepared|studied|was|were)\b/i.test(low);
     const hasFluff = /\b(in modern society|many people in the world|everyone knows that|very good for people)\b/i.test(low);
+    const hasGrammarTrap = /\b(much\s+more\s+easier|more\s+(?:better|easier|worse|bigger)|i\s+has|had\s+went|have\s+went|buyed|affectionately)\b|\b(even though|although|while)\b[^.!?]+\bbut\b|\bif\s+[a-z]+\s+would\b/i.test(raw);
     const lenOk = words.length >= 16;
 
-    const score =
+    let score =
       (hasStarter ? 1 : 0) +
       (hasDetail ? 1 : 0) +
       (hasPastOrAction ? 1 : 0) +
       (lenOk ? 1 : 0) +
       (!hasFluff ? 1 : 0);
+    if (hasGrammarTrap) score = Math.min(score, 3);
 
     let verdict = "";
-    if (score >= 5) verdict = "Отличный конкретный пример на 4.5–5/5! Есть фраза-якорь, живая деталь и действие — запомни этот каркас и смело используй на интервью.";
+    if (hasGrammarTrap) verdict = "Есть конкретика, но поймана грамматическая ошибка (проверь: had gone, bought, much easier, I have, без «Even though…but» / «If…would»)!";
+    else if (score >= 5) verdict = "Отличный конкретный пример на 4.5–5/5! Есть фраза-якорь, живая деталь и действие — запомни этот каркас и смело используй на интервью.";
     else if (score >= 4) verdict = "Хороший рабочий пример (4/5)! Добавь ещё 1 цифру или конкретный итог («because of that…»), и будет 5/5.";
     else if (score >= 2) verdict = "Пока ближе к общим словам (2.5–3/5). Уточни «когда именно?» (last month / last week) и «что конкретно случилось?» — сравни с готовыми примерами ниже.";
     else verdict = "Слишком коротко или без конкретики. Выбери одну из кнопок-стартов сверху и допиши 1–2 предложения про реальный случай.";
 
-    return { words: words.length, hasStarter, hasDetail, hasPastOrAction, lenOk, hasFluff, score, verdict };
+    return { words: words.length, hasStarter, hasDetail, hasPastOrAction, lenOk, hasFluff, hasGrammarTrap, score, verdict };
   }
 
   /* Полная AI-проверка всей грамматики предложения через локальный Qwen (+ честный офлайн-резерв) */
@@ -2085,7 +2092,16 @@ window.ETS_CONTEXT_DRILL = (function () {
             <span class="pill ${usedBooster ? "p-ok" : "p-warn"}">${usedBooster ? `✓ Бустер ${meta.short} засчитан!` : `⚠ Бустер ${meta.short} не попал — вставь на повторе!`}</span>
           </div>
           ${ai.transcript ? `<div style="font-size:13.5px;line-height:1.5;padding:9px 11px;border-radius:9px;background:var(--surface-sub);border:1px solid var(--line);margin-bottom:8px"><b>Что ты сказал:</b> ${esc(ai.transcript)}</div>` : ""}
+          ${(ai.wpm || ai.long_pauses != null) ? `<div class="sub" style="margin-bottom:6px;font-weight:700">⏱ Темп: ${ai.wpm ? `${ai.wpm} сл/мин` : "—"}${ai.long_pauses != null ? ` · длинных пауз ≥0.9 с: ${ai.long_pauses}` : ""}${ai.max_pause_sec ? ` · макс. пауза: ${ai.max_pause_sec} с` : ""}</div>` : ""}
           ${ai.verdict ? `<div style="font-size:13.5px;line-height:1.5;margin-bottom:6px"><b>Разбор:</b> ${esc(ai.verdict)}</div>` : ""}
+          ${(Array.isArray(ai.errors) && ai.errors.length) ? `
+            <div style="margin:6px 0 8px;display:grid;gap:5px">
+              ${ai.errors.map((e) => `<div style="padding:6px 9px;border-radius:8px;background:var(--bad-bg);border:1px solid var(--bad-border);font-size:12.8px">
+                <b style="color:var(--bad-ink)">✕ ${esc(e.said || e.wrong || "")}</b> → <b style="color:var(--ok-ink)">${esc(e.better || e.fix || "")}</b>
+                ${(e.tip || e.why_ru) ? `<span class="sub"> · ${esc(e.tip || e.why_ru)}</span>` : ""}
+              </div>`).join("")}
+            </div>
+          ` : ""}
           ${(ai.delivery || ai.language || ai.content) ? `
             <div class="cd-ai-grid">
               ${ai.delivery ? `<div class="cd-ai-cell"><b>Delivery (${esc(ai.delivery.score ?? "—")})</b>${esc(ai.delivery.note || "")}</div>` : ""}
@@ -2408,9 +2424,25 @@ window.ETS_CONTEXT_DRILL = (function () {
         }
         const resp = await window.ETS_AI.gradeSpeaking(payload);
         const res = (resp && (resp.result || resp.review)) || null;
-        if (res && (res.score_5 != null || res.verdict || res.transcript)) {
-          ST.brAiResult = res;
-          if (res.transcript && !ST.brText) ST.brText = res.transcript;
+        if (res && (res.score_5 != null || res.verdict || res.transcript || (res.feedback && res.feedback.verdict))) {
+          // Распаковываем вложенный объект res.feedback и res.metrics с локального сервера, чтобы разбор/ошибки/совет ВСЕГДА отображались!
+          const fb = (res.feedback && typeof res.feedback === "object") ? res.feedback : {};
+          const met = (res.metrics && typeof res.metrics === "object") ? res.metrics : {};
+          ST.brAiResult = {
+            score_5: res.score_5 != null ? res.score_5 : (fb.score_5 != null ? fb.score_5 : null),
+            transcript: res.transcript || txt || "",
+            verdict: res.verdict || fb.verdict || "",
+            next_step: res.next_step || fb.next_step || "",
+            errors: Array.isArray(res.errors) && res.errors.length ? res.errors : (Array.isArray(fb.errors) ? fb.errors : []),
+            delivery: res.delivery || fb.delivery || null,
+            language: res.language || fb.language || null,
+            content: res.content || fb.content || null,
+            wpm: met.wpm || null,
+            long_pauses: met.long_pauses != null ? met.long_pauses : null,
+            max_pause_sec: met.max_pause_sec || null,
+            _offline: false,
+          };
+          if (ST.brAiResult.transcript && !ST.brText) ST.brText = ST.brAiResult.transcript;
           ST.brAiLoading = false;
           render();
           return;
