@@ -969,7 +969,7 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v14.7 · ETS 2026</div>
+        <div class="brand-sub">v14.8 · ETS 2026</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -1092,10 +1092,10 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
 <script src="TOEFL_MOCK_22.js?v=20261227b"></script>
 <script src="TOEFL_MOCK_23.js?v=20261227b"></script>
 <script src="TOEFL_MOCK_27.js?v=20261227b"></script>
-<script src="TOEFL_CHECK.js?v=20261228b"></script>
+<script src="TOEFL_CHECK.js?v=20261228c"></script>
 <script src="TOEFL_CHARTS.js?v=20261227b"></script>
 <script src="TOEFL_ADAPTIVE.js?v=20261227b"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261228b"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261228c"></script>
 <script src="TOEFL_MEGA_BANK.js?v=20261227b"></script>
 <script src="TOEFL_SPRINT_BANK.js?v=20261227b"></script>
 <script src="TOEFL_BANK_V12_R.js?v=20261227b"></script>
@@ -2937,7 +2937,8 @@ function basCheck(skip){
   const secs = BAS.t0 ? Math.max(1, Math.round((Date.now()-BAS.t0)/1000)) : 0;
   const matchesCandidate = (cand) => {
     if(!Array.isArray(cand) || cand.length !== BAS.slots.length) return false;
-    return cand.every((e, i) => e.join("|") === (BAS.slots[i]||[]).map(o=>o.t).join("|"));
+    const normChunk = (x) => String(x || "").trim().replace(/\s+/g, " ").toLowerCase();
+    return cand.every((e, i) => e.map(normChunk).join("|") === (BAS.slots[i]||[]).map(o=>normChunk(o.t)).join("|"));
   };
   const candidates = [it.expected||[], ...(Array.isArray(it.alts) ? it.alts : [])];
   let ok = !skip && candidates.some(matchesCandidate);
@@ -4176,7 +4177,7 @@ function renderSpeakingAiCard(res, promptText, kind){
     <div class="kv"><span>Грамматика и лексика</span><span>${esc(res.language?.note||"")}</span></div>
     <div class="kv"><span>Содержание / точность</span><span>${esc(res.content?.note||"")}</span></div>
     ${(res.missed_words&&res.missed_words.length)?`<div class="note" style="margin-top:6px">Пропущенные слова: <code>${esc(res.missed_words.join(", "))}</code></div>`:""}
-    ${(res.errors&&res.errors.length)?`<div style="margin-top:8px"><b>Что поправить:</b>${res.errors.map(e=>`<div class="note">• «${esc(e.said)}» → <b style="color:var(--ok)">«${esc(e.better)}»</b> (${esc(e.tip)})</div>`).join("")}</div>`:""}
+    ${(res.errors&&res.errors.filter(e=>String(e.kind||"").toLowerCase()!=="style").length)?`<div style="margin-top:8px"><b>Реальные языковые правки:</b>${res.errors.filter(e=>String(e.kind||"").toLowerCase()!=="style").map(e=>`<div class="note">• «${esc(e.said)}» → <b style="color:var(--ok)">«${esc(e.better)}»</b> (${esc(e.tip)})</div>`).join("")}</div>`:""}
     ${res.model_answer?`<details style="margin-top:8px"><summary class="sub" style="cursor:pointer;color:var(--gold-matte)">Показать образцовый ответ (5.5–6.0)</summary><div class="note" style="margin-top:5px;color:var(--ink)">${esc(res.model_answer)}</div></details>`:""}
   </div>`;
 }
@@ -4224,7 +4225,7 @@ function showSpeakingReview(out, result, confirm, promptText){
     ${diff?.extra?.length ? `<div class="note" style="margin-top:3px"><b style="color:var(--warn-ink)">Лишнее / замены:</b> <code>${esc(diff.extra.join(", "))}</code></div>` : ""}
     ${asrUnc.length ? `<div class="note" style="margin-top:3px;color:var(--info-ink)"><b>🔍 Сомнение распознавания (ASR):</b> <code>${esc(asrUnc.join(", "))}</code> — не обязательно твоя ошибка, сверь по аудио!</div>` : ""}
     ${feedback ? `<div style="margin-top:7px;font-size:13.5px;line-height:1.5;color:var(--ink)">${esc(feedback.verdict || "")}</div>
-      ${(feedback.errors || []).map(e=>`<div class="note" style="margin-top:4px">• ${e.kind==="style"?"[стиль] ":"[грамматика] "}«${esc(e.said || "")}» → <b style="color:var(--ok-ink)">«${esc(e.better || "")}»</b>${e.tip ? ` — ${esc(e.tip)}` : ""}</div>`).join("")}
+      ${(feedback.errors || []).filter(e => String(e && e.kind || "").toLowerCase() !== "style").map(e=>`<div class="note" style="margin-top:4px">• [грамматика] «${esc(e.said || "")}» → <b style="color:var(--ok-ink)">«${esc(e.better || "")}»</b>${e.tip ? ` — ${esc(e.tip)}` : ""}</div>`).join("")}
       ${feedback.next_step ? `<div class="note" style="margin-top:5px;color:var(--gold)"><b>Фокус:</b> ${esc(feedback.next_step)}</div>` : ""}` : ""}
     ${notices.length ? `<div class="note" style="margin-top:6px;color:var(--warn-ink)">⚠️ ${esc(notices.join(" · "))}</div>` : ""}
     ${limitNote ? `<div class="sub" style="margin-top:5px;font-size:11px;opacity:.85">ℹ ${esc(limitNote)}</div>` : ""}
@@ -9028,7 +9029,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Проверка обновлений: НИКОГДА не перезагружает страницу сама за спиной — только аккуратная золотая кнопка «Обновить» сверху! */
-const APP_VERSION = "20261228b";
+const APP_VERSION = "20261228c";
 // Выход из полноэкранного режима реального TOEFL по клавише Esc
 document.addEventListener("keydown", (ev) => {
   if(ev.key === "Escape" && document.body.classList.contains("ets-fullscreen")){

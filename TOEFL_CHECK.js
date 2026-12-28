@@ -593,7 +593,9 @@ window.ETS_CHECK = (function(){
     ["organization","organisation"],["organizations","organisations"],["organize","organise"],["organized","organised"],
     ["analyze","analyse"],["analyzed","analysed"],["realize","realise"],["realized","realised"],
     ["recognize","recognise"],["recognized","recognised"],["minimize","minimise"],["maximize","maximise"],
-    ["practice","practise"],["defense","defence"],["license","licence"]
+    ["practice","practise"],["defense","defence"],["license","licence"],
+    ["dialogue","dialog"],["focused","focussed"],["modeling","modelling"],["counselor","counsellor"],
+    ["fulfill","fulfil"],["enrollment","enrolment"],["aging","ageing"],["gray","grey"]
   ];
   function ctwMatch(prefix, givenSuffix, expectedSuffix, alts) {
     const clean = (s) => String(s || "").trim().toLowerCase();

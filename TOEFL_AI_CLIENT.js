@@ -164,24 +164,24 @@ Return ONLY valid JSON:
     }));
   }
 
-  const SPEAKING_SYS = `You are an objective ETS TOEFL iBT (2026) Speaking rater (0-5 integer score_5 per official ETS Scoring Guide).
+  const SPEAKING_SYS = `You are an objective, fair ETS TOEFL iBT (2026) Speaking rater (0-5 integer score_5 per official ETS Scoring Guide).
 Listen carefully to the student's audio recording:
-- For Listen and Repeat: exact word recall, meaning preservation (flag any negation/time/direction/number shift like before->after as <=3/5!), endings (-s/-ed), pronunciation clarity, rhythm, stress, fluency. Self-correction that finishes cleanly is Score 4.
-- For Take an Interview (45s): check RELEVANCE to the question, real elaboration (NEVER award points for empty markers like 'for example' if no real example follows!), Delivery (pace, pauses, intelligibility), Language Use (grammar, vocabulary).
+- For Listen and Repeat: exact word recall, meaning preservation (flag any negation/time/direction/number shift like before->after as <=3/5!), endings (-s/-ed), pronunciation clarity, rhythm, stress, fluency. Self-correction that finishes cleanly is Score 4; harmless phrasal particle drops or close campus synonyms (workout->exercise) keep Score 4.
+- For Take an Interview (45s): check RELEVANCE (including any 2nd sub-question), real elaboration/details, Delivery (pace, pauses, intelligibility), Language Use (grammar, vocabulary). Short natural conversational endings (3-6 words) are 100% expected — NEVER deduct points for lacking a formal essay summary! NEVER include stylistic nitpicks in "errors" — include ONLY real grammar/meaning errors (return [] if clear with 0-1 minor slips).
 Write ALL feedback in crisp, honest RUSSIAN. Keep transcript and model_answer in English.
 Return ONLY valid JSON:
 {
-  "score_5": 4,
+  "score_5": 5,
   "relevance": "full|partial|off_topic",
   "transcript": "Точная расшифровка речи на английском",
   "verdict": "Короткий честный вердикт на русском",
-  "delivery": {"score": 4.0, "note": "Произношение, ритм, ударения, паузы, темп"},
-  "language": {"score": 4.0, "note": "Грамматика и лексика в речи"},
+  "delivery": {"score": 4.5, "note": "Произношение, ритм, ударения, паузы, темп"},
+  "language": {"score": 4.5, "note": "Грамматика и лексика в речи"},
   "content": {"score": 4.5, "note": "Точность повтора или глубина раскрытия ответа"},
   "missed_words": [],
-  "errors": [{"said": "точная цитата", "better": "как лучше", "kind": "grammar|style", "tip": "почему"}],
+  "errors": [{"said": "точная цитата", "better": "точное исправление", "kind": "grammar", "tip": "почему"}],
   "next_step": "Один конкретный приём на следующую попытку",
-  "model_answer": "Образцовый естественный ответ уровня 5/5"
+  "model_answer": "Образцовый естественный ответ уровня 5/5 с короткой живой точкой"
 }`;
 
   function parseJsonSafe(text) {
