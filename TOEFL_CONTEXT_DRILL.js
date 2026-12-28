@@ -1733,6 +1733,8 @@ window.ETS_CONTEXT_DRILL = (function () {
         </div>
       </div>
 
+      ${window.ETS_PACER ? window.ETS_PACER.shell("brPacer", "⏱ Темпометр 45 с: 0–6с Ответ → 6–18с Причина + грамматика → 18–37с Пример → 37–45с Точка!", "45 с · 0 с подготовки") : ""}
+
       <div class="cd-rec-bar ${ST.brRecording ? "live" : ""}">
         <div>
           <div style="font-size:13px;font-weight:800;color:var(--ink)">
@@ -2173,6 +2175,7 @@ window.ETS_CONTEXT_DRILL = (function () {
 
       rec.start();
       render();
+      if (window.ETS_PACER) window.ETS_PACER.updateInterview45("brPacer", 0, true);
       ST.brTimer = setInterval(() => {
         ST.brSec = Math.max(0, ST.brSec - 1);
         const cl = document.getElementById("cdBrClock");
@@ -2180,6 +2183,7 @@ window.ETS_CONTEXT_DRILL = (function () {
           cl.textContent = "0:" + String(ST.brSec).padStart(2, "0");
           cl.classList.toggle("low", ST.brSec <= 7);
         }
+        if (window.ETS_PACER) window.ETS_PACER.updateInterview45("brPacer", 45 - ST.brSec, true);
         if (ST.brSec <= 0) {
           if (ST.brRecorder && ST.brRecorder.state === "recording") {
             try { ST.brRecorder.stop(); } catch (_) {}

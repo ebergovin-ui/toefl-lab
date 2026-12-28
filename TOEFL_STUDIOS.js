@@ -347,6 +347,7 @@ window.ETS_STUDIOS = (function () {
             <button type="button" class="ets-bar-btn primary" id="lsBarNext" ${run.selected===null?"disabled":""}>${run.answers.length+1===questions.length?"Finish":"Next →"}</button>` : ""}
         </div>
       </div>
+      ${run.stage === "questions" && window.ETS_PACER ? window.ETS_PACER.shell("lsPacer", `⏱ Темпометр Listening: цель ${short ? "≤ 11 с" : "≤ 20 с"} на вопрос`) : ""}
 
       <div class="row" style="justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap">
         <div class="row" style="gap:6px">${Object.entries(modes).map(([mode,label])=>`<button class="sm ${LS.mode===mode?"":"ghost"}" data-lsmode="${mode}">${label}</button>`).join("")}</div>
@@ -500,7 +501,8 @@ window.ETS_STUDIOS = (function () {
       const lsWarn = LS.mode === "choose" ? 5 : 8;
       const tickLs = () => {
         if(!lsClk.isConnected || run.selected !== null || run.stage !== "questions") return;
-        const left = Math.max(0, lsLimit - Math.floor((Date.now() - run.qStartedAt) / 1000));
+        const elapsedLs = Math.max(0, Math.floor((Date.now() - run.qStartedAt) / 1000));
+        const left = Math.max(0, lsLimit - elapsedLs);
         if(LS.hideTime){
           lsClk.textContent = "Hidden";
           lsClk.className = "ets-bar-clock hidden-time";
@@ -508,6 +510,7 @@ window.ETS_STUDIOS = (function () {
           lsClk.textContent = left > 0 ? "0:" + String(left).padStart(2, "0") : "0:00";
           lsClk.className = "ets-bar-clock" + (left <= lsWarn ? " low" : "");
         }
+        if(window.ETS_PACER) window.ETS_PACER.updateListeningQ("lsPacer", LS.mode, elapsedLs, lsLimit);
         if(left > 0) setTimeout(tickLs, 250);
       };
       tickLs();
@@ -626,6 +629,7 @@ window.ETS_STUDIOS = (function () {
         </div>
       </div>`;
       body = `
+        ${window.ETS_PACER ? window.ETS_PACER.shell("ctwPacer", "⏱ Темпометр C-Test: цель 2:30 (15 с/пропуск) + 30 с на проверку -s/-ed") : ""}
         ${readHackBox}
         <div class="row" style="justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
           <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">
@@ -711,6 +715,7 @@ window.ETS_STUDIOS = (function () {
         : renderQuestionCard(it.questions[RS.question], RS.question);
 
       body = `
+        ${RS.submitted !== it.id && window.ETS_PACER ? window.ETS_PACER.shell("rsPacer", RS.mode === "daily" ? "⏱ Темпометр Daily Life: цель ≤ 40 с на вопрос" : "⏱ Темпометр Academic: цель ≤ 55 с на вопрос (успей Q4–Q5!)") : ""}
         ${readHackBox}
         <div class="row" style="justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
           <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">
@@ -790,15 +795,22 @@ window.ETS_STUDIOS = (function () {
       const key = RS.mode + ":" + (itNow?.id || RS.idx);
       const limitSec = RS.mode === "daily" ? Math.max(120, (itNow?.questions?.length || 2) * 60) : Math.max(300, (itNow?.questions?.length || 5) * 66);
       if (RS.timerFor !== key) { RS.timerFor = key; RS.startedAt = Date.now(); }
+      const qKey = key + ":q" + RS.question;
+      if (RS.qTimerFor !== qKey) { RS.qTimerFor = qKey; RS.qStartedAt = Date.now(); }
       const tickRs = () => {
         if (!rsClk.isConnected || RS.submitted === itNow?.id) return;
-        const left = Math.max(0, limitSec - Math.floor((Date.now() - RS.startedAt) / 1000));
+        const totElapsed = Math.max(0, Math.floor((Date.now() - RS.startedAt) / 1000));
+        const qElapsed = Math.max(0, Math.floor((Date.now() - (RS.qStartedAt || RS.startedAt)) / 1000));
+        const left = Math.max(0, limitSec - totElapsed);
         if (RS.hideTime) {
           rsClk.textContent = "Hidden";
           rsClk.className = "ets-bar-clock hidden-time";
         } else {
           rsClk.textContent = left > 0 ? Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") : "0:00";
           rsClk.className = "ets-bar-clock" + (left <= 45 ? " low" : "");
+        }
+        if (window.ETS_PACER) {
+          window.ETS_PACER.updateReadingQ("rsPacer", RS.mode, qElapsed, totElapsed, limitSec, RS.question, itNow?.questions?.length || 5);
         }
         if (left > 0) setTimeout(tickRs, 500);
       };
@@ -827,13 +839,18 @@ window.ETS_STUDIOS = (function () {
         clearTimeout(ctwTimer);
         const tick = () => {
           if (!clk.isConnected || chk.disabled) return;
-          const left = Math.max(0, ctwLimitSec - Math.floor((Date.now() - RS.ctwStartedAt) / 1000));
+          const elapsedCtw = Math.max(0, Math.floor((Date.now() - RS.ctwStartedAt) / 1000));
+          const left = Math.max(0, ctwLimitSec - elapsedCtw);
           if (RS.hideTime) {
             clk.textContent = "Hidden";
             clk.className = "ets-bar-clock hidden-time";
           } else {
             clk.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
             clk.className = "ets-bar-clock" + (left <= 30 ? " low" : "");
+          }
+          if (window.ETS_PACER) {
+            const filledCnt = words.filter(wEl => cellsOf(wEl).every(c => c.value.trim().length > 0)).length;
+            window.ETS_PACER.updateCtw("ctwPacer", elapsedCtw, ctwLimitSec, filledCnt, words.length);
           }
           if (left > 0) ctwTimer = setTimeout(tick, 400);
         };

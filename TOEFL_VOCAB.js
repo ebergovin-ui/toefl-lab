@@ -98,6 +98,36 @@ window.ETS_VOCAB = (function () {
     "evidence": { ru: "доказательства, данные", pos: "noun" },
     "assumption": { ru: "предположение", pos: "noun" },
     "drawback": { ru: "недостаток, минус", pos: "noun" },
+    "impervious": { ru: "непроницаемый (для воды/влаги)", pos: "adj" },
+    "rather": { ru: "скорее, вернее (НЕ ration!)", pos: "adv" },
+    "overwhelm": { ru: "переполнять, захлёстывать, перегружать", pos: "verb" },
+    "severe": { ru: "сильный, суровый, серьёзный", pos: "adj" },
+    "layer": { ru: "слой, пласт (НЕ layout!)", pos: "noun" },
+    "aquifer": { ru: "водоносный слой, подземный резервуар", pos: "noun" },
+    "downward": { ru: "вниз, направленный вниз (НЕ downtown!)", pos: "adv" },
+    "trapped": { ru: "запертый, в ловушке", pos: "adj" },
+    "extract": { ru: "извлекать, добывать", pos: "verb" },
+    "aesthetician": { ru: "специалист по эстетике, искусствовед", pos: "noun" },
+    "possess": { ru: "обладать, владеть", pos: "verb" },
+    "theory": { ru: "теория", pos: "noun" },
+    "achieve": { ru: "достигать, добиваться", pos: "verb" },
+    "established": { ru: "устоявшийся, установленный", pos: "adj" },
+    "context": { ru: "контекст, обстановка (НЕ contact!)", pos: "noun" },
+    "culturally": { ru: "культурно, в культурном отношении", pos: "adv" },
+    "promptly": { ru: "быстро, незамедлительно (= quickly, НЕ completely!)", pos: "adv" },
+    "internship": { ru: "стажировка (in-ter-N-ship!)", pos: "noun" },
+    "firm": { ru: "фирма, компания (НЕ farm!)", pos: "noun" },
+    "effectively": { ru: "эффективно (НИКОГДА не affectionately!)", pos: "adv" },
+    "prior registration": { ru: "предварительная регистрация", pos: "phrase" },
+    "towel": { ru: "полотенце (/ˈtaʊəl/, НЕ owl!)", pos: "noun" },
+    "hallway": { ru: "коридор, холл", pos: "noun" },
+    "wipe down": { ru: "протирать (поверхность/тренажёр)", pos: "verb" },
+    "associate": { ru: "сотрудник, специалист (на стойке)", pos: "noun" },
+    "perimeter": { ru: "периметр, внешняя граница", pos: "noun" },
+    "liability": { ru: "юридическая ответственность", pos: "noun" },
+    "carry forward": { ru: "переносить (остаток на след. период)", pos: "verb" },
+    "run ideas past": { ru: "обсудить идеи с кем-то", pos: "phrase" },
+    "celestial body": { ru: "небесное тело (планета, астероид)", pos: "noun" },
     "benefit": { ru: "преимущество, польза", pos: "noun" },
     "significant": { ru: "значительный, существенный", pos: "adj" },
     "crucial": { ru: "решающий, критически важный", pos: "adj" },
@@ -403,6 +433,104 @@ window.ETS_VOCAB = (function () {
     return normEn(s).toLowerCase();
   }
 
+  /* Автоимпорт 30 слов, пропущенных или с ошибками на пробнике Arno Mock #1 (28.12.2026).
+     Выполняется ровно 1 раз на каждом устройстве и мгновенно доступен в TOEFL Lab и DuoCards (даже офлайн)! */
+  const ARNO_SEED_KEY = "toefl_seed_arno1_20261228";
+  const ARNO_SEED_WORDS = [
+    ["impervious", "непроницаемый (для воды/влаги)", "/ɪmˈpɜːr.vi.əs/", "adj", "Concrete roads are impervious surfaces that stop rainwater from soaking into soil."],
+    ["rather", "скорее, вернее; вместо того чтобы (НЕ ration!)", "/ˈræð.ər/", "adv", "Rain runs off asphalt rather than soaking into the ground."],
+    ["overwhelm", "переполнять, захлёстывать, перегружать", "/ˌoʊ.vərˈwelm/", "verb", "Heavy storms can overwhelm city drainage systems."],
+    ["severe", "сильный, суровый, серьёзный", "/səˈvɪr/", "adj", "Severe flooding occurred after three days of non-stop rain."],
+    ["layer", "слой, пласт (НЕ layout — макет!)", "/ˈleɪ.ər/", "noun", "Groundwater filters slowly through layers of sand and gravel."],
+    ["aquifer", "водоносный слой, подземный резервуар воды", "/ˈæk.wɪ.fər/", "noun", "Many farms pump fresh water directly from deep underground aquifers."],
+    ["downward", "вниз, направленный вниз (НЕ downtown!)", "/ˈdaʊn.wərd/", "adv", "Gravity pulls rainwater downward through tiny cracks in the rock."],
+    ["trapped", "запертый, оказавшийся в ловушке", "/træpt/", "adj", "Water can remain trapped between dense clay layers for centuries."],
+    ["extract", "извлекать, добывать (воду, ресурсы, данные)", "/ɪkˈstrækt/", "verb", "Engineers use deep wells to extract groundwater during dry periods."],
+    ["aesthetician", "специалист по эстетике, искусствовед", "/ˌes.θəˈtɪʃ.ən/", "noun", "Aestheticians debate what makes an everyday object count as art."],
+    ["possess", "обладать, владеть (свойством/качеством)", "/pəˈzes/", "verb", "Critics argued that artworks must possess specific visual qualities."],
+    ["theory", "теория", "/ˈθɪr.i/", "noun", "The institutional theory defines art through galleries and critics."],
+    ["achieve", "достигать, добиваться (achieves — 3-е лицо!)", "/əˈtʃiːv/", "verb", "An object achieves the status of art within a museum context."],
+    ["established", "устоявшийся, установленный, признанный", "/ɪˈstæb.lɪʃt/", "adj", "The gallery follows established guidelines set by the art community."],
+    ["context", "контекст, среда, обстановка (НЕ contact!)", "/ˈkɑːn.tekst/", "noun", "Placing an object in a museum context changes how viewers interpret it."],
+    ["culturally", "культурно, в культурном отношении", "/ˈkʌl.tʃər.əl.i/", "adv", "What people value as art is culturally shaped over time."],
+    ["promptly", "быстро, незамедлительно (= quickly, НЕ completely!)", "/ˈprɑːmpt.li/", "adv", "The automatic door opens promptly when a person approaches."],
+    ["internship", "стажировка (пиши с N: in-ter-N-ship!)", "/ˈɪn.tɜːrn.ʃɪp/", "noun", "I received an offer for a summer internship at a local marketing firm."],
+    ["firm", "фирма, компания (НЕ farm — ферма!)", "/fɜːrm/", "noun", "She accepted a junior analyst position at a consulting firm."],
+    ["effectively", "эффективно (НИКОГДА не путай с affectionately — ласково!)", "/ɪˈfek.tɪv.li/", "adv", "A structured study plan helps me learn grammar much more effectively."],
+    ["prior registration", "предварительная регистрация", "/ˈpraɪ.ər ˌredʒ.ɪˈstreɪ.ʃən/", "phrase", "Group exercise classes require prior registration at the front desk."],
+    ["towel", "полотенце (читается /ˈtaʊəl/, НЕ owl!)", "/ˈtaʊ.əl/", "noun", "You must bring your own towel to the swimming pool."],
+    ["hallway", "коридор, холл", "/ˈhɔːl.weɪ/", "noun", "Lockers are available for daily use in the main hallway."],
+    ["wipe down", "протирать (поверхность/тренажёр после себя)", "/waɪp daʊn/", "verb", "Please wipe down the equipment immediately after your workout."],
+    ["associate", "сотрудник, специалист (на стойке/в офисе)", "/əˈsoʊ.si.ət/", "noun", "If you have questions about your membership, speak to a front desk associate."],
+    ["perimeter", "периметр, внешняя граница", "/pəˈrɪm.ə.tər/", "noun", "A guided bike path runs along the perimeter of the campus."],
+    ["liability", "юридическая ответственность (за ущерб)", "/ˌlaɪ.əˈbɪl.ə.ti/", "noun", "The disclaimer limits the repair shop's liability for lost files."],
+    ["carry forward", "переносить (остаток на следующий период)", "/ˈkær.i ˈfɔːr.wərd/", "verb", "Unused Dining Dollars carry forward to the next semester."],
+    ["run ideas past", "обсудить идеи с кем-то, посоветоваться", "/rʌn aɪˈdɪəz pæst/", "phrase", "Maybe you should run your paper ideas past the teaching assistant."],
+    ["celestial body", "небесное тело (планета, астероид, луна)", "/səˈles.tʃəl ˈbɑː.di/", "noun", "Some argue celestial bodies should be protected as a shared scientific commons."],
+  ];
+
+  let _arnoSeeded = false;
+  function maybeSeedArnoWords(arr) {
+    if (_arnoSeeded) return false;
+    _arnoSeeded = true;
+    try {
+      if (localStorage.getItem(ARNO_SEED_KEY) === "1") return false;
+      const now = Date.now();
+      const byKey = new Map();
+      arr.forEach((x, idx) => {
+        if (x && x.en) byKey.set(normKey(x.en), idx);
+      });
+      let changed = false;
+      ARNO_SEED_WORDS.forEach((row, idx) => {
+        const [en, ru, ipa, pos, ctx] = row;
+        const k = normKey(en);
+        if (!k) return;
+        const hitIdx = byKey.get(k);
+        if (hitIdx !== undefined) {
+          const prev = arr[hitIdx];
+          // Слово из ошибок Arno возвращаем в активное повторение, дополняя переводом и контекстом
+          arr[hitIdx] = Object.assign({}, prev, {
+            en,
+            ru: ru || prev.ru || "",
+            ipa: ipa || prev.ipa || "",
+            pos: pos || prev.pos || "",
+            ctx: ctx || prev.ctx || "",
+            src: "Arno Mock #1",
+            deleted: false,
+            box: 0,
+            due: now,
+            updatedAt: now + idx,
+          });
+          changed = true;
+        } else {
+          arr.push({
+            id: "arno1_" + now.toString(36) + "_" + idx,
+            en,
+            ru,
+            ipa,
+            pos,
+            audio: "",
+            ctx,
+            src: "Arno Mock #1",
+            box: 0,
+            due: now,
+            ok: 0,
+            bad: 0,
+            deleted: false,
+            ts: now + idx,
+            updatedAt: now + idx,
+          });
+          byKey.set(k, arr.length - 1);
+          changed = true;
+        }
+      });
+      localStorage.setItem(ARNO_SEED_KEY, "1");
+      return changed;
+    } catch (e) {
+      return false;
+    }
+  }
+
   function readVocabRaw() {
     if (_vocabCache !== null) return _vocabCache;
     try {
@@ -411,7 +539,11 @@ window.ETS_VOCAB = (function () {
     } catch (e) {
       _vocabCache = [];
     }
+    const seeded = maybeSeedArnoWords(_vocabCache);
     _rebuildActiveCaches();
+    if (seeded) {
+      try { flushNow(); } catch (e) {}
+    }
     return _vocabCache;
   }
 

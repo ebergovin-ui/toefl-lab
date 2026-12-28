@@ -59,7 +59,7 @@ window.ETS_HACKS = (function () {
   /* Универсальный каркас Write an Email (8 блоков · подходит на 100% писем TOEFL 2026) */
   const EMAIL_TOP8 = [
     { tag: "1. Приветствие", en: "Dear Professor [Name], / Dear [Coordinator / Team],", trap: "Всегда запятая в конце! Не пиши 'Hello' без имени.", ru: "Уважаемый(ая)… (формальное приветствие)." },
-    { tag: "2. Цель (запрос / проблема)", en: "I am writing to ask whether it would be possible to [action]. / I am writing to let you know about a brief issue with [topic].", trap: "whether + прямой порядок слов (без does/did!)", ru: "Пишу, чтобы спросить, возможно ли… / сообщить о небольшой проблеме с…" },
+    { tag: "2. Цель (запрос / проблема)", en: "Запрос (позитив): I am writing to ask whether it would be possible to [action]. | Проблема: I am writing to let you know about a brief issue with [topic].", trap: "НИКОГДА не пиши «a brief issue / Unfortunately» в позитивных письмах (стажировка, благодарность)!", ru: "Выбирай формулу по смыслу письма — не подставляй «проблему» к хорошей новости!" },
     { tag: "3. Буллет #1 · Конкретика", en: "First, I wanted to share one specific detail regarding [topic]: [fact / date / example].", trap: "Всегда 1 конкретный факт (дата, время, деталь), без общих слов!", ru: "Во-первых, хочу поделиться конкретной деталью по…" },
     { tag: "4. Буллет #2 · Предложение", en: "In addition, I would like to suggest [specific idea], as it would [clear benefit].", trap: "would like to + V1 · as = потому что (уровень B2+)", ru: "Кроме того, я хотел бы предложить…, поскольку это даст…" },
     { tag: "5. Буллет #3 · Вежливый вопрос", en: "Could you please let me know whether [subject + verb]?", trap: "Прямой порядок слов + знак '?' в самом конце!", ru: "Не могли бы вы сообщить, [подлежащее + глагол]?" },
@@ -142,6 +142,20 @@ window.ETS_HACKS = (function () {
             <li><b>Запнулся?</b> Не молчи дольше 0.8 с — вставь <i>«What I mean is, basically…»</i> и закончи мысль простыми словами.</li>
           </ul>
         </div>
+      </div>
+
+      <div class="card hk-card" style="border-color:var(--bad-border);background:var(--bad-bg)">
+        <div class="hk-head">
+          <h2>🚨 Личный анти-лист Speaking (после Arno Mock #1 · поднимает Language Use 2.0 → 4.0!)</h2>
+          <span class="pill p-bad">Выжечь навсегда!</span>
+        </div>
+        <ul class="hk-list">
+          <li><b><s>affectionately</s> → <code>effective / effectively</code>:</b> «affectionately» = <i>ласково/нежно</i>! Для работы и учёбы говори ТОЛЬКО <b>more effectively</b>.</li>
+          <li><b><s>much more easier</s> → <code>much easier</code>:</b> никогда не ставь <code>more</code> перед словом на <code>-er</code>!</li>
+          <li><b><s>I has already known</s> → <code>I had already learned / knew</code>:</b> в Past Perfect всегда <b>had</b> (для всех лиц), а вместо <i>«a person with English speaker»</i> говори <b>an English speaker</b>.</li>
+          <li><b>Не ломай чужие длинные шаблоны:</b> если путаешься в <i>«from my own routine»</i> (вышло <i>«other team»</i>) или повторяешь 3 раза <i>«for example, for instance»</i> — говори проще: <b>«For example, last month…»</b>.</li>
+          <li><b>Listen &amp; Repeat #1–#4:</b> не глотай артикль <code>the</code> и модальный <code>must</code> — они стоят целый балл на коротких фразах!</li>
+        </ul>
       </div>
 
       <div class="card hk-card" style="border-color:var(--ets-teal)">
@@ -354,6 +368,18 @@ window.ETS_HACKS = (function () {
             <li><b>Чек-лист 8:30–10:00:</b> 1) опечатки (<code>whether / through / instance</code>), 2) артикли <code>a/an/the</code>, 3) <code>I</code> заглавной, 4) точка в конце.</li>
           </ul>
         </div>
+      </div>
+
+      <div class="card hk-card" style="border-color:var(--bad-border);background:var(--bad-bg)">
+        <div class="hk-head">
+          <h2>🚨 Личный анти-лист Writing (после Arno Mock #1 · быстрые +1.5 балла!)</h2>
+          <span class="pill p-bad">Проверяй на вычитке!</span>
+        </div>
+        <ul class="hk-list">
+          <li><b>Build a Sentence — стоп-таймер 30 с:</b> застрял больше 30 с на одном сложном (Third Conditional) → ставь лучший вариант и <b>СРАЗУ NEXT</b>, иначе оставишь 4 лёгких пустыми!</li>
+          <li><b>Email — тон + все 3 буллета + орфография:</b> НЕ пиши <code>a brief issue / Unfortunately</code> на позитивный оффер! На вычитке (последние 70 с) проверяй 3-й буллет и коварные слова: <b><code>internship</code></b> (с буквой n!), <b><code>firm</code></b> (не farm!), <b><code>out</code></b> (не oud!), <b><code>it was</code></b> (не if was!).</li>
+          <li><b>Discussion — без «вирусов» и <code>bad things</code>:</b> бери только понятный аргумент (экономика / наука / экология / образование), НЕ пиши <i>«In my view, I believe»</i> (выбери что-то одно!), проверяй <b><code>nobody knows</code></b> (-s!) и полное последнее предложение.</li>
+        </ul>
       </div>
 
       <div class="card hk-card">
