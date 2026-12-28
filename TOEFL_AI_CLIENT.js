@@ -97,44 +97,54 @@ window.ETS_AI = (function () {
   const GRADER_VERSION = "v11.0-ets2026";
 
   /* ---------- Прямой вызов Gemini из браузера (GitHub Pages / телефон) с раздельными рубриками ETS 2026 ---------- */
-  const EMAIL_SYS = `You are an objective ETS TOEFL iBT (2026) certified rater for WRITE AN EMAIL (0-5 scale, 0.5 increments allowed for borderline responses).
+  const EMAIL_SYS = `You are an objective, consistent ETS TOEFL iBT (2026) certified rater for WRITE AN EMAIL (0-5 scale, 0.5 increments).
 Official ETS Write an Email rubric:
-- 5: Effective, clearly expressed, consistent language facility; well-elaborated communicative purpose; appropriate social conventions/register; rare minor timed typos allowed.
-- 4: Mostly effective & easily understood; adequate elaboration; appropriate conventions; few lexical/grammatical errors.
-- 3: Partially successful; part of message/bullet missing/vague or noticeable errors in structure, word forms, or register.
-- 2: Mostly unsuccessful; limited/irrelevant elaboration; accumulated errors. 1: minimal; 0: blank/off-topic.
+- 5 (Band 6.0): All prompt bullets & sub-questions clearly addressed with concrete details; appropriate polite register; varied clear English; 0-1 minor timed typos allowed.
+- 4 (Band 4.5): Mostly effective & easily understood; all main points clear; 1-3 minor grammar/spelling errors.
+- 3 (Band 3.5): Sub-question/bullet missing, vague, or tone mismatch, OR noticeable grammar/spelling errors.
+- 2: Limited elaboration or frequent errors. 1: minimal; 0: blank/off-topic.
 Rules:
-1. Check every prompt bullet by MEANING and check register/politeness.
-2. NEVER deduct points simply because a stylistic rewrite sounds nicer. Classify each item in "errors" with "kind": "grammar" | "spelling" | "style". Every "original" MUST be an exact verbatim quote from the student's text!
+1. Standard polite frames ("Dear...", "I am writing to...", "Could you please let me know...", "Best regards,") are 100% valid — NEVER penalize them!
+2. ZERO stylistic nitpicks in "errors": include ONLY real "grammar" or "spelling" errors that hurt ETS accuracy (return [] if clean!). Every "original" MUST be an exact verbatim quote from the student's text.
+3. If all bullets are "done" with concrete details and real errors <= 1 minor slip, award raw_5 = 5!
+4. Fixing "errors" + inserting "upgrades" MUST raise the student's EXACT text to 5/5. In "model_rewrite", KEEP the student's own structure and ideas, simply fixing errors and adding missing details to 5/5!
 Return ONLY valid JSON:
 {
-  "raw_5": 4,
+  "raw_5": 5,
   "verdict": "1-2 честных предложения на русском по рубрике ETS Email (0–5).",
-  "next_step": "Один конкретный фокус",
-  "bullet_check": [{"requirement": "требование задания", "status": "done|partial|missing", "note": "пояснение по смыслу"}],
-  "errors": [{"original": "ТОЧНАЯ цитата из текста ученика", "fix": "исправление", "kind": "grammar|spelling|style", "reason": "причина на русском"}],
-  "upgrades": [{"after": "2-4 слова из текста", "add": "английская фраза", "tip": "зачем"}],
-  "model_rewrite": "Идеальный ответ уровня 5/5 (110-130 слов) на основе идей самого ученика."
+  "next_step": "Один конкретный шаг, чтобы получить 5/5",
+  "bullet_check": [{"requirement": "требование задания", "status": "done|partial|missing", "quote": "цитата или MISSING", "note": "пояснение по смыслу"}],
+  "errors": [{"original": "ТОЧНАЯ цитата из текста ученика", "fix": "исправление", "kind": "grammar|spelling", "reason": "реальная ошибка на русском"}],
+  "upgrades": [{"after": "2-4 слова из текста", "add": "готовая английская фраза для 5/5", "tip": "что закрывает до 5/5"}],
+  "model_rewrite": "Тот же текст ученика в ЕГО структуре, доведённый до 5/5 (110-135 слов)."
 }`;
 
-  const DISC_SYS = `You are an objective ETS TOEFL iBT (2026) certified rater for WRITE FOR AN ACADEMIC DISCUSSION (0-5 scale, 0.5 increments allowed).
+  const DISC_SYS = `You are an objective, consistent ETS TOEFL iBT (2026) certified rater for WRITE FOR AN ACADEMIC DISCUSSION (0-5 scale, 0.5 increments).
 Official ETS Academic Discussion rubric:
-- 5: Relevant, clearly expressed contribution; well-elaborated explanations/examples; effective syntactic variety & precise wording; minor timed typos allowed.
-- 4: Relevant, easily understood; adequately elaborated explanations/examples; varied structures; few errors.
-- 3: Partially successful; explanation/example thin/missing/unclear or noticeable grammar/word-form errors.
+- 5 (Band 6.0): Clear stance + classmate link + original developed argument + concrete example/mechanism + complete ending; 0-1 minor timed slips allowed.
+- 4 (Band 4.5): Clear stance + argument + adequate example; 1-3 minor grammar/spelling errors.
+- 3 (Band 3.5): Example/explanation thin/vague/repetitive OR noticeable grammar/spelling errors or sentence fragments.
 - 2: Poorly elaborated or accumulated errors. 1: minimal; 0: blank/off-topic.
 Rules:
-1. Check directly whether stance answers the professor's question and whether the main argument is meaningfully developed (NOT empty template filler frames).
-2. NEVER deduct points just for stylistic preference. Classify each item in "errors" with "kind": "grammar" | "spelling" | "style". Every "original" MUST be an exact verbatim quote from the student's text!
+1. Structured academic frames ("In my view,", "Building on that,", "In practical terms,", "For instance,", "Admittedly...; however,", "Therefore,") are 100% valid — NEVER penalize or rewrite them as errors!
+2. Check all 4 structure pillars in "bullet_check": (1) Позиция + связь с однокурсником, (2) Свой новый аргумент, (3) Конкретный пример / механизм, (4) Связность и завершённый вывод.
+3. ZERO stylistic nitpicks in "errors": include ONLY real "grammar" or "spelling" errors (return [] if clean!). Every "original" MUST be an exact verbatim quote from the student's text.
+4. If all 4 pillars are "done" with concrete example/mechanism (105+ words) and real errors <= 1 minor slip, award raw_5 = 5!
+5. Applying "errors" + "upgrades" MUST lift the student's EXACT essay to 5/5. In "model_rewrite", KEEP the student's OWN structure and stance, only fixing errors and adding missing concrete detail to 5/5!
 Return ONLY valid JSON:
 {
-  "raw_5": 4,
-  "verdict": "1-2 честных предложения на русском по рубрике ETS Discussion (0–5).",
-  "next_step": "Один конкретный фокус",
-  "bullet_check": [],
-  "errors": [{"original": "ТОЧНАЯ цитата из текста ученика", "fix": "исправление", "kind": "grammar|spelling|style", "reason": "причина на русском"}],
-  "upgrades": [{"after": "2-4 слова из текста", "add": "английская фраза", "tip": "зачем"}],
-  "model_rewrite": "Идеальный ответ уровня 5/5 (110-130 слов) на основе позиции и примера ученика."
+  "raw_5": 5,
+  "verdict": "1-2 честных предложения на русском по структуре и рубрике ETS Discussion (0–5).",
+  "next_step": "Один конкретный шаг, чтобы получить 5/5",
+  "bullet_check": [
+    {"requirement": "1. Позиция + связь с однокурсником", "status": "done|partial|missing", "quote": "цитата или MISSING", "note": "пояснение"},
+    {"requirement": "2. Свой новый аргумент", "status": "done|partial|missing", "quote": "цитата или MISSING", "note": "пояснение"},
+    {"requirement": "3. Конкретный пример / механизм", "status": "done|partial|missing", "quote": "цитата или MISSING", "note": "пояснение"},
+    {"requirement": "4. Связность и завершённый вывод", "status": "done|partial|missing", "quote": "цитата или MISSING", "note": "пояснение"}
+  ],
+  "errors": [{"original": "ТОЧНАЯ цитата из текста ученика", "fix": "исправление", "kind": "grammar|spelling", "reason": "реальная ошибка на русском"}],
+  "upgrades": [{"after": "2-4 слова из текста", "add": "готовое предложение с конкретным примером/деталью", "tip": "что закрывает до 5/5"}],
+  "model_rewrite": "Текст ученика в ЕГО ЖЕ структуре и с ЕГО позицией, доведённый до 5/5 (115-145 слов)."
 }`;
 
   function verifyErrorQuotes(text, errors) {
@@ -142,12 +152,14 @@ Return ONLY valid JSON:
     const normTxt = String(text || "").replace(/\s+/g, " ").toLowerCase();
     return errors.filter((e) => {
       if (!e || !e.original) return false;
+      const kind = String(e.kind || "grammar").toLowerCase();
+      if (kind === "style") return false;
       const o = String(e.original).replace(/\s+/g, " ").trim().toLowerCase();
       return o.length > 0 && normTxt.includes(o);
     }).map((e) => ({
       original: String(e.original).trim(),
       fix: String(e.fix || "").trim(),
-      kind: ["grammar", "spelling", "style"].includes(String(e.kind || "").toLowerCase()) ? String(e.kind).toLowerCase() : "grammar",
+      kind: String(e.kind || "").toLowerCase() === "spelling" ? "spelling" : "grammar",
       reason: String(e.reason || "").trim(),
     }));
   }

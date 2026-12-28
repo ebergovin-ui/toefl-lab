@@ -969,7 +969,7 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v14.6 · ETS 2026</div>
+        <div class="brand-sub">v14.7 · ETS 2026</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -1092,10 +1092,10 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
 <script src="TOEFL_MOCK_22.js?v=20261227b"></script>
 <script src="TOEFL_MOCK_23.js?v=20261227b"></script>
 <script src="TOEFL_MOCK_27.js?v=20261227b"></script>
-<script src="TOEFL_CHECK.js?v=20261227b"></script>
+<script src="TOEFL_CHECK.js?v=20261228b"></script>
 <script src="TOEFL_CHARTS.js?v=20261227b"></script>
 <script src="TOEFL_ADAPTIVE.js?v=20261227b"></script>
-<script src="TOEFL_AI_CLIENT.js?v=20261227b"></script>
+<script src="TOEFL_AI_CLIENT.js?v=20261228b"></script>
 <script src="TOEFL_MEGA_BANK.js?v=20261227b"></script>
 <script src="TOEFL_SPRINT_BANK.js?v=20261227b"></script>
 <script src="TOEFL_BANK_V12_R.js?v=20261227b"></script>
@@ -3274,8 +3274,9 @@ function renderAnnotatedText(rawText, errList, upgrades, bullets){
   const occupied = (s, e) => ops.some(o => o.end > o.start && Math.max(o.start, s) < Math.min(o.end, e));
   const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-  // 1. Ошибки: красное зачёркивание + зелёное исправление
+  // 1. ТОЛЬКО реальные ошибки (grammar/spelling): красное зачёркивание + зелёное исправление (стиль не зачёркиваем!)
   for(const e of (errList || [])){
+    if(String((e && e.kind) || "").toLowerCase() === "style") continue;
     const orig = String((e && (e.original || e.quote)) || "").trim();
     const fix = String((e && e.fix) || "").trim();
     const reason = String((e && (e.reason || e.msg)) || "").trim();
@@ -3514,11 +3515,11 @@ function buildWriteResultHtml(tab, it, rawRec, isFresh){
   </div>` : "";
 
   const annotHtml = annotated ? `<div style="margin-bottom:12px">
-    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
-      <b style="font-size:14px;color:var(--ink)">🖍 Твой текст с правками и подсказками</b>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px">
+      <b style="font-size:14px;color:var(--ink)">${realErrCount === 0 ? "🖍 Твой текст — ✓ грамматика и орфография чистые!" : "🖍 Твой текст: исправь красное + добавь жёлтое → 5/5 (6.0)"}</b>
       <div class="row" style="gap:8px;font-size:11.5px">
-        <span><span class="wd-del">ошибка</span> → <span class="wd-fix">как надо</span></span>
-        <span><span class="wd-tip">+ совет</span></span>
+        <span><span class="wd-del">ошибка</span> → <span class="wd-fix">исправление</span></span>
+        <span><span class="wd-tip">+ добавить для 5/5</span></span>
       </div>
     </div>
     <div class="w-annot">${annotated}</div>
@@ -3569,17 +3570,17 @@ function buildWriteResultHtml(tab, it, rawRec, isFresh){
       ${axCard("Грамматика (Language Use)", ax.grammar)}
       ${axCard("Лексика и тон (Vocabulary)", ax.vocabulary)}
     </div>` : ""}
-    ${bullets.length ? `<div class="qbox" style="margin-bottom:12px"><b>Проверка пунктов задания</b>
+    ${bullets.length ? `<div class="qbox" style="margin-bottom:12px"><b>${tab==="email" ? "Проверка пунктов письма (структура ETS Email)" : "Проверка по твоей структуре (4 опоры ETS Discussion)"}</b>
       ${bullets.map(b=>{
         const st = b.status || (b.covered ? "done" : "missing");
         const col = st==="done" ? "var(--ok-ink)" : (st==="partial" ? "var(--warn-ink)" : "var(--bad-ink)");
-        const qTxt = b.quote && b.quote !== "MISSING" ? ` · «${esc(b.quote)}»` : (b.quote === "MISSING" ? " · [в тексте не найдено]" : "");
+        const qTxt = b.quote && b.quote !== "MISSING" ? ` · «${esc(b.quote)}»` : (b.quote === "MISSING" ? " · [не хватает в тексте]" : "");
         return `<div class="kv"><span style="color:${col}">${st==="done"?"✓":(st==="partial"?"◐":"✗")} ${esc(b.requirement||b.text||"")}</span><span class="sub" style="text-align:right">${esc(b.note||"")}${qTxt}</span></div>`;
       }).join("")}
     </div>` : ""}
-    ${unplacedErrs.length ? `<details class="qbox" style="margin-bottom:10px" open><summary style="cursor:pointer;font-weight:700">Список проверенных правок по цитатам (${unplacedErrs.length})</summary>
-      <div style="margin-top:8px">${unplacedErrs.map(e=>`<div class="kv" style="gap:8px;align-items:flex-start"><span style="max-width:58%">${errKindBadge(e.kind)} ${e.original?`<span style="color:var(--bad-ink)">«${esc(e.original)}»</span> → `:""}<b style="color:var(--ok-ink)">«${esc(e.fix||"")}»</b></span><span class="sub" style="text-align:right">${esc(e.reason||e.msg||"")}</span></div>`).join("")}</div>
-    </details>` : ""}
+    ${unplacedErrs.filter(e => String(e.kind||"").toLowerCase() !== "style").length ? `<details class="qbox" style="margin-bottom:10px" open><summary style="cursor:pointer;font-weight:700">Реальные ошибки грамматики и орфографии (${unplacedErrs.filter(e => String(e.kind||"").toLowerCase() !== "style").length})</summary>
+      <div style="margin-top:8px">${unplacedErrs.filter(e => String(e.kind||"").toLowerCase() !== "style").map(e=>`<div class="kv" style="gap:8px;align-items:flex-start"><span style="max-width:58%">${errKindBadge(e.kind)} ${e.original?`<span style="color:var(--bad-ink)">«${esc(e.original)}»</span> → `:""}<b style="color:var(--ok-ink)">«${esc(e.fix||"")}»</b></span><span class="sub" style="text-align:right">${esc(e.reason||e.msg||"")}</span></div>`).join("")}</div>
+    </details>` : (isAi ? `<div class="qbox" style="margin-bottom:10px;border-color:var(--ok-border);background:var(--ok-bg);color:var(--ok-ink);font-size:13px"><b>✓ Грамматика и орфография чистые</b> — реальных языковых ошибок, снижающих балл ETS, не найдено!</div>` : "")}
     ${(() => {
       const ideal = resolveIdealForRec(tab, it, rec);
       if(!ideal.text) return "";
@@ -3588,8 +3589,8 @@ function buildWriteResultHtml(tab, it, rawRec, isFresh){
       return `<div class="ideal-box">
         <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
           <div>
-            <b style="color:var(--ok-ink);font-size:14.5px">✨ Пример переформулировки уровня 5/5 (ориентир стиля — сама по себе не снижает твой балл)</b>
-            <div class="sub" style="margin-top:2px">${esc(ideal.source)} · Твой текст: <b>${myWc} сл.</b> → Пример: <b>${idealWc} сл.</b></div>
+            <b style="color:var(--ok-ink);font-size:14.5px">✨ Твой текст по твоей структуре, доведённый до 5/5 (6.0)</b>
+            <div class="sub" style="margin-top:2px">${esc(ideal.source)} · Твой текст: <b>${myWc} сл.</b> → Эталон 5/5: <b>${idealWc} сл.</b></div>
           </div>
           <button type="button" class="sm ghost" id="axCopyIdeal" style="background:var(--bg-card)">📋 Скопировать пример</button>
         </div>
@@ -9027,7 +9028,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Проверка обновлений: НИКОГДА не перезагружает страницу сама за спиной — только аккуратная золотая кнопка «Обновить» сверху! */
-const APP_VERSION = "20261228a";
+const APP_VERSION = "20261228b";
 // Выход из полноэкранного режима реального TOEFL по клавише Esc
 document.addEventListener("keydown", (ev) => {
   if(ev.key === "Escape" && document.body.classList.contains("ets-fullscreen")){
