@@ -822,11 +822,15 @@ window.ETS_CONTEXT_DRILL = (function () {
 
   function detectGrammar(text, kind) {
     const t = String(text || "");
+    const adv = "(?:(?:never|ever|always|already|barely|hardly|just|really|actually|not|n't|previously|before|almost|recently|often|mostly|definitely|completely|noticeably|steadily|gradually|personally|even|still|truly|yet|only|simply|totally|fully|nearly|once|twice)\\s+){0,2}";
+    const v3 = "(?:been(?:\\s+[a-z]+ing)?|[a-z]+(?:ed|en|wn|nt|pt|lt|ft|ht)|made|done|had|seen|found|felt|built|kept|met|led|read|spent|sent|bought|brought|taught|caught|thought|fought|sought|become|come|begun|run|swum|gone|given|taken|grown|known|shown|chosen|spoken|written|driven|eaten|broken|fallen|gotten|learned|learnt|paid|said|told|sold|held|lost|won|understood|stood|sat|put|cut|set|cost|drunk|rung|sung|hung|worn|torn|sworn|hidden|ridden|bitten|forgotten|forgiven|frozen|stolen|woken|risen|beaten|shaken|mistaken|thrown|blown|flown|drawn|heard|meant|left|overcome|noticed|helped|changed|improved|realized|started|tried|worked|used|lived|studied|played|cooked|walked|traveled|travelled|decided|saved|gained|developed)";
     if (kind === "present_perfect") {
-      return /\b(have|has|'ve|'s)\s+(?:been|never|always|already|just|really|actually|recently|often|mostly|definitely|completely|noticeably|steadily|gradually|personally)?\s*(?:been\s+[a-z]+ing|[a-z]+(?:ed|en|wn|nt|pt|lt|ft|ht)|made|done|had|seen|found|felt|built|kept|met|led|read|spent|sent|bought|brought|taught|caught|thought|become|come|begun|run|swum|gone|given|taken|grown|known|shown|chosen|spoken|written|driven|eaten|broken|fallen|gotten|learned|learnt|noticed|helped|changed|improved|realized|started|tried|worked|used|lived|studied|played|cooked|walked|traveled|travelled|decided|saved|gained|developed)\b/i.test(t);
+      return new RegExp(`(?:\\b(?:have|has|haven't|hasn't)|'(?:ve|s))\\s+${adv}${v3}\\b`, "i").test(t);
     }
     if (kind === "past_perfect") {
-      return /\b(had|'d)\s+(?:never|always|already|barely|hardly|just|really|not|n't|previously|before|almost)?\s*(?:been|[a-z]+(?:ed|en|wn|nt|pt|lt|ft|ht)|made|done|had|seen|found|felt|built|kept|met|led|read|spent|sent|bought|brought|taught|caught|thought|become|come|begun|run|swum|gone|given|taken|grown|known|shown|chosen|spoken|written|driven|eaten|broken|fallen|gotten|realized|assumed|expected|tried|thought|heard|noticed|finished|learned|learnt|worked|used|visited|cooked|planned)\b/i.test(t);
+      // Исключаем «had to + V1» (модальное «пришлось» — это Past Simple, а НЕ Past Perfect!)
+      const cleaned = t.replace(/\bhad\s+to\s+[a-z]+\b/gi, "");
+      return new RegExp(`(?:\\b(?:had|hadn't)|'d)\\s+${adv}${v3}\\b`, "i").test(cleaned);
     }
     if (kind === "second_cond") {
       return /\bif\b[^.!?]{2,160}\b(would|could|might|'d)\b|\b(would|could|might|'d)\b[^.!?]{2,160}\bif\b/i.test(t);
@@ -1466,10 +1470,11 @@ window.ETS_CONTEXT_DRILL = (function () {
     sprText: "",
     sprShowModel: false,
     sprDone: false,
-    // Режим grammar (4→5/5 · теперь и с микрофоном 15 с!)
+    // Режим grammar (4→5/5 · микрофон 15 с + полная AI-проверка всей грамматики!)
     grmChoice: null,
     grmText: "",
     grmCheck: null,
+    grmAiLoading: false,
     grmShowModel: false,
     grmRecOn: false,
     grmRecSec: 15,
@@ -1564,8 +1569,11 @@ window.ETS_CONTEXT_DRILL = (function () {
           const tr = String(data.text || data.transcript || "").trim();
           if (tr) {
             ST.grmText = tr;
-            ST.grmCheck = evaluateGrammarSentence(tr, item);
-            ST.grmRecStatus = "✓ Распознано! Смотри проверку конструкции ниже.";
+            ST.grmRecStatus = "✓ Распознано! Проверяю ВСЮ грамматику через Qwen…";
+            ST.grmRecBusy = false;
+            render();
+            await runGrammarFullCheck(tr, item, true);
+            return;
           } else {
             ST.grmRecStatus = "Речь не распознана — скажи чуть громче или напечатай.";
           }
@@ -1691,6 +1699,7 @@ window.ETS_CONTEXT_DRILL = (function () {
     ST.grmChoice = null;
     ST.grmText = "";
     ST.grmCheck = null;
+    ST.grmAiLoading = false;
     ST.grmShowModel = false;
     ST.grmRecSec = 15;
     ST.grmRecBusy = false;
@@ -1780,25 +1789,85 @@ window.ETS_CONTEXT_DRILL = (function () {
     return { words: words.length, hasStarter, hasDetail, hasPastOrAction, lenOk, hasFluff, score, verdict };
   }
 
-  /* Быстрая локальная проверка своей фразы в режиме 4 «Грамматика 4→5/5» */
+  /* Полная AI-проверка всей грамматики предложения через локальный Qwen (+ честный офлайн-резерв) */
+  async function runGrammarFullCheck(text, item, isSpoken) {
+    const raw = String(text || "").trim();
+    if (!raw) return;
+    ST.grmAiLoading = true;
+    ST.grmCheck = null;
+    render();
+    const meta = GRAMMAR_META[item.grammarType] || { label: item.grammarType, short: item.grammarType };
+    try {
+      const base = (window.ETS_AI && ETS_AI.loadCfg ? ETS_AI.loadCfg().serverUrl : "").replace(/\/$/, "");
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 45000);
+      const resp = await fetch(base + "/api/check-grammar-sentence", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          text: raw,
+          question: item.question,
+          pattern: item.pattern,
+          target_label: meta.label,
+          is_spoken: !!isSpoken,
+        }),
+      });
+      clearTimeout(tm);
+      if (resp.ok) {
+        const d = await resp.json();
+        if (d && d.ok) {
+          const words = (raw.match(/[A-Za-z']+/g) || []).length;
+          ST.grmCheck = {
+            ai: true,
+            words,
+            score: Number(d.score_5 || 0),
+            hasTarget: !!d.used_target,
+            cleanOk: !!d.grammar_ok,
+            lenOk: words >= 10,
+            detectedTense: d.detected_tense || "",
+            errors: Array.isArray(d.errors) ? d.errors : [],
+            corrected: d.corrected || "",
+            targetVersion: d.target_version || "",
+            verdict: d.verdict_ru || "",
+          };
+          ST.grmAiLoading = false;
+          if (isSpoken) ST.grmRecStatus = "✓ Готово! Полная проверка грамматики ниже.";
+          render();
+          return;
+        }
+      }
+    } catch (_) {}
+    ST.grmAiLoading = false;
+    ST.grmCheck = evaluateGrammarSentence(raw, item);
+    if (isSpoken) ST.grmRecStatus = "⚠ Локальный Qwen недоступен — показана базовая офлайн-проверка.";
+    render();
+  }
+
+  /* Офлайн-резерв (если сервер/Qwen недоступны): честный, без обвала до 2/5 и без халявных 5/5! */
   function evaluateGrammarSentence(text, item) {
     const raw = String(text || "").trim();
     const words = raw.match(/[A-Za-z']+/g) || [];
     const hasTarget = detectGrammar(raw, item.grammarType);
+    const hasOtherComplex = detectGrammar(raw, "present_perfect") || detectGrammar(raw, "past_perfect") || detectGrammar(raw, "second_cond") || detectGrammar(raw, "contrast") || detectGrammar(raw, "used_to");
     const lenOk = words.length >= 10;
-    const trapEvenThoughBut = item.grammarType === "contrast" && /\b(even though|although|while)\b[^.!?]+\bbut\b/i.test(raw);
-    const trapIfWould = item.grammarType === "second_cond" && /\bif\s+[a-z]+\s+would\b/i.test(raw);
-    const trapArno = /\bmuch\s+more\s+easier\b|\bi\s+has\b|\baffectionately\b/i.test(raw);
+    const trapEvenThoughBut = /\b(even though|although|while)\b[^.!?]+\bbut\b/i.test(raw);
+    const trapIfWould = /\bif\s+[a-z]+\s+would\b/i.test(raw);
+    const trapArno = /\bmuch\s+more\s+easier\b|\bi\s+has\b|\baffectionately\b|\bhad\s+went\b|\bhave\s+went\b|\bbuyed\b/i.test(raw);
     const cleanOk = !trapEvenThoughBut && !trapIfWould && !trapArno;
-    const score = (hasTarget ? 3 : 0) + (lenOk ? 1 : 0) + (cleanOk ? 1 : 0);
+    let score = 3.5;
+    if (!cleanOk) score = 2.5;
+    else if (hasTarget && lenOk) score = 4.5;
+    else if (hasOtherComplex && lenOk) score = 4.0;
+    else if (!lenOk) score = 3.0;
     let verdict = "";
-    if (trapArno) verdict = "Поймана твоя личная ловушка из Arno! Проверь: «much easier» (без more), «I have» (не I has), «effectively» (не affectionately)!";
-    else if (trapEvenThoughBut) verdict = "Попалась ловушка! Убери «but» после «Even though / Although / While» — в английском их нельзя ставить вместе.";
-    else if (trapIfWould) verdict = "Попалась ловушка! После «If» нужен Past Simple (без «would»), а «would» — во второй части фразы.";
-    else if (hasTarget && lenOk) verdict = "Красивая конструкция уровня 5/5! Проговори её вслух 2 раза, чтобы на интервью вылетала на автомате.";
-    else if (hasTarget) verdict = "Конструкция поймана верно — допиши чуть конкретнее (минимум 10 слов), чтобы звучало как живой ответ.";
-    else verdict = `Целевая конструкция (${(GRAMMAR_META[item.grammarType] || {}).short || ""}) пока не найдена — кликни по кнопке-базе выше и допиши свою деталь!`;
-    return { words: words.length, hasTarget, lenOk, cleanOk, score, verdict };
+    if (trapArno) verdict = "Поймана реальная грамматическая ошибка! Проверь: «much easier» (без more), «I have» (не I has), «had gone» (не had went), «effectively».";
+    else if (trapEvenThoughBut) verdict = "Попалась ловушка! Убери «but» после «Even though / Although / While».";
+    else if (trapIfWould) verdict = "Попалась ловушка! После «If» нужен Past Simple (без «would»).";
+    else if (hasTarget && lenOk) verdict = "Офлайн-проверка (без Qwen): целевая конструкция есть и базовых ловушек нет (≈ 4.5/5).";
+    else if (hasOtherComplex && lenOk) verdict = `Офлайн-проверка: использована другая сложная конструкция (на TOEFL зачтут ≈ 4/5!), но в этой карточке тренируем именно ${(GRAMMAR_META[item.grammarType] || {}).short || "целевую форму"}.`;
+    else verdict = `Офлайн-проверка: целевая конструкция (${(GRAMMAR_META[item.grammarType] || {}).short || ""}) не найдена — проверь формулу выше!`;
+    return { ai: false, words: words.length, hasTarget, lenOk, cleanOk, errors: [], corrected: "", targetVersion: "", detectedTense: "", score, verdict };
   }
 
   /* Локальный офлайн-резерв для режима 5 «Бриф 45 с» (если сервер 7878 недоступен) */
@@ -1889,14 +1958,40 @@ window.ETS_CONTEXT_DRILL = (function () {
         </div>
         ${ST.grmRecStatus ? `<div class="sub" style="margin-top:6px;font-weight:700;color:var(--ets-teal)">${esc(ST.grmRecStatus)}</div>` : ""}
 
+        ${ST.grmAiLoading ? `
+          <div class="cd-why ok" style="margin-top:10px">
+            <b>🤖 Qwen проверяет ВСЮ грамматику твоего предложения (времена, артикли, предлоги, порядок слов)…</b>
+          </div>
+        ` : ""}
+
         ${chk ? `
           <div class="cd-why ${chk.score >= 4 ? "ok" : "bad"}" style="margin-top:10px">
-            <b>Проверка: ${chk.score}/5 (${chk.words} слов)</b> — ${esc(chk.verdict)}
+            <b>${chk.ai ? "🤖 Полная проверка грамматики" : "⚡ Базовая проверка"}: ${chk.score}/5 (${chk.words} слов${chk.detectedTense ? " · " + esc(chk.detectedTense) : ""})</b> — ${esc(chk.verdict)}
             <div class="cd-check-grid">
-              <div class="cd-chk ${chk.hasTarget ? "ok" : "warn"}">${chk.hasTarget ? "✓" : "⚠"} ${esc(meta.short)}</div>
-              <div class="cd-chk ${chk.cleanOk ? "ok" : "warn"}">${chk.cleanOk ? "✓" : "⚠"} Без типовых ловушек</div>
-              <div class="cd-chk ${chk.lenOk ? "ok" : "warn"}">${chk.lenOk ? "✓" : "⚠"} Полная фраза (${chk.words}/10+ сл.)</div>
+              <div class="cd-chk ${chk.cleanOk ? "ok" : "warn"}">${chk.cleanOk ? "✓ Грамматика чистая" : `⚠ Ошибок: ${(chk.errors || []).length || 1}`}</div>
+              <div class="cd-chk ${chk.hasTarget ? "ok" : "warn"}">${chk.hasTarget ? "✓" : "ℹ"} Цель: ${esc(meta.short)}</div>
+              <div class="cd-chk ${chk.lenOk ? "ok" : "warn"}">${chk.lenOk ? "✓" : "⚠"} Объём (${chk.words}/10+ сл.)</div>
             </div>
+            ${(chk.errors && chk.errors.length) ? `
+              <div style="margin-top:8px;display:grid;gap:5px">
+                ${chk.errors.map((e) => `<div style="padding:6px 9px;border-radius:8px;background:var(--bg-card);border:1px solid var(--bad-border);font-size:12.8px">
+                  <b style="color:var(--bad-ink)">✕ ${esc(e.wrong)}</b> → <b style="color:var(--ok-ink)">${esc(e.fix)}</b>
+                  ${e.why_ru ? `<span class="sub"> · ${esc(e.why_ru)}</span>` : ""}
+                </div>`).join("")}
+              </div>
+            ` : ""}
+            ${chk.corrected && chk.corrected.toLowerCase().trim() !== (ST.grmText || "").toLowerCase().trim() ? `
+              <div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:var(--bg-card);border:1px solid var(--ok-border);display:flex;justify-content:space-between;gap:8px;align-items:center">
+                <div style="font-size:13px"><b style="color:var(--ok-ink)">✅ Твоя фраза без ошибок:</b> ${esc(chk.corrected)}</div>
+                <button type="button" class="sm ghost" id="cdGrmSpeakCorr" style="flex-shrink:0">🔊</button>
+              </div>
+            ` : ""}
+            ${!chk.hasTarget && chk.targetVersion ? `
+              <div style="margin-top:6px;padding:7px 10px;border-radius:8px;background:var(--bg-card);border:1px solid var(--gold-border);display:flex;justify-content:space-between;gap:8px;align-items:center">
+                <div style="font-size:13px"><b style="color:var(--gold)">🎯 Твоя же идея с ${esc(meta.short)} (повтори вслух!):</b> ${esc(chk.targetVersion)}</div>
+                <button type="button" class="sm ghost" id="cdGrmSpeakTarget" style="flex-shrink:0">🔊</button>
+              </div>
+            ` : ""}
           </div>
         ` : ""}
 
@@ -2229,11 +2324,11 @@ window.ETS_CONTEXT_DRILL = (function () {
     const allCnt = doneIdsAllTime().size;
     const modes = [
       ["mix", "🔥 Микс (все 5)"],
-      ["grammar", "💎 Грамматика 4→5 (10)"],
-      ["brief", "🎙 Бриф → 45 с (12)"],
-      ["slots", "🎯 Вставь в ответ (8)"],
-      ["builder", "🧱 Сборка примера (8)"],
-      ["sprint", "⚡ Спринт 20 с (8)"],
+      ["grammar", `💎 Грамматика 4→5 (${GRAMMAR_ITEMS.length})`],
+      ["brief", `🎙 Бриф → 45 с (${BRIEF_ITEMS.length})`],
+      ["slots", `🎯 Вставь в ответ (${SLOT_ITEMS.length})`],
+      ["builder", `🧱 Сборка примера (${BUILDER_ITEMS.length})`],
+      ["sprint", `⚡ Спринт 20 с (${SPRINT_ITEMS.length})`],
     ];
 
     const body =
@@ -2448,8 +2543,13 @@ window.ETS_CONTEXT_DRILL = (function () {
       mountEl.querySelector("#cdGrmCheck")?.addEventListener("click", () => {
         const val = (mountEl.querySelector("#cdGrmTa")?.value || ST.grmText || "").trim();
         ST.grmText = val;
-        ST.grmCheck = evaluateGrammarSentence(val, item);
-        render();
+        void runGrammarFullCheck(val, item, false);
+      });
+      mountEl.querySelector("#cdGrmSpeakCorr")?.addEventListener("click", () => {
+        if (ST.grmCheck && ST.grmCheck.corrected) speakText(ST.grmCheck.corrected);
+      });
+      mountEl.querySelector("#cdGrmSpeakTarget")?.addEventListener("click", () => {
+        if (ST.grmCheck && ST.grmCheck.targetVersion) speakText(ST.grmCheck.targetVersion);
       });
       mountEl.querySelector("#cdGrmToggleModel")?.addEventListener("click", () => {
         ST.grmShowModel = !ST.grmShowModel;
@@ -2619,6 +2719,8 @@ window.ETS_CONTEXT_DRILL = (function () {
     unmount,
     setMode: (m) => { buildQueue(m); render(); },
     totalItems: () => ALL_ITEMS.length,
+    detectGrammar,
+    evaluateGrammarSentence,
     GRAMMAR_ITEMS,
     BRIEF_ITEMS,
     SLOT_ITEMS,
