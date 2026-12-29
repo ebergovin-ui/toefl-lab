@@ -1103,7 +1103,16 @@ window.ETS_COURSE = (function () {
             { k: "lnr", need: 2, distinct: true }, { submode: "lnr", fresh: true }),
           step("p29-m-cards", "vocab", "V", 12, "🃏 Словарь (12 мин) · 30 карточек DuoCards EN ⇄ RU",
             "Лёгкое повторение базового активного словаря (можно с телефона).",
-            { k: "vocab_rev", need: 30 })
+            { k: "vocab_rev", need: 30 }),
+          step("p29-bonus-lnr", "speaking", "S", 12, "⚡ Доп 1/3 (12 мин) · 🎤 2 новых ETS-сета Listen & Repeat (новые карты v15 · B1–B2!)",
+            "Тестируем 2 свежие карты (Океанариум + Общежитие) на честной сложности ETS 5→15 слов без редких слов — цель: 22–25/35 (4.0/6)!",
+            { k: "lnr", need: 2, base: 2, distinct: true }, { submode: "lnr", fresh: true }),
+          step("p29-bonus-bas", "bas", "W", 10, "⚡ Доп 2/3 (10 мин) · 🧩 10 быстрых Build a Sentence (таймер ≤ 30 с/фразу!)",
+            "Лёгкий тихий разгон для Writing без нагрузки на голос — цель: 9–10/10 без пустых ответов.",
+            { k: "bas", need: 10 }, { basDeep: true }),
+          step("p29-bonus-email", "email", "W", 10, "⚡ Доп 3/3 (10 мин) · ✉️ 1 боевой Write an Email (разогрев перед завтрашним днём!)",
+            "7:00 → в 5:50 СТОП + 70 с вычитки без spellcheck. Все 3 буллета с простыми конкретными деталями → 4.0–4.5!",
+            { k: "email", at: 1 }, { fresh: true })
         );
       } else if (slot === "P30") {
         // 30.12 — ✉️ ДЕНЬ 2/3: WRITE AN EMAIL + BUILD A SENTENCE (закрываем Email на 4.5 простыми точными словами!)
