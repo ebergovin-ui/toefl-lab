@@ -969,7 +969,7 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
       <div class="brand-badge" id="brandMascotBox"></div>
       <div>
         <div class="brand-title">TOEFL Lab</div>
-        <div class="brand-sub">v14.17 · ETS 2026</div>
+        <div class="brand-sub">v14.18 · ETS 2026</div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Основные разделы"></nav>
@@ -1103,6 +1103,7 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
 <script src="TOEFL_BANK_V12_S.js?v=20261227b"></script>
 <script src="TOEFL_BANK_V13_LNR50.js?v=20261227b"></script>
 <script src="TOEFL_BANK_V14_LNR30.js?v=20261227b"></script>
+<script src="TOEFL_BANK_V15_LNR30.js?v=20261229a"></script>
 <script src="TOEFL_LNR_SCENES.js?v=20261227b"></script>
 <script src="TOEFL_LNR_WALK_DATA.js?v=20261227b"></script>
 <script src="TOEFL_LNR_WALK.js?v=20261227b"></script>
@@ -1124,7 +1125,7 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
 <script src="TOEFL_BAS_GENERATOR.js?v=20261227b"></script>
 <script src="TOEFL_STUDIOS.js?v=20261228k"></script>
 <script src="TOEFL_CURRICULUM.js?v=20261227b"></script>
-<script src="TOEFL_COURSE_UI.js?v=20261228l"></script>
+<script src="TOEFL_COURSE_UI.js?v=20261229a"></script>
 <script src="TOEFL_MASCOTS.js?v=20261227b"></script>
 <script src="TOEFL_SYNC.js?v=20261227b"></script>
 <script>
@@ -4322,9 +4323,16 @@ function getSpeakingPractice(kind){
     const w1 = String(it.lines[1]||"").trim().split(/\s+/).filter(Boolean).length;
     return w0 <= 6 && w1 <= 8;
   };
-  // В Listen & Repeat всегда сначала подаём сеты со строгой ETS-лесенкой (#1 ≤ 6 сл., #2 ≤ 8 сл. → до 16–18 сл.!)
+  // В Listen & Repeat подаём сначала самые точные по ETS-2026 сеты (v15 → v14 → v13, 5→15 слов с повседневной лексикой и картами сцен), затем остальные!
+  const lnrTier = (it) => {
+    const id = String(it?.id || "");
+    if(id.startsWith("v15-")) return 0;
+    if(id.startsWith("v14-")) return 1;
+    if(id.startsWith("v13-")) return 2;
+    return isStrictEtsLnr(it) ? 3 : 4;
+  };
   const orderedPool = kind === "lnr"
-    ? [...validPool.filter(isStrictEtsLnr), ...validPool.filter(it => !isStrictEtsLnr(it))]
+    ? [...validPool].sort((a, b) => lnrTier(a) - lnrTier(b))
     : validPool;
   const fresh = orderedPool.find(item=>!seen.has(item.id) && prompts(item).every(prompt=>!used.has(signature(prompt))));
   if(fresh) return fresh;
@@ -4480,14 +4488,13 @@ function renderSpeechToast(mode, job, summary, scores){
       <div style="font-size:13px;font-weight:700;color:var(--gold)">🤖 Проверяю Speaking автоматически…</div>
       <span class="pill p-acc">осталось ${stats.pendingItems}</span>
     </div>
-    <div class="sub" style="margin-top:4px">Whisper + Qwen оценивают записи в фоне — балл 0–6 сразу попадёт в статистику и озвучится.</div>`;
+    <div class="sub" style="margin-top:4px">Whisper + Qwen оценивают записи в фоне — результат сразу всплывёт в окне и попадёт в статистику.</div>`;
     return;
   }
   const maxTotal = (job.prompts?.length || scores.length) * 5;
   const sum = scores.reduce((a,b)=>a+(b||0),0);
   const b6 = Number.isFinite(summary.band6) ? summary.band6 : ETS_CHECK.practiceBand(sum, maxTotal, "S");
   const lb = liveSectionBands();
-  const muted = localStorage.getItem("toefl_mute_speech_announce") === "1";
   const detailLine = job.kind === "lnr"
     ? (summary.missedTop.length ? `Пропущено: ${summary.missedTop.slice(0,6).join(", ")}` : "Почти без пропусков слов ✓")
     : (summary.mainTip || summary.mainVerdict || "Подробный разбор готов во вкладке Speaking.");
@@ -4502,17 +4509,9 @@ function renderSpeechToast(mode, job, summary, scores){
   </div>
   <div class="sub" style="color:var(--ink);margin:6px 0 10px;line-height:1.45">${esc(detailLine)}</div>
   <div class="row" style="gap:6px">
-    <button type="button" class="sm" id="spToastSpeak" style="background:var(--ok);color:#FFFFFF;font-weight:800">🔊 Озвучить</button>
-    <button type="button" class="sm ghost" id="spToastOpen">📊 Открыть разбор</button>
-    <button type="button" class="sm ghost" id="spToastMute" title="Автоозвучка результатов">${muted?"🔇 Без голоса":"🔈 Автоголос"}</button>
+    <button type="button" class="sm" id="spToastOpen" style="background:var(--ok);color:#FFFFFF;font-weight:800">📊 Открыть разбор</button>
   </div>`;
   $("spToastClose").onclick = () => el.remove();
-  $("spToastSpeak").onclick = () => speakRussianSummary(summary.spokenRu);
-  $("spToastMute").onclick = () => {
-    const nextMuted = localStorage.getItem("toefl_mute_speech_announce") !== "1";
-    try{ localStorage.setItem("toefl_mute_speech_announce", nextMuted ? "1" : "0"); }catch(e){}
-    renderSpeechToast("done", job, summary, scores);
-  };
   $("spToastOpen").onclick = () => {
     el.remove();
     SPEAKING_SUB = "history";
@@ -4751,15 +4750,12 @@ function syncQueuedSpeaking(job){
   document.querySelectorAll('[data-speech-status="'+job.key+'"]').forEach(el=>{el.textContent=queuedSpeechStatus(job);});
   const report = document.querySelector('[data-speech-summary="'+job.kind+'"]');
   if(report && RUN?.speechJobs?.[job.kind]===job.key) report.textContent=ETS_CHECK.formatPracticeBand(total,job.kind==="lnr"?35:20,"S");
-  // Показываем статус проверки и озвучиваем готовый результат, когда сет полностью оценён!
+  // Показываем статус проверки и всплывающее окно результата (без голосового озвучивания)
   if(pendingCount > 0){
     renderSpeechToast("pending", job, summary, scores);
   } else if(total !== null && SEEN_PENDING_SPEECH.has(job.key) && !ANNOUNCED_SPEECH.has(job.key)){
     ANNOUNCED_SPEECH.add(job.key);
     renderSpeechToast("done", job, summary, scores);
-    const muted = localStorage.getItem("toefl_mute_speech_announce") === "1";
-    const canSpeakNow = !muted && !activeSpeaking && TAB !== "listening" && TAB !== "walk" && !RUN;
-    if(canSpeakNow) speakRussianSummary(summary.spokenRu);
   } else if(ETS_SPEECH_QUEUE.getPendingStats().pendingItems === 0){
     const toast = document.getElementById("speechToast");
     if(toast && !toast.classList.contains("done")) toast.remove();
@@ -9123,7 +9119,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 
 /* Проверка обновлений: НИКОГДА не перезагружает страницу сама за спиной — только аккуратная золотая кнопка «Обновить» сверху! */
-const APP_VERSION = "20261228l";
+const APP_VERSION = "20261229a";
 // Выход из полноэкранного режима реального TOEFL по клавише Esc
 document.addEventListener("keydown", (ev) => {
   if(ev.key === "Escape" && document.body.classList.contains("ets-fullscreen")){
