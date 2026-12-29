@@ -772,6 +772,156 @@ window.ETS_WRITE_DRILL = (function () {
     },
   ];
 
+  /* =====================================================================
+     ТРЕК 3: CAN vs COULD (12 боевых задач TOEFL: Email, Discussion, Interview)
+     ===================================================================== */
+  const CAN_COULD_DRILLS = [
+    {
+      id: "wd-cc-1", track: "can_could", stage: "1", type: "quiz",
+      badge: "Can vs Could · 1/12 · Вежливая просьба профессору (твой пример!)",
+      question: "Как правильно и вежливо спросить профессора: «Сможете ли вы поделиться своим жизненным опытом в термодинамике с нашим классом?»",
+      context: "Обращение к преподавателю в официальном Email (TOEFL Write an Email).",
+      step1Title: "Выбери лучший вариант для TOEFL 4.5–5.0:",
+      choices: [
+        { text: "Could you share your experience in thermodynamics with our class?", ok: true, why: "Идеально! Could you + глагол (share) — золотой стандарт вежливой просьбы профессору. И опыт (experience) здесь существительное, а глагол — share (поделиться)." },
+        { text: "Can you experience in thermodynamics with our class?", ok: false, why: "Две ошибки: 1) после Can/Could нужен глагол действия (share), а experience как глагол значит «испытать на себе»; 2) Can звучит слишком разговорно для профессора." },
+        { text: "Could you to share your experience in thermodynamics with our class?", ok: false, why: "После модальных глаголов can / could частица to НИКОГДА не ставится! Правильно: Could you share..." },
+      ],
+    },
+    {
+      id: "wd-cc-2", track: "can_could", stage: "1", type: "quiz",
+      badge: "Can vs Could · 2/12 · Согласование после «I wanted to ask» (из твоего письма!)",
+      question: "Закончи фразу в письме профессору: «First, I wanted to ask whether you ___ share extra practice problems.»",
+      context: "Когда старт в прошедшем вежливом времени (I wanted to ask / I was wondering), модальный глагол тоже сдвигается в вежливую форму.",
+      step1Title: "Что поставить в пропуск?",
+      choices: [
+        { text: "could", ok: true, why: "Точно! После «I wanted to ask whether...» нужен could — одновременно и грамматическое согласование времён, и вежливый тон для Email." },
+        { text: "can", ok: false, why: "Не грубая ошибка, но после прошедшего «I wanted to ask» и в письме профессору гораздо точнее и выше по регистру именно «could»." },
+        { text: "can to", ok: false, why: "После can/could никогда не ставится to." },
+      ],
+    },
+    {
+      id: "wd-cc-3", track: "can_could", stage: "1", type: "quiz",
+      badge: "Can vs Could · 3/12 · Финальный вопрос в Email",
+      question: "Ты пишешь координатору лаборатории, чтобы уточнить, подойдёт ли время завтра в 17:00. Какой вариант даёт 5/5 за регистр?",
+      context: "В TOEFL Email оценивается тон (formal / polite register) и пунктуация.",
+      step1Title: "Выбери идеальную строку:",
+      choices: [
+        { text: "Could you please let me know whether tomorrow at 5:00 p.m. works for you?", ok: true, why: "Безупречно! Could you please let me know whether... + прямой порядок слов + знак «?» в конце." },
+        { text: "Can you tell me if tomorrow at 5:00 p.m. works for you.", ok: false, why: "Два минуса: 1) Can you tell me — резковато для официального письма; 2) в конце стоит точка вместо «?»." },
+        { text: "Could you please let me know does tomorrow at 5:00 p.m. work for you?", ok: false, why: "В косвенном вопросе после let me know нужен прямой порядок слов без does: whether tomorrow ... works." },
+      ],
+    },
+    {
+      id: "wd-cc-4", track: "can_could", stage: "1", type: "quiz",
+      badge: "Can vs Could · 4/12 · Вопрос про ассистента (TA) — без обрубка!",
+      question: "Ты хочешь вежливо добавить в Email: «Кроме того, сможет ли ассистент (TA) ответить на пару вопросов?»",
+      context: "Ловушка из сегодняшнего письма: после «In addition,» обязательно нужно полное главное предложение!",
+      step1Title: "Выбери грамматически полное предложение:",
+      choices: [
+        { text: "In addition, could you let me know if a TA could answer a few questions?", ok: true, why: "Отлично! Полное главное предложение (could you let me know) + косвенный вопрос (if a TA could answer...)." },
+        { text: "In addition, if a TA might be able to answer a few questions?", ok: false, why: "Это фрагмент (обрубок): после «In addition,» сразу идёт придаточное с if без главного предложения!" },
+        { text: "In addition, can a TA to answer a few questions?", ok: false, why: "Лишнее to после can + разговорный тон." },
+      ],
+    },
+    {
+      id: "wd-cc-5", track: "can_could", stage: "2", type: "quiz",
+      badge: "Can vs Could · 5/12 · Реальная возможность СЕЙЧАС → CAN!",
+      question: "Ты пишешь в Email о факте расписания вашей группы: «Наша группа из 5 студентов может встретиться завтра в 17:00 в аудитории 204.»",
+      context: "Здесь НЕ просьба и НЕ гипотеза «если бы» — а реальный факт вашей готовности прямо сейчас.",
+      step1Title: "Что точнее: can или could?",
+      choices: [
+        { text: "Our group of five students can meet tomorrow at 5:00 p.m. in Room 204.", ok: true, why: "Верно! Реальная способность/готовность сейчас или по факту расписания → CAN." },
+        { text: "Our group of five students could meet yesterday at 5:00 p.m.", ok: false, why: "Смешано вчерашнее время с будущей встречей." },
+        { text: "Our group of five students cans meet tomorrow at 5:00 p.m.", ok: false, why: "Модальные глаголы НИКОГДА не получают окончание -s (никаких cans / coulds!)." },
+      ],
+    },
+    {
+      id: "wd-cc-6", track: "can_could", stage: "2", type: "quiz",
+      badge: "Can vs Could · 6/12 · Мягкое предложение варианта в Email → COULD!",
+      question: "Ты мягко предлагаешь запасной вариант времени: «Если четверг не подходит, мы могли бы перенести встречу на пятницу в 15:00.»",
+      context: "Предложение идеи без давления («мы могли бы…») — классический случай для COULD.",
+      step1Title: "Выбери естественную фразу:",
+      choices: [
+        { text: "If Thursday does not work, we could move the session to Friday at 3:00 p.m.", ok: true, why: "Идеально! Could для мягкого предложения («мы могли бы перенести») звучит вежливо и естественно." },
+        { text: "If Thursday will not work, we can moving the session to Friday.", ok: false, why: "Две ошибки: после if не ставим will, а после can нужен инфинитив move (без -ing)." },
+        { text: "If Thursday does not work, we could moved the session to Friday.", ok: false, why: "После could всегда базовая форма глагола (move), а не V2/V3 (moved)!" },
+      ],
+    },
+    {
+      id: "wd-cc-7", track: "can_could", stage: "2", type: "quiz",
+      badge: "Can vs Could · 7/12 · Общее правило / факт на кампусе → CAN!",
+      question: "Объявление в библиотеке (Listen & Repeat / Daily Life): «Студенты могут бесплатно брать ноутбуки на стойке на два часа.»",
+      context: "Постоянное действующее правило/право в настоящем времени.",
+      step1Title: "Какой вариант звучит как настоящий ETS?",
+      choices: [
+        { text: "Students can borrow laptops from the front desk for two hours.", ok: true, why: "Точно! Постоянное правило/разрешение сейчас → CAN." },
+        { text: "Students could borrowing laptops from the front desk for two hours.", ok: false, why: "После could нельзя ставить -ing (borrowing), плюс для действующего правила нужен can." },
+        { text: "Students can to borrow laptops from the front desk for two hours.", ok: false, why: "Лишнее to после can!" },
+      ],
+    },
+    {
+      id: "wd-cc-8", track: "can_could", stage: "2", type: "quiz",
+      badge: "Can vs Could · 8/12 · Просьба близкому другу → CAN (нормально!)",
+      question: "В TOEFL Email ты пишешь СВОЕМУ ДРУГУ (не профессору!): «Можешь захватить мои конспекты по физике завтра?»",
+      context: "С другом/одногруппником разговорный «Can you...» полностью уместен (хотя «Could you...» тоже работает).",
+      step1Title: "Выбери живую фразу для друга:",
+      choices: [
+        { text: "Can you bring my physics notes to class tomorrow?", ok: true, why: "Да! В неформальном письме другу Can you + глагол звучит живо и естественно." },
+        { text: "Can you to bring my physics notes tomorrow?", ok: false, why: "После can никогда не ставится to." },
+        { text: "Do you can bring my physics notes tomorrow?", ok: false, why: "С модальными can/could НИКОГДА не используется вспомогательный do/does! Вопрос строится напрямую: Can you...?" },
+      ],
+    },
+    {
+      id: "wd-cc-9", track: "can_could", stage: "3", type: "quiz",
+      badge: "Can vs Could · 9/12 · Гипотеза в Academic Discussion → COULD!",
+      question: "В Academic Discussion ты пишешь про возможный эффект реформы: «Бесплатный общественный транспорт мог бы сократить пробки на 20%.»",
+      context: "Когда речь о гипотетическом результате («могло бы помочь / могло бы снизить»), в академическом письме нужен COULD (мягче и точнее, чем категоричное can).",
+      step1Title: "Выбери сильный академический вариант (4.5–5.0):",
+      choices: [
+        { text: "Free public transit could reduce city traffic by twenty percent.", ok: true, why: "Блестяще! Could показывает взвешенную академическую гипотезу («могло бы снизить»), что очень ценят проверяющие TOEFL Discussion." },
+        { text: "Free public transit could reduces city traffic by twenty percent.", ok: false, why: "После could глагол всегда в базовой форме: reduce (без -s!)." },
+        { text: "Free public transit can reduced city traffic by twenty percent.", ok: false, why: "После can нельзя ставить -ed (reduced)." },
+      ],
+    },
+    {
+      id: "wd-cc-10", track: "can_could", stage: "3", type: "quiz",
+      badge: "Can vs Could · 10/12 · Способность В ПРОШЛОМ (Take an Interview) → COULD!",
+      question: "В Take an Interview ты рассказываешь о своём опыте: «Два года назад я с трудом мог говорить по-английски 30 секунд.»",
+      context: "Общая способность (или неспособность) в прошлом → COULD / COULD NOT (couldn't).",
+      step1Title: "Как сказать правильно?",
+      choices: [
+        { text: "Two years ago, I could barely speak English for thirty seconds.", ok: true, why: "Верно! Общая способность в прошлом («мог / не мог») — это всегда COULD." },
+        { text: "Two years ago, I can barely speak English for thirty seconds.", ok: false, why: "Can относится только к настоящему — с «Two years ago» нужен прошедший could!" },
+        { text: "Two years ago, I could barely spoke English for thirty seconds.", ok: false, why: "После could глагол стоит в начальной форме (speak), не spoke!" },
+      ],
+    },
+    {
+      id: "wd-cc-11", track: "can_could", stage: "3", type: "quiz",
+      badge: "Can vs Could · 11/12 · Second Conditional (Interview / Discussion) → COULD!",
+      question: "В Take an Interview: «Если бы у студентов было меньше домашних заданий, они могли бы уделять больше времени реальным проектам.»",
+      context: "Второе условное (If + Past Simple, ... could/would + V1) — одна из 6 золотых конструкций на 4.5–5.0!",
+      step1Title: "Выбери верную пару:",
+      choices: [
+        { text: "If students had less homework, they could spend more time on real projects.", ok: true, why: "Точно! После «If + Past Simple (had)» во второй части нужен «could + V1 (could spend)», а НЕ can!" },
+        { text: "If students had less homework, they can spend more time on real projects.", ok: false, why: "Нарушено согласование Second Conditional: с «had» (гипотеза) нельзя ставить «can», нужен «could»." },
+        { text: "If students have less homework, they could spent more time on real projects.", ok: false, why: "После could никогда не ставится V2 (spent) — только базовая форма spend." },
+      ],
+    },
+    {
+      id: "wd-cc-12", track: "can_could", stage: "3", type: "quiz",
+      badge: "Can vs Could · 12/12 · Однократный успех в прошлом (продвинутая ловушка!)",
+      question: "В Interview ты рассказываешь о конкретном разовом случае на прошлой неделе: «Вчера автобус сломался, но я всё-таки сумел добраться до экзамена вовремя.»",
+      context: "В отрицании «не смог» подходит couldn't, но для КОНКРЕТНОГО разового успеха в прошлом («сумел один раз преодолеть трудность») носители говорят «was able to / managed to», а не просто «could».",
+      step1Title: "Выбери самый естественный вариант:",
+      choices: [
+        { text: "Yesterday the bus broke down, but I was still able to reach the exam on time.", ok: true, why: "Высший пилотаж! Разовое достижение в прошлом («сумел несмотря на поломку») → was able to / managed to." },
+        { text: "Yesterday the bus broke down, but I can still reach the exam on time.", ok: false, why: "Yesterday — прошлое, can здесь грамматически неверен." },
+        { text: "Yesterday the bus broke down, but I did could reach the exam on time.", ok: false, why: "С модальным could никогда не ставится did!" },
+      ],
+    },
+  ];
+
   /* ---------------- Состояние тренажёра ---------------- */
   const ST = {
     track: "disc", // disc | email
@@ -794,12 +944,20 @@ window.ETS_WRITE_DRILL = (function () {
   }
 
   function allForTrack(tr) {
-    return tr === "email" ? EMAIL_DRILLS : DISC_DRILLS;
+    if (tr === "email") return EMAIL_DRILLS;
+    if (tr === "can_could") return CAN_COULD_DRILLS;
+    return DISC_DRILLS;
+  }
+
+  function kindForTrack(track) {
+    if (track === "email") return "write_drill_email";
+    if (track === "can_could") return "write_drill_can_could";
+    return "write_drill_disc";
   }
 
   function doneIds(track) {
     const out = new Set();
-    const kind = track === "email" ? "write_drill_email" : "write_drill_disc";
+    const kind = kindForTrack(track);
     try {
       const lab = JSON.parse(localStorage.getItem("toefl_lab_v1") || "{}");
       (lab.studioLog || []).forEach((x) => {
@@ -811,7 +969,7 @@ window.ETS_WRITE_DRILL = (function () {
 
   function doneToday(track) {
     const out = new Set();
-    const kind = track === "email" ? "write_drill_email" : "write_drill_disc";
+    const kind = kindForTrack(track);
     try {
       const lab = JSON.parse(localStorage.getItem("toefl_lab_v1") || "{}");
       const localDay = (ts) => {
@@ -871,7 +1029,7 @@ window.ETS_WRITE_DRILL = (function () {
   function recordDone(item, okCnt, maxCnt) {
     if (!item) return;
     const entry = {
-      kind: item.track === "email" ? "write_drill_email" : "write_drill_disc",
+      kind: kindForTrack(item.track),
       id: item.id,
       stage: item.stage,
       correct: Number(okCnt || 1),
@@ -898,6 +1056,16 @@ window.ETS_WRITE_DRILL = (function () {
   }
 
   function frameCheatHtml(track) {
+    if (track === "can_could") {
+      return `<div class="wd-frame">
+        <b>⚖️ Шпаргалка CAN vs COULD за 30 секунд (все 4 случая TOEFL):</b><br>
+        1. <b>Вежливая просьба</b> (Email профессору / незнакомцу) → <code>COULD</code>: <i>Could you share your experience...? · Could you please let me know...?</i><br>
+        2. <b>После «I wanted to ask / wondered»</b> → <code>COULD</code>: <i>I wanted to ask whether you could share...</i><br>
+        3. <b>Гипотеза («могло бы») или прошлое</b> → <code>COULD</code>: <i>This policy could save time. · Last year I could barely speak.</i><br>
+        4. <b>Реальный факт / правило СЕЙЧАС или другу</b> → <code>CAN</code>: <i>We can meet at 5 p.m. · Students can borrow laptops.</i><br>
+        <b>⛔ 3 запрета:</b> после <code>can/could</code> НЕТ <code>to</code>, НЕТ <code>-s/-ed/-ing</code> и НЕТ <code>do/did</code>! Всегда чистый глагол: <code>Could you share...</code>
+      </div>`;
+    }
     if (track === "email") {
       return `<div class="wd-frame">
         <b>🎯 Твоя ЕДИНАЯ схема Email (на 100% писем — учим 1 раз!):</b><br>
@@ -983,7 +1151,13 @@ window.ETS_WRITE_DRILL = (function () {
         </div>
       ` : ""}
 
-      ${rightPicked ? `
+      ${rightPicked && item.type === "quiz" ? `
+        <div class="row" style="margin-top:10px">
+          <button type="button" class="sm" id="wdNextBtn" style="background:var(--ok);border-color:var(--ok);color:#FFFFFF">✓ Понятно, дальше →</button>
+        </div>
+      ` : ""}
+
+      ${rightPicked && item.type !== "quiz" ? `
         <hr class="sep" style="margin:14px 0">
         <div style="font-size:13.5px;font-weight:800;color:var(--ink)">Шаг 2 · Набей руку в СВОЕЙ схеме — заполни под этот контекст:</div>
         <div class="sub" style="margin:4px 0 6px">${esc(item.hint)}</div>
@@ -1025,7 +1199,9 @@ window.ETS_WRITE_DRILL = (function () {
     const totalTr = allForTrack(ST.track).length;
     const stageLabels = ST.track === "email"
       ? [["all", "Все этапы (16)"], ["1", "1. Старт (4)"], ["2", "2. 3 буллета (4)"], ["3", "3. Вопрос+Финал (4)"], ["4", "4. Вычитка 60с (4)"]]
-      : [["all", "Все этапы (16)"], ["1", "1. In my view… (4)"], ["2", "2. Building on that… (4)"], ["3", "3. In practical terms… (4)"], ["4", "4. Вычитка 60с (4)"]];
+      : (ST.track === "can_could"
+        ? [["all", "Все 12 задач"], ["1", "1. Email просьбы (4)"], ["2", "2. Факт vs Совет (4)"], ["3", "3. Гипотеза и Прошлое (4)"]]
+        : [["all", "Все этапы (16)"], ["1", "1. In my view… (4)"], ["2", "2. Building on that… (4)"], ["3", "3. In practical terms… (4)"], ["4", "4. Вычитка 60с (4)"]]);
 
     mountEl.innerHTML = `<div class="wd-wrap">
       <div class="card" style="padding:13px 16px">
@@ -1043,6 +1219,7 @@ window.ETS_WRITE_DRILL = (function () {
         <div class="wd-tracks">
           <button type="button" class="wd-tbtn ${ST.track === "disc" ? "on" : ""}" data-wd-track="disc">💬 Academic Discussion (16)</button>
           <button type="button" class="wd-tbtn ${ST.track === "email" ? "on" : ""}" data-wd-track="email">✉️ Write an Email (16)</button>
+          <button type="button" class="wd-tbtn ${ST.track === "can_could" ? "on" : ""}" data-wd-track="can_could">⚖️ Can vs Could (12)</button>
         </div>
 
         <div class="wd-stages">
@@ -1149,8 +1326,9 @@ window.ETS_WRITE_DRILL = (function () {
     mount,
     unmount,
     setTrack: (tr, stage) => { buildQueue(tr, stage || "all"); if (mountEl) render(); },
-    totalItems: () => DISC_DRILLS.length + EMAIL_DRILLS.length,
+    totalItems: () => DISC_DRILLS.length + EMAIL_DRILLS.length + CAN_COULD_DRILLS.length,
     DISC_DRILLS,
     EMAIL_DRILLS,
+    CAN_COULD_DRILLS,
   };
 })();

@@ -1117,6 +1117,9 @@ window.ETS_COURSE = (function () {
       } else if (slot === "P30") {
         // 30.12 — ✉️ ДЕНЬ 2/3: WRITE AN EMAIL + BUILD A SENTENCE (закрываем Email на 4.5 простыми точными словами!)
         deepSteps.push(
+          step("p30-can-could", "writing", "W", 6, "⚖️ Старт (6 мин) · Can vs Could — 12 быстрых задач (раз и навсегда!)",
+            "Закрываем вчерашний вопрос про «Could you share...» vs «Can you...», согласование после «I wanted to ask», гипотезы и прошлое — чтобы в Email сразу был тон 5/5!",
+            { k: "write_drill_can_could", need: 10 }, { submode: "wdrill", track: "can_could", stage: "all" }),
           step("p30-dg-em", "writing", "W", 22, "🎯 Часть 1 · Простые детали Email (15 из 18 карточек · размеры, приметы, 2 времени!)",
             "Убираем общие «specific dimensions / sometime next week» — учимся за 10 с писать 35×45 mm, black Nike size M, Room 215, Wednesday 4 PM or Friday 2 PM!",
             { k: "detail_gym", track: "email", need: 15 }, { submode: "details", track: "email" }),
