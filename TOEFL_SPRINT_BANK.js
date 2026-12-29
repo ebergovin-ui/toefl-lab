@@ -142,7 +142,7 @@
       "You can borrow a pair of gloves from the front desk.",
       "Leave the wooden crates outside until the delivery driver arrives.",
       "The plants that need extra shade are marked with a blue label.",
-      "If you are unsure how much water to use, check the instructions posted beside the door."
+      "If you are unsure how much water to use, read the sign beside the door."
     ]),
     repeat("repeat-2","City Wildlife Zoo Guide","You are learning to guide new visitors through the city zoo. Listen to the supervisor and repeat each sentence.",[
       "The zoo opens at nine.",
@@ -151,7 +151,7 @@
       "No outside snacks or drinks are allowed near the enclosures.",
       "Bears, lions, and gray wolves can be seen across the bridge.",
       "Children registered for summer camp should meet beside the tent before ten.",
-      "If you need a printed park map or lost item help, visit the information booth near the gate."
+      "If you need a paper map or lost item help, visit the front info booth."
     ]),
     repeat("repeat-3","Campus Botanical Park Tour","You are helping welcome guests to the campus botanical garden. Listen to the guide and repeat each sentence.",[
       "The garden gate opens early.",
@@ -160,16 +160,16 @@
       "Young seedlings are arranged neatly on the wooden shelving rack.",
       "You can pick up free maps and gardening gloves at the desk.",
       "Wooden supply crates along the stone walkway will be collected later this afternoon.",
-      "Visitors looking for a quiet rest may sit on the benches surrounding the central stone fountain."
+      "Visitors looking for a quiet rest can sit on benches around the stone fountain."
     ]),
     repeat("repeat-4","City Art Museum Guided Tour","You are training as a volunteer at the city art museum. Listen to the guide and repeat each sentence.",[
       "The museum closes at six.",
       "Large backpacks must be stored in lockers.",
       "Guided tours in English start every hour downstairs.",
       "Visitors may take photographs without flash in the main gallery.",
-      "The special sculpture exhibition on the second floor requires a separate ticket.",
+      "The special sculpture show on the second floor requires a separate ticket.",
       "Please remind guests not to touch the wooden frames or lean against display cases.",
-      "If anyone needs an audio guide in another language, direct them to the desk near the north entrance."
+      "If anyone needs an audio guide in another language, send them to the front desk."
     ]),
     repeat("repeat-5","Campus Dorm Check-In","You are helping new students check in at campus housing. Listen to the coordinator and repeat each sentence.",[
       "Welcome to the residence hall.",
@@ -178,7 +178,7 @@
       "Students who need a parking permit should visit the housing office.",
       "Do not leave bicycles in the hallway because they block the fire exit.",
       "Maintenance requests for broken lamps or heaters can be submitted online at any time.",
-      "If you lose your electronic key card after nine o'clock, contact the resident advisor on duty immediately."
+      "If you lose your room key card after nine, call the dorm advisor on duty."
     ]),
     repeat("repeat-6","Botanical Garden Orientation","You are assisting visitors at a university botanical garden. Listen to the staff member and repeat each sentence.",[
       "The glasshouse opens at nine.",
@@ -186,8 +186,8 @@
       "Free maps of the garden are beside the gate.",
       "The tropical plants inside the main dome require very high humidity.",
       "School groups should gather near the central fountain ten minutes before their tour.",
-      "Visitors are welcome to sit on the benches, though picnics are allowed only on the lawn.",
-      "If you want to attend the afternoon lecture on desert plants, sign up at the reception desk before noon."
+      "Visitors can sit on the benches, though picnics are allowed only on the grass.",
+      "If you want to join the afternoon plant talk, sign up at reception before noon."
     ]),
     repeat("repeat-7","University Science Exhibit","You are helping visitors at a university science exhibit. Listen to the supervisor and repeat each sentence.",[
       "The planetarium show starts soon.",
@@ -196,7 +196,7 @@
       "The astronomy workshop will be held in room two twelve today.",
       "Students with valid campus badges receive a discount at the science bookstore.",
       "Because seating inside the dome is limited, visitors should arrive at least fifteen minutes early.",
-      "If one of the touchscreens stops responding during the demonstration, notify the technician standing near the exit."
+      "If a screen stops working during the demo, tell the helper standing near the exit."
     ]),
     repeat("repeat-8","Campus Shuttle & Parking","You are working at the campus transit office. Listen to the dispatcher and repeat each sentence.",[
       "The shuttle runs every ten minutes.",
@@ -205,7 +205,7 @@
       "Passengers carrying heavy boxes should board through the wide middle doors.",
       "Temporary visitor parking permits are valid only in the west garage until Friday.",
       "Because of road construction on Oak Avenue, the morning shuttle will depart five minutes earlier.",
-      "If you leave an umbrella or notebook on the bus, check the lost items shelf behind the main desk."
+      "If you leave an umbrella on the bus, check the lost items desk near entry."
     ]),
     repeat("repeat-9","Campus Dining Hall","You are training as a student host at the university dining hall. Listen to the manager and repeat each sentence.",[
       "Hot breakfast ends at ten.",
@@ -214,7 +214,7 @@
       "Students with food allergies can check every ingredient list online.",
       "Reusable coffee cups earn a small discount at the espresso counter daily.",
       "During busy lunch hours, extra seating is open on the covered outdoor patio upstairs.",
-      "If you would like to add dining dollars to your meal plan, visit the cashier desk near the exit."
+      "If you want to add money to your meal card, visit the front cashier desk."
     ]),
     repeat("repeat-10","Academic Advising Office","You are helping new freshmen check in at the advising center. Listen to the advisor and repeat each sentence.",[
       "Walk-in hours start at nine.",
@@ -223,7 +223,7 @@
       "Course drop forms must be signed before the Friday deadline.",
       "Students planning to switch majors should bring a draft four-year study schedule.",
       "Because registration week fills up quickly, book your thirty-minute advising appointment early next month.",
-      "If you need permission to enroll in an advanced seminar without the prerequisite, email the department chair directly."
+      "If you need permission to join an advanced class early, email the department office directly."
     ]),
     repeat("repeat-11","Student Computer Lab","You are orienting students in the campus computer lab. Listen to the coordinator and repeat each sentence.",[
       "Log in with your email.",
@@ -232,7 +232,7 @@
       "Please save your files before shutting down the desktop computer.",
       "Workstations in the back row have updated software for video and graphic editing.",
       "Never leave personal flash drives unattended when stepping away for a short coffee break.",
-      "If a monitor goes blank or freezes during an assignment, note the station number and inform the assistant."
+      "If a screen goes blank during class, write down the desk number and tell staff."
     ]),
     repeat("repeat-12","University Sports Stadium","You are volunteering as an usher at a campus stadium event. Listen to the supervisor and repeat each sentence.",[
       "Gate B opens at five.",
@@ -241,7 +241,7 @@
       "Refillable water bottles can be filled near the south entrance.",
       "First-aid staff are stationed directly behind the main scoreboard during every game.",
       "Because parking near the field fills early, fans are encouraged to take the free shuttle.",
-      "In the event of heavy lightning, remain calm and wait for announcements inside the covered concrete concourse."
+      "During heavy lightning, stay calm and wait for updates inside the covered main hall."
     ]),
     repeat("repeat-13","Art & Design Studio","You are assisting at the campus art and design studio. Listen to the coordinator and repeat each sentence.",[
       "Wash brushes before you leave.",
@@ -250,7 +250,7 @@
       "Heavy clay bowls need three full days to dry completely.",
       "Students may reserve the photography lighting area for two hours each afternoon.",
       "Please label every unfinished sculpture clearly with your full name and course section number.",
-      "Before locking the studio doors at ten o'clock, switch off the overhead lights and check every water tap."
+      "Before locking the studio doors at ten, turn off all lights and check every sink."
     ])
   );
 

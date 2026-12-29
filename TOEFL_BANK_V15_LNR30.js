@@ -10,6 +10,96 @@
 
   const NEW_LNR_V15 = [
     {
+      id: "v15-new1",
+      src: "City Aquarium Morning Tour",
+      official: false,
+      scene: "city_aquarium",
+      scenario: "You are welcoming families and students to the city aquarium. Listen and repeat.",
+      lines: [
+        "Welcome to our city aquarium.",
+        "Show your tickets at the lobby desk.",
+        "Kids can touch sea stars over left.",
+        "Bright tropical fish swim inside the tall glass tank.",
+        "Walk slowly through the clear tunnel to see big sharks.",
+        "Our four penguins come out to play on the rocks every hour.",
+        "Before leaving the aquarium today, visit the small gift shop on the right side."
+      ],
+      zones: ["entrance", "ticket_desk", "touch_pool", "coral_tank", "shark_tunnel", "penguin_pool", "gift_shop"],
+      speaker: { voice: "en-US-JennyNeural", name: "Claire Miller", role: "Aquarium Guide", accent: "US · Clear", initials: "CM", hue: "#0284C7" }
+    },
+    {
+      id: "v15-new2",
+      src: "University Dormitory Move-In",
+      official: false,
+      scene: "student_dorm",
+      scenario: "A dorm advisor is showing new first-year students around the residence hall. Listen and repeat.",
+      lines: [
+        "Welcome to your residence hall.",
+        "Pick up room keys at the desk.",
+        "Student mail boxes are down the left.",
+        "Take the silver elevators up to your bedroom floor.",
+        "Washing machines and laundry baskets are in the back corner room.",
+        "Students can study together or relax in the bright upstairs lounge room.",
+        "If you want to cook dinner, a shared kitchen is open on the right side."
+      ],
+      zones: ["entrance_desk", "entrance_desk", "mail_lockers", "elevators", "laundry_room", "study_lounge", "shared_kitchen"],
+      speaker: { voice: "en-CA-LiamNeural", name: "Ryan Brooks", role: "Dorm Advisor", accent: "Canada · Warm", initials: "RB", hue: "#2563EB" }
+    },
+    {
+      id: "v15-new3",
+      src: "Airport Departure Hall Guide",
+      official: false,
+      scene: "airport_terminal",
+      scenario: "An airport helper is guiding travelers through the main departure hall. Listen and repeat.",
+      lines: [
+        "Welcome to the departure hall.",
+        "Free luggage carts sit near the doors.",
+        "Check your heavy bags at the left desks.",
+        "Place coats and laptops into gray trays at security.",
+        "Watch the big flight screen above the middle waiting chairs.",
+        "You can grab hot coffee and pastries at the small corner cafe.",
+        "Please arrive at your boarding gate twenty minutes before your airplane leaves today."
+      ],
+      zones: ["main_doors", "baggage_desk", "checkin_desks", "security_lane", "departure_seats", "coffee_shop", "boarding_gate"],
+      speaker: { voice: "en-US-ChristopherNeural", name: "Mark Allen", role: "Airport Helper", accent: "US · Clear", initials: "MA", hue: "#0369A1" }
+    },
+    {
+      id: "v15-new4",
+      src: "Campus Coffee Shop Welcome",
+      official: false,
+      scene: "coffee_bakery",
+      scenario: "A barista is welcoming new campus cafe workers on their first morning shift. Listen and repeat.",
+      lines: [
+        "Welcome to our campus cafe.",
+        "Fresh cakes stay inside the glass case.",
+        "Take drink orders at the front cash counter.",
+        "Set finished coffee cups neatly on the pickup shelf.",
+        "Guests who want to read often sit on the soft sofa.",
+        "Students working on laptops usually share the two long wooden tables.",
+        "On warm sunny mornings, open the umbrella outside on the back patio terrace."
+      ],
+      zones: ["front_door", "pastry_case", "order_counter", "pickup_bar", "sofa_corner", "study_tables", "patio_tables"],
+      speaker: { voice: "en-US-AriaNeural", name: "Maya Collins", role: "Cafe Manager", accent: "US · Friendly", initials: "MC", hue: "#D97706" }
+    },
+    {
+      id: "v15-new5",
+      src: "Student Mail & Print Center",
+      official: false,
+      scene: "post_mailroom",
+      scenario: "A student center coordinator is explaining mail and printing services to freshmen. Listen and repeat.",
+      lines: [
+        "Welcome to the mail center.",
+        "Weigh boxes on the front packing table.",
+        "Small student letter boxes line the left wall.",
+        "Show your student card to pick up large boxes upstairs.",
+        "You can wait for friends on the cozy sofas in center.",
+        "Color printers and free paper are ready in the far right room.",
+        "If you get hungry while printing, grab a quick snack at the side shop."
+      ],
+      zones: ["main_entrance", "shipping_kiosk", "mailboxes", "parcel_desk", "student_lounge", "print_station", "snack_shop"],
+      speaker: { voice: "en-GB-SoniaNeural", name: "Hannah Scott", role: "Student Center", accent: "UK · Clear", initials: "HS", hue: "#7C3AED" }
+    },
+    {
       id: "v15-lnr1",
       src: "Campus Library Morning Tour",
       official: false,
@@ -523,7 +613,7 @@
         "Welcome to music open house.",
         "Grab a printed schedule at the desk.",
         "Students keep violins in the hallway lockers.",
-        "Our drum and percussion studio is in the right back room.",
+        "Our drum and rhythm studio is in the right back room.",
         "Individual piano booths line the upper wall along the left hall.",
         "You can listen to a short live concert inside the main hall soon.",
         "Ask any music teacher by the reception desk if you have questions about lessons."

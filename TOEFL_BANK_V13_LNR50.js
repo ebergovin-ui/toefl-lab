@@ -21,8 +21,8 @@
         "Runners and cyclists share the left path.",
         "Please do not feed the ducks beside the pond.",
         "You can buy fresh coffee and snacks at the wooden cafe kiosk.",
-        "On Saturday evenings, free outdoor jazz concerts take place under the wooden bandstand pavilion.",
-        "If you are visiting with young children, the shaded playground has swings and slides near the benches."
+        "On Saturday evenings, free outdoor jazz concerts take place on the wooden park stage.",
+        "If you are visiting with young children, the shaded playground has swings near the benches."
       ],
       zones: ["park_gate", "park_gate", "jogging_path", "duck_pond", "park_cafe", "bandstand", "playground"],
       speaker: { voice: "en-US-JennyNeural", name: "Hannah Brooks", role: "City Park Volunteer", accent: "US · Clear", initials: "HB", hue: "#10B981" }
@@ -112,7 +112,7 @@
         "Lab notebooks and graph paper are on sale upstairs.",
         "Students wearing campus hoodies get ten percent off espresso drinks at the cafe bar.",
         "Because lines grow long after noon, try visiting the checkout counters earlier in the morning.",
-        "If your spring textbook is missing from the shelves, ask any clerk to reserve a copy."
+        "If your course textbook is missing from the shelves, ask staff to order one."
       ],
       zones: ["entrance", "rental_return", "rental_return", "stationery", "coffee_corner", "checkout", "textbooks"],
       speaker: { voice: "en-GB-SoniaNeural", name: "Rachel Foster", role: "Bookstore Desk", accent: "UK · Clear", initials: "RF", hue: "#B45309" }
@@ -130,7 +130,7 @@
         "Classical marble statues stand in the upper left gallery.",
         "Kindly stay behind the velvet rope when looking closely at oil paintings.",
         "After the guided tour, visitors often relax with iced tea beside the sunlit courtyard fountain.",
-        "Before you walk out the front columns, browse postcards and art prints in the gift shop."
+        "Before you walk out the front door, browse postcards and art prints in the shop."
       ],
       zones: ["entrance", "coat_lockers", "audio_tickets", "sculpture_hall", "painting_gallery", "courtyard_cafe", "gift_shop"],
       speaker: { voice: "en-AU-NatashaNeural", name: "Chloe Bennett", role: "Museum Docent", accent: "Australia · Clear", initials: "CB", hue: "#7C3AED" }
@@ -147,8 +147,8 @@
         "Pick up a folding stool at tickets.",
         "You may sketch quietly inside the classical sculpture hall.",
         "Please use dry pencils only and never bring ink pens near framed paintings.",
-        "Snacks and coffee are permitted outside at the courtyard tables, but never inside exhibition rooms.",
-        "If you need extra sketching paper or charcoal, small packs are sold inside the gift shop."
+        "Snacks and coffee are allowed outside at the garden tables, but never inside gallery rooms.",
+        "If you need extra drawing paper or pencils, small packs are sold in the shop."
       ],
       zones: ["entrance", "coat_lockers", "audio_tickets", "sculpture_hall", "painting_gallery", "courtyard_cafe", "gift_shop"],
       speaker: { voice: "en-US-GuyNeural", name: "Daniel Ross", role: "Art Museum", accent: "US · Natural", initials: "DR", hue: "#6D28D9" }
@@ -166,7 +166,7 @@
         "Free foam kickboards are stacked on the equipment shelf.",
         "Slow and fast lap lanes are clearly divided down the center pool.",
         "Please listen for the lifeguard's whistle whenever the deep diving well opens for springboard practice.",
-        "Friends who just want to watch swim meets may sit anywhere on the upper wooden bleachers."
+        "Friends who just want to watch swim meets can sit on the upper benches."
       ],
       zones: ["checkin_desk", "checkin_desk", "locker_rooms", "towels_gear", "lap_lanes", "diving_well", "bleachers"],
       speaker: { voice: "en-US-JennyNeural", name: "Coach Sarah Kim", role: "Aquatics Center", accent: "US · Clear", initials: "SK", hue: "#0284C7" }
@@ -202,7 +202,7 @@
         "Pump soft tires at the silver repair stand nearby.",
         "Check the wooden trail map before pedaling across the stone river bridge.",
         "Stay on the right side of the paved path while passing slower cyclists ahead.",
-        "If you forgot your own helmet, sanitized spares are available inside the locker by the bench."
+        "If you forgot your own helmet, clean spare helmets are inside the side locker."
       ],
       zones: ["bike_rack", "payment_kiosk", "bike_rack", "repair_pump", "map_board", "bike_trail", "helmet_locker"],
       speaker: { voice: "en-CA-LiamNeural", name: "Alex Mercer", role: "City Bike-Share", accent: "Canada · Warm", initials: "AM", hue: "#16A34A" }
@@ -292,7 +292,7 @@
         "Hands-on lens experiments remain open until seven thirty tonight.",
         "Please silence every phone screen before entering the dark planetarium dome theater.",
         "Because evening air feels crisp outdoors, wear a warm jacket on the rooftop telescope deck.",
-        "If clouds block the night sky, we will host a fossil tour downstairs near the dinosaur."
+        "If clouds block the night sky, we will host a dinosaur tour downstairs instead."
       ],
       zones: ["lobby_tickets", "lobby_tickets", "cloakroom", "optics_lab", "planetarium_dome", "telescope_deck", "fossil_hall"],
       speaker: { voice: "en-AU-NatashaNeural", name: "Dr. Claire Park", role: "Planetarium Host", accent: "Australia · Clear", initials: "CP", hue: "#4338CA" }
@@ -310,7 +310,7 @@
         "Local growers sell sunflowers and potted herbs near the corner.",
         "Taste free honey and aged cheese samples at the wooden center booth.",
         "Feel free to enjoy your lunch at the shady picnic tables under the oak trees.",
-        "Before heading home, sort food scraps at the green compost bin or borrow a tote bag."
+        "Before heading home, drop food waste in the green bin or grab a bag."
       ],
       zones: ["entrance_arch", "produce_stalls", "bakery_tent", "flower_booth", "honey_cheese", "picnic_tables", "compost_totes"],
       speaker: { voice: "en-US-JennyNeural", name: "Megan Flores", role: "Market Coordinator", accent: "US · Warm", initials: "MF", hue: "#16A34A" }
@@ -346,7 +346,7 @@
         "Borrowed orchestral scores come from the sheet-music library shelves.",
         "Glass-door upright piano booths can be booked for one hour each day.",
         "The grand piano recital hall hosts free student performances every Thursday evening at seven.",
-        "If a guitar string snaps before rehearsal, stop by the tuning workbench near the right exit."
+        "If a guitar string breaks before practice, stop by the repair desk near exit."
       ],
       zones: ["reception", "reception", "instrument_lockers", "sheet_library", "practice_booths", "recital_hall", "repair_bench"],
       speaker: { voice: "en-GB-RyanNeural", name: "Prof. David Cho", role: "Music Conservatory", accent: "UK · Clear", initials: "DC", hue: "#9333EA" }
@@ -361,9 +361,9 @@
         "Sign out keys at the desk.",
         "Keep heavy cases inside assigned lockers.",
         "Return borrowed sheet music within seven days.",
-        "Drums and percussion instruments stay inside the padded studio.",
+        "Drums and loud rhythm instruments stay inside the padded studio.",
         "Always close soundproof booth doors tightly so piano music does not disturb classes.",
-        "Food and open mugs are strictly prohibited inside the main grand piano recital hall.",
+        "Food and open cups are not allowed inside the main grand piano music hall.",
         "Students who need help tuning violins can visit our repair workbench every weekday afternoon."
       ],
       zones: ["reception", "instrument_lockers", "sheet_library", "percussion_studio", "practice_booths", "recital_hall", "repair_bench"],
@@ -400,7 +400,7 @@
         "No hot snacks are permitted beyond the refreshment counter.",
         "Late guests must wait quietly until the first musical piece finishes on stage.",
         "Help older guests find lower red seats so they never have to climb stairs.",
-        "When the evening concert concludes, stand by the information table and collect programs for recycling."
+        "When the evening concert ends, stand by the info table and collect paper programs."
       ],
       zones: ["lobby_boxoffice", "lobby_boxoffice", "coat_check", "concessions", "main_stage", "audience_seats", "ballot_info"],
       speaker: { voice: "en-GB-SoniaNeural", name: "Clara Hughes", role: "Head Usher", accent: "UK · Warm", initials: "CH", hue: "#BE123C" }
@@ -436,7 +436,7 @@
         "Stay strictly on gravel trails across the wooden bridge.",
         "Please never climb over the safety railings around the steep waterfall overlook platform.",
         "Shaded picnic tables under the tall pines are open to everyone on a first-come basis.",
-        "If anyone loses a jacket on the trail, ask at the ranger station before four thirty."
+        "If anyone loses a jacket on the trail, check the ranger station before four."
       ],
       zones: ["parking_shuttle", "visitor_cabin", "trail_map", "creek_bridge", "waterfall_deck", "picnic_grove", "ranger_water"],
       speaker: { voice: "en-AU-NatashaNeural", name: "Ranger Kate Reid", role: "Nature Reserve", accent: "Australia · Clear", initials: "KR", hue: "#166534" }
@@ -454,7 +454,7 @@
         "Fresh herb seedlings sit along the wooden potting table.",
         "Please wear gardening gloves from the front desk before handling thorny desert plants.",
         "Plants marked with blue tags inside the glass dome only need water twice a week.",
-        "After stacking empty wooden crates beside the stone path, take a break near the courtyard fountain."
+        "After stacking empty wooden boxes beside the stone path, take a break near the fountain."
       ],
       zones: ["dome", "door_sign", "sink", "seedlings", "gloves_desk", "blue_tags", "fountain"],
       speaker: { voice: "en-US-JennyNeural", name: "Dr. Helen Moss", role: "Botanical Greenhouse", accent: "US · Clear", initials: "HM", hue: "#10B981" }
@@ -541,10 +541,10 @@
         "Welcome to University Guest House.",
         "Register your room key at reception.",
         "Store early suitcases inside the locked luggage room.",
-        "Elevators to guest floors sit on the left corridor.",
-        "Complimentary morning coffee is served on the sunny courtyard terrace until ten.",
+        "Elevators to guest floors are down the left hall.",
+        "Free morning coffee is served on the sunny garden patio until ten.",
         "Coin-free laundry machines are located right beside the east wing guest rooms on floor one.",
-        "If you need an early airport taxi tomorrow, please book one at reception before nine tonight."
+        "If you need an early airport taxi tomorrow, please book it at reception tonight."
       ],
       zones: ["entrance", "reception", "lockers_luggage", "elevators", "courtyard", "rooms_laundry", "taxi"],
       speaker: { voice: "en-GB-RyanNeural", name: "Arthur Bell", role: "Guest House", accent: "UK · Natural", initials: "AB", hue: "#B45309" }
@@ -598,7 +598,7 @@
         "Desktop computers along the back wall run graphic software.",
         "Please wipe clay and paint brushes cleanly at the deep studio sink.",
         "Always clear tools off shared wooden workbenches before leaving for your next class.",
-        "If a printer jams or runs low on supplies, ask the staff member at the desk."
+        "If a printer jams or runs out of paper, ask the staff at desk."
       ],
       zones: ["door_goggles", "tech_desk", "door_goggles", "computers", "art_sink", "workbench", "tech_desk"],
       speaker: { voice: "en-CA-LiamNeural", name: "Noah Clark", role: "Design Studio", accent: "Canada · Clear", initials: "NC", hue: "#F97316" }
@@ -634,7 +634,7 @@
         "Children love the wooden swings and slide nearby.",
         "On quiet mornings, you can watch ducks swimming near the willow pond dock.",
         "Hot cocoa and fresh sandwiches are sold until sunset at the small wooden cafe.",
-        "Every Sunday afternoon, local community bands rehearse free folk music on the wooden amphitheater stage."
+        "Every Sunday afternoon, local community bands practice free music on the wooden outdoor stage."
       ],
       zones: ["park_gate", "fountain", "jogging_path", "playground", "duck_pond", "park_cafe", "bandstand"],
       speaker: { voice: "en-US-ChristopherNeural", name: "Ethan Rivera", role: "Campus Welcome Guide", accent: "US · Warm", initials: "ER", hue: "#10B981" }

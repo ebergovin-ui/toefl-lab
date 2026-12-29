@@ -15,7 +15,7 @@
       official: false,
       scenario: "You are guiding visitors through a university botanical greenhouse. Listen and repeat.",
       lines: [
-        "Welcome to the glass conservatory.",
+        "Welcome to the glass greenhouse.",
         "Tropical palms grow in the center room.",
         "Please stay on the stone walkways at all times.",
         "The desert cactus room stays warm and dry year-round.",
@@ -37,7 +37,7 @@
         "Walk-in visits are open every weekday morning until noon.",
         "If you need a routine vaccine, check the schedule on the left wall.",
         "Prescription pickups take place at the pharmacy window across from the waiting lounge.",
-        "Before you leave today, please make sure to confirm your follow-up appointment at the front counter."
+        "Before you leave today, please confirm your next appointment time at the front desk."
       ],
       speaker: { voice: "en-GB-SoniaNeural", name: "Nurse Emma Shaw", role: "Student Health Clinic", accent: "UK · Natural", initials: "ES", hue: "#0284C7" }
     },
@@ -53,7 +53,7 @@
         "You can rent most introductory books for one full semester.",
         "Don't forget to keep your receipt in case you drop a class.",
         "During the first week of term, our checkout counters stay open until seven o'clock.",
-        "If a required title is temporarily out of stock, we can order it for pickup within three days."
+        "If a class book is out of stock, we can order it within three days."
       ],
       speaker: { voice: "en-US-GuyNeural", name: "Daniel Carter", role: "Campus Bookstore", accent: "US · Friendly", initials: "DC", hue: "#F59E0B" }
     },
@@ -68,7 +68,7 @@
         "Please keep a safe distance from every painting.",
         "Audio guides are available free of charge at reception.",
         "On your right, you will see portraits from the nineteenth century.",
-        "Although sketching with pencils is allowed, ink pens and flash cameras are strictly prohibited.",
+        "Although drawing with pencils is allowed, ink pens and flash cameras are not permitted.",
         "Before exiting through the gift shop, remember to drop your headset into the return bin."
       ],
       speaker: { voice: "en-AU-NatashaNeural", name: "Olivia Grant", role: "Art Gallery Curator", accent: "Australia · Clear", initials: "OG", hue: "#8B5CF6" }
@@ -101,7 +101,7 @@
         "Each standard pass covers unlimited thirty-minute trips all day.",
         "Please adjust the seat height before merging onto the bike lane.",
         "When you finish your ride, push the front wheel firmly until the green light flashes.",
-        "If a station dock happens to be completely full, the app gives you fifteen extra minutes free."
+        "If a bike rack is completely full, the app gives you fifteen extra minutes."
       ],
       speaker: { voice: "en-US-AriaNeural", name: "Hannah Reyes", role: "Campus Transit", accent: "US · Natural", initials: "HR", hue: "#14B8A6" }
     },
@@ -117,7 +117,7 @@
         "Bicycles should be parked in the lower deck racks.",
         "Hot coffee and snacks are sold inside the main passenger cabin.",
         "Please hold the metal handrails carefully when walking up to the open upper deck.",
-        "Because harbor winds can feel chilly, we recommend bringing a light jacket even on sunny afternoons."
+        "Because harbor winds can feel cold, we recommend bringing a light jacket this afternoon."
       ],
       speaker: { voice: "en-GB-RyanNeural", name: "Owen Mitchell", role: "Harbor Ferry Terminal", accent: "UK · Clear", initials: "OM", hue: "#3B82F6" }
     },
@@ -133,7 +133,7 @@
         "Today's forty-minute show explores seasonal stars and distant moons.",
         "Once the main lights dim, late entry is not permitted for safety.",
         "If you need to step outside early, follow the dim floor lights along the aisle.",
-        "After the presentation ends, feel free to stay and ask our astronomer questions near the console."
+        "After the space show ends, feel free to stay and ask our speaker questions."
       ],
       speaker: { voice: "en-US-ChristopherNeural", name: "Dr. Alan Price", role: "Planetarium Host", accent: "US · Clear", initials: "AP", hue: "#6366F1" }
     },
@@ -149,7 +149,7 @@
         "Most farm stands now accept both cash and tap cards.",
         "Free apple samples are available near the center oak tree.",
         "If you arrive after eleven o'clock, popular pastries and berries may already be sold out.",
-        "Don't forget to stop by the information tent to pick up this month's seasonal recipe card."
+        "Don't forget to stop by the info desk to pick up a recipe card."
       ],
       speaker: { voice: "en-US-JennyNeural", name: "Megan Foster", role: "Farmers Market", accent: "US · Warm", initials: "MF", hue: "#22C55E" }
     },
@@ -162,10 +162,10 @@
         "Welcome to the campus theater.",
         "Programs are available from any hallway usher.",
         "Silence your phone before the curtain rises.",
-        "There will be a fifteen-minute intermission after the first act.",
+        "There will be a fifteen-minute short break after the first part.",
         "Bottled water is fine inside, though snacks must stay in the lobby.",
         "Guests seated in the balcony should use the east staircase for faster exit afterward.",
-        "Please remain seated until the house lights come back up at the end of the final scene."
+        "Please stay in your seat until the main room lights turn back on afterward."
       ],
       speaker: { voice: "en-GB-SoniaNeural", name: "Charlotte Bell", role: "Theater Manager", accent: "UK · Natural", initials: "CB", hue: "#EC4899" }
     },
@@ -181,7 +181,7 @@
         "The lake overlook trail takes roughly ninety minutes round trip.",
         "Please pack out all food wrappers to keep local wildlife safe.",
         "Afternoon thunderstorms form quickly above the ridge, so plan to descend before three o'clock.",
-        "If you spot fallen branches blocking any path, kindly report the mile marker at the ranger desk."
+        "If you see fallen branches blocking a path, please tell staff at the ranger desk."
       ],
       speaker: { voice: "en-CA-LiamNeural", name: "Ranger Sam Cole", role: "Park Visitor Center", accent: "Canada · Clear", initials: "SC", hue: "#16A34A" }
     },
@@ -196,8 +196,8 @@
         "Show your photo ID at the counter.",
         "Wait for our pickup email before walking over here.",
         "Outgoing stamps and padded envelopes are sold at window two.",
-        "Large parcels that cannot fit in lockers are stored on the back shelves for two weeks.",
-        "Before leaving for winter break, make sure to update your forwarding address in the student portal."
+        "Large packages that do not fit in lockers stay on back shelves two weeks.",
+        "Before leaving for winter break, please update your home address in the student portal."
       ],
       speaker: { voice: "en-US-GuyNeural", name: "Kevin Ross", role: "Campus Mailroom", accent: "US · Clear", initials: "KR", hue: "#EA580C" }
     },
@@ -213,7 +213,7 @@
         "Please keep doors closed whenever you play loud instruments.",
         "Music stands should stay inside the rooms rather than in hallways.",
         "Students without a reservation may use any empty room after fifteen minutes past the hour.",
-        "Before locking up for the evening, remember to close the piano lid and turn off the stand lamp."
+        "Before locking up tonight, remember to close the piano lid and turn off lights."
       ],
       speaker: { voice: "en-AU-NatashaNeural", name: "Grace Turner", role: "Music Wing", accent: "Australia · Natural", initials: "GT", hue: "#A855F7" }
     },
@@ -224,7 +224,7 @@
       scenario: "An advisor is introducing international exchange options to freshmen. Listen and repeat.",
       lines: [
         "Welcome to the global office.",
-        "Program brochures are sorted by country region.",
+        "Study program guides are sorted by country region.",
         "Spring exchange applications close on November first.",
         "Most partner universities offer classes taught entirely in English.",
         "Drop-in advising hours run every Tuesday and Thursday afternoon from two to four.",
@@ -242,10 +242,10 @@
         "Welcome to the special archive.",
         "Leave coats and backpacks in hallway lockers.",
         "Only pencils and laptops are permitted inside.",
-        "Rare letters must rest flat on the foam cradles.",
+        "Old letters must stay flat on the soft study pads.",
         "Staff will bring requested folders to your desk within fifteen minutes.",
-        "Although silent phone photos are allowed, flash lighting harms fragile ink and old paper.",
-        "When you finish reviewing a historical box, simply raise your hand so an archivist can check it in."
+        "Although quiet phone photos are allowed, bright flash lights can damage old paper pages.",
+        "When you finish reading a history folder, raise your hand so staff can check it."
       ],
       speaker: { voice: "en-GB-RyanNeural", name: "Arthur Evans", role: "Historical Archive", accent: "UK · Clear", initials: "AE", hue: "#B45309" }
     },
@@ -258,10 +258,10 @@
         "Welcome to the film showcase.",
         "Tonight's program features six short documentaries.",
         "Free seating is open across the lower rows.",
-        "Audience voting ballots are tucked inside your printed program.",
+        "Short voting cards are placed inside your paper program.",
         "After the final credits roll, student directors will answer questions on stage.",
-        "Please hold your applause until each film finishes so nobody misses the closing dialogue.",
-        "Don't forget to drop your favorite film vote into the lobby box before heading home tonight."
+        "Please wait to clap until each film ends so nobody misses the final lines.",
+        "Please drop your favorite movie vote into the lobby box before heading home tonight."
       ],
       speaker: { voice: "en-US-ChristopherNeural", name: "Leo Bennett", role: "Film Showcase", accent: "US · Natural", initials: "LB", hue: "#E11D48" }
     },
@@ -277,7 +277,7 @@
         "New hosts complete two short training shifts before going solo.",
         "You can schedule interview guests through the shared studio calendar online.",
         "Keep drinks well away from the mixing desk so accidental spills never damage audio faders.",
-        "Once your weekly show wraps up, please log every song title into the station playlist sheet."
+        "Once your weekly radio show finishes, write every song title onto the station list."
       ],
       speaker: { voice: "en-US-JennyNeural", name: "Tessa Morgan", role: "Campus Radio", accent: "US · Clear", initials: "TM", hue: "#F97316" }
     },
@@ -293,7 +293,7 @@
         "Every rental includes a quick checklist of parts and poles.",
         "Please wipe mud off boots and tents before returning them Monday.",
         "If rain soaked your tent during the trip, tell us so we can dry it.",
-        "Students who join our beginner hiking trip next Saturday will receive fifty percent off all weekend gear rentals.",
+        "Students joining our beginner hiking trip on Saturday get fifty percent off weekend gear rentals.",
       ],
       speaker: { voice: "en-CA-LiamNeural", name: "Noah Clark", role: "Outdoor Gear Shop", accent: "Canada · Warm", initials: "NC", hue: "#059669" }
     }

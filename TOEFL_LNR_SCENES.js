@@ -270,6 +270,68 @@ window.ETS_SPEAKING_SCENES = (function () {
         picnic_grove:    { cx: 81, cy: 36, rx: 13, ry: 12, arrow: "up-right" },
         ranger_water:    { cx: 83, cy: 74, rx: 11, ry: 12, arrow: "right" }
       }
+    },
+    /* === 5 новых ETS-карт v14.19 (проверены по координатной сетке 10–90%) === */
+    city_aquarium: {
+      img: "city_aquarium.jpg",
+      zones: {
+        entrance:     { cx: 58, cy: 79, rx: 11, ry: 13, arrow: "up" },
+        ticket_desk:  { cx: 47, cy: 64, rx: 10, ry: 10, arrow: "up" },
+        touch_pool:   { cx: 26, cy: 74, rx: 16, ry: 14, arrow: "left" },
+        coral_tank:   { cx: 17, cy: 44, rx: 14, ry: 16, arrow: "left" },
+        shark_tunnel: { cx: 31, cy: 23, rx: 15, ry: 14, arrow: "up-left" },
+        penguin_pool: { cx: 60, cy: 26, rx: 17, ry: 16, arrow: "up" },
+        cafe_tables:  { cx: 82, cy: 41, rx: 13, ry: 13, arrow: "up-right" },
+        gift_shop:    { cx: 79, cy: 67, rx: 15, ry: 15, arrow: "right" }
+      }
+    },
+    student_dorm: {
+      img: "student_dorm.jpg",
+      zones: {
+        entrance_desk:  { cx: 51, cy: 68, rx: 13, ry: 16, arrow: "up" },
+        mail_lockers:   { cx: 18, cy: 65, rx: 13, ry: 14, arrow: "left" },
+        elevators:      { cx: 34, cy: 49, rx: 10, ry: 12, arrow: "left" },
+        laundry_room:   { cx: 26, cy: 32, rx: 13, ry: 13, arrow: "up-left" },
+        study_lounge:   { cx: 56, cy: 24, rx: 16, ry: 15, arrow: "up" },
+        shared_kitchen: { cx: 80, cy: 34, rx: 14, ry: 14, arrow: "up-right" },
+        courtyard:      { cx: 78, cy: 67, rx: 17, ry: 15, arrow: "right" }
+      }
+    },
+    airport_terminal: {
+      img: "airport_terminal.jpg",
+      zones: {
+        main_doors:      { cx: 54, cy: 78, rx: 13, ry: 14, arrow: "up" },
+        baggage_desk:    { cx: 29, cy: 75, rx: 13, ry: 12, arrow: "left" },
+        checkin_desks:   { cx: 23, cy: 53, rx: 14, ry: 14, arrow: "left" },
+        security_lane:   { cx: 33, cy: 30, rx: 13, ry: 12, arrow: "up-left" },
+        departure_seats: { cx: 56, cy: 29, rx: 15, ry: 15, arrow: "up" },
+        coffee_shop:     { cx: 76, cy: 40, rx: 14, ry: 14, arrow: "up-right" },
+        boarding_gate:   { cx: 78, cy: 68, rx: 18, ry: 15, arrow: "right" }
+      }
+    },
+    coffee_bakery: {
+      img: "coffee_bakery.jpg",
+      zones: {
+        front_door:    { cx: 53, cy: 75, rx: 11, ry: 15, arrow: "up" },
+        pastry_case:   { cx: 27, cy: 63, rx: 10, ry: 12, arrow: "left" },
+        order_counter: { cx: 28, cy: 48, rx: 15, ry: 14, arrow: "left" },
+        pickup_bar:    { cx: 35, cy: 33, rx: 8, ry: 11, arrow: "up-left" },
+        sofa_corner:   { cx: 51, cy: 31, rx: 13, ry: 13, arrow: "up" },
+        study_tables:  { cx: 65, cy: 47, rx: 14, ry: 13, arrow: "up-right" },
+        patio_tables:  { cx: 78, cy: 66, rx: 14, ry: 15, arrow: "right" }
+      }
+    },
+    post_mailroom: {
+      img: "post_mailroom.jpg",
+      zones: {
+        main_entrance:  { cx: 55, cy: 76, rx: 14, ry: 14, arrow: "up" },
+        shipping_kiosk: { cx: 28, cy: 60, rx: 12, ry: 12, arrow: "left" },
+        mailboxes:      { cx: 19, cy: 47, rx: 13, ry: 13, arrow: "left" },
+        parcel_desk:    { cx: 36, cy: 31, rx: 13, ry: 13, arrow: "up-left" },
+        student_lounge: { cx: 58, cy: 35, rx: 14, ry: 14, arrow: "up" },
+        print_station:  { cx: 79, cy: 39, rx: 13, ry: 13, arrow: "up-right" },
+        snack_shop:     { cx: 75, cy: 60, rx: 12, ry: 14, arrow: "right" }
+      }
     }
   };
 

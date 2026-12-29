@@ -931,7 +931,7 @@ window.ETS_WRITE_DRILL = (function () {
           <span class="sub" style="font-weight:700;color:var(--ink)">🔍 Режим реальной вычитки ETS (последние 60 с!): найди и исправь все 4 ошибки прямо в тексте</span>
           <span class="wd-clock ${ST.sec <= 15 ? "low" : ""}" id="wdProofClock">0:${String(ST.sec).padStart(2, "0")}</span>
         </div>
-        <textarea class="wd-ta" id="wdTa" style="min-height:130px">${esc(ST.text)}</textarea>
+        <textarea class="wd-ta" id="wdTa" spellcheck="false" autocomplete="off" style="min-height:130px">${esc(ST.text)}</textarea>
         <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">
           <button type="button" class="sm" id="wdCheckBtn">✓ Проверить вычитку</button>
           <button type="button" class="sm ghost" id="wdToggleModel">${ST.showModel ? "▲ Скрыть эталон 5/5" : "💡 Показать чистый эталон 5/5"}</button>
@@ -990,7 +990,7 @@ window.ETS_WRITE_DRILL = (function () {
         <div class="wd-chips">
           ${(item.starters || []).map((st, si) => `<button type="button" class="wd-chip" data-wd-st="${si}">+ Вставить каркас: ${esc(st.slice(0, 68))}…</button>`).join("")}
         </div>
-        <textarea class="wd-ta" id="wdTa" placeholder="Кликни на свой каркас выше и допиши под этот контекст — проверим мгновенно…">${esc(ST.text)}</textarea>
+        <textarea class="wd-ta" id="wdTa" spellcheck="false" autocomplete="off" placeholder="Кликни на свой каркас выше и допиши под этот контекст (без автопроверки орфографии, как на TOEFL)…">${esc(ST.text)}</textarea>
         <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">
           <button type="button" class="sm" id="wdCheckBtn">✓ Проверить блок</button>
           <button type="button" class="sm ghost" id="wdToggleModel">${ST.showModel ? "▲ Скрыть эталон" : "💡 Показать эталон 5/5"}</button>

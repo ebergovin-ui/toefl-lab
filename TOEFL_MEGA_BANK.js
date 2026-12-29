@@ -6837,7 +6837,7 @@ window.ETS_MEGA = {
         "You can borrow up to ten books with your card.",
         "Group tables can be reserved online up to a full week ahead.",
         "If you need help finding journal articles, just ask at the main reference desk.",
-        "During final exam week, the basement study lounge stays open twenty-four hours a day for students."
+        "During final exam week, the lower study lounge stays open all night for students."
       ],
       "speaker": {
         "voice": "en-US-AriaNeural",
@@ -6883,7 +6883,7 @@ window.ETS_MEGA = {
         "Please label every metal tray that contains nuts or dairy.",
         "Always double-check the customer's name on the printed pickup slip before packing.",
         "Offer a sturdy paper box whenever a customer orders more than four fresh pastries.",
-        "Before closing the shop at seven, wipe down every counter and prepare tomorrow's morning order list."
+        "Before closing the shop at seven, wipe every counter and write tomorrow's order list."
       ],
       "speaker": {
         "voice": "en-CA-LiamNeural",
@@ -6903,10 +6903,10 @@ window.ETS_MEGA = {
         "Welcome to the science conference.",
         "Please show photo ID for your badge.",
         "Poster boards are numbered along the east hallway.",
-        "Lunch vouchers are tucked inside your blue conference folder today.",
+        "Lunch vouchers are placed inside your blue conference folder today.",
         "The opening keynote talk begins at nine thirty in the main auditorium.",
         "Free Wi-Fi login details are clearly printed on the back of your name badge.",
-        "If you have any technical issues with your presentation slides, visit the media desk right away."
+        "If you have any trouble with your slides, visit the media desk right away."
       ],
       "speaker": {
         "voice": "en-GB-SoniaNeural",
@@ -6929,7 +6929,7 @@ window.ETS_MEGA = {
         "Large rolling suitcases must fit cleanly inside the overhead bin.",
         "Smaller backpacks should be placed completely underneath the seat right in front.",
         "If you need extra assistance boarding early, please speak with the nearest gate agent.",
-        "Once you are inside the cabin, fasten your seatbelt and switch all phones to airplane mode."
+        "Once you sit down inside, fasten your seatbelt and switch your phone to airplane mode."
       ],
       "speaker": {
         "voice": "en-US-JennyNeural",
@@ -6952,7 +6952,7 @@ window.ETS_MEGA = {
         "Please keep your printed receipt in case you drop class.",
         "Students can rent selected engineering textbooks for a single fall or spring semester.",
         "Unopened lab manuals may be returned for a full refund within fourteen calendar days.",
-        "If a required title is out of stock today, we can order it for pickup next week."
+        "If a class book is out of stock, we can order it for next week."
       ],
       "speaker": {
         "voice": "en-US-GuyNeural",
@@ -6975,7 +6975,7 @@ window.ETS_MEGA = {
         "Walk-in advising sessions usually last about fifteen minutes each.",
         "Students planning to change majors should book an appointment online ahead.",
         "Quiet study rooms upstairs are available whenever you need space to review forms.",
-        "If you need an official signature for late course registration, speak with the main advisor today."
+        "If you need a signature for late class sign-up, speak with the main advisor today."
       ],
       "speaker": {
         "voice": "en-US-AriaNeural",
@@ -6998,7 +6998,7 @@ window.ETS_MEGA = {
         "Your key card also opens the elevator and fitness room.",
         "Luggage storage is completely free for guests who arrive early before check-in.",
         "If you prefer a quiet room away from the main street, please let us know.",
-        "For early morning airport taxis, please reserve a car at the front desk the night before."
+        "For early airport taxis, please book a car at the front desk the night before."
       ],
       "speaker": {
         "voice": "en-US-ChristopherNeural",
@@ -7021,7 +7021,7 @@ window.ETS_MEGA = {
         "Please wipe down each fitness machine with a clean towel.",
         "Day lockers are completely free if you bring your own small padlock.",
         "Introductory climbing classes run every Tuesday and Thursday evening on the north wall.",
-        "If any gym equipment feels loose or damaged, please report it at the front counter immediately."
+        "If any gym machine feels loose or broken, please tell staff at the front desk."
       ],
       "speaker": {
         "voice": "en-CA-LiamNeural",
@@ -7067,7 +7067,7 @@ window.ETS_MEGA = {
         "Students can print fifty black-and-white pages every week for free.",
         "Please save your homework files to cloud storage before logging out.",
         "Color printers along the left wall accept student ID cards for quick self-service.",
-        "If a desktop screen freezes during your work, note the station number and inform the front desk."
+        "If a computer screen freezes during work, note the desk number and tell front staff."
       ],
       "speaker": {
         "voice": "en-US-JennyNeural",
@@ -7090,7 +7090,7 @@ window.ETS_MEGA = {
         "Resume review tables are located right near the north stairs.",
         "Quiet interview rooms on the second floor require a printed visitor badge.",
         "If a long line blocks the main aisle, gently guide waiting students along the wall.",
-        "At four o'clock, please remind all visitors that the engineering panel discussion starts in Room 210."
+        "At four o'clock, please remind guests that the engineering talk starts in Room 210."
       ],
       "speaker": {
         "voice": "en-US-GuyNeural",

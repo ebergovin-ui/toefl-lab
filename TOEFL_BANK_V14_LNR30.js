@@ -58,7 +58,7 @@
         "Please wipe sweat off benches inside the weight area.",
         "Lap lanes inside the indoor pool open for students at six sharp.",
         "Evening stretching and dance classes take place inside the bright studio beside the front entrance.",
-        "Before trying the tall climbing wall upstairs, sign a quick waiver form with the staff member."
+        "Before trying the climbing wall upstairs, sign a quick safety form with staff."
       ],
       zones: ["entrance_desk", "lockers", "cardio", "weights", "pool", "studio", "climbing"],
       speaker: { voice: "en-CA-LiamNeural", name: "Coach Evan Grant", role: "Fitness Center", accent: "Canada · Warm", initials: "EG", hue: "#EF4444" }
@@ -88,7 +88,7 @@
       scene: "greenhouse",
       scenario: "A botany instructor is welcoming tour guests to the campus glasshouse and garden. Listen and repeat.",
       lines: [
-        "Welcome to the botanical conservatory.",
+        "Welcome to the plant greenhouse.",
         "Read safety notices beside the gate.",
         "Rare orchids bloom inside the glass dome.",
         "Please stay strictly along the paved garden walkways.",
@@ -108,7 +108,7 @@
       lines: [
         "Welcome to the wildlife park.",
         "Stop by the booth for maps.",
-        "Outside snacks are prohibited near animal fences.",
+        "Outside snacks are not allowed near fences.",
         "Visitors love watching the tall giraffes on the left.",
         "Please keep children back from the barrier around the gray rhino pool.",
         "Walk down the central gravel path to reach the bear and lion habitats.",
@@ -166,7 +166,7 @@
         "Ancient stone sculptures fill the bright corner hall upstairs.",
         "Please stay behind the floor tape while viewing our historic oil paintings.",
         "Cold drinks and sandwiches are served outdoors beside the fountain in the garden courtyard.",
-        "Before heading down the front steps, stop inside the gift shop for museum exhibition catalogs."
+        "Before heading down the front steps, stop inside the gift shop for art guidebooks."
       ],
       zones: ["entrance", "coat_lockers", "audio_tickets", "sculpture_hall", "painting_gallery", "courtyard_cafe", "gift_shop"],
       speaker: { voice: "en-US-GuyNeural", name: "Marcus Reed", role: "Art Museum", accent: "US · Clear", initials: "MR", hue: "#7C3AED" }
@@ -180,7 +180,7 @@
       lines: [
         "Welcome to the campus pool.",
         "Swipe your ID through the turnstile.",
-        "Changing rooms are down the left corridor.",
+        "Changing rooms are down the left hall.",
         "Pick up clean towels and kickboards from the shelf.",
         "Please swim counterclockwise when sharing a lap lane with other students.",
         "Diving boards on the far side remain closed whenever the lifeguard is off duty.",
@@ -274,7 +274,7 @@
         "Ducks gather near the wooden dock across the pond.",
         "Iced drinks and fresh fruit cups are sold at the park cafe.",
         "Families with small kids usually spend the afternoon near the wooden playground swings.",
-        "Every Friday at six, free brass band concerts play live on the wooden amphitheater stage."
+        "Every Friday at six, free live music bands play on the wooden outdoor stage."
       ],
       zones: ["park_gate", "fountain", "jogging_path", "duck_pond", "park_cafe", "playground", "bandstand"],
       speaker: { voice: "en-US-JennyNeural", name: "Rachel Kim", role: "Park Guide", accent: "US · Clear", initials: "RK", hue: "#10B981" }
@@ -286,12 +286,12 @@
       scene: "music_wing",
       scenario: "A music staff member is orienting visiting performers before an evening student recital. Listen and repeat.",
       lines: [
-        "Welcome to the music conservatory.",
+        "Welcome to the music school.",
         "Request practice keys at front reception.",
         "Leave large instrument cases inside wooden lockers.",
         "Extra music stands are kept in the sheet library.",
         "Soundproof piano booths on the left are open for quiet warm-ups.",
-        "Drummers should store sticks inside the padded percussion studio before joining the full rehearsal.",
+        "Drummers should store sticks inside the padded drum room before joining the group practice.",
         "If a violin bridge slips before tonight's recital, ask our technician at the repair bench."
       ],
       zones: ["reception", "reception", "instrument_lockers", "sheet_library", "practice_booths", "percussion_studio", "repair_bench"],
@@ -309,7 +309,7 @@
         "Hang raincoats at the free coat check.",
         "Bottled water and popcorn are sold near the lobby.",
         "Upper balcony guests should take the wide curved staircase on the left.",
-        "Please refrain from recording video once the actors step beneath the red stage curtains.",
+        "Please do not record video once the actors step onto the main red stage.",
         "Before heading home, vote for your favorite short play using the wooden box by reception."
       ],
       zones: ["lobby_boxoffice", "lobby_boxoffice", "coat_check", "concessions", "balcony_stairs", "main_stage", "ballot_info"],
@@ -346,7 +346,7 @@
         "Take the left elevators straight to your guest floor.",
         "Morning coffee and fresh fruit are served inside the sunlit garden courtyard.",
         "Guests staying more than three nights may use the laundry machines beside the first-floor rooms.",
-        "If you need an airport taxi before six tomorrow, please notify our desk before ten tonight."
+        "If you need an airport taxi before six tomorrow, please tell our desk tonight."
       ],
       zones: ["entrance", "reception", "lockers_luggage", "elevators", "courtyard", "rooms_laundry", "taxi"],
       speaker: { voice: "en-GB-SoniaNeural", name: "Hannah Clark", role: "Campus Hotel", accent: "UK · Clear", initials: "HC", hue: "#B45309" }
@@ -382,7 +382,7 @@
         "Please save large projects to cloud storage before leaving.",
         "Clean paint brushes and ceramic tools thoroughly inside the deep right sink.",
         "Shared wooden workbenches must be wiped completely clear at the end of every class period.",
-        "If any workstation screen freezes or disconnects, write down the number and inform the staff desk."
+        "If any computer screen freezes or stops working, tell the staff member at the desk."
       ],
       zones: ["door_goggles", "tech_desk", "computers", "computers", "art_sink", "workbench", "tech_desk"],
       speaker: { voice: "en-US-AriaNeural", name: "Tessa Nguyen", role: "Media Center", accent: "US · Clear", initials: "TN", hue: "#F97316" }
