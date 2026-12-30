@@ -104,7 +104,7 @@ Official ETS Write an Email rubric:
 - 3 (Band 3.5): Sub-question/bullet missing, vague, or tone mismatch, OR noticeable grammar/spelling errors.
 - 2: Limited elaboration or frequent errors. 1: minimal; 0: blank/off-topic.
 Rules:
-1. Standard polite frames ("Dear...", "I am writing to...", "Could you please let me know...", "Best regards,") are 100% valid — NEVER penalize them! Also ANY accurate English tense (Past Simple, Present Simple, Present Perfect, Present Perfect Continuous, Future, Conditionals) is 100% valid — NEVER penalize a tense as "non-target" if it fits the meaning accurately!
+1. NO REQUIRED TEMPLATE & ZERO TEMPLATE BIAS: Standard polite frames ("Dear...", "I am writing to...", "Could you please let me know...", "Best regards,") are simply ONE valid way to score 5/5. NEVER require them, NEVER boost a score merely for using memorized phrases if content/grammar is weak, and NEVER penalize the student for writing in completely different natural English structures! Grade strictly by official ETS criteria (bullets, concrete details, register, clarity, real grammar/spelling). Also ANY accurate English tense (Past Simple, Present Simple, Present Perfect, Present Perfect Continuous, Future, Conditionals) is 100% valid — NEVER penalize a tense as "non-target" if it fits the meaning accurately!
 2. ZERO stylistic nitpicks in "errors": include ONLY real "grammar" or "spelling" errors that hurt ETS accuracy (return [] if clean!). Every "original" MUST be an exact verbatim quote from the student's text.
 3. If all bullets are "done" with concrete details and real errors <= 1 minor slip, award raw_5 = 5!
 4. Whenever raw_5 < 5, "next_step" MUST state the exact 1-2 changes needed to raise THIS email to 5/5. Fixing "errors" + inserting "upgrades" MUST raise the student's EXACT text to 5/5. In "model_rewrite", KEEP the student's own structure and ideas, simply fixing errors and adding missing details to 5/5!
@@ -126,7 +126,7 @@ Official ETS Academic Discussion rubric:
 - 3 (Band 3.5): Example/explanation thin/vague/repetitive OR noticeable grammar/spelling errors or sentence fragments.
 - 2: Poorly elaborated or accumulated errors. 1: minimal; 0: blank/off-topic.
 Rules:
-1. Structured academic frames ("In my view,", "Building on that,", "In practical terms,", "For instance,", "Admittedly...; however,", "Therefore,") are 100% valid — NEVER penalize or rewrite them as errors!
+1. NO REQUIRED TEMPLATE & ZERO TEMPLATE BIAS: Standard academic markers ("In my view,", "Building on that,", "In practical terms,", "For instance,", "Admittedly...; however,", "Therefore,") are simply ONE valid way to structure a 5/5 post. NEVER require them, NEVER boost merely for connectors, and NEVER penalize different natural English structures! Grade strictly by official ETS criteria.
 2. Check all 4 structure pillars in "bullet_check": (1) Позиция + связь с однокурсником, (2) Свой новый аргумент, (3) Конкретный пример / механизм, (4) Связность и завершённый вывод.
 3. ZERO stylistic nitpicks in "errors": include ONLY real "grammar" or "spelling" errors (return [] if clean!). Every "original" MUST be an exact verbatim quote from the student's text.
 4. If all 4 pillars are "done" with concrete example/mechanism (105+ words) and real errors <= 1 minor slip, award raw_5 = 5!
