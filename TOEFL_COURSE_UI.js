@@ -1168,10 +1168,13 @@ window.ETS_COURSE = (function () {
             { k: "ti", need: 1, base: 1 }, { submode: "ti", fresh: true }),
           step("p30-eve-bas", "bas", "W", 10, "🌙 Вечер 8/8 (10 мин) · 🧩 Build a Sentence (+10 · добиваем «прямой вопрос» до 9–10/10!)",
             "Днём 3 из 4 ошибок были в одном теге — прямых вопросах (вспомогательный глагол перед подлежащим!). Добиваем до 9–10/10!",
-            { k: "bas", need: 10, base: 20 }, { basDeep: true })
+            { k: "bas", need: 10, base: 20 }, { basDeep: true }),
+          step("p30-eve-ctw-ets", "reading", "R", 9, "🔬 Финал · 3 новых ETS Complete the Words (калибровка v14.27 · без редких C2-слов!)",
+            "Быстрая честная проверка нового C-Test (72–81 слово, каждое 2-е слово по правилу ETS) — закрываем день спокойно и объективно! Цель: ≥ 7–8/10.",
+            { k: "read_ctw", need: 3, base: 3 }, { submode: "ctw" })
         );
       } else if (slot === "P31") {
-        // 31.12 — 💬 ДЕНЬ 3/3: ACADEMIC DISCUSSION (закрываем Discussion на 4.5 простыми словами · компактно ~1 ч 55 мин!)
+        // 31.12 — 💬🎧 ДЕНЬ 3/3: ACADEMIC DISCUSSION + ПРОВЕРКА НОВОГО ETS-LISTENING (v14.26 · ~2 ч!)
         deepSteps.push(
           step("p31-dg-disc", "writing", "W", 22, "🎯 Часть 1 · Простые детали Discussion (15 из 24 карточек · 4 линзы 4.5!)",
             "Никаких C2-слов! Отрабатываем простые примеры через 4 линзы (Время, Деньги, Учёба, Город) по формуле [КТО + ЧТО + ЦИФРА + РЕЗУЛЬТАТ]!",
@@ -1182,8 +1185,17 @@ window.ETS_COURSE = (function () {
           step("p31-email-chk", "email", "W", 12, "✉️ Контроль вчерашнего · 1 боевой Email (7:00 → подтвердить 4.5!)",
             "Фиксируем весь Writing (Email + Discussion + BaS) на 4.5!",
             { k: "email", at: 1 }, { fresh: true }),
+          step("p31-list-conv", "listening", "L", 12, "💬 Проверка нового ETS-Listening · 2 Conversations (перефраз + конкурентные ловушки!)",
+            "После v14.26 очевидные совпадения слов убраны — проверяем реальный уровень понимания диалогов на честных вариантах ETS! Цель: ≥ 75–80%.",
+            { k: "list_conversations", need: 2 }, { submode: "conversations" }),
+          step("p31-list-talks", "listening", "L", 15, "🎧 Проверка нового ETS-Listening · 2 Academic Talks (4 колонки + перефраз!)",
+            "Проверяем лекции на обновлённой психометрике ETS: слушай 1 раз через динамики, лови перефразированную суть и причину/пример. Цель: ≥ 2–3/3!",
+            { k: "list_talks", need: 2 }, { submode: "talks" }),
+          step("p31-list-ann", "listening", "L", 6, "📢 Проверка нового ETS-Listening · 2 Announcements (обновлённые ловушки!)",
+            "Быстрая сверка объявлений с близкими вариантами-дистракторами.",
+            { k: "list_announcements", need: 2 }, { submode: "announcements" }),
           step("p31-m-lnr", "speaking", "S", 14, "🎤 Поддержка · 2 сета Listen & Repeat",
-            "Держим слух свежим.",
+            "Держим слух и речь свежими (цель: ≥ 22/35).",
             { k: "lnr", need: 2, distinct: true }, { submode: "lnr", fresh: true }),
           step("p31-cards", "vocab", "V", 10, "🃏 Словарь · 25 карточек DuoCards",
             "Лёгкий повтор перед Новым годом!",
@@ -1606,7 +1618,7 @@ window.ETS_COURSE = (function () {
         P28: "🔥 28.12 · Днём ✓ + Вечер 90 мин: TAKE AN INTERVIEW ВСЛУХ (грамматика в речи → детали → 3 сета!)",
         P29: "🎙 29.12 · ДЕНЬ 1/3: TAKE AN INTERVIEW (разминка → детали → бриф 45 с → 4 сета на 14–16/20 · 2 ч)",
         P30: "✉️ 30.12 · ДЕНЬ 2/3: WRITE AN EMAIL + BaS (простые детали + 1 схема → 4.5!)",
-        P31: "💬 31.12 · ДЕНЬ 3/3: ACADEMIC DISCUSSION (простые детали + 1 схема → 4.5 · ~1 ч 35 мин)",
+        P31: "💬🎧 31.12 · ДЕНЬ 3/3: ACADEMIC DISCUSSION + Проверка нового ETS-Listening (~2 ч)",
         P01: "🌿 01.01 · Лёгкий восстановительный день (40 мин · без перегруза)",
         P02: "🎤 02.01 · ДЕНЬ LISTEN & REPEAT (5× LnR + 35 Walk → 24–26/35!)",
         P03: "📖🎧 03.01 · ДЕНЬ READING + LISTENING (C-Test 2:30 + Academic 55с + Conversations + Talks)",
