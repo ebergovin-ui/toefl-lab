@@ -767,8 +767,8 @@ window.ETS_WRITE_DRILL = (function () {
       badge: "Этап 4 · 60-сек Вычитка (твой каркас · тон, согласование и знак «?»)",
       question: "Исправь ВСЕ 4 ошибки за 60 секунд:",
       context: "Ищи: неуместное «Unfortunately», маленькую «i», «our group do not», потерянный знак «?»!",
-      brokenText: "Dear Club Coordinator,\n\nUnfortunately, i am writing to ask whether our robotics team can book Room 204 after winning first place. First, I wanted to share one specific detail regarding our setup: our group do not have a projector. Could you please let me know whether we can borrow one for Friday.\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor",
-      model: "Dear Club Coordinator,\n\nI am writing to ask whether our robotics team can book Room 204 after winning first place. First, I wanted to share one specific detail regarding our setup: our group does not have a projector. Could you please let me know whether we can borrow one for Friday?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor",
+      brokenText: "Dear Club Coordinator,\n\nUnfortunately, i am writing to ask whether our debate team can book Room 204 after winning first place. First, I wanted to share one specific detail regarding our setup: our group do not have a projector. Could you please let me know whether we can borrow one for Friday.\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor",
+      model: "Dear Club Coordinator,\n\nI am writing to ask whether our debate team can book Room 204 after winning first place. First, I wanted to share one specific detail regarding our setup: our group does not have a projector. Could you please let me know whether we can borrow one for Friday?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor",
       bugs: [
         { label: "Убрано неуместное «Unfortunately» из позитивного письма", fixed: (t) => !/\bunfortunately\b/i.test(t) },
         { label: "Заглавная «I am writing»", fixed: (t) => !/(^|[^A-Za-z])i\s+am\s+writing/.test(t) && /\bI\s+am\s+writing\b/.test(t) },
@@ -972,12 +972,12 @@ window.ETS_WRITE_DRILL = (function () {
     },
     {
       id: "wd-es-2", track: "email_slots", stage: "1", type: "slots",
-      badge: "Email Slots · 2/8 · Координатору (зачёт стажировки — как в Arno!)",
-      scenario: "Кому: Internship Coordinator · Тема: Academic credit for my programming role",
+      badge: "Email Slots · 2/8 · Координатору (зачёт стажировки — классический TOEFL!)",
+      scenario: "Кому: Internship Coordinator · Тема: Academic credit for my summer marketing internship",
       parts: [
         "Dear Internship Coordinator,\n\n",
         " my current position can count toward my degree internship credit.\n\n",
-        " I have been working as a junior programmer at BergiKal since last September, and I work 20 hours per week building Python tools. ",
+        " I have been working as a marketing assistant at BrightWave Media since last September, and I work 20 hours per week preparing campaign reports. ",
         " what supervisor forms I need to submit and what the final deadline is?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor"
       ],
       slots: [
@@ -1120,12 +1120,12 @@ window.ETS_WRITE_DRILL = (function () {
     },
     {
       id: "wd-es-6", track: "email_slots", stage: "2", type: "slots",
-      badge: "Email Slots · 6/8 · Клубу робототехники (бронь комнаты — позитивный повод!)",
-      scenario: "Кому: Club Coordinator · Тема: Booking Room 204 for our robotics showcase",
+      badge: "Email Slots · 6/8 · Студенческому клубу (бронь комнаты — позитивный повод!)",
+      scenario: "Кому: Club Coordinator · Тема: Booking Room 204 for our photography club exhibition",
       parts: [
         "Dear Club Coordinator,\n\n",
-        " to reserve Room 204 next Friday from 4:00 p.m. to 6:00 p.m. for our robotics team showcase.\n\n",
-        " our four-member team recently won first place at a physics competition, and we expect about twenty-five students to attend our live demo. ",
+        " to reserve Room 204 next Friday from 4:00 p.m. to 6:00 p.m. for our photography club exhibition.\n\n",
+        " our four-member team recently won first place in a regional photo contest, and we expect about twenty-five students to attend our presentation. ",
         " we can also borrow a portable projector for the presentation? If that time does not work for you, I would be happy to adjust.\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor"
       ],
       slots: [
@@ -1289,19 +1289,19 @@ window.ETS_WRITE_DRILL = (function () {
       badge: "Бриф → Email · 3/6 · Координатору (зачёт стажировки)",
       to: "Academic Advisor",
       subject: "Internship credit inquiry",
-      scenario: "You have been working part-time as a junior programmer and want to know if it counts for internship credit. Write to your academic advisor describing your job details, asking if it qualifies, and asking what documents and deadline apply.",
+      scenario: "You have been working part-time as a marketing assistant and want to know if it counts for internship credit. Write to your academic advisor describing your job details, asking if it qualifies, and asking what documents and deadline apply.",
       bullets: [
         "Describe your role, company name, start date, and weekly hours",
         "Ask whether this position qualifies for academic internship credit",
         "Ask what documents you must submit and what the deadline is"
       ],
       ruBrief: [
-        "Кому: Academic Advisor · Тема: зачёт стажировки за работу программистом",
-        "Буллет 1 (факт): работаешь junior programmer в TechLab с прошлого сентября, 20 часов в неделю (пишешь Python-инструменты).",
+        "Кому: Academic Advisor · Тема: зачёт стажировки за частичную занятость",
+        "Буллет 1 (факт): работаешь marketing assistant в GreenLeaf Media с прошлого сентября, 20 часов в неделю (готовишь отчёты для клиентов).",
         "Буллет 2 (вопрос 1): спроси, подходит ли эта позиция для зачёта 3 академических кредитов.",
         "Буллет 3 (вопрос 2): уточни, какие формы/письмо от руководителя нужно сдать и какой крайний срок."
       ],
-      model: "Dear Academic Advisor,\n\nI am writing to ask whether my current part-time job can count toward my degree internship credit.\n\nFirst, I wanted to mention that I have been working as a junior programmer at TechLab since last September, and I work 20 hours per week developing Python tools for our team. In addition, could you please let me know whether this position qualifies for three academic credits? Finally, could you tell me what forms or supervisor letters I need to submit and what the final deadline is?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor"
+      model: "Dear Academic Advisor,\n\nI am writing to ask whether my current part-time job can count toward my degree internship credit.\n\nFirst, I wanted to mention that I have been working as a marketing assistant at GreenLeaf Media since last September, and I work 20 hours per week preparing client reports for our team. In addition, could you please let me know whether this position qualifies for three academic credits? Finally, could you tell me what forms or supervisor letters I need to submit and what the final deadline is?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor"
     },
     {
       id: "wd-eb-4", track: "email_brief", stage: "2", type: "brief",
@@ -1378,6 +1378,7 @@ window.ETS_WRITE_DRILL = (function () {
     showModel: false,
     sec: 60,
     timer: null,
+    briefCache: {}, // Кэш черновиков и статусов Qwen по ID брифа, чтобы возврат из раздела «Проверки» восстанавливал всё!
   };
 
   let mountEl = null;
@@ -1457,12 +1458,17 @@ window.ETS_WRITE_DRILL = (function () {
     ST.activeSlot = 0;
     ST.slotPicks = {};
     ST.checked = null;
-    ST.aiBusy = false;
-    ST.aiRes = null;
     ST.showModel = false;
     const it = ST.queue[ST.idx % Math.max(1, ST.queue.length)];
+    const cached = it && it.type === "brief" ? ST.briefCache[it.id] : null;
+    ST.aiBusy = !!(cached && cached.aiBusy);
+    ST.aiRes = cached ? (cached.aiRes || null) : null;
     ST.sec = it && it.type === "brief" ? 300 : 60;
-    ST.text = it && it.type === "proofread" ? it.brokenText : (it && it.type === "brief" ? `Dear ${it.to},\n\n` : "");
+    ST.text = it && it.type === "proofread"
+      ? it.brokenText
+      : (it && it.type === "brief"
+        ? (cached && typeof cached.text === "string" ? cached.text : `Dear ${it.to},\n\n`)
+        : "");
   }
 
   function startBriefTimer() {
@@ -1483,23 +1489,37 @@ window.ETS_WRITE_DRILL = (function () {
 
   async function runBriefAiGrade(item) {
     const raw = String(ST.text || "").trim();
-    if (!raw || ST.aiBusy) return;
+    const curCache = ST.briefCache[item.id];
+    if (!raw || ST.aiBusy || (curCache && curCache.aiBusy)) return;
+    const startedAt = Date.now();
     ST.aiBusy = true;
     ST.aiRes = null;
+    ST.briefCache[item.id] = { text: raw, aiBusy: true, aiRes: null, startedAt };
     stopTimer();
+    // Регистрируем активную проверку в едином разделе «Проверки»
+    window.ETS_EXTRA_PENDING = window.ETS_EXTRA_PENDING || {};
+    const jobKey = "brief:" + item.id;
+    window.ETS_EXTRA_PENDING[jobKey] = {
+      key: jobKey,
+      type: "wdrill_brief",
+      id: item.id,
+      title: `Бриф → Email · ${item.to}: ${item.subject}`,
+      words: (raw.match(/[A-Za-z0-9']+/g) || []).length,
+      startedAt,
+    };
+    window.ETS_REFRESH_QUEUE_UI?.();
     render();
     const promptObj = { to: item.to, subject: item.subject, situation: item.scenario, bullets: item.bullets };
     const elapsed = Math.max(0, 300 - ST.sec);
+    let finalRes = null;
     try {
       if (window.ETS_AI && typeof ETS_AI.gradeWriting === "function") {
         const g = await ETS_AI.gradeWriting("email", promptObj, raw, elapsed);
         if (g && g.ai && g.result && Number.isFinite(Number(g.result.raw_5))) {
-          ST.aiRes = g.result;
-          ST.aiBusy = false;
-          render();
-          return;
+          finalRes = g.result;
+        } else {
+          finalRes = { error: (g && g.reason) || "Локальный Qwen не ответил — попробуй ещё раз или сверь письмо с эталоном 5/5 ниже." };
         }
-        ST.aiRes = { error: (g && g.reason) || "Локальный Qwen не ответил — попробуй ещё раз или сверь письмо с эталоном 5/5 ниже." };
       } else {
         const base = (window.ETS_AI && ETS_AI.loadCfg ? ETS_AI.loadCfg().serverUrl : "").replace(/\/$/, "");
         const ctrl = new AbortController();
@@ -1515,19 +1535,35 @@ window.ETS_WRITE_DRILL = (function () {
           const d = await resp.json();
           const res = d && (d.result || d);
           if (d && (d.ai || d.ok) && res && Number.isFinite(Number(res.raw_5))) {
-            ST.aiRes = res;
-            ST.aiBusy = false;
-            render();
-            return;
+            finalRes = res;
           }
         }
-        ST.aiRes = { error: "Локальный Qwen не ответил — проверь, что сервер запущен, или сверь письмо с эталоном 5/5 ниже." };
+        if (!finalRes) finalRes = { error: "Локальный Qwen не ответил — проверь, что сервер запущен, или сверь письмо с эталоном 5/5 ниже." };
       }
     } catch (_) {
-      ST.aiRes = { error: "Таймаут Qwen — попробуй ещё раз или сверь письмо с эталоном 5/5 ниже." };
+      finalRes = { error: "Таймаут Qwen — попробуй ещё раз или сверь письмо с эталоном 5/5 ниже." };
     }
-    ST.aiBusy = false;
-    render();
+    ST.briefCache[item.id] = { text: raw, aiBusy: false, aiRes: finalRes, startedAt, finishedAt: Date.now() };
+    if (window.ETS_EXTRA_PENDING) delete window.ETS_EXTRA_PENDING[jobKey];
+    window.ETS_EXTRA_DONE = window.ETS_EXTRA_DONE || [];
+    window.ETS_EXTRA_DONE.unshift({
+      key: jobKey + ":" + Date.now(),
+      type: "wdrill_brief",
+      id: item.id,
+      title: `Бриф → Email · ${item.to}: ${item.subject}`,
+      raw5: finalRes && !finalRes.error ? Number(finalRes.raw_5) : null,
+      verdict: finalRes && !finalRes.error ? (finalRes.verdict || "") : (finalRes?.error || "Ошибка проверки"),
+      error: !!(finalRes && finalRes.error),
+      ts: Date.now(),
+    });
+    if (window.ETS_EXTRA_DONE.length > 20) window.ETS_EXTRA_DONE.length = 20;
+    const active = curItem();
+    if (active && active.id === item.id) {
+      ST.aiRes = finalRes;
+      ST.aiBusy = false;
+      render();
+    }
+    window.ETS_REFRESH_QUEUE_UI?.();
   }
 
   function startProofTimer() {
@@ -2040,10 +2076,21 @@ window.ETS_WRITE_DRILL = (function () {
     mountEl = null;
   }
 
+  function openBriefById(briefId) {
+    buildQueue("email_brief", "all");
+    const pos = ST.queue.findIndex((x) => x && x.id === briefId);
+    if (pos >= 0) {
+      ST.idx = pos;
+      resetItem();
+    }
+    if (mountEl) render();
+  }
+
   return {
     mount,
     unmount,
     setTrack: (tr, stage) => { buildQueue(tr, stage || "all"); if (mountEl) render(); },
+    openBriefById,
     totalItems: () => DISC_DRILLS.length + EMAIL_DRILLS.length + CAN_COULD_DRILLS.length + EMAIL_SLOTS_DRILLS.length + EMAIL_BRIEF_DRILLS.length,
     DISC_DRILLS,
     EMAIL_DRILLS,

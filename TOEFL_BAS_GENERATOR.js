@@ -360,10 +360,10 @@ window.ETS_BAS_GEN = (function () {
 
     const normAns = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9'\s]/g, "").replace(/\s+/g, " ").trim();
 
-    // Фильтр: только нейтральные кампусные/бытовые темы TOEFL (без роботов, лаб, датчиков, программирования и исследований)
+    // Фильтр: только нейтральные кампусные/бытовые темы TOEFL (без роботов, лаб, датчиков, программирования и личных отсылок)
     const neutral = (it) => {
       const p = [it.ctx, it.answer, it.tpl].join(" ");
-      return !/\b(?:robot\w*|3\s*[-–]?\s*d\b|computer vision|fishing reels?|pneumatic|oscilloscope|soldering|servo|pcb|lipo|filament|breadboard|technopark|ICYS|BERETS|raspberry pi|researcher\w*|laboratory|microscope|prototype|sensor\w*|gripper\w*|opencv|python|arduino|experiment\w*|lab\s+report)\b/i.test(p);
+      return !/\b(?:robot\w*|3\s*[-–]?\s*d\b|computer vision|fishing reels?|pneumatic|oscilloscope|soldering|servo|pcb|lipo|filament|breadboard|technopark|ICYS|BERETS|raspberry pi|researcher\w*|laboratory|microscope|prototype|sensor\w*|gripper\w*|opencv|python|arduino|experiment\w*|lab\s+report|hackathon\w*|belarus\w*|minsk|bergikal|bernetics|hardware|firmware)\b|\.by\b/i.test(p);
     };
 
     // Карта уже виденных предложений по тексту ответа (убивает повторы дублей из ETS_DATA с разными id!)
@@ -408,8 +408,9 @@ window.ETS_BAS_GEN = (function () {
 
     const usedAns = new Set();
     const takeFresh = (pool, limit) => {
-      const freshOff = pool.filter((it) => !isSeen(it) && it.official === true).sort(() => Math.random() - 0.5);
-      const freshOther = pool.filter((it) => !isSeen(it) && it.official !== true).sort(() => Math.random() - 0.5);
+      const isTopEts = (it) => it.official === true || String(it.id || "").startsWith("v16-");
+      const freshOff = pool.filter((it) => !isSeen(it) && isTopEts(it)).sort(() => Math.random() - 0.5);
+      const freshOther = pool.filter((it) => !isSeen(it) && !isTopEts(it)).sort(() => Math.random() - 0.5);
       const out = [];
       for (const it of [...freshOff, ...freshOther]) {
         const ak = normAns(it.answer);

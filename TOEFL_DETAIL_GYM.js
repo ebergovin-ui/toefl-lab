@@ -338,7 +338,7 @@ window.ETS_DETAIL_GYM = (function () {
       "Our club wants to book a room for our meeting next week.",
       "Укажи точный день/время, сколько человек придёт (25–30) и какое оборудование нужно (проектор/столы)!",
       ["Room 204 on Friday from 4:00 to 6:00 PM", "around 25 students", "a projector and two power strips"],
-      "First, I wanted to share one specific detail regarding our robotics showcase: we expect 25 students on Friday from 4:00 to 6:00 PM and will need a projector and four long tables.",
+      "First, I wanted to share one specific detail regarding our photography club showcase: we expect 25 students on Friday from 4:00 to 6:00 PM and will need a projector and four long tables.",
       /\b(room|hall|projector|screen|microphone|table|tables|chair|chairs|student|students|member|members|guest|guests|club|meeting|event|showcase)\b/i,
       "Есть число людей, время и нужное оборудование"),
 
@@ -393,8 +393,8 @@ window.ETS_DETAIL_GYM = (function () {
     mk("dg-e16", "email", "🧪 Лаборатория", "Запрос рекомендательного письма преподавателю",
       "Could you write a recommendation letter for my university application?",
       "Напомни 1 конкретный проект, который ты делал у этого преподавателя + точный дедлайн (January 20)!",
-      ["my apple-sorting robot project from October", "online form due by January 20"],
-      "First, I wanted to share one specific detail to make this easier: the university asks about my hands-on robotics project from October, and their short online reference form is due by January 20.",
+      ["my economics research paper from October", "online form due by January 20"],
+      "First, I wanted to share one specific detail to make this easier: the university asks about my seminar research project from October, and their short online reference form is due by January 20.",
       /\b(project|lab|course|class|grade|research|robot|robotics|physics|form|link|deadline|due|january|february|cv|resume)\b/i,
       "Напомнил конкретный проект/предмет и указал дедлайн"),
 
@@ -409,8 +409,8 @@ window.ETS_DETAIL_GYM = (function () {
     mk("dg-e18", "email", "🎤 Гость", "Приглашение выпускника выступить в клубе",
       "Please come to our club to talk about your job.",
       "Назови тему выступления (20 минут + Q&A), 2 варианта даты и формат (очно или Zoom)!",
-      ["a 20-minute talk about hardware startups", "either Tuesday or Thursday at 5:00 PM", "in person or on Zoom"],
-      "In addition, I would like to suggest a short 20-minute talk about your robotics career followed by Q&A on either Tuesday or Thursday at 5:00 PM, in person or on Zoom.",
+      ["a 20-minute talk about your design career", "either Tuesday or Thursday at 5:00 PM", "in person or on Zoom"],
+      "In addition, I would like to suggest a short 20-minute talk about your career path followed by Q&A on either Tuesday or Thursday at 5:00 PM, in person or on Zoom.",
       /\b(talk|speech|session|q&a|career|startup|zoom|online|person|campus|club|minutes?|tuesday|thursday|wednesday|friday|monday)\b/i,
       "Есть тема, длительность и формат/даты выступления"),
   ];
@@ -479,9 +479,9 @@ window.ETS_DETAIL_GYM = (function () {
 
     mk("dg-i08", "interview", "Q2 · Выбор", "Жить в большом мегаполисе или в маленьком тихом городе?",
       "I prefer living in a big city because there are more opportunities.",
-      "Назови 2 КОНКРЕТНЫЕ возможности (метро, технопарк/лаборатории, IT-стажировки, университеты)!",
-      ["access to engineering labs and universities", "metro gets me anywhere in 30 minutes"],
-      "I prefer a big city because of the learning opportunities. Living in Minsk, I can take the metro for 25 minutes to reach my robotics lab and attend tech workshops that small towns simply don't have.",
+      "Назови 2 КОНКРЕТНЫЕ возможности (метро, библиотеки, музеи, стажировки, университеты)!",
+      ["access to major libraries and universities", "metro gets me anywhere in 30 minutes"],
+      "I prefer a big city because of the learning opportunities. In a major city, I can take the subway for 25 minutes to reach public libraries and attend career workshops that small towns simply don't have.",
       /\b(metro|subway|university|lab|labs|club|workshop|job|internship|museum|hospital|park|quiet|traffic|rent|city|town)\b/i,
       "Названы конкретные возможности города (метро / лаба / вуз)"),
 
@@ -503,9 +503,9 @@ window.ETS_DETAIL_GYM = (function () {
 
     mk("dg-i11", "interview", "Q3 · Мнение", "Нужно ли школьникам подрабатывать летом?",
       "Summer jobs are useful because teenagers learn responsibility.",
-      "Приведи простой пример летней работы (кафе, ремонт, 3D-печать, репетиторство) + чему именно научился!",
+      "Приведи простой пример летней работы (кафе, библиотека, курьер, репетиторство) + чему именно научился!",
       ["worked at a local cafe in July", "learned to handle customers and save $400"],
-      "Yes, because earning your own money teaches real discipline. For instance, last July I repaired fishing reels and printed small parts for local clients, which taught me how to meet deadlines and manage my own budget.",
+      "Yes, because earning your own money teaches real discipline. For instance, last July I worked part-time at a neighborhood coffee shop, which taught me how to handle busy shifts and manage my own budget.",
       /\b(cafe|shop|store|repair|print|printed|tutor|client|clients|customer|customers|deadline|deadlines|budget|boss|team|earn|earned|money)\b/i,
       "Назван конкретный вид подработки и навык"),
 
@@ -528,16 +528,16 @@ window.ETS_DETAIL_GYM = (function () {
     mk("dg-i14", "interview", "Q3 · Мнение", "Полезно ли путешествовать в другие страны молодым людям?",
       "Traveling abroad is interesting because you see new cultures.",
       "Дай 1 конкретный пример из поездки (конференция, общение на английском, еда, навигация в новом городе)!",
-      ["when I traveled to India for a science competition", "spoke English all week", "became much more confident"],
-      "Yes, because it forces you to solve real problems independently. For example, when I traveled to India for a physics conference, speaking English with students from 20 countries made me far more confident.",
+      ["when I visited another country for a student exchange", "spoke English all week", "became much more confident"],
+      "Yes, because it forces you to solve real problems independently. For example, when a friend traveled abroad for a summer exchange, speaking English with students from 20 countries made him far more confident.",
       /\b(india|trip|flight|conference|competition|country|countries|airport|metro|hotel|food|english|language|confident|independent|student|students)\b/i,
       "Есть конкретный момент из поездки и личный вывод"),
 
     mk("dg-i15", "interview", "Q4 · 2 части", "Какой навык ты хочешь прокачать в следующем году — И как именно будешь это делать?",
       "Next year I want to improve my programming skills because they are useful.",
       "ЗАКРОЙ ОБЕ ЧАСТИ! ① Какой конкретный навык + ② КАК именно (сколько минут в день / какой проект)!",
-      ["improve my C++ and robotics control", "practice 45 minutes every evening", "build a working robotic arm"],
-      "Next year I want to strengthen my C++ and ROS 2 skills for robotics. To do that, I plan to code for 45 minutes every evening and build a small camera-guided sorting arm by June.",
+      ["improve my public speaking and presentation skills", "practice 30 minutes every evening", "give two talks at our campus club"],
+      "Next year I want to strengthen my public speaking and presentation skills. To do that, I plan to practice for 30 minutes every evening and present two short talks at our campus club by June.",
       /\b(plan|practice|every|daily|minutes?|hours?|build|course|book|video|project|c\+\+|python|ros|english|speak|speaking|write|cad)\b/i,
       "Закрыты ОБЕ части: конкретный навык И конкретный план действий"),
 
