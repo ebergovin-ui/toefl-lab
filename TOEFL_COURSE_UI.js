@@ -425,12 +425,12 @@ window.ETS_COURSE = (function () {
       }
       else if (g.k === "ti") cur = onDay(lab.ti).length;
       else if (g.k === "vocab") {
-        const revCnt = onDay(lab.studioLog).filter((x) => x.kind === "vocab_rev" && x.complete !== false).length;
+        const revCnt = onDay(lab.studioLog).filter((x) => x.kind === "vocab_rev" && x.complete !== false).reduce((s, x) => s + Math.max(1, Number(x.max || 1)), 0);
         const addCnt = (Array.isArray(lab.vocab) ? lab.vocab : []).filter((x) => x && !x.deleted && isoOfTs(x.ts) === day).length;
         cur = revCnt + addCnt;
       }
       else if (g.k === "vocab_rev") {
-        cur = onDay(lab.studioLog).filter((x) => x.kind === "vocab_rev" && x.complete !== false).length;
+        cur = onDay(lab.studioLog).filter((x) => x.kind === "vocab_rev" && x.complete !== false).reduce((s, x) => s + Math.max(1, Number(x.max || 1)), 0);
       }
       else if (g.k === "phrase_cards") {
         const pc = (lab && lab.phraseCards) || {};
@@ -1744,7 +1744,7 @@ window.ETS_COURSE = (function () {
     if (kind === "lnr") return new Set(onDay(lab.lnr).map((x) => x.id || x.ts)).size;
     if (kind === "ti") return onDay(lab.ti).length;
     if (kind === "vocab") {
-      const revCnt = onDay(lab.studioLog).filter((x) => x.kind === "vocab_rev" && x.complete !== false).length;
+      const revCnt = onDay(lab.studioLog).filter((x) => x.kind === "vocab_rev" && x.complete !== false).reduce((s, x) => s + Math.max(1, Number(x.max || 1)), 0);
       const addCnt = (Array.isArray(lab.vocab) ? lab.vocab : []).filter((x) => x && !x.deleted && isoOfTs(x.ts) === day).length;
       return revCnt + addCnt;
     }

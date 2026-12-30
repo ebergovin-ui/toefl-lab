@@ -163,9 +163,59 @@ window.ETS_SYNC = (function () {
     return obj;
   }
 
+  // Сворачиваем старые (>2 дней) одиночные логи vocab_rev в 1 компактную запись на день,
+  // чтобы studioLog не упирался в лимит 2500 записей и Gist не превышал 1 МБ.
+  // Используем Math.max(indivSum, rollupMax) — защищено от двойного счёта при мердже со старыми устройствами!
+  function compactOldVocabRevs(studioLog) {
+    if (!Array.isArray(studioLog) || !studioLog.length) return [];
+    const now = new Date();
+    const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 2).getTime();
+    const pad2 = (n) => String(n).padStart(2, "0");
+    const keep = [];
+    const oldByDay = new Map();
+    for (const item of studioLog) {
+      if (!item || item.kind !== "vocab_rev" || item.complete === false) {
+        if (item) keep.push(item);
+        continue;
+      }
+      const ts = Number(item.ts || 0);
+      if (!ts || ts >= cutoff) {
+        keep.push(item);
+        continue;
+      }
+      const d = new Date(ts);
+      const iso = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      let rec = oldByDay.get(iso);
+      if (!rec) {
+        rec = { indiv: 0, rollup: 0, middayTs: new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0).getTime() };
+        oldByDay.set(iso, rec);
+      }
+      const val = Math.max(1, Number(item.max || 1));
+      if (item.rollup) rec.rollup = Math.max(rec.rollup, val);
+      else rec.indiv += val;
+    }
+    for (const [iso, rec] of oldByDay.entries()) {
+      const cnt = Math.max(rec.indiv, rec.rollup);
+      if (cnt > 0) {
+        keep.push({
+          kind: "vocab_rev",
+          id: "vrev_day_" + iso,
+          ts: rec.middayTs,
+          max: cnt,
+          complete: true,
+          rollup: true,
+          updatedAt: rec.middayTs + cnt,
+        });
+      }
+    }
+    keep.sort((x, y) => (x.ts || 0) - (y.ts || 0));
+    return keep;
+  }
+
   function mergeLab(localObj, remoteObj) {
     const L = localObj || {};
     const R = remoteObj || {};
+    const rawStudio = mergeArray(L.studioLog, R.studioLog, (x) => `${x.kind}|${x.id}|${new Date(x.ts || 0).toDateString()}`);
     const merged = {
       bas: mergeArray(L.bas, R.bas, (x) => `${x.id}|${x.ts}|${x.ok}`),
       email: mergeArray(L.email, R.email, (x) => `${x.id}|${x.ts}|${x.words}`),
@@ -174,7 +224,7 @@ window.ETS_SYNC = (function () {
       ti: mergeArray(L.ti, R.ti, (x) => `${x.id}|${x.ts}`),
       calib: mergeArray(L.calib, R.calib, (x) => `${x.date}|${x.source}|${x.ts}`),
       metro: mergeArray(L.metro, R.metro, (x) => `${x.id}|${x.ts}|${x.ok}`),
-      studioLog: mergeArray(L.studioLog, R.studioLog, (x) => `${x.kind}|${x.id}|${new Date(x.ts || 0).toDateString()}`).slice(-2500),
+      studioLog: compactOldVocabRevs(rawStudio).slice(-2500),
       purgedWindows: mergeArray([...BUILTIN_PURGED_WINDOWS, ...(Array.isArray(L.purgedWindows) ? L.purgedWindows : [])], R.purgedWindows, (w) => `${w.kind}|${w.fromTs}|${w.toTs}`),
       days: {},
     };
@@ -401,12 +451,39 @@ window.ETS_SYNC = (function () {
           lastEtag = gr.headers.get("ETag") || lastEtag;
           const gd = await gr.json();
           const fileObj = gd.files && gd.files["toefl_lab_sync.json"];
-          if (fileObj && fileObj.content) {
-            remoteRaw = fileObj.content;
-            const parsed = JSON.parse(fileObj.content);
-            remoteLab = parsed.toefl_lab_v1 || {};
-            remoteCourse = parsed.toefl_course_v1 || {};
-            if (parsed.device) STATUS.lastDevice = parsed.device;
+          if (fileObj) {
+            let contentText = "";
+            if (fileObj.truncated && fileObj.raw_url) {
+              // GitHub Gist API обрезает inline content после ~1 МБ — дочитываем полный JSON по raw_url (без Authorization для CORS)
+              const rr = await fetch(fileObj.raw_url, { cache: "no-store" });
+              if (!rr.ok) throw new Error("Gist RAW HTTP " + rr.status);
+              contentText = await rr.text();
+            } else if (fileObj.content) {
+              contentText = fileObj.content;
+            }
+            if (contentText) {
+              let parsed = null;
+              try {
+                parsed = JSON.parse(contentText);
+              } catch (parseErr) {
+                // Страховочный fallback на raw_url, если inline JSON оказался оборван
+                if (fileObj.raw_url) {
+                  const rr2 = await fetch(fileObj.raw_url, { cache: "no-store" });
+                  if (!rr2.ok) throw parseErr;
+                  contentText = await rr2.text();
+                  parsed = JSON.parse(contentText);
+                } else {
+                  throw parseErr;
+                }
+              }
+              remoteRaw = contentText;
+              remoteLab = parsed.toefl_lab_v1 || {};
+              remoteCourse = parsed.toefl_course_v1 || {};
+              if (parsed.device) STATUS.lastDevice = parsed.device;
+            } else {
+              remoteLab = {};
+              remoteCourse = {};
+            }
           } else {
             remoteLab = {};
             remoteCourse = {};
