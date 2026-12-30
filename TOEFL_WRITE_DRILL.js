@@ -1488,33 +1488,41 @@ window.ETS_WRITE_DRILL = (function () {
     ST.aiRes = null;
     stopTimer();
     render();
+    const promptObj = { to: item.to, subject: item.subject, situation: item.scenario, bullets: item.bullets };
+    const elapsed = Math.max(0, 300 - ST.sec);
     try {
-      const base = (window.ETS_AI && ETS_AI.loadCfg ? ETS_AI.loadCfg().serverUrl : "").replace(/\/$/, "");
-      const ctrl = new AbortController();
-      const tm = setTimeout(() => ctrl.abort(), 75000);
-      const resp = await fetch(base + "/api/grade-writing", {
-        method: "POST",
-        signal: ctrl.signal,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          kind: "email",
-          elapsed_sec: Math.max(0, 300 - ST.sec),
-          prompt: { to: item.to, subject: item.subject, situation: item.scenario, bullets: item.bullets },
-          text: raw,
-        }),
-      });
-      clearTimeout(tm);
-      if (resp.ok) {
-        const d = await resp.json();
-        const res = d && (d.result || d);
-        if (d && d.ok && res && Number.isFinite(Number(res.raw_5))) {
-          ST.aiRes = res;
+      if (window.ETS_AI && typeof ETS_AI.gradeWriting === "function") {
+        const g = await ETS_AI.gradeWriting("email", promptObj, raw, elapsed);
+        if (g && g.ai && g.result && Number.isFinite(Number(g.result.raw_5))) {
+          ST.aiRes = g.result;
           ST.aiBusy = false;
           render();
           return;
         }
+        ST.aiRes = { error: (g && g.reason) || "Локальный Qwen не ответил — попробуй ещё раз или сверь письмо с эталоном 5/5 ниже." };
+      } else {
+        const base = (window.ETS_AI && ETS_AI.loadCfg ? ETS_AI.loadCfg().serverUrl : "").replace(/\/$/, "");
+        const ctrl = new AbortController();
+        const tm = setTimeout(() => ctrl.abort(), 120000);
+        const resp = await fetch(base + "/api/grade-writing", {
+          method: "POST",
+          signal: ctrl.signal,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ kind: "email", elapsed_sec: elapsed, prompt: promptObj, text: raw }),
+        });
+        clearTimeout(tm);
+        if (resp.ok) {
+          const d = await resp.json();
+          const res = d && (d.result || d);
+          if (d && (d.ai || d.ok) && res && Number.isFinite(Number(res.raw_5))) {
+            ST.aiRes = res;
+            ST.aiBusy = false;
+            render();
+            return;
+          }
+        }
+        ST.aiRes = { error: "Локальный Qwen не ответил — проверь, что сервер запущен, или сверь письмо с эталоном 5/5 ниже." };
       }
-      ST.aiRes = { error: "Локальный Qwen не ответил — проверь, что сервер запущен, или сверь письмо с эталоном 5/5 ниже." };
     } catch (_) {
       ST.aiRes = { error: "Таймаут Qwen — попробуй ещё раз или сверь письмо с эталоном 5/5 ниже." };
     }
