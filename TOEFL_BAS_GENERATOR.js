@@ -422,13 +422,20 @@ window.ETS_BAS_GEN = (function () {
       return out;
     };
 
-    // 1) Сначала берём ТОЛЬКО свежие задания целевого тега (8 шт) + второго слабого тега (2 шт)
-    const primaryNeed = opts.tag && opts.tag !== "auto" ? count : Math.max(1, Math.round(count * 0.8));
-    const secondaryNeed = count - primaryNeed;
-    const set = [
-      ...takeFresh(combined.filter((it) => hasTag(it, focusTag)), primaryNeed),
-      ...(secondaryNeed > 0 ? takeFresh(combined.filter((it) => hasTag(it, secondTag)), secondaryNeed) : []),
-    ];
+    // 1) При ручном выборе тега — 100% целевой тег. В авто-режиме (как на реальном TOEFL 2026):
+    // 40% базовые прямые/косвенные вопросы ETS + 40% самый слабый тег + 20% второй слабый тег
+    const set = [];
+    if (opts.tag && opts.tag !== "auto") {
+      set.push(...takeFresh(combined.filter((it) => hasTag(it, focusTag)), count));
+    } else {
+      const coreNeed = Math.max(2, Math.round(count * 0.4));
+      const primaryNeed = Math.max(2, Math.round(count * 0.4));
+      const secondaryNeed = Math.max(0, count - coreNeed - primaryNeed);
+      const isCoreEts = (it) => hasTag(it, "прямой вопрос") || hasTag(it, "косвенный вопрос");
+      set.push(...takeFresh(combined.filter((it) => hasTag(it, focusTag)), primaryNeed));
+      if (secondaryNeed > 0) set.push(...takeFresh(combined.filter((it) => hasTag(it, secondTag)), secondaryNeed));
+      set.push(...takeFresh(combined.filter(isCoreEts), coreNeed));
+    }
 
     // 2) Если в целевом теге кончились свежие — добираем свежие из следующих слабых тегов (без повторов!)
     if (set.length < count) {

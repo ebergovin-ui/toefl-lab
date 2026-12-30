@@ -1171,7 +1171,7 @@ window.ETS_COURSE = (function () {
             { k: "bas", need: 10, base: 20 }, { basDeep: true }),
           step("p30-eve-ctw-ets", "reading", "R", 9, "🔬 Финал · 3 новых ETS Complete the Words (калибровка v14.27 · без редких C2-слов!)",
             "Быстрая честная проверка нового C-Test (72–81 слово, каждое 2-е слово по правилу ETS) — закрываем день спокойно и объективно! Цель: ≥ 7–8/10.",
-            { k: "read_ctw", need: 3, base: 3 }, { submode: "ctw" })
+            { k: "read_ctw", need: 3, base: 4 }, { submode: "ctw" })
         );
       } else if (slot === "P31") {
         // 31.12 — 💬🎧 ДЕНЬ 3/3: ACADEMIC DISCUSSION + ПРОВЕРКА НОВОГО ETS-LISTENING (v14.26 · ~2 ч!)
