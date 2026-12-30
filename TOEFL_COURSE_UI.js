@@ -1143,7 +1143,32 @@ window.ETS_COURSE = (function () {
             { k: "lnr", need: 2, distinct: true }, { submode: "lnr", fresh: true }),
           step("p30-m-cards", "vocab", "V", 12, "🃏 Словарь · 30 карточек DuoCards EN ⇄ RU",
             "Быстрое повторение.",
-            { k: "vocab_rev", need: 30 })
+            { k: "vocab_rev", need: 30 }),
+          // === ВЕЧЕРНИЙ БЛОК 30.12 (~1 ч 45 мин — 2 ч: добиваем Email на 4.5–5.0 + поднимаем Listening & Reading + закрепляем Interview & BaS) ===
+          step("p30-eve-brief", "writing", "W", 20, "🌙 Вечер 1/8 (20 мин) · ⚡ Оставшиеся 3 «Бриф → Email» (wd-eb-4..6 · 0 опечаток и 0 «ask about»!)",
+            "Днём взял 5/5, 5/5, 4/5! На последних 3 брифах выжигаем 2 блохи: пиши «ask whether» (БЕЗ about!) и оставляй 60 с на вычитку букв (compuret/phoone/acounts)!",
+            { k: "write_drill_email_brief", need: 3, base: 3 }, { submode: "wdrill", track: "email_brief", stage: "all" }),
+          step("p30-eve-email", "email", "W", 12, "🌙 Вечер 2/8 (12 мин) · ✉️ Контрольный боевой Email #4 (4.5–5.0 с 1-й попытки!)",
+            "Прочитай ВСЕ 3 буллета по смыслу (не додумывай незнакомые термины), 5:45 письмо + 75 с вычитки каждой буквы — цель: чистые 4.5–5.0 с первого раза!",
+            { k: "email", at: 4 }, { fresh: true }),
+          step("p30-eve-conv", "listening", "L", 12, "🌙 Вечер 3/8 (12 мин) · 💬 Listening · 2 новых Conversations (главный резерв до 4.5–5.0!)",
+            "Слушай 1 раз через динамики: лови цель разговора и развороты «actually / instead / wait». Цель: ≥ 80%!",
+            { k: "list_conversations", need: 2 }, { submode: "conversations" }),
+          step("p30-eve-talks", "listening", "L", 16, "🌙 Вечер 4/8 (16 мин) · 🎧 Listening · 2 новых Academic Talks (38% веса Listening!)",
+            "Через динамики + 4 колонки на маркерном файле [Тема | Причина→ | Пример | !However]. Цель: вытянуть Talks с 1/3 на стабильные 2–3/3!",
+            { k: "list_talks", need: 2 }, { submode: "talks" }),
+          step("p30-eve-ctw", "reading", "R", 14, "🌙 Вечер 5/8 (14 мин) · 📖 Reading · 3 новых Complete the Words (таймер 2:30 + окончания -s/-ed!)",
+            "Возвращаем тонус Reading после паузы: сначала читаем до точки, затем считаем клетки и проверяем -s/-ed. Цель: ≥ 7–8/10!",
+            { k: "read_ctw", need: 3 }, { submode: "ctw" }),
+          step("p30-eve-acad", "reading", "R", 10, "🌙 Вечер 6/8 (10 мин) · 📘 Reading · 1 новый Academic Passage (темпометр ≤ 55 с/вопрос)",
+            "Держим темп без пустых последних вопросов (как в Arno).",
+            { k: "read_academic", need: 1 }, { submode: "academic" }),
+          step("p30-eve-ti", "speaking", "S", 14, "🌙 Вечер 7/8 (14 мин) · 🎙 Контроль Take an Interview (+1 сет → вернуть 14–15/20!)",
+            "Закрепляем вчерашние 14–15/20 (днём было 13/20): прямой ответ на ОБЕ части вопроса + 1 конкретная цифра/деталь без пауз!",
+            { k: "ti", need: 1, base: 1 }, { submode: "ti", fresh: true }),
+          step("p30-eve-bas", "bas", "W", 10, "🌙 Вечер 8/8 (10 мин) · 🧩 Build a Sentence (+10 · добиваем «прямой вопрос» до 9–10/10!)",
+            "Днём 3 из 4 ошибок были в одном теге — прямых вопросах (вспомогательный глагол перед подлежащим!). Добиваем до 9–10/10!",
+            { k: "bas", need: 10, base: 20 }, { basDeep: true })
         );
       } else if (slot === "P31") {
         // 31.12 — 💬 ДЕНЬ 3/3: ACADEMIC DISCUSSION (закрываем Discussion на 4.5 простыми словами · компактно ~1 ч 55 мин!)
