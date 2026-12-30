@@ -59,6 +59,12 @@ window.ETS_WRITE_DRILL = (function () {
 .wd-pbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 13px;border-radius:11px;background:var(--surface-sub);border:1px solid var(--line);margin-bottom:10px}
 .wd-clock{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:900;color:var(--ets-teal)}
 .wd-clock.low{color:var(--bad)}
+.wd-email-box{padding:14px 16px;border-radius:12px;background:var(--surface-sub);border:1px solid var(--line);font-size:14.2px;line-height:1.8;color:var(--ink);white-space:pre-wrap;margin-bottom:12px}
+.wd-blank{display:inline-block;padding:2px 9px;margin:0 2px;border-radius:8px;border:1.5px dashed var(--ets-teal);background:var(--bg-card);color:var(--ets-teal);font-weight:800;cursor:pointer;line-height:1.45;transition:all .14s}
+.wd-blank.active{border-style:solid;box-shadow:0 0 0 3px var(--gold-glow);background:var(--gold-soft)}
+.wd-blank.ok{border-style:solid;border-color:var(--ok);background:var(--ok-bg);color:var(--ok-ink)}
+.wd-blank.bad{border-style:solid;border-color:var(--bad);background:var(--bad-bg);color:var(--bad-ink)}
+.wd-brief-list{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;font-size:13.8px;line-height:1.45;color:var(--ink)}
 `;
 
   function ensureStyles() {
@@ -922,15 +928,453 @@ window.ETS_WRITE_DRILL = (function () {
     },
   ];
 
+  /* =====================================================================
+     ТРЕК 4: 🎯 EMAIL SLOTS — Вставь 6 золотых фраз в живой Email на 5/5 (8 × 3 слота)
+     Точный аналог тренажёра Slots из Take an Interview — впечатывает универсальные фразы в руку!
+     ===================================================================== */
+  const EMAIL_SLOTS_DRILLS = [
+    {
+      id: "wd-es-1", track: "email_slots", stage: "1", type: "slots",
+      badge: "Email Slots · 1/8 · Профессору (учебная группа перед экзаменом)",
+      scenario: "Кому: Professor Patel · Тема: Study group before finals (просим практикум + вопрос про TA)",
+      parts: [
+        "Dear Professor Patel,\n\n",
+        " to organize a small study group review session tomorrow at 5:00 p.m.\n\n",
+        " five students from our section plan to review Chapters 4 and 5 together in Library Room 204. ",
+        " a teaching assistant could also stop by for fifteen minutes to answer a few thermodynamics questions?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor"
+      ],
+      slots: [
+        {
+          label: "1. Старт запроса",
+          options: [
+            { text: "I am writing to ask whether it would be possible", ok: true, why: "Идеально! Золотая фраза №1 для любого запроса профессору — вежливо, без «ask about whether»." },
+            { text: "I am writing to ask about whether it would be possible", ok: false, why: "Ловушка из твоего письма! После «ask» предлог «about» перед «whether» не ставится." },
+            { text: "I write you to ask can we", ok: false, why: "Разговорный стиль + неправильный порядок слов (нужно I am writing to ask whether…)." },
+          ],
+        },
+        {
+          label: "2. Первый факт (деталь)",
+          options: [
+            { text: "First, I wanted to mention that", ok: true, why: "Золотая фраза №2! Просто, естественно и сразу вводит конкретную деталь (5 студентов, главы 4–5, аудитория 204)." },
+            { text: "First, unfortunately I have an issue because", ok: false, why: "Ловушка тона: учебная группа — это не проблема, слово «unfortunately / issue» здесь неуместно." },
+            { text: "First, I want to saying that", ok: false, why: "После want to всегда инфинитив (say / mention), без -ing!" },
+          ],
+        },
+        {
+          label: "3. Вежливый вопрос про TA",
+          options: [
+            { text: "Could you please let me know whether", ok: true, why: "Золотая фраза №5! Полное главное предложение + косвенный вопрос — никаких обрубков!" },
+            { text: "In addition, if", ok: false, why: "Ловушка из вчерашнего письма: после «In addition,» идёт обрубок с if без главного глагола!" },
+            { text: "Can you tell me does", ok: false, why: "Can резковато для профессора, плюс does ломает прямой порядок слов в косвенном вопросе." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "wd-es-2", track: "email_slots", stage: "1", type: "slots",
+      badge: "Email Slots · 2/8 · Координатору (зачёт стажировки — как в Arno!)",
+      scenario: "Кому: Internship Coordinator · Тема: Academic credit for my programming role",
+      parts: [
+        "Dear Internship Coordinator,\n\n",
+        " my current position can count toward my degree internship credit.\n\n",
+        " I have been working as a junior programmer at BergiKal since last September, and I work 20 hours per week building Python tools. ",
+        " what supervisor forms I need to submit and what the final deadline is?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor"
+      ],
+      slots: [
+        {
+          label: "1. Старт запроса",
+          options: [
+            { text: "I am writing to ask whether", ok: true, why: "Золотая фраза №1 — коротко, вежливо и сразу по делу!" },
+            { text: "I am writing to ask that", ok: false, why: "Для вопроса «можно ли / зачтут ли» нужен «whether / if», а не «that»." },
+            { text: "Hello, I want to know can", ok: false, why: "Слишком неформально + сломан порядок слов." },
+          ],
+        },
+        {
+          label: "2. Конкретная деталь о работе",
+          options: [
+            { text: "First, I wanted to mention that", ok: true, why: "Точно! После этой фразы идеально ложится и Present Perfect Continuous, и Past Simple." },
+            { text: "First, I am very sorry to inform you that", ok: false, why: "Тон извинения не подходит — ты рассказываешь о хорошей работе!" },
+            { text: "First, because", ok: false, why: "После «First,» не начинай с «because» без главной части предложения." },
+          ],
+        },
+        {
+          label: "3. Вопрос о документах и сроке",
+          options: [
+            { text: "In addition, could you please let me know", ok: true, why: "Идеальная связка №4+5! Прямой порядок слов после «let me know what ... is»." },
+            { text: "In addition, please tell me what is the final deadline", ok: false, why: "В косвенном вопросе глагол «is» уходит в конец (what the final deadline is), плюс «could you» вежливее." },
+            { text: "In addition, what forms I need", ok: false, why: "Нет главного вопроса (нужно could you let me know what forms…)." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "wd-es-3", track: "email_slots", stage: "1", type: "slots",
+      badge: "Email Slots · 3/8 · Менеджеру общежития (проблема с отоплением)",
+      scenario: "Кому: Dormitory Manager · Тема: Heating issue in Room 215 (проблема + время визита мастера)",
+      parts: [
+        "Dear Dormitory Manager,\n\n",
+        " the heater in Room 215 of Oak Hall has stayed completely cold since Monday night.\n\n",
+        " the room temperature drops below 14 degrees every evening, which makes it difficult to study. ",
+        " sending a technician on Wednesday after 3:00 p.m., when I will be in my room to open the door. If that does not work for you, I would be happy to adjust to another time.\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor"
+      ],
+      slots: [
+        {
+          label: "1. Старт о проблеме",
+          options: [
+            { text: "I am writing to let you know that", ok: true, why: "Золотая фраза №1Б! Идеальна, когда сообщаешь о проблеме, поломке или переносе." },
+            { text: "I am writing to ask whether", ok: false, why: "Ты не спрашиваешь, холодная ли батарея — ты сообщаешь факт («let you know that»)." },
+            { text: "I am writing because of", ok: false, why: "После «because of» нужно существительное, а дальше идёт целое предложение с подлежащим и глаголом." },
+          ],
+        },
+        {
+          label: "2. Деталь (цифра + эффект)",
+          options: [
+            { text: "First, I wanted to mention that", ok: true, why: "Чётко вводит конкретную цифру (14 degrees) и реальное последствие." },
+            { text: "First, I demand you fix it because", ok: false, why: "Слово «demand» звучит грубо — в TOEFL Email за резкий тон снижают балл!" },
+            { text: "First, I wanted mentioning that", ok: false, why: "После wanted всегда to + V1 (wanted to mention)." },
+          ],
+        },
+        {
+          label: "3. Предложение времени (+ V-ing!)",
+          options: [
+            { text: "In addition, I would like to suggest", ok: true, why: "Золотая фраза №3! После «suggest» как раз идёт глагол с -ing («suggest sending a technician…») — чистые 5/5!" },
+            { text: "In addition, I suggest to send", ok: false, why: "Ловушка! После «suggest» НИКОГДА не ставится «to send» — только «suggest sending» или «suggest that you send»." },
+            { text: "In addition, I demand you start", ok: false, why: "Слово «demand» звучит резко — в TOEFL Email за командный тон снижают балл!" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "wd-es-4", track: "email_slots", stage: "1", type: "slots",
+      badge: "Email Slots · 4/8 · Профессору (перенос квиза по болезни + гибкость)",
+      scenario: "Кому: Professor Brooks · Тема: Makeup quiz request (болезнь + 2 варианта времени + коронная гибкость)",
+      parts: [
+        "Dear Professor Brooks,\n\n",
+        " I missed Tuesday's physics quiz because of a high fever, and I have a doctor's note from the campus clinic.\n\n",
+        " I have already reviewed all lecture slides from Week 6, and I would like to suggest taking the makeup quiz either on Thursday at 4:00 p.m. or on Friday at 2:00 p.m. ",
+        "\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor"
+      ],
+      slots: [
+        {
+          label: "1. Старт о пропуске",
+          options: [
+            { text: "I am writing to let you know that", ok: true, why: "Чистый, спокойный и деловой старт для объяснения пропуска." },
+            { text: "I am writing to ask whether", ok: false, why: "Дальше идёт утверждение факта («I missed…»), а не вопрос." },
+            { text: "Hey Professor, sorry that", ok: false, why: "Слишком разговорно («Hey») для письма профессору." },
+          ],
+        },
+        {
+          label: "2. Факт ответственности",
+          options: [
+            { text: "First, I wanted to mention that", ok: true, why: "Золотая фраза №2 — показывает ответственность (уже повторил слайды Week 6)." },
+            { text: "First, I tell you that", ok: false, why: "«I tell you» звучит неестественно в письменном английском." },
+            { text: "First, I was mention that", ok: false, why: "Ошибка формы глагола (нужно wanted to mention)." },
+          ],
+        },
+        {
+          label: "3. Коронная фраза гибкости (как «If I had to choose»!)",
+          options: [
+            { text: "If that does not work for you, I would be happy to adjust to another time.", ok: true, why: "Золотая фраза №5! Твой аналог «If I had to choose…» для Email — вежливое условное предложение + идеальный тон 5/5!" },
+            { text: "If that will not work for you, I will happy to change.", ok: false, why: "2 ошибки: после «If» не ставим «will» (нужно «does not work»), и пропущен глагол «be» перед «happy»!" },
+            { text: "So you must pick one of these two times.", ok: false, why: "«You must» звучит как ультиматум профессору — режет балл за тон!" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "wd-es-5", track: "email_slots", stage: "2", type: "slots",
+      badge: "Email Slots · 5/8 · Библиотеке (предложение улучшить зал)",
+      scenario: "Кому: Library Director · Тема: Suggestion for second-floor study area (розетки + часы + польза)",
+      parts: [
+        "Dear Library Director,\n\n",
+        " adding ten extra power outlets and extending second-floor study hours until 10:00 p.m. during exam weeks.\n\n",
+        " nearly half of the desks on the second floor currently lack outlets, so many students have to leave once their laptops run out of battery. ",
+        " students without a quiet room at home would have a reliable evening space to prepare for finals.\n\nCould you please let me know whether there is a student feedback form I should complete to submit this idea officially?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor"
+      ],
+      slots: [
+        {
+          label: "1. Старт с предложением",
+          options: [
+            { text: "I am writing to suggest", ok: true, why: "Чёткий старт + идеальная стыковка с герундием «adding»!" },
+            { text: "I am writing to suggest to", ok: false, why: "После suggest нельзя ставить «to» перед глаголом!" },
+            { text: "I am writing to complain about", ok: false, why: "По смыслу ты вносишь конструктивное предложение, а не скандальную жалобу." },
+          ],
+        },
+        {
+          label: "2. Конкретный факт",
+          options: [
+            { text: "First, I wanted to mention that", ok: true, why: "Сразу даёт живую конкретику (половина столов без розеток)!" },
+            { text: "First, everyone know that", ok: false, why: "Ошибка согласования (everyone knows) + звучит неаккуратно." },
+            { text: "First, in my view, I strongly agree that", ok: false, why: "Это фраза из Academic Discussion, в деловом Email она не к месту." },
+          ],
+        },
+        {
+          label: "3. Польза предложения",
+          options: [
+            { text: "In addition, this change would be helpful because", ok: true, why: "Логично раскрывает пользу предложения перед финальным вопросом!" },
+            { text: "In addition, it is very good thing because", ok: false, why: "Пропущен артикль «a» + слишком примитивно («very good thing»)." },
+            { text: "In addition, why not because", ok: false, why: "Сломанная грамматика." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "wd-es-6", track: "email_slots", stage: "2", type: "slots",
+      badge: "Email Slots · 6/8 · Клубу робототехники (бронь комнаты — позитивный повод!)",
+      scenario: "Кому: Club Coordinator · Тема: Booking Room 204 for our robotics showcase",
+      parts: [
+        "Dear Club Coordinator,\n\n",
+        " to reserve Room 204 next Friday from 4:00 p.m. to 6:00 p.m. for our robotics team showcase.\n\n",
+        " our four-member team recently won first place at a physics competition, and we expect about twenty-five students to attend our live demo. ",
+        " we can also borrow a portable projector for the presentation? If that time does not work for you, I would be happy to adjust.\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor"
+      ],
+      slots: [
+        {
+          label: "1. Старт запроса",
+          options: [
+            { text: "I am writing to ask whether it would be possible", ok: true, why: "Вежливо, чисто, 100% подходит под позитивный запрос!" },
+            { text: "Unfortunately, I am writing to report a brief issue", ok: false, why: "Опасная ловушка! Ты выиграл конкурс — «Unfortunately / issue» полностью ломает тон письма." },
+            { text: "I write to ask if possible", ok: false, why: "Телеграфный стиль без подлежащего (нужно whether it would be possible)." },
+          ],
+        },
+        {
+          label: "2. Деталь о команде и гостях",
+          options: [
+            { text: "First, I wanted to mention that", ok: true, why: "Отлично вводит 2 цифры (4 человека, ~25 зрителей) простым языком." },
+            { text: "First, I want mention that", ok: false, why: "Забыта частица «to» после «want»!" },
+            { text: "First, as you already know nothing about", ok: false, why: "Невежливо и неестественно." },
+          ],
+        },
+        {
+          label: "3. Вежливый вопрос про проектор",
+          options: [
+            { text: "Could you please let me know whether", ok: true, why: "Золотая фраза №4! Чёткий вежливый вопрос про проектор." },
+            { text: "Can you to tell me if", ok: false, why: "После can никогда не ставится to!" },
+            { text: "Let me know now if", ok: false, why: "«Let me know now» звучит требовательно и грубо." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "wd-es-7", track: "email_slots", stage: "2", type: "slots",
+      badge: "Email Slots · 7/8 · Бюро находок (потерянная куртка в спортзале)",
+      scenario: "Кому: Recreation Center Staff · Тема: Lost black jacket in locker room",
+      parts: [
+        "Dear Recreation Center Staff,\n\n",
+        " anyone has turned in a jacket I accidentally left in the men's locker room yesterday around 6:30 p.m.\n\n",
+        " it is a black Nike windbreaker in size M with two white stripes on the sleeves and a small blue keychain in the left pocket. ",
+        " when the lost-and-found desk is open tomorrow and whether I need to bring my student ID?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor"
+      ],
+      slots: [
+        {
+          label: "1. Старт запроса",
+          options: [
+            { text: "I am writing to ask whether", ok: true, why: "Золотая фраза №1 — идеально стыкуется с «anyone has turned in…»!" },
+            { text: "I am writing to ask about whether", ok: false, why: "Лишний предлог «about» перед «whether»!" },
+            { text: "I am writing to know did", ok: false, why: "Неправильный порядок слов и неверный глагол." },
+          ],
+        },
+        {
+          label: "2. Зримые приметы",
+          options: [
+            { text: "First, I wanted to mention that", ok: true, why: "Легко вводит все зримые детали (black Nike, M, white stripes, keychain)." },
+            { text: "First, it is very important because it is expensive, so", ok: false, why: "Вода без примет — работник не сможет опознать куртку." },
+            { text: "First, I wanted to mention what", ok: false, why: "Для введения факта нужен союз «that», не «what»." },
+          ],
+        },
+        {
+          label: "3. Косвенный вопрос про часы и ID",
+          options: [
+            { text: "Could you please let me know", ok: true, why: "Золотая фраза №5! Идеально сочетается с «when the desk is open…»." },
+            { text: "Could you please let me know when does", ok: false, why: "После let me know нужен прямой порядок слов (when the desk is open, без does!)." },
+            { text: "Please tell me when opens", ok: false, why: "Нет подлежащего перед глаголом + резковато." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "wd-es-8", track: "email_slots", stage: "2", type: "slots",
+      badge: "Email Slots · 8/8 · Фотостудии (визовые фото 35×45 мм)",
+      scenario: "Кому: Campus Photo Studio · Тема: Visa photo appointment inquiry",
+      parts: [
+        "Dear Campus Photo Studio Team,\n\n",
+        " to book a short appointment this Friday afternoon for official visa photos.\n\n",
+        " I need two printed copies and one digital file measuring 35 by 45 millimeters on a plain white background. ",
+        " how much the package costs and whether the digital copy can be emailed the same day?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor"
+      ],
+      slots: [
+        {
+          label: "1. Старт запроса",
+          options: [
+            { text: "I am writing to ask whether it would be possible", ok: true, why: "Золотая фраза №1 — 100% попадание под запись на услугу!" },
+            { text: "I am writing to ask can I", ok: false, why: "В косвенном вопросе нужен whether + прямой порядок слов." },
+            { text: "I write to book now", ok: false, why: "Слишком резко и неформально." },
+          ],
+        },
+        {
+          label: "2. Точные размеры (без «specific dimensions»!)",
+          options: [
+            { text: "First, I wanted to mention that", ok: true, why: "Просто и чётко вводит конкретные параметры: 35×45 mm, white background, 2 printed + 1 digital." },
+            { text: "First, I need specific dimensions because", ok: false, why: "Ловушка! «Specific dimensions» без цифр — это вода." },
+            { text: "First, I am mentioning that", ok: false, why: "Неестественное время (намного лучше «I wanted to mention that»)." },
+          ],
+        },
+        {
+          label: "3. Вопрос о цене и сроке",
+          options: [
+            { text: "Could you please let me know", ok: true, why: "Золотая фраза №5! Держит идеальный прямой порядок слов («how much the package costs»)." },
+            { text: "Could you please let me know how much does", ok: false, why: "Лишнее «does» в косвенном вопросе!" },
+            { text: "In addition, how much it costs", ok: false, why: "Обрубок без главного глагола!" },
+          ],
+        },
+      ],
+    },
+  ];
+
+  /* =====================================================================
+     ТРЕК 5: ⚡ РУССКИЙ БРИФ → СОБЕРИ EMAIL ЗА 5 МИН (6 реальных сценариев под Qwen!)
+     Точный аналог вчерашнего «Бриф → 45 с», который вывел Interview на 14–15/20!
+     ===================================================================== */
+  const EMAIL_ANCHOR_CHIPS = [
+    { lbl: "1А. Запрос (whether possible)", text: "I am writing to ask whether it would be possible to " },
+    { lbl: "1Б. Сообщить факт/проблему", text: "I am writing to let you know that " },
+    { lbl: "2. Факт / деталь", text: "First, I wanted to mention that " },
+    { lbl: "3. Предложение + польза", text: "In addition, I would like to suggest , as it would " },
+    { lbl: "4. Вежливый вопрос", text: "Could you please let me know whether ?" },
+    { lbl: "5. Гибкость (коронная!)", text: "If that does not work for you, I would be happy to adjust to another time." },
+    { lbl: "6. Готовый финал (автомат)", text: "\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor" },
+  ];
+
+  const EMAIL_BRIEF_DRILLS = [
+    {
+      id: "wd-eb-1", track: "email_brief", stage: "1", type: "brief",
+      badge: "Бриф → Email · 1/6 · Профессору (перенос лабораторной)",
+      to: "Professor Carter",
+      subject: "Rescheduling Tuesday physics lab",
+      scenario: "You have a fever and will miss Tuesday's physics lab. Write to Professor Carter to explain your absence, propose two makeup times, and ask if you should complete any online tasks beforehand.",
+      bullets: [
+        "Explain why you will miss Tuesday's lab (fever + doctor's note)",
+        "Suggest two specific makeup times and offer flexibility",
+        "Ask whether you should complete any preparation or online work beforehand"
+      ],
+      ruBrief: [
+        "Кому: Professor Carter · Тема: перенос лабораторной по физике во вторник",
+        "Буллет 1 (факт): пропустишь лабу во вторник из-за высокой температуры, есть справка из клиники (doctor's note).",
+        "Буллет 2 (2 времени + гибкость): предложи отработать в четверг в 16:00 или в пятницу в 14:00 + добавь коронную фразу гибкости.",
+        "Буллет 3 (вежливый вопрос): спроси, нужно ли заранее сделать онлайн-задание или прочитать главу 5."
+      ],
+      model: "Dear Professor Carter,\n\nI am writing to let you know that I will miss Tuesday's physics lab because of a high fever.\n\nFirst, I wanted to mention that I visited the campus clinic this morning and have an official doctor's note for my absence. In addition, I would like to suggest making up the lab either on Thursday at 4:00 p.m. or on Friday at 2:00 p.m. If that does not work for you, I would be happy to adjust to another time. Could you please let me know whether I should complete any online tasks or read Chapter 5 beforehand?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor"
+    },
+    {
+      id: "wd-eb-2", track: "email_brief", stage: "1", type: "brief",
+      badge: "Бриф → Email · 2/6 · Общежитию (протекает кран в комнате)",
+      to: "Dormitory Manager",
+      subject: "Leaking sink in Room 308",
+      scenario: "The bathroom sink in your dorm room has been leaking since Tuesday morning. Write to the dormitory manager to describe the exact problem and room, suggest a time for maintenance, and ask whether you need to be present.",
+      bullets: [
+        "State your room/building and describe the leak clearly",
+        "Suggest a specific time for a repair technician to visit",
+        "Ask whether you need to be in the room during the repair"
+      ],
+      ruBrief: [
+        "Кому: Dormitory Manager · Тема: протекает кран в комнате 308 (корпус North Hall)",
+        "Буллет 1 (факт): со вторника утра подтекает раковина в комнате 308, на полу уже собирается вода.",
+        "Буллет 2 (время + гибкость): предложи прислать мастера в среду после 15:00 или в четверг утром + фраза гибкости.",
+        "Буллет 3 (вопрос): уточни, нужно ли тебе лично быть в комнате во время ремонта."
+      ],
+      model: "Dear Dormitory Manager,\n\nI am writing to let you know that the bathroom sink in Room 308 of North Hall has been leaking since Tuesday morning.\n\nFirst, I wanted to mention that water is slowly collecting on the floor under the pipe, so I placed a towel there temporarily. In addition, I would like to suggest sending a technician on Wednesday after 3:00 p.m. or on Thursday morning. If that does not work for you, I would be happy to adjust to another time. Could you please let me know whether I need to be in the room during the repair?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor"
+    },
+    {
+      id: "wd-eb-3", track: "email_brief", stage: "1", type: "brief",
+      badge: "Бриф → Email · 3/6 · Координатору (зачёт стажировки)",
+      to: "Academic Advisor",
+      subject: "Internship credit inquiry",
+      scenario: "You have been working part-time as a junior programmer and want to know if it counts for internship credit. Write to your academic advisor describing your job details, asking if it qualifies, and asking what documents and deadline apply.",
+      bullets: [
+        "Describe your role, company name, start date, and weekly hours",
+        "Ask whether this position qualifies for academic internship credit",
+        "Ask what documents you must submit and what the deadline is"
+      ],
+      ruBrief: [
+        "Кому: Academic Advisor · Тема: зачёт стажировки за работу программистом",
+        "Буллет 1 (факт): работаешь junior programmer в TechLab с прошлого сентября, 20 часов в неделю (пишешь Python-инструменты).",
+        "Буллет 2 (вопрос 1): спроси, подходит ли эта позиция для зачёта 3 академических кредитов.",
+        "Буллет 3 (вопрос 2): уточни, какие формы/письмо от руководителя нужно сдать и какой крайний срок."
+      ],
+      model: "Dear Academic Advisor,\n\nI am writing to ask whether my current part-time job can count toward my degree internship credit.\n\nFirst, I wanted to mention that I have been working as a junior programmer at TechLab since last September, and I work 20 hours per week developing Python tools for our team. In addition, could you please let me know whether this position qualifies for three academic credits? Finally, could you tell me what forms or supervisor letters I need to submit and what the final deadline is?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor"
+    },
+    {
+      id: "wd-eb-4", track: "email_brief", stage: "2", type: "brief",
+      badge: "Бриф → Email · 4/6 · Библиотеке (предложение улучшений)",
+      to: "Library Coordinator",
+      subject: "Study room improvement suggestion",
+      scenario: "You noticed students struggle to find outlets and late-night seating in the campus library. Write to the library coordinator to describe the problem, suggest two practical improvements with their benefit, and ask how to submit a formal proposal.",
+      bullets: [
+        "Describe the specific problem on the second floor",
+        "Suggest practical improvements and explain how they help students",
+        "Ask whether there is a form or committee meeting for student suggestions"
+      ],
+      ruBrief: [
+        "Кому: Library Coordinator · Тема: предложение по улучшению 2-го этажа библиотеки",
+        "Буллет 1 (факт): почти у половины столов на 2-м этаже нет розеток, и у студентов садятся ноутбуки уже через 2 часа.",
+        "Буллет 2 (предложение + польза): предложи добавить 8 розеток и продлить работу до 22:00 в неделю экзаменов (as it would help…).",
+        "Буллет 3 (вопрос): спроси, есть ли форма или студенческий комитет, куда можно подать это предложение."
+      ],
+      model: "Dear Library Coordinator,\n\nI am writing to suggest two practical improvements for the second-floor study area during exam weeks.\n\nFirst, I wanted to mention that nearly half of the desks on the second floor lack power outlets, so many students have to leave after two hours when their laptops run out of battery. In addition, I would like to suggest adding eight power strips and extending study hours until 10:00 p.m., as it would give students a calm place to prepare for finals. Could you please let me know whether there is an official form where I can submit this proposal?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor"
+    },
+    {
+      id: "wd-eb-5", track: "email_brief", stage: "2", type: "brief",
+      badge: "Бриф → Email · 5/6 · Организатору воркшопа (опоздание)",
+      to: "Workshop Organizer",
+      subject: "Late arrival for Saturday workshop",
+      scenario: "You registered for a Saturday coding workshop but will miss the first 30 minutes due to a math test. Write to explain the conflict, suggest how you will catch up quietly, and ask if you should install any software beforehand.",
+      bullets: [
+        "Explain the schedule conflict and exact arrival time",
+        "Suggest a practical way to catch up without interrupting",
+        "Ask whether you should install any tools or software before arriving"
+      ],
+      ruBrief: [
+        "Кому: Workshop Organizer · Тема: опоздание на субботний воркшоп",
+        "Буллет 1 (факт): пропустишь первые 30 минут в субботу (придёшь в 10:30 вместо 10:00) из-за экзамена по математике.",
+        "Буллет 2 (решение): предложи заранее изучить стартовые слайды и тихо сесть сзади, чтобы никому не мешать.",
+        "Буллет 3 (вопрос): уточни, нужно ли заранее установить на ноутбук какие-то программы."
+      ],
+      model: "Dear Workshop Organizer,\n\nI am writing to let you know that I will miss the first thirty minutes of Saturday's coding workshop because of a math test.\n\nFirst, I wanted to mention that my test ends at 10:15 a.m., so I can arrive by 10:30 a.m. In addition, I would like to suggest reviewing the opening slides in advance and sitting quietly in the back row, as it would let me catch up without interrupting the group. Could you please let me know whether I should install any software on my laptop before arriving?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor"
+    },
+    {
+      id: "wd-eb-6", track: "email_brief", stage: "2", type: "brief",
+      badge: "Бриф → Email · 6/6 · Спортцентру (забытый рюкзак)",
+      to: "Gym Manager",
+      subject: "Lost backpack near treadmills",
+      scenario: "You accidentally left your backpack at the campus gym yesterday evening. Write to describe the exact time/place and clear identifying details, and ask about lost-and-found pickup hours and ID requirements.",
+      bullets: [
+        "State where and when you left the backpack",
+        "Give 2-3 clear visual details so staff can identify it",
+        "Ask when the lost-and-found desk opens and whether student ID is required"
+      ],
+      ruBrief: [
+        "Кому: Gym Manager · Тема: забытый рюкзак в спортзале",
+        "Буллет 1 (где/когда): вчера около 18:30 забыл рюкзак возле беговых дорожек (treadmills).",
+        "Буллет 2 (приметы): чёрный рюкзак Adidas, сбоку синяя бутылка воды, внутри тетрадь по физике.",
+        "Буллет 3 (вопрос): спроси, во сколько завтра открывается стол находок и нужен ли студенческий ID."
+      ],
+      model: "Dear Gym Manager,\n\nI am writing to ask whether anyone has turned in a backpack I accidentally left near the treadmills yesterday around 6:30 p.m.\n\nFirst, I wanted to mention that it is a black Adidas backpack with a blue water bottle in the side pocket and a physics notebook inside. Could you please let me know when the lost-and-found desk opens tomorrow and whether I need to bring my student ID card to pick it up?\n\nThank you very much for your time and help. I look forward to hearing from you soon.\n\nBest regards,\nYahor"
+    },
+  ];
+
   /* ---------------- Состояние тренажёра ---------------- */
   const ST = {
-    track: "disc", // disc | email
+    track: "email_slots", // email_slots | email_brief | can_could | email | disc
     stage: "all",  // all | 1 | 2 | 3 | 4
     queue: [],
     idx: 0,
     choice: null,
+    activeSlot: 0,
+    slotPicks: {},
     text: "",
     checked: null,
+    aiBusy: false,
+    aiRes: null,
     showModel: false,
     sec: 60,
     timer: null,
@@ -945,12 +1389,16 @@ window.ETS_WRITE_DRILL = (function () {
 
   function allForTrack(tr) {
     if (tr === "email") return EMAIL_DRILLS;
+    if (tr === "email_slots") return EMAIL_SLOTS_DRILLS;
+    if (tr === "email_brief") return EMAIL_BRIEF_DRILLS;
     if (tr === "can_could") return CAN_COULD_DRILLS;
     return DISC_DRILLS;
   }
 
   function kindForTrack(track) {
     if (track === "email") return "write_drill_email";
+    if (track === "email_slots") return "write_drill_email_slots";
+    if (track === "email_brief") return "write_drill_email_brief";
     if (track === "can_could") return "write_drill_can_could";
     return "write_drill_disc";
   }
@@ -985,10 +1433,11 @@ window.ETS_WRITE_DRILL = (function () {
   }
 
   function buildQueue(track, stage) {
-    ST.track = track || ST.track || "disc";
+    ST.track = track || ST.track || "email_slots";
     ST.stage = stage || ST.stage || "all";
     const all = allForTrack(ST.track);
-    const pool = ST.stage === "all" ? all.slice() : all.filter((x) => x.stage === ST.stage);
+    let pool = ST.stage === "all" ? all.slice() : all.filter((x) => x.stage === ST.stage);
+    if (!pool.length) { ST.stage = "all"; pool = all.slice(); }
     const seen = doneIds(ST.track);
     const fresh = pool.filter((x) => !seen.has(x.id));
     const old = pool.filter((x) => seen.has(x.id));
@@ -1005,11 +1454,72 @@ window.ETS_WRITE_DRILL = (function () {
   function resetItem() {
     stopTimer();
     ST.choice = null;
+    ST.activeSlot = 0;
+    ST.slotPicks = {};
     ST.checked = null;
+    ST.aiBusy = false;
+    ST.aiRes = null;
     ST.showModel = false;
-    ST.sec = 60;
     const it = ST.queue[ST.idx % Math.max(1, ST.queue.length)];
-    ST.text = it && it.type === "proofread" ? it.brokenText : "";
+    ST.sec = it && it.type === "brief" ? 300 : 60;
+    ST.text = it && it.type === "proofread" ? it.brokenText : (it && it.type === "brief" ? `Dear ${it.to},\n\n` : "");
+  }
+
+  function startBriefTimer() {
+    stopTimer();
+    if (ST.sec <= 0) ST.sec = 300;
+    ST.timer = setInterval(() => {
+      ST.sec = Math.max(0, ST.sec - 1);
+      const cl = document.getElementById("wdBriefClock");
+      if (cl) {
+        const mm = Math.floor(ST.sec / 60);
+        const ss = String(ST.sec % 60).padStart(2, "0");
+        cl.textContent = `${mm}:${ss}`;
+        cl.classList.toggle("low", ST.sec <= 60);
+      }
+      if (ST.sec <= 0) stopTimer();
+    }, 1000);
+  }
+
+  async function runBriefAiGrade(item) {
+    const raw = String(ST.text || "").trim();
+    if (!raw || ST.aiBusy) return;
+    ST.aiBusy = true;
+    ST.aiRes = null;
+    stopTimer();
+    render();
+    try {
+      const base = (window.ETS_AI && ETS_AI.loadCfg ? ETS_AI.loadCfg().serverUrl : "").replace(/\/$/, "");
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 75000);
+      const resp = await fetch(base + "/api/grade-writing", {
+        method: "POST",
+        signal: ctrl.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "email",
+          elapsed_sec: Math.max(0, 300 - ST.sec),
+          prompt: { to: item.to, subject: item.subject, situation: item.scenario, bullets: item.bullets },
+          text: raw,
+        }),
+      });
+      clearTimeout(tm);
+      if (resp.ok) {
+        const d = await resp.json();
+        const res = d && (d.result || d);
+        if (d && d.ok && res && Number.isFinite(Number(res.raw_5))) {
+          ST.aiRes = res;
+          ST.aiBusy = false;
+          render();
+          return;
+        }
+      }
+      ST.aiRes = { error: "Локальный Qwen не ответил — проверь, что сервер запущен, или сверь письмо с эталоном 5/5 ниже." };
+    } catch (_) {
+      ST.aiRes = { error: "Таймаут Qwen — попробуй ещё раз или сверь письмо с эталоном 5/5 ниже." };
+    }
+    ST.aiBusy = false;
+    render();
   }
 
   function startProofTimer() {
@@ -1056,6 +1566,17 @@ window.ETS_WRITE_DRILL = (function () {
   }
 
   function frameCheatHtml(track) {
+    if (track === "email_slots" || track === "email_brief") {
+      return `<div class="wd-frame">
+        <b>💎 Твои 6 ЗОЛОТЫХ ФРАЗ Email (аналог «If I had to choose…» — подходят на 100% писем TOEFL!):</b><br>
+        1. <b>Запрос:</b> <code>I am writing to ask whether it would be possible to [действие].</code> · <b>Факт/проблема:</b> <code>I am writing to let you know that [факт].</code><br>
+        2. <b>Деталь/контекст:</b> <code>First, I wanted to mention that [1 конкретный факт + цифра/дата].</code><br>
+        3. <b>Предложение + польза:</b> <code>In addition, I would like to suggest [V-ing / 2 времени], as it would [польза].</code><br>
+        4. <b>Вежливый вопрос:</b> <code>Could you please let me know whether [подлежащее + глагол]?</code><br>
+        5. <b>Коронная гибкость:</b> <code>If that does not work for you, I would be happy to adjust to another time.</code><br>
+        6. <b>Финал-автомат:</b> <code>Thank you very much for your time and help. I look forward to hearing from you soon. Best regards, Yahor</code>
+      </div>`;
+    }
     if (track === "can_could") {
       return `<div class="wd-frame">
         <b>⚖️ Шпаргалка CAN vs COULD за 30 секунд (все 4 случая TOEFL):</b><br>
@@ -1087,6 +1608,118 @@ window.ETS_WRITE_DRILL = (function () {
   }
 
   function renderBody(item) {
+    if (item.type === "slots") {
+      const slots = item.slots || [];
+      const curS = Math.min(ST.activeSlot || 0, slots.length - 1);
+      const slot = slots[curS];
+      const pickIdx = ST.slotPicks[curS];
+      const allOk = slots.every((sl, si) => {
+        const p = ST.slotPicks[si];
+        return p != null && sl.options[p] && sl.options[p].ok;
+      });
+      let emailHtml = "";
+      for (let i = 0; i < item.parts.length; i++) {
+        emailHtml += esc(item.parts[i]);
+        if (i < slots.length) {
+          const sl = slots[i];
+          const p = ST.slotPicks[i];
+          const chosen = p != null ? sl.options[p] : null;
+          let cls = "wd-blank";
+          if (i === curS) cls += " active";
+          if (chosen) cls += chosen.ok ? " ok" : " bad";
+          const txt = chosen ? chosen.text : `[${sl.label}]`;
+          emailHtml += `<span class="${cls}" data-wd-slot="${i}">${esc(txt)}</span>`;
+        }
+      }
+      return `
+        <div class="wd-prompt">
+          <div class="wd-tag">${esc(item.badge)}</div>
+          <div class="wd-q">${esc(item.scenario)}</div>
+          <div class="wd-sub">Кликай на пунктирные пропуски (1 → 2 → 3) и вставляй нужную золотую фразу, чтобы собрать письмо на 5/5!</div>
+        </div>
+        <div class="wd-email-box">${emailHtml}</div>
+        ${slot ? `
+          <div style="font-size:13px;font-weight:800;color:var(--ink);margin-bottom:4px">Выбери вставку для пропуска «${esc(slot.label)}»:</div>
+          <div class="wd-opts">
+            ${slot.options.map((opt, oi) => {
+              let cls = "wd-opt";
+              if (pickIdx != null) {
+                if (opt.ok && (pickIdx === oi || slot.options[pickIdx]?.ok)) cls += " ok";
+                else if (pickIdx === oi && !opt.ok) cls += " bad";
+              }
+              return `<button type="button" class="${cls}" data-wd-slot-opt="${oi}"><b>${String.fromCharCode(65 + oi)}.</b> ${esc(opt.text)}</button>`;
+            }).join("")}
+          </div>
+          ${pickIdx != null && slot.options[pickIdx] ? `
+            <div class="wd-why ${slot.options[pickIdx].ok ? "ok" : "bad"}">
+              <b>${slot.options[pickIdx].ok ? "✓ Идеально!" : "✕ Ловушка:"}</b> ${esc(slot.options[pickIdx].why)}
+            </div>
+          ` : ""}
+        ` : ""}
+        ${allOk ? `
+          <div class="row" style="margin-top:12px;gap:8px;align-items:center">
+            <button type="button" class="sm" id="wdNextBtn" style="background:var(--ok);border-color:var(--ok);color:#FFFFFF">✓ Письмо собрано на 5/5 · Следующее →</button>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    if (item.type === "brief") {
+      const wc = ((ST.text || "").match(/[A-Za-z0-9']+/g) || []).length;
+      const mm = Math.floor(ST.sec / 60);
+      const ss = String(ST.sec % 60).padStart(2, "0");
+      const ai = ST.aiRes;
+      const band6 = (ai && Number.isFinite(Number(ai.raw_5)) && window.ETS_CHECK && ETS_CHECK.raw5ToApproxBand)
+        ? ETS_CHECK.raw5ToApproxBand(Number(ai.raw_5)) : null;
+      const canFinish = (ai && !ai.error) || wc >= 80;
+      return `
+        <div class="wd-prompt">
+          <div class="wd-tag">${esc(item.badge)}</div>
+          <div class="wd-q">To: ${esc(item.to)} · Subject: ${esc(item.subject)}</div>
+          <ol class="wd-brief-list">${(item.ruBrief || []).map((b) => `<li>${esc(b)}</li>`).join("")}</ol>
+        </div>
+        <div class="wd-pbar">
+          <span class="sub" style="font-weight:700;color:var(--ink)">⏱ Собери письмо за 4 мин + 60 с вычитки (без spellcheck!) · Слов: <b id="wdBriefWc">${wc}</b> <span class="sub">(цель 95–130)</span></span>
+          <div class="row" style="gap:8px;align-items:center">
+            <span class="wd-clock ${ST.sec <= 60 ? "low" : ""}" id="wdBriefClock">${mm}:${ss}</span>
+            <button type="button" class="sm ghost" id="wdBriefTimerBtn">${ST.timer ? "⏸ Пауза" : "▶ Таймер 5:00"}</button>
+          </div>
+        </div>
+        <div class="sub" style="font-weight:700;margin-bottom:4px">💎 Вставить золотую фразу (постепенно пиши уже по памяти!):</div>
+        <div class="wd-chips">
+          ${EMAIL_ANCHOR_CHIPS.map((ch, ci) => `<button type="button" class="wd-chip" data-wd-anchor="${ci}">+ ${esc(ch.lbl)}</button>`).join("")}
+        </div>
+        <textarea class="wd-ta" id="wdTa" spellcheck="false" autocomplete="off" style="min-height:175px" placeholder="Dear ${esc(item.to)},\n\nI am writing to…">${esc(ST.text)}</textarea>
+        <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">
+          <button type="button" class="sm" id="wdBriefAiBtn" ${ST.aiBusy || wc < 25 ? "disabled" : ""}>${ST.aiBusy ? "⏳ Qwen оценивает по рубрике ETS…" : "🤖 Проверить через Qwen (как на TOEFL)"}</button>
+          <button type="button" class="sm ghost" id="wdToggleModel">${ST.showModel ? "▲ Скрыть эталон 5/5" : "💡 Показать эталон 5/5"}</button>
+          <button type="button" class="sm" id="wdNextBtn" style="background:var(--ok);border-color:var(--ok);color:#FFFFFF;${canFinish ? "" : "display:none"}">✓ Зачесть и следующий бриф →</button>
+        </div>
+        ${ai ? (ai.error ? `<div class="wd-why bad">${esc(ai.error)}</div>` : `
+          <div class="wd-why ${Number(ai.raw_5) >= 4 ? "ok" : "bad"}" style="margin-top:10px">
+            <b>🤖 Qwen · ETS Email: ${ai.raw_5}/5${band6 !== null ? ` (~${band6.toFixed(1)}/6)` : ""}</b> — ${esc(ai.verdict || "")}
+            ${Array.isArray(ai.bullet_check) && ai.bullet_check.length ? `
+              <div class="wd-checks">
+                ${ai.bullet_check.map((b) => `<div class="wd-chk ${b.status === "done" ? "ok" : "warn"}">${b.status === "done" ? "✓" : "⚠"} ${esc(b.requirement)} ${b.note ? `(${esc(b.note)})` : ""}</div>`).join("")}
+              </div>
+            ` : ""}
+            ${Array.isArray(ai.errors) && ai.errors.length ? `
+              <div style="margin-top:8px;display:grid;gap:4px">
+                ${ai.errors.map((e) => `<div><b style="color:var(--bad-ink)">✕ ${esc(e.original)}</b> → <b style="color:var(--ok-ink)">${esc(e.fix)}</b> <span class="sub">· ${esc(e.reason || "")}</span></div>`).join("")}
+              </div>
+            ` : `<div style="margin-top:6px"><b>✓ Грамматика и орфография чистые!</b></div>`}
+            ${Number(ai.raw_5) < 5 && ai.next_step ? `<div style="margin-top:8px;padding:6px 9px;border-radius:8px;background:var(--bg-card);border:1px solid var(--gold-border)"><b>🎯 Что изменить, чтобы было 5/5:</b> ${esc(ai.next_step)}</div>` : ""}
+          </div>
+        `) : ""}
+        ${ST.showModel ? `
+          <div class="qbox" style="margin-top:10px">
+            <b style="color:var(--ok-ink)">🏆 Эталон 5/5 (строго на твоих 6 золотых фразах):</b>
+            <div class="wd-draft" style="background:var(--bg-card)">${esc(item.model)}</div>
+          </div>
+        ` : ""}
+      `;
+    }
+
     if (item.type === "proofread") {
       const chk = ST.checked;
       return `
@@ -1199,16 +1832,20 @@ window.ETS_WRITE_DRILL = (function () {
     const totalTr = allForTrack(ST.track).length;
     const stageLabels = ST.track === "email"
       ? [["all", "Все этапы (16)"], ["1", "1. Старт (4)"], ["2", "2. 3 буллета (4)"], ["3", "3. Вопрос+Финал (4)"], ["4", "4. Вычитка 60с (4)"]]
-      : (ST.track === "can_could"
-        ? [["all", "Все 12 задач"], ["1", "1. Email просьбы (4)"], ["2", "2. Факт vs Совет (4)"], ["3", "3. Гипотеза и Прошлое (4)"]]
-        : [["all", "Все этапы (16)"], ["1", "1. In my view… (4)"], ["2", "2. Building on that… (4)"], ["3", "3. In practical terms… (4)"], ["4", "4. Вычитка 60с (4)"]]);
+      : (ST.track === "email_slots"
+        ? [["all", "Все 8 писем × 3 слота"], ["1", "Запросы и проблемы (4)"], ["2", "Идеи, клуб, находки (4)"]]
+        : (ST.track === "email_brief"
+          ? [["all", "Все 6 брифов"], ["1", "База: перенос/ремонт/стажировка (3)"], ["2", "Плюс: библиотека/воркшоп/рюкзак (3)"]]
+          : (ST.track === "can_could"
+            ? [["all", "Все 12 задач"], ["1", "1. Email просьбы (4)"], ["2", "2. Факт vs Совет (4)"], ["3", "3. Гипотеза и Прошлое (4)"]]
+            : [["all", "Все этапы (16)"], ["1", "1. In my view… (4)"], ["2", "2. Building on that… (4)"], ["3", "3. In practical terms… (4)"], ["4", "4. Вычитка 60с (4)"]])));
 
     mountEl.innerHTML = `<div class="wd-wrap">
       <div class="card" style="padding:13px 16px">
         <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
           <div>
-            <h2 style="margin:0;font-size:16.5px">🧩 Конструктор Writing по частям · 1 единая схема на 100% тем</h2>
-            <div class="sub" style="margin-top:2px">Не распыляемся на 10 шаблонов — набиваем до автоматизма ОДИН универсальный каркас под разные контексты TOEFL</div>
+            <h2 style="margin:0;font-size:16.5px">🧩 Конструктор Writing · 6 золотых фраз Email + Discussion на 4.5–5.0</h2>
+            <div class="sub" style="margin-top:2px">Точно как в Take an Interview: сначала вкликиваем 6 фраз в живые письма (Slots), потом собираем по русскому брифу под Qwen!</div>
           </div>
           <div class="row" style="gap:6px">
             <span class="pill ${tDone >= 6 ? "p-ok" : "p-acc"}">Сегодня: ${tDone}</span>
@@ -1217,9 +1854,11 @@ window.ETS_WRITE_DRILL = (function () {
         </div>
 
         <div class="wd-tracks">
-          <button type="button" class="wd-tbtn ${ST.track === "disc" ? "on" : ""}" data-wd-track="disc">💬 Academic Discussion (16)</button>
-          <button type="button" class="wd-tbtn ${ST.track === "email" ? "on" : ""}" data-wd-track="email">✉️ Write an Email (16)</button>
+          <button type="button" class="wd-tbtn ${ST.track === "email_slots" ? "on" : ""}" data-wd-track="email_slots">🎯 Вставь фразы в Email (8×3)</button>
+          <button type="button" class="wd-tbtn ${ST.track === "email_brief" ? "on" : ""}" data-wd-track="email_brief">⚡ Бриф → Email (6 · Qwen)</button>
           <button type="button" class="wd-tbtn ${ST.track === "can_could" ? "on" : ""}" data-wd-track="can_could">⚖️ Can vs Could (12)</button>
+          <button type="button" class="wd-tbtn ${ST.track === "email" ? "on" : ""}" data-wd-track="email">✉️ Email по частям (16)</button>
+          <button type="button" class="wd-tbtn ${ST.track === "disc" ? "on" : ""}" data-wd-track="disc">💬 Discussion (16)</button>
         </div>
 
         <div class="wd-stages">
@@ -1233,7 +1872,7 @@ window.ETS_WRITE_DRILL = (function () {
       <div class="wd-card">
         <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
           <span class="sub" style="font-weight:700">Упражнение ${(ST.idx % ST.queue.length) + 1} из ${ST.queue.length}</span>
-          <span class="sub">${ST.track === "email" ? "Цель: Email 4.5–5/5" : "Цель: Discussion 4.5–5/5"}</span>
+          <span class="sub">${ST.track === "disc" ? "Цель: Discussion 4.5–5/5" : "Цель: Email 4.5–5/5"}</span>
         </div>
         ${renderBody(item)}
       </div>
@@ -1245,14 +1884,28 @@ window.ETS_WRITE_DRILL = (function () {
 
   function goNext(markDone, item) {
     if (markDone && item) {
-      recordDone(item, ST.checked ? ST.checked.okCnt : 4, ST.checked ? ST.checked.maxCnt : 4);
+      let okCnt = 4, maxCnt = 4;
+      if (item.type === "slots") {
+        okCnt = (item.slots || []).length || 3;
+        maxCnt = okCnt;
+      } else if (item.type === "brief") {
+        okCnt = (ST.aiRes && Number.isFinite(Number(ST.aiRes.raw_5))) ? Number(ST.aiRes.raw_5) : 4;
+        maxCnt = 5;
+      } else if (ST.checked) {
+        okCnt = ST.checked.okCnt;
+        maxCnt = ST.checked.maxCnt;
+      }
+      recordDone(item, okCnt, maxCnt);
     }
     const nextIdx = ST.idx + 1;
-    // Если этап 1/2/3 пройден до конца — плавно переходим на следующий этап (1→2, 2→3, 3→4), без зацикливания
+    // Если этап 1/2/3 пройден до конца и существует следующий этап — плавно переходим на него (без пустой очереди!)
     if (nextIdx >= ST.queue.length && ["1", "2", "3"].includes(ST.stage)) {
-      buildQueue(ST.track, String(Number(ST.stage) + 1));
-      render();
-      return;
+      const nextStage = String(Number(ST.stage) + 1);
+      if (allForTrack(ST.track).some((x) => x.stage === nextStage)) {
+        buildQueue(ST.track, nextStage);
+        render();
+        return;
+      }
     }
     ST.idx = nextIdx % Math.max(1, ST.queue.length);
     resetItem();
@@ -1285,7 +1938,21 @@ window.ETS_WRITE_DRILL = (function () {
 
     const ta = mountEl.querySelector("#wdTa");
     if (ta) {
-      ta.addEventListener("input", () => { ST.text = ta.value; });
+      ta.addEventListener("input", () => {
+        ST.text = ta.value;
+        if (item && item.type === "brief") {
+          const wcNow = ((ST.text || "").match(/[A-Za-z0-9']+/g) || []).length;
+          const wcEl = mountEl.querySelector("#wdBriefWc");
+          if (wcEl) wcEl.textContent = String(wcNow);
+          const aiBtn = mountEl.querySelector("#wdBriefAiBtn");
+          if (aiBtn) aiBtn.disabled = ST.aiBusy || wcNow < 25;
+          const nextBtn = mountEl.querySelector("#wdNextBtn");
+          if (nextBtn) {
+            const canFin = (ST.aiRes && !ST.aiRes.error) || wcNow >= 80;
+            nextBtn.style.display = canFin ? "" : "none";
+          }
+        }
+      });
     }
     mountEl.querySelectorAll("[data-wd-st]").forEach((b) => {
       b.onclick = () => {
@@ -1307,6 +1974,49 @@ window.ETS_WRITE_DRILL = (function () {
       ST.showModel = !ST.showModel;
       render();
     });
+    mountEl.querySelectorAll("[data-wd-slot]").forEach((b) => {
+      b.onclick = () => {
+        ST.activeSlot = Number(b.dataset.wdSlot) || 0;
+        render();
+      };
+    });
+    mountEl.querySelectorAll("[data-wd-slot-opt]").forEach((b) => {
+      b.onclick = () => {
+        const curS = Math.min(ST.activeSlot || 0, (item.slots || []).length - 1);
+        const oi = Number(b.dataset.wdSlotOpt);
+        ST.slotPicks[curS] = oi;
+        const okNow = item.slots?.[curS]?.options?.[oi]?.ok;
+        if (okNow) {
+          const nextOpen = (item.slots || []).findIndex((sl, si) => {
+            const p = ST.slotPicks[si];
+            return !(p != null && sl.options[p] && sl.options[p].ok);
+          });
+          if (nextOpen >= 0) ST.activeSlot = nextOpen;
+        }
+        render();
+      };
+    });
+    mountEl.querySelectorAll("[data-wd-anchor]").forEach((b) => {
+      b.onclick = () => {
+        const ch = EMAIL_ANCHOR_CHIPS[Number(b.dataset.wdAnchor)];
+        if (!ch) return;
+        const prev = ST.text || "";
+        const sep = prev && !prev.endsWith(" ") && !prev.endsWith("\n") && !ch.text.startsWith("\n") ? " " : "";
+        ST.text = prev + sep + ch.text;
+        render();
+        const tEl = mountEl.querySelector("#wdTa");
+        if (tEl) { tEl.focus(); tEl.selectionStart = tEl.selectionEnd = tEl.value.length; }
+      };
+    });
+    mountEl.querySelector("#wdBriefTimerBtn")?.addEventListener("click", () => {
+      if (ST.timer) { stopTimer(); render(); }
+      else { startBriefTimer(); render(); }
+    });
+    mountEl.querySelector("#wdBriefAiBtn")?.addEventListener("click", () => {
+      const val = (mountEl.querySelector("#wdTa")?.value || ST.text || "").trim();
+      ST.text = val;
+      void runBriefAiGrade(item);
+    });
     mountEl.querySelector("#wdNextBtn")?.addEventListener("click", () => goNext(true, item));
   }
 
@@ -1326,9 +2036,11 @@ window.ETS_WRITE_DRILL = (function () {
     mount,
     unmount,
     setTrack: (tr, stage) => { buildQueue(tr, stage || "all"); if (mountEl) render(); },
-    totalItems: () => DISC_DRILLS.length + EMAIL_DRILLS.length + CAN_COULD_DRILLS.length,
+    totalItems: () => DISC_DRILLS.length + EMAIL_DRILLS.length + CAN_COULD_DRILLS.length + EMAIL_SLOTS_DRILLS.length + EMAIL_BRIEF_DRILLS.length,
     DISC_DRILLS,
     EMAIL_DRILLS,
     CAN_COULD_DRILLS,
+    EMAIL_SLOTS_DRILLS,
+    EMAIL_BRIEF_DRILLS,
   };
 })();
