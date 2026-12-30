@@ -295,12 +295,11 @@ window.ETS_STUDIOS = (function () {
     const run = LS.attempt;
     const q = questions[run.answers.length];
     const answers = q?.options.map((answer,i)=>{
-      const isOk = run.selected !== null && i === q.ans;
-      const isBad = run.selected !== null && i === run.selected && i !== q.ans;
-      const isDim = run.selected !== null && !isOk && !isBad;
-      const cls = isOk ? "ok" : (isBad ? "bad" : (isDim ? "dim" : ""));
-      const badge = isOk ? "✓" : (isBad ? "✕" : String.fromCharCode(65+i));
-      return `<button type="button" class="ets-opt ${cls}" data-listening-choice="${i}" ${run.selected===null?"":"disabled"}>
+      // Как на реальном TOEFL Listening: правильный ответ и разбор НЕ раскрываются между вопросами (нет утечки подсказок на Q2–Q4!)
+      const isPicked = run.selected === i;
+      const cls = isPicked ? "picked" : "";
+      const badge = String.fromCharCode(65+i);
+      return `<button type="button" class="ets-opt ${cls}" data-listening-choice="${i}">
         <span class="ets-radio">${badge}</span>
         <span style="flex:1">${esc(answer)}</span>
       </button>`;
@@ -392,9 +391,9 @@ window.ETS_STUDIOS = (function () {
             </div>
             ${q.q ? `<div style="font-size:15.5px;font-weight:600;color:var(--ink);margin-bottom:12px;line-height:1.5">${esc(q.q)}</div>` : `<div style="font-size:15px;font-weight:600;color:var(--ink);margin-bottom:12px">Choose the best response:</div>`}
             <div class="metro-options" style="margin:0 0 12px">${answers}</div>
-            ${choiceFeedback(q, run.selected)}
-            <div class="row" style="justify-content:flex-end;margin-top:12px">
-              <button id="lsExamNext" ${run.selected===null?"disabled":""}>${run.answers.length+1===questions.length?"Показать итог →":"Next →"}</button>
+            <div class="row" style="justify-content:space-between;align-items:center;margin-top:12px">
+              <span class="sub" style="font-size:12px">Как на TOEFL: назад вернуться нельзя · разбор откроется после последнего вопроса</span>
+              <button id="lsExamNext" ${run.selected===null?"disabled":""}>${run.answers.length+1===questions.length?"Finish / Итог →":"Next →"}</button>
             </div>
           </div>
         </div>
@@ -405,7 +404,15 @@ window.ETS_STUDIOS = (function () {
         const lBand = ETS_CHECK.practiceBand(lCorr, questions.length, "L");
         const secCard = window.ETS_SECTION_SCORE_CARD ? window.ETS_SECTION_SCORE_CARD("L", lBand, `${lCorr} из ${questions.length}`) : `<b>${ETS_CHECK.formatPracticeBand(lCorr, questions.length, "L")}</b>`;
         return `<div class="qbox">${secCard}
-        ${questions.map((x,i)=>`<p style="margin:6px 0;color:var(--ink)"><b>${i+1}.</b> ${esc(x.options[x.ans])}. <span class="sub">${esc(x.why||"")}</span></p>`).join("")}
+        ${questions.map((x,i)=>{
+          const ok = x.ans === run.answers[i];
+          const pickedTxt = Number.isInteger(run.answers[i]) && x.options[run.answers[i]] ? x.options[run.answers[i]] : "—";
+          return `<div style="margin:8px 0;padding:8px 10px;border-radius:9px;border:1px solid ${ok?"var(--ok-border)":"var(--bad-border)"};background:${ok?"var(--ok-bg)":"var(--bad-bg)"}">
+            <div style="font-weight:700;color:${ok?"var(--ok-ink)":"var(--bad-ink)"};font-size:13px">${i+1}. ${ok?"✓ Верно":"✕ Ошибка"}${x.q?` · ${esc(x.q)}`:""}</div>
+            ${!ok?`<div style="font-size:13px;color:var(--bad-ink);margin-top:2px">Твой ответ: ${esc(pickedTxt)}</div>`:""}
+            <div style="font-size:13px;color:var(--ink);margin-top:2px"><b>Верно:</b> ${esc(x.options[x.ans])}${x.why?` <span class="sub">— ${esc(x.why)}</span>`:""}</div>
+          </div>`;
+        }).join("")}
         <details open style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">📄 Расшифровка (триггеры подсвечены, клик по слову → Словарь)</summary>${window.ETS_VOCAB && ETS_VOCAB.legendHtml ? ETS_VOCAB.legendHtml() : ""}<div style="white-space:pre-wrap;margin-top:6px;line-height:1.8;color:var(--ink)">${highlightSignals(transcript)}</div></details>
         ${window.ETS_NEXT_ACTION ? window.ETS_NEXT_ACTION.renderCard("listening", LS.mode, LS.mode==="talks"?"следующая лекция":(LS.mode==="announcements"?"следующее объявление":"следующая запись"), "lsBigNext") : '<button id="lsBigNext" class="big-next-btn" style="margin-top:12px">▶︎ Продолжить дальше →</button>'}</div>`;
       })() : ""}
@@ -477,9 +484,7 @@ window.ETS_STUDIOS = (function () {
     };
     document.querySelectorAll("[data-listening-choice]").forEach(button=>{
       button.onclick = ()=>{
-        if(run.selected!==null) return;
         run.selected=Number(button.dataset.listeningChoice);
-        recordPracticeChoices("list_"+LS.mode,item,item.questions||[item],[...run.answers,run.selected]);
         saveLsState();
         rerender();
       };
@@ -489,7 +494,11 @@ window.ETS_STUDIOS = (function () {
       run.answers.push(run.selected);
       run.selected = null;
       run.qStartedAt = Date.now();
-      if(run.answers.length === (item.questions?.length || 1)) run.stage = "done";
+      const qsAll = item.questions || [item];
+      if(run.answers.length === qsAll.length){
+        run.stage = "done";
+        recordPracticeChoices("list_"+LS.mode, item, qsAll, run.answers);
+      }
       saveLsState();
       rerender();
     };
@@ -504,14 +513,14 @@ window.ETS_STUDIOS = (function () {
       const lsLimit = LS.mode === "choose" ? 15 : 30;
       const lsWarn = LS.mode === "choose" ? 5 : 8;
       const tickLs = () => {
-        if(!lsClk.isConnected || run.selected !== null || run.stage !== "questions") return;
+        if(!lsClk.isConnected || run.stage !== "questions") return;
         const elapsedLs = Math.max(0, Math.floor((Date.now() - run.qStartedAt) / 1000));
         const left = Math.max(0, lsLimit - elapsedLs);
         if(LS.hideTime){
           lsClk.textContent = "Hidden";
           lsClk.className = "ets-bar-clock hidden-time";
         } else {
-          lsClk.textContent = left > 0 ? "0:" + String(left).padStart(2, "0") : "0:00";
+          lsClk.textContent = left > 0 ? "0:" + String(left).padStart(2, "0") : "0:00!";
           lsClk.className = "ets-bar-clock" + (left <= lsWarn ? " low" : "");
         }
         if(window.ETS_PACER) window.ETS_PACER.updateListeningQ("lsPacer", LS.mode, elapsedLs, lsLimit);
@@ -531,8 +540,9 @@ window.ETS_STUDIOS = (function () {
   /* =========================================================================
      2. READING STUDIO (Complete the Words C-Test + Daily Life + Academic)
      ========================================================================= */
-  const RS_STATE_KEY = "toefl_rs_state_v1";
-  const RS = { question:0, submitted:null, mode: "ctw", idx: 0, picked: {}, ctwChecked: false, ctwDrafts: {}, showVocab: true, hideTime: false, startedAt: 0, timerFor: "", ctwStartedAt: 0, ctwTimerFor: "" };
+  const RS_STATE_KEY = "toefl_rs_state_v2";
+  // По умолчанию showVocab = false (чистый режим реального TOEFL без подсветки слов; словарь автоматически открывается ПОСЛЕ Submit!)
+  const RS = { question:0, submitted:null, mode: "ctw", idx: 0, picked: {}, ctwChecked: false, ctwDrafts: {}, showVocab: false, hideTime: false, startedAt: 0, timerFor: "", ctwStartedAt: 0, ctwTimerFor: "" };
   (function loadRsState() {
     try {
       const saved = JSON.parse(localStorage.getItem(RS_STATE_KEY) || "null");
@@ -678,7 +688,8 @@ window.ETS_STUDIOS = (function () {
       const renderQuestionCard = (q, qi) => {
         const qk = it.id + "-q" + qi;
         const pk = RS.picked[qk];
-        const reviewed = RS.submitted === it.id || Number.isInteger(pk);
+        // Как на реальном TOEFL Reading: ответы НЕ раскрываются посреди текста — можно свободно менять выбор и ходить Back/Next до Finish!
+        const reviewed = RS.submitted === it.id;
         return `<div class="ets-qpanel" style="margin-bottom:12px" ${reviewed?"":"data-exam"}>
           <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
             <span class="sub" style="font-weight:700">Question ${qi + 1} / ${it.questions.length}</span>
@@ -817,6 +828,13 @@ window.ETS_STUDIOS = (function () {
           window.ETS_PACER.updateReadingQ("rsPacer", RS.mode, qElapsed, totElapsed, limitSec, RS.question, itNow?.questions?.length || 5);
         }
         if (left > 0) setTimeout(tickRs, 500);
+        else if (RS.submitted !== itNow?.id) {
+          // Как на реальном TOEFL Reading: при 0:00 модуль завершается автоматически с текущими ответами!
+          RS.submitted = itNow.id;
+          recordPracticeChoices("read_" + RS.mode, itNow, itNow.questions, itNow.questions.map((_, i) => RS.picked[itNow.id + "-q" + i]));
+          saveRsState();
+          rerender();
+        }
       };
       tickRs();
     }
@@ -857,6 +875,10 @@ window.ETS_STUDIOS = (function () {
             window.ETS_PACER.updateCtw("ctwPacer", elapsedCtw, ctwLimitSec, filledCnt, words.length);
           }
           if (left > 0) ctwTimer = setTimeout(tick, 400);
+          else if (!chk.disabled && chk.isConnected) {
+            // Как на реальном TOEFL Reading: на 0:00 ответы C-Test фиксируются автоматически!
+            chk.click();
+          }
         };
         tick();
       };
@@ -1034,7 +1056,11 @@ window.ETS_STUDIOS = (function () {
       const item = current();
       if (!Number.isInteger(RS.picked[item.id + "-q" + RS.question])) return;
       if (RS.question < item.questions.length - 1) RS.question++;
-      else { RS.submitted = item.id; window.scrollTo(0, 0); }
+      else {
+        RS.submitted = item.id;
+        recordPracticeChoices("read_" + RS.mode, item, item.questions, item.questions.map((_, i) => RS.picked[item.id + "-q" + i]));
+        window.scrollTo(0, 0);
+      }
       saveRsState();
       rerender();
     };
@@ -1052,10 +1078,9 @@ window.ETS_STUDIOS = (function () {
     }
     document.querySelectorAll("[data-rsq]").forEach((b) => {
       b.onclick = () => {
-        if(Number.isInteger(RS.picked[b.dataset.rsq])) return;
+        const item = current();
+        if (RS.submitted === item.id) return;
         RS.picked[b.dataset.rsq] = Number(b.dataset.rsoi);
-        const item=current();
-        recordPracticeChoices("read_"+RS.mode,item,item.questions,item.questions.map((_,i)=>RS.picked[item.id+"-q"+i]));
         saveRsState();
         rerender();
       };

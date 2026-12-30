@@ -751,14 +751,15 @@ window.ETS_COURSE = (function () {
     };
     const avgScoresRatio = (rows, defaultMax, fallback) => {
       const vals = [];
+      const needItems = Math.round(defaultMax / 5);
       for (const row of (rows || []).slice().sort((a, b) => (b.ts || 0) - (a.ts || 0))) {
         if (!upto(row.ts)) continue;
-        if (Number.isFinite(row.total) && row.total > 0) {
-          const den = (Array.isArray(row.scores) && row.scores.length > 0) ? (row.scores.length * 5) : defaultMax;
-          vals.push(Math.min(1, row.total / den));
-        } else if (Array.isArray(row.scores)) {
-          const nums = row.scores.filter((v) => Number.isFinite(v));
-          if (nums.length) vals.push(nums.reduce((a, b) => a + b, 0) / (nums.length * 5));
+        const nums = Array.isArray(row.scores) ? row.scores.filter((v) => Number.isFinite(v)) : [];
+        // Учитываем ТОЛЬКО полные сеты Speaking (7/7 LnR или 4/4 Interview) — обрывки 1/7 не завышают секцию!
+        if (Number.isFinite(row.total) && row.total >= 0 && (!Array.isArray(row.scores) || nums.length >= needItems)) {
+          vals.push(Math.min(1, row.total / defaultMax));
+        } else if (nums.length >= needItems) {
+          vals.push(Math.min(1, nums.reduce((a, b) => a + b, 0) / defaultMax));
         }
         if (vals.length >= 3) break;
       }
