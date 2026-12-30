@@ -14,43 +14,43 @@
       text: "Dense cities consistently record higher nighttime temperatures than nearby rural valleys, a pattern known as the urban heat island effect. Dark asphalt roads and tar-covered rooftops absorb solar radiation throughout the afternoon and release that stored thermal energy slowly after sunset. Because heat lingers in building materials, air conditioners must run longer during summer evenings, placing extra strain on electrical grids.\n\nOne practical response is installing reflective 'cool roofs' coated with white mineral pigments or light-colored membranes. Field measurements in several Mediterranean and North American cities show that reflective roofs can lower rooftop surface temperatures by more than twenty degrees Celsius on sunny afternoons. However, urban planners note a seasonal trade-off: in cold northern climates with long winters, dark roofs can slightly reduce winter heating demand. Consequently, engineers now model local cloud cover and heating seasons before recommending reflective coatings citywide.",
       questions: [
         {
-          q: "What causes urban areas to stay warmer than surrounding countryside at night?",
+          q: "Why do densely built cities remain warmer after dark than neighboring rural valleys?",
           options: [
-            "Tall office towers block all cool mountain winds after sunset",
-            "Dark paved surfaces and roofs release stored daytime heat slowly",
-            "Summer air conditioners vent warm moisture into neighboring valleys",
-            "City parks retain extra humidity underneath dense tree canopies"
-          ],
-          ans: 1,
-          why: "Тёмный асфальт и крыши накапливают солнечное тепло днём и медленно отдают его после заката."
-        },
-        {
-          q: "Why do engineers evaluate winter climate before mandating cool roofs everywhere?",
-          options: [
-            "White coatings peel quickly during heavy autumn rainstorms",
-            "Reflective roofs can modestly increase winter heating needs",
-            "Cold climates rarely experience direct afternoon sunlight",
-            "Building codes ban bright rooftops near local airports"
-          ],
-          ans: 1,
-          why: "В холодном климате тёмные крыши слегка экономят отопление зимой, поэтому отражающие покрытия дают сезонный компромисс."
-        },
-        {
-          q: "What is the main purpose of the second paragraph?",
-          options: [
-            "To prove that air conditioning is cheaper than roof repair",
-            "To compare European and Asian architectural styles",
-            "To explain how cool roofs work and note a climate limitation",
-            "To argue that asphalt roads should be replaced with gravel"
+            "Evening air conditioners draw extra summer warmth from city power grids",
+            "White reflective membranes block stored daytime energy from escaping",
+            "Dark urban roofs and asphalt gradually emit solar warmth stored before dark",
+            "Overhead cloud cover holds thermal energy above asphalt roads overnight"
           ],
           ans: 2,
-          why: "Во втором абзаце объясняется эффект «прохладных крыш» и ограничение для холодных северных широт."
+          why: "Тёмный асфальт и крыши накапливают солнечное тепло днём и медленно отдают его ночью."
+        },
+        {
+          q: "Why do engineers analyze local climate models before adopting reflective roofs citywide?",
+          options: [
+            "Light coatings may raise cold-season warming expenses in northern regions",
+            "Bright mineral surfaces put greater evening strain on electrical grids",
+            "Reflective roofs fail to lower afternoon heat in North American communities",
+            "Tar-covered rooftops cannot hold light-colored membranes through winter"
+          ],
+          ans: 0,
+          why: "В холодных северных регионах тёмные крыши слегка снижают затраты на зимнее отопление, поэтому светлые покрытия дают сезонный компромисс."
+        },
+        {
+          q: "What is the primary purpose of the second paragraph?",
+          options: [
+            "To show why evening air-conditioning demand peaks in Mediterranean cities",
+            "To argue that dark asphalt roofs outperform reflective coatings everywhere",
+            "To compare how pale pigments and membranes endure harsh afternoon heat",
+            "To explain how cool roofs work while noting a northern climate drawback"
+          ],
+          ans: 3,
+          why: "Во втором абзаце описано решение («прохладные крыши») и его ограничение для холодного северного климата."
         },
         {
           q: "The word 'lingers' in paragraph 1 is closest in meaning to",
-          options: ["escapes", "remains", "freezes", "spreads"],
+          options: ["escapes", "persists", "weakens", "dissipates"],
           ans: 1,
-          why: "Lingers = задерживается, остаётся (remains)."
+          why: "Lingers = задерживается, сохраняется (persists)."
         }
       ]
     },
@@ -60,43 +60,43 @@
       text: "Long before magnetic compasses or satellite maps existed, Polynesian navigators routinely sailed double-hulled canoes across thousands of kilometers of open Pacific Ocean. Rather than relying on metal instruments, wayfinders memorized a mental 'star compass' that tracked the rising and setting points of more than a hundred stars along the horizon. Because stars shift their positions slightly each night, apprentices trained for decades alongside master navigators to interpret seasonal skies accurately.\n\nWhen heavy clouds obscured the stars, navigators read ocean swells—steady waves generated by distant trade winds that persist even when local breezes shift. By feeling subtle rocking patterns beneath the hull, a skilled wayfinder could hold a straight bearing through thick fog. Closer to land, seabirds that roost on shore at dusk and faint greenish reflections of coral lagoons on the undersides of low clouds confirmed that an island lay just beyond the horizon.",
       questions: [
         {
-          q: "How did Polynesian navigators determine direction on clear nights?",
+          q: "Why did Polynesian apprentices spend decades training with master navigators?",
           options: [
-            "By tracking the rising and setting points of memorized stars",
-            "By floating magnetized needles inside carved wooden bowls",
-            "By following drifting seaweed streams between major atolls",
-            "By measuring shadow lengths cast by the canoe mast"
+            "Building double-hulled canoes without metal instruments was slow work",
+            "Decades of practice were needed to read seasonal shifts in rising stars",
+            "More than a hundred stars vanished completely from Pacific horizons",
+            "Master navigators hid star charts from crews sailing toward distant atolls"
+          ],
+          ans: 1,
+          why: "Звёзды слегка смещаются каждую ночь, поэтому умение точно читать сезонное небо требовало десятилетий обучения."
+        },
+        {
+          q: "How could navigators maintain a steady course when clouds hid the sky?",
+          options: [
+            "By watching seabirds return toward distant coral lagoons at dusk",
+            "By relying on shifting local breezes that stay constant across every season",
+            "By consulting metal compasses kept beneath the double-hulled deck",
+            "By sensing regular ocean swells driven by faraway winds under the canoe"
+          ],
+          ans: 3,
+          why: "При облачности ориентировались по устойчивой океанской зыби от далёких пассатов, ощущая качку корпуса."
+        },
+        {
+          q: "Why does the author mention faint greenish colors on the bottoms of low clouds?",
+          options: [
+            "To describe a visual cue showing an unseen coral island lay close ahead",
+            "To show how thick fog obscured rising stars along the horizon",
+            "To prove that greenish coral lagoons only appeared when trade winds died",
+            "To explain why seabirds avoided landing on foggy Pacific islands"
           ],
           ans: 0,
-          why: "Мореплаватели держали в памяти «звёздный компас» из точек восхода и захода более ста звёзд."
-        },
-        {
-          q: "What helped wayfinders stay on course when clouds hid the night sky?",
-          options: [
-            "Waiting at anchor until local breezes cleared the clouds",
-            "Sensing consistent ocean swell patterns beneath the hull",
-            "Listening for breaking waves against deep underwater reefs",
-            "Charting changes in surface water temperature by hand"
-          ],
-          ans: 1,
-          why: "При облачности ориентировались по устойчивой океанской зыби (ocean swells) под корпусом каноэ."
-        },
-        {
-          q: "Why does the passage mention greenish reflections on low clouds?",
-          options: [
-            "To explain why tropical storms form rapidly near coral reefs",
-            "To describe a visual clue that an island lagoon was nearby",
-            "To show why daytime sailing was avoided in calm weather",
-            "To illustrate how seabirds locate shallow feeding waters"
-          ],
-          ans: 1,
-          why: "Зеленоватый отблеск коралловых лагун на нижней кромке облаков подсказывал близость острова."
+          why: "Зеленоватый отблеск коралловых лагун на нижней кромке облаков подтверждал, что остров находится сразу за горизонтом."
         },
         {
           q: "The word 'obscured' in paragraph 2 is closest in meaning to",
-          options: ["brightened", "separated", "hid", "reflected"],
+          options: ["outlined", "shifted", "concealed", "illuminated"],
           ans: 2,
-          why: "Obscured = скрыли, заслонили (hid)."
+          why: "Obscured = скрыли, заслонили (concealed)."
         }
       ]
     },
@@ -106,43 +106,43 @@
       text: "Many modern steel-reinforced concrete piers begin to crack and crumble within fifty years of exposure to salty seawater. Yet numerous Roman harbors constructed two millennia ago remain remarkably intact despite relentless waves. For decades, materials scientists wondered how Roman builders achieved such longevity using volcanic ash, crushed rock, and lime.\n\nMicroscopic imaging of ancient core samples recently revealed an unexpected feature: tiny white grains of quicklime scattered unevenly throughout the mortar. Researchers once dismissed these specks as signs of sloppy mixing. Instead, laboratory tests show that Romans mixed quicklime at high temperatures, leaving reactive calcium pockets trapped inside the concrete. Whenever saltwater seeps into a hairline crack, it dissolves the nearby calcium grains, which recrystallize into solid minerals and seal the fissure automatically before structural failure can spread.",
       questions: [
         {
-          q: "What puzzled scientists about ancient Roman harbor structures?",
+          q: "What mystery about Roman harbor engineering puzzled materials scientists for decades?",
           options: [
-            "How builders quarried limestone without iron chisels",
-            "Why Roman marine concrete outlasts many modern piers",
-            "Whether volcanic ash was imported across the Mediterranean",
-            "Why steel bars inside Roman walls never rusted"
-          ],
-          ans: 1,
-          why: "Учёных удивляло, почему римские морские причалы служат две тысячи лет, тогда как современный бетон крошится за 50."
-        },
-        {
-          q: "What did researchers originally think caused the white lime specks?",
-          options: [
-            "Salt crystals deposited by centuries of winter tides",
-            "Crushed seashells added for decorative harbor surfaces",
-            "Incomplete or careless mixing during construction",
-            "Chemical weathering from modern industrial shipping"
-          ],
-          ans: 2,
-          why: "Раньше вкрапления негашёной извести считали признаком небрежного перемешивания (sloppy mixing)."
-        },
-        {
-          q: "How do the calcium pockets protect Roman concrete from cracking?",
-          options: [
-            "They dissolve in intruding water and recrystallize to seal cracks",
-            "They push incoming seawater out of the mortar through heat",
-            "They soften the outer wall so waves bend without impact",
-            "They coat nearby volcanic rocks with waterproof wax"
+            "How ancient marine harbors stayed durable far longer than modern structures",
+            "Why modern steel-reinforced piers resisted salty waves for two millennia",
+            "Whether Roman builders excluded volcanic ash and crushed rock from mortar",
+            "How ancient laborers lifted microscopic core samples from deep harbors"
           ],
           ans: 0,
-          why: "Вода в микротрещине растворяет вкрапления кальция, и те кристаллизуются, автоматически запечатывая трещину."
+          why: "Учёные десятилетиями выясняли, почему римские морские гавани стоят две тысячи лет, тогда как современные бетонные причалы разрушаются за 50."
+        },
+        {
+          q: "How did scientists revise their interpretation of the white specks in Roman mortar?",
+          options: [
+            "They concluded salty seawater deposited volcanic ash unevenly inside piers",
+            "They confirmed sloppy mixing caused hairline cracks to widen rapidly",
+            "They found high-heat preparation left active lime grains that heal fractures",
+            "They showed ancient steel reinforcements reacted with lime in lab tests"
+          ],
+          ans: 2,
+          why: "Вместо небрежного перемешивания лабораторные тесты выявили горячее смешивание, оставляющее реактивные вкрапления кальция для самозалечивания."
+        },
+        {
+          q: "What happens once seawater enters a narrow fracture in Roman concrete?",
+          options: [
+            "High temperatures left inside mortar boil incoming saltwater right back out",
+            "Reactive calcium grains crumble within fifty years of wave exposure",
+            "Intruding water activates trapped lime so new crystals seal cracks",
+            "Crushed rock shifts downward to block microscopic fissures from opening"
+          ],
+          ans: 2,
+          why: "Попавшая в микротрещину вода растворяет вкрапления кальция, и они перекристаллизовываются в твёрдые минералы, запечатывая трещину."
         },
         {
           q: "The word 'relentless' in paragraph 1 is closest in meaning to",
-          options: ["occasional", "continuous", "gentle", "shallow"],
-          ans: 1,
-          why: "Relentless = непрекращающиеся (continuous)."
+          options: ["seasonal", "moderate", "coastal", "unceasing"],
+          ans: 3,
+          why: "Relentless = непрекращающиеся (unceasing)."
         }
       ]
     },
@@ -152,41 +152,41 @@
       text: "Walking through a woodland, visitors see individual trees competing above ground for sunlight. Beneath the leaf litter, however, tree roots are woven together by vast webs of microscopic fungal threads called mycorrhizae. This partnership is mutually beneficial: trees supply the fungi with carbon sugars produced through photosynthesis, while the fine fungal filaments reach into narrow soil pores that thicker tree roots cannot penetrate, gathering water, phosphorus, and nitrogen.\n\nIsotope-tracing studies indicate that carbon compounds can occasionally move from one tree to another through shared fungal strands, particularly from sunlit mature trees toward shaded seedlings. Still, several forest ecologists caution against describing forests as purely cooperative families. Fungal species act in their own evolutionary interest, trading nutrients most generously with whichever host tree provides the richest steady flow of sugars.",
       questions: [
         {
-          q: "What do trees gain from their partnership with mycorrhizal fungi?",
+          q: "How do mycorrhizal filaments assist trees in obtaining underground resources?",
           options: [
-            "Direct access to extra sunlight through the upper canopy",
-            "Water and soil minerals drawn from tiny pore spaces",
-            "Protection against strong winter windstorms and frost",
-            "Additional carbon sugars stored inside fallen leaves"
+            "Their webs supply mature trees with carbon sugars made via photosynthesis",
+            "They replace thick tree roots entirely beneath layers of woodland leaf litter",
+            "They guide isotope-labeled water exclusively toward shaded forest seedlings",
+            "Their tiny strands extract moisture and minerals from spaces roots cannot reach"
           ],
-          ans: 1,
-          why: "Тонкие нити грибов проникают в микропоры почвы и добывают для деревьев воду, фосфор и азот."
+          ans: 3,
+          why: "Тончайшие грибные нити проникают в узкие почвенные поры, недоступные толстым корням, добывая воду, фосфор и азот."
         },
         {
-          q: "Why do some ecologists question calling the network purely cooperative?",
+          q: "Why do some ecologists resist describing woodland fungal networks as purely cooperative?",
           options: [
-            "Isotope tracers failed to detect carbon movement underground",
-            "Fungi prioritize hosts that supply them with the most sugars",
-            "Mature trees block seedlings from connecting to soil fungi",
-            "Fungal threads survive only during brief spring thaws"
+            "Isotope studies proved carbon never passes between sunlit trees and seedlings",
+            "Fungi prioritize self-interest, rewarding trees that give the richest food",
+            "Host trees only trade nitrogen and phosphorus when above-ground light fails",
+            "Microscopic fungal threads compete directly with saplings for forest sunlight"
           ],
           ans: 1,
-          why: "Грибы действуют в собственных эволюционных интересах и отдают питательные вещества тем деревьям, которые дают больше сахаров."
+          why: "Грибы действуют в своих эволюционных интересах, щедрее снабжая питательными веществами те деревья, что дают больше сахаров."
         },
         {
-          q: "What is the main topic of the passage?",
+          q: "What does the passage imply about carbon transfer from mature trees to shaded seedlings?",
           options: [
-            "How fallen leaves decompose in northern forests",
-            "Why tree seedlings grow faster in open clearings",
-            "How underground fungal webs interact with forest trees",
-            "Which mineral fertilizers best restore damaged woodland soils"
+            "It occurs occasionally through shared fungi, yet does not prove pure altruism",
+            "It occurs because thick seedling roots push into narrow soil pores on their own",
+            "It represents the primary way fungal webs collect phosphorus and nitrogen",
+            "It only takes place after fallen leaf litter decays into carbon compounds"
           ],
-          ans: 2,
-          why: "Текст посвящён микоризным грибным сетям и их взаимодействию с деревьями."
+          ans: 0,
+          why: "Изотопные исследования фиксируют редкий перенос углерода к затенённым росткам, но экологи подчёркивают: сеть не является чисто кооперативной."
         },
         {
           q: "The word 'penetrate' in paragraph 1 is closest in meaning to",
-          options: ["enter", "avoid", "dry", "measure"],
+          options: ["enter", "absorb", "bypass", "stretch"],
           ans: 0,
           why: "Penetrate = проникать внутрь (enter)."
         }
@@ -198,42 +198,42 @@
       text: "Every autumn, millions of monarch butterflies leave southern Canada and the northern United States to fly up to four thousand kilometers toward mountain forests in central Mexico. Astonishingly, the individuals making this journey have never seen those wintering grounds before; they are three or four generations removed from the ancestors that flew north the previous spring.\n\nEntomologists have discovered that monarchs rely primarily on a time-compensated sun compass. Light sensors in their antennae track the sun's horizontal angle, while an internal circadian clock adjusts for the sun's steady movement across the sky throughout the day. On heavily overcast days when sunlight disappears, monarchs appear to switch to a backup magnetic sense sensitive to the tilt of Earth's magnetic field, allowing them to keep heading southwest until skies clear.",
       questions: [
         {
-          q: "What makes the autumn monarch migration especially remarkable?",
+          q: "Why do researchers consider the monarchs' autumn trip to Mexico extraordinary?",
           options: [
-            "The butterflies fly nonstop across open oceans without resting",
-            "Each migrating generation travels to sites it has never visited",
-            "Older adults guide young butterflies along memorized river valleys",
-            "Monarchs complete the return trip in less than forty-eight hours"
+            "The same butterflies complete both the spring flight north and fall return",
+            "Migrating monarchs reach Mexican wintering forests they have never seen",
+            "Monarchs depend exclusively on mountain landmarks across northern Canada",
+            "Older ancestors lead younger generations over four thousand kilometers south"
           ],
           ans: 1,
-          why: "Осенью в Мексику летят особи через 3–4 поколения, которые никогда раньше там не были."
+          why: "Осенью на зимовку в Мексику летят особи через 3–4 поколения, ни разу раньше не видевшие этих лесов."
         },
         {
-          q: "Why do monarchs need an internal clock alongside their sun compass?",
+          q: "What role does an internal biological clock play in monarch orientation?",
           options: [
-            "To decide when winter snow melts in Canadian meadows",
-            "To adjust their bearing as the sun moves across the sky",
-            "To synchronize wingbeats with neighboring flocks",
-            "To calculate altitude above steep mountain ridges"
+            "It updates the butterfly's sun compass as solar angles shift across the day",
+            "It detects the tilt of Earth's magnetic field during heavily clouded skies",
+            "It replaces light sensors in the antennae whenever the insects fly southwest",
+            "It signals central Mexican wintering forests when northern spring begins"
           ],
-          ans: 1,
-          why: "Внутренние циркадные часы компенсируют перемещение солнца по небу в течение дня."
+          ans: 0,
+          why: "Внутренние циркадные часы вносят поправку на непрерывное движение солнца по небу в течение дня."
         },
         {
-          q: "How do monarchs orient themselves when thick clouds block the sun?",
+          q: "How do monarchs remain on course when thick cloud cover hides the sun?",
           options: [
-            "They land in sheltered valleys until winds shift south",
-            "They follow bright coastal city lights after dusk",
-            "They detect the angle of Earth's magnetic field",
-            "They navigate by smelling pine forests ahead"
+            "They pause in mountain forests until horizontal sunlight reappears",
+            "They depend solely on internal circadian clocks to track sky movement",
+            "They reverse direction toward southern Canada until clear weather returns",
+            "They rely on a secondary ability to read planetary magnetic inclination"
           ],
-          ans: 2,
-          why: "В пасмурную погоду срабатывает резервное магнитное чувство, улавливающее наклон магнитного поля Земли."
+          ans: 3,
+          why: "В пасмурные дни бабочки переключаются на резервное магнитное чувство, улавливающее наклон магнитного поля Земли."
         },
         {
           q: "The word 'overcast' in paragraph 2 is closest in meaning to",
-          options: ["windy", "cloudy", "freezing", "humid"],
-          ans: 1,
+          options: ["humid", "chilly", "cloudy", "blustery"],
+          ans: 2,
           why: "Overcast = затянутый облаками, пасмурный (cloudy)."
         }
       ]
@@ -244,43 +244,43 @@
       text: "Below two hundred meters, sunlight fades quickly into near-total darkness, yet the deep ocean is far from visually silent. Marine surveys estimate that more than three-quarters of animals living in the midwater zone produce their own light through bioluminescence—a chemical reaction in which a light-emitting molecule called luciferin reacts with oxygen. Because almost no energy escapes as heat, bioluminescence is far more efficient than household bulbs.\n\nDeep-sea species deploy living light for sharply different purposes. Anglerfish dangle glowing lures near their jaws to attract curious prey, while certain squid release clouds of luminous mucus to startle pursuing predators and slip away in the dark. Many midwater fish even line their bellies with faint blue photophores tuned to match dim downwelling skylight from above, erasing their dark silhouettes from predators hunting below—a camouflage tactic called counter-illumination.",
       questions: [
         {
-          q: "Why is biological light considered highly energy-efficient?",
+          q: "What makes biological light much more energy-efficient than ordinary lamps?",
           options: [
-            "It recycles dim sunlight absorbed near the ocean surface",
-            "Very little of the chemical reaction is wasted as heat",
-            "Deep-sea fish store light inside thick blubber layers",
-            "Cold ocean pressure doubles the brightness of oxygen"
+            "Midwater organisms recycle faint skylight filtering below two hundred meters",
+            "Luciferin creates bright illumination without reacting with ocean oxygen",
+            "Bioluminescence turns nearly all chemical energy into light, not heat",
+            "Deep-sea photophores operate only when household currents pass nearby"
           ],
-          ans: 1,
-          why: "Почти вся энергия химической реакции уходит в свет без потерь на тепло."
+          ans: 2,
+          why: "В реакции биолюминесценции почти не теряется энергия в виде тепла, поэтому КПД намного выше, чем у обычных ламп."
         },
         {
-          q: "How does counter-illumination help midwater fish avoid predators?",
+          q: "How does counter-illumination conceal midwater fish from hunters swimming beneath them?",
           options: [
-            "Bright flashes temporarily blind sharks swimming overhead",
-            "Glowing bellies mask their silhouettes against dim light above",
-            "Red spotlights reveal hidden crustaceans along the seafloor",
-            "Luminous trails confuse hunters chasing fast squid schools"
+            "Clouds of luminous mucus distract approaching predators so fish escape",
+            "Glowing lures near their jaws pull curious hunters upward into bright water",
+            "Blue photophores block oxygen reactions so dark silhouettes fade in darkness",
+            "Soft underside glow blends their outline into faint light coming from overhead"
           ],
-          ans: 1,
-          why: "Слабое синее свечение на брюхе стирает тёмный силуэт рыбы на фоне тусклого света сверху."
+          ans: 3,
+          why: "Слабое синее свечение фотофоров на брюхе совпадает с тусклым светом сверху и стирает тёмный силуэт рыбы."
         },
         {
-          q: "Why does the author mention certain squid releasing luminous mucus?",
+          q: "Why does the passage contrast anglerfish lures with luminous clouds released by squid?",
           options: [
-            "To illustrate a defensive use of bioluminescence",
-            "To show how squid attract mates during winter",
-            "To explain why deep water stays cloudy year-round",
-            "To compare squid vision with anglerfish hunting"
+            "To explain why three-quarters of midwater species dwell in near darkness",
+            "To show that deep-sea animals use living light for sharply opposite goals",
+            "To argue that hunting with luciferin wastes less heat than defensive camouflage",
+            "To prove that only predators produce blue light while prey emit glowing mucus"
           ],
-          ans: 0,
-          why: "Облако светящейся слизи служит защитным отвлекающим манёвром против хищников."
+          ans: 1,
+          why: "Удильщик приманивает добычу, а кальмар отпугивает хищника — примеры резко противоположных функций живого света."
         },
         {
           q: "The word 'deploy' in paragraph 2 is closest in meaning to",
-          options: ["hide", "use", "copy", "lose"],
-          ans: 1,
-          why: "Deploy = применять, использовать (use)."
+          options: ["employ", "emit", "conceal", "sustain"],
+          ans: 0,
+          why: "Deploy = применять, использовать (employ)."
         }
       ]
     },
@@ -290,41 +290,41 @@
       text: "Before paper reached Europe, scribes relied largely on parchment made from treated animal skins or fragile papyrus reeds harvested along the Nile. Both materials were expensive and labor-intensive to produce. In Han dynasty China around the second century C.E., artisans refined a lighter, cheaper alternative by soaking mulberry bark, hemp fibers, and old cloth rags in water, pounding them into pulp, and lifting thin sheets onto woven screens to dry.\n\nOver the next several centuries, papermaking traveled westward through Central Asian trading hubs such as Samarkand, where abundant flax and clean mountain streams supported large water-powered mills. By the eighth century, workshops across Baghdad and Damascus supplied scholars, tax officials, and merchants with affordable writing sheets. When paper mills later appeared in Spain and Italy, the dramatic drop in material costs helped fuel university expansion and laid the groundwork for the fifteenth-century printing revolution.",
       questions: [
         {
-          q: "What advantage did early Chinese paper have over parchment and papyrus?",
+          q: "How did Han-era Chinese paper improve on earlier Mediterranean writing materials?",
           options: [
-            "It resisted fire damage inside crowded storage archives",
-            "It was lighter and less costly to manufacture",
-            "It required no water during the pressing process",
-            "It could be scraped clean and reused dozens of times"
+            "It weighed less and cost far less to make than animal hides or Nile reeds",
+            "It relied on water-powered mills rather than woven screens or manual soaking",
+            "It used treated skins and mulberry bark to resist damage better than parchment",
+            "It allowed European scribes to abandon expensive hemp rags by the second century"
           ],
-          ans: 1,
-          why: "Бумага была легче и значительно дешевле в производстве, чем пергамент и папирус."
+          ans: 0,
+          why: "Китайская бумага была легче и дешевле в изготовлении, чем трудоёмкий пергамент из шкур и хрупкий нильский папирус."
         },
         {
-          q: "Why did Samarkand become an important center for early papermaking?",
+          q: "What local conditions enabled Samarkand to develop major paper mills?",
           options: [
-            "Local rulers banned all imports of Egyptian papyrus",
-            "It had plentiful flax fibers and clear streams for mills",
-            "Desert winds dried thick hemp sheets in minutes",
-            "European printers built their first workshops there"
+            "Steady imports of Nile papyrus reeds and cloth rags from Han China",
+            "Plentiful local flax paired with clean mountain streams for paper mills",
+            "Fifteenth-century printing shops demanding affordable writing sheets",
+            "Tax officials in Baghdad and Damascus financing woven bark drying screens"
           ],
           ans: 1,
-          why: "В Самарканде были обильные запасы льна и чистые горные потоки для водяных мельниц."
+          why: "В Самарканде изобилие льна и чистые горные потоки позволяли строить крупные водяные бумажные мельницы."
         },
         {
-          q: "According to the passage, how did cheaper paper affect Europe?",
+          q: "What consequence followed the arrival of paper manufacturing in Spain and Italy?",
           options: [
-            "It ended trade routes connecting Italy with Central Asia",
-            "It supported university growth and later print expansion",
-            "It forced bookbinders to stop using leather covers",
-            "It slowed the spread of hand-copied manuscripts"
+            "Central Asian trading centers ran short of clear streams for flax pulp",
+            "Merchants stopped buying writing sheets from workshops in Baghdad and Damascus",
+            "Artisans switched back to animal skins because woven screens proved too fragile",
+            "Cheaper paper spurred university growth and set up the printing revolution"
           ],
-          ans: 1,
-          why: "Снижение цены писчего материала подстегнуло рост университетов и подготовило почву для книгопечатания."
+          ans: 3,
+          why: "Резкое удешевление бумаги в Испании и Италии ускорило рост университетов и подготовило революцию книгопечатания."
         },
         {
           q: "The word 'abundant' in paragraph 2 is closest in meaning to",
-          options: ["scarce", "plentiful", "imported", "fragile"],
+          options: ["regional", "plentiful", "refined", "durable"],
           ans: 1,
           why: "Abundant = обильный, в достатке (plentiful)."
         }
@@ -336,42 +336,42 @@
       text: "Farming on the steep slopes of the Andes Mountains presents harsh obstacles: thin rocky soils wash downhill during seasonal rains, and freezing nights frequently threaten tender crops. Centuries before European arrival, Andean communities—and later the Inca state—reshaped entire mountainsides into stepped staircases of stone-walled terraces called andenes.\n\nEach terrace functioned as a carefully layered micro-environment. Builders packed coarse gravel at the base for drainage, topped it with sandy silt, and added rich topsoil brought up from valley floors. Stone retaining walls absorbed sunlight during the day and radiated gentle warmth back toward nearby plants at night, raising soil temperatures by several degrees and reducing frost damage. Because narrow stone canals distributed snowmelt evenly across each level, terrace fields prevented erosion while supporting dense populations in an otherwise unforgiving landscape.",
       questions: [
         {
-          q: "Why did Andean builders place coarse gravel at the bottom of each terrace?",
+          q: "Why did builders layer coarse gravel underneath finer earth inside each terrace?",
           options: [
-            "To anchor wooden fences against mountain winds",
-            "To provide drainage beneath finer soil layers",
-            "To reflect midday heat away from fragile roots",
-            "To keep burrowing rodents out of potato crops"
+            "To store daytime sunlight and radiate warmth toward tender roots overnight",
+            "To stop valley-floor topsoil from absorbing any seasonal snowmelt",
+            "To anchor steep retaining walls after European farming methods arrived",
+            "To ensure steady drainage beneath sandy silt and fertile valley topsoil"
           ],
-          ans: 1,
-          why: "Крупный гравий в основании обеспечивал дренаж под верхними слоями почвы."
+          ans: 3,
+          why: "Крупный гравий в основании служил дренажом под слоями песчаного ила и плодородного грунта."
         },
         {
-          q: "How did stone retaining walls protect crops at night?",
+          q: "How did the stone retaining walls reduce the threat of freezing nights?",
           options: [
-            "They blocked icy snowmelt from entering irrigation channels",
-            "They trapped rising fog inside sheltered valley pockets",
-            "They released daytime heat slowly, curbing frost risk",
-            "They diverted cold air currents down the mountainside"
+            "By guiding warm snowmelt through narrow canals beneath sandy silt",
+            "By eliminating overnight frost completely across steep Andean peaks",
+            "By slowly radiating daytime solar warmth back toward nearby crops",
+            "By shielding thin rocky soils from heavy seasonal mountain rains"
           ],
           ans: 2,
-          why: "Каменные стенки накапливали солнечное тепло днём и отдавали его ночью, снижая риск заморозков."
+          why: "Каменные стенки накапливали солнечное тепло днём и мягко излучали его к растениям ночью, снижая риск заморозков."
         },
         {
-          q: "What problem did terrace canals help solve on steep slopes?",
+          q: "What dual benefit did the engineered terrace system provide on steep slopes?",
           options: [
-            "Soil erosion and uneven water supply",
-            "Excessive salt buildup in coastal valleys",
-            "Lack of sunlight on south-facing ridges",
-            "Seasonal flooding along lowland rivers"
+            "Curbing soil runoff while delivering even moisture to mountain crops",
+            "Turning harsh rocky gravel into natural valley topsoil during rainfall",
+            "Allowing Inca farmers to abandon snowmelt canals in favor of seasonal rain",
+            "Raising daytime air temperatures high enough to melt highland snow faster"
           ],
           ans: 0,
-          why: "Террасы и каналы предотвращали смыв почвы (эрозию) и равномерно распределяли талую воду."
+          why: "Террасы и каменные каналы равномерно распределяли талую воду и предотвращали смыв (эрозию) почвы."
         },
         {
           q: "The word 'unforgiving' in paragraph 2 is closest in meaning to",
-          options: ["fertile", "harsh", "crowded", "remote"],
-          ans: 1,
+          options: ["arid", "barren", "harsh", "isolated"],
+          ans: 2,
           why: "Unforgiving = суровый, неблагоприятный (harsh)."
         }
       ]
@@ -382,41 +382,41 @@
       text: "For much of the twentieth century, sleep was often viewed as a passive pause during which the brain simply rested. Modern electroencephalogram recordings paint a far more active picture. During Stage 2 non-REM sleep, the brain produces brief, rapid bursts of electrical activity called sleep spindles, each lasting roughly half a second to two seconds.\n\nNeuroscientists link these bursts directly to memory consolidation—the process of transferring newly learned facts and motor skills from temporary storage in the hippocampus into more stable networks across the neocortex. In controlled experiments, participants who practiced a complex finger-tapping sequence or studied new vocabulary showed higher spindle density during the following night, and those with the strongest spindle bursts performed best when retested the next morning. Researchers emphasize that cutting sleep short by even two hours disproportionately eliminates late-night cycles rich in both spindles and REM sleep.",
       questions: [
         {
-          q: "What are sleep spindles?",
+          q: "What does the passage indicate about modern views of sleep compared with older ones?",
           options: [
-            "Short bursts of rapid brainwave activity during Stage 2 sleep",
-            "Muscle twitches that wake sleepers during early REM cycles",
-            "Temporary memory blocks caused by chronic sleep loss",
-            "Slow breathing rhythms measured in deep dreamless sleep"
-          ],
-          ans: 0,
-          why: "Сонные веретёна (sleep spindles) — короткие вспышки быстрой электрической активности во 2-й стадии non-REM сна."
-        },
-        {
-          q: "What did controlled memory experiments reveal about sleep spindles?",
-          options: [
-            "Only physical motor tasks trigger spindle activity at night",
-            "Higher spindle bursts correlated with stronger next-day recall",
-            "Vocabulary learning reduces total Stage 2 sleep duration",
-            "Spindles occur exclusively in the first hour after falling asleep"
+            "Stage 2 bursts completely replace REM cycles whenever subjects learn new words",
+            "Modern EEG recordings reveal active neural processing rather than simple rest",
+            "Electrical activity pauses completely once memories reach the neocortex",
+            "Modern recordings confirm that sleep spindles occur only in early cycles"
           ],
           ans: 1,
-          why: "Участники с более выраженными сонными веретёнами показывали лучший результат на утренней проверке."
+          why: "Если раньше сон считали пассивной паузой, то современные ЭЭГ показывают активную электрическую работу мозга."
         },
         {
-          q: "Why do researchers warn against trimming two hours off a night's sleep?",
+          q: "What did laboratory studies demonstrate about participants with stronger spindle bursts?",
           options: [
-            "It prevents the hippocampus from clearing daytime toxins",
-            "It cuts out late-night cycles packed with spindles and REM",
-            "It causes brainwave monitors to misread Stage 1 rest",
-            "It makes daytime naps completely ineffective for recall"
+            "They moved memories from the neocortex back to temporary hippocampal cells",
+            "They needed two fewer hours of late-night rest without losing recall speed",
+            "They produced bursts lasting far longer than two seconds during REM stages",
+            "They retained both physical routines and newly studied words more effectively"
           ],
-          ans: 1,
-          why: "Сокращение сна на 2 часа непропорционально срезает поздние циклы, богатые веретёнами и REM-фазой."
+          ans: 3,
+          why: "Участники с наиболее выраженными сонными веретёнами показывали лучший результат на утреннем тесте по моторике и лексике."
+        },
+        {
+          q: "Why is shortening a night's sleep by two hours particularly harmful to learning?",
+          options: [
+            "It blocks the hippocampus from recording finger-tapping tasks during the day",
+            "It turns Stage 2 non-REM rest into a passive pause devoid of brainwaves",
+            "It removes a heavy share of final sleep phases dense with memory activity",
+            "It prevents electroencephalogram studies from measuring morning retest gains"
+          ],
+          ans: 2,
+          why: "Нехватка двух часов сна непропорционально срезает поздние циклы, насыщенные сонными веретёнами и REM-сном."
         },
         {
           q: "The word 'passive' in paragraph 1 is closest in meaning to",
-          options: ["inactive", "noisy", "dangerous", "brief"],
+          options: ["inactive", "brief", "delicate", "temporary"],
           ans: 0,
           why: "Passive = пассивный, бездействующий (inactive)."
         }
@@ -428,43 +428,43 @@
       text: "Between roughly 1350 and 1850, large parts of the Northern Hemisphere experienced a prolonged period of cooler average temperatures known as the Little Ice Age. Although global averages dropped by less than one degree Celsius, regional impacts were striking: Alpine glaciers expanded across highland pastures, and London's River Thames froze thick enough in several winters to host public frost fairs.\n\nClimatologists attribute the cooling to a combination of reduced solar output and clusters of major tropical volcanic eruptions whose high-altitude ash dimmed incoming sunlight. Shorter, wetter summers disrupted grain harvests across northern Europe, driving up bread prices and prompting farmers to diversify. Regions that adopted hardy root crops such as turnips and potatoes—or switched to shorter-season barley—weathered cold decades far better than areas tied strictly to wheat.",
       questions: [
         {
-          q: "What evidence illustrates the regional severity of the Little Ice Age?",
+          q: "Why does the author mention both Alpine glaciers and London's River Thames?",
           options: [
-            "Global temperatures plunged by more than five degrees Celsius",
-            "Alpine glaciers advanced and the Thames froze in some winters",
-            "Tropical rivers dried up completely across South America",
-            "Northern European ports remained ice-free year-round"
+            "To illustrate how northern Europe adapted to shorter, wetter summer seasons",
+            "To prove that global averages fell evenly across every tropical region",
+            "To show that even small global cooling brought dramatic regional impacts",
+            "To explain why public frost fairs drove up bread prices in winter cities"
           ],
-          ans: 1,
-          why: "Альпийские ледники наступали на пастбища, а Темза в Лондоне замерзала достаточно прочно для ярмарок."
+          ans: 2,
+          why: "Хотя средняя глобальная температура снизилась менее чем на 1 °C, региональные последствия (наступление ледников, замерзание Темзы) были разительными."
         },
         {
-          q: "Which two natural factors do climatologists link to this cooling period?",
+          q: "According to climatologists, what triggered the prolonged cooling between 1350 and 1850?",
           options: [
-            "Ocean current reversals and heavy industrial smoke",
-            "Weaker solar activity and major volcanic eruptions",
-            "Shifting trade winds and shrinking coastal marshes",
-            "Rapid deforestation and deep polar earthquakes"
+            "Dimmer sunlight linked to lower solar energy and volcanic ash clouds",
+            "Expanding Alpine glaciers reflecting incoming heat away from pastures",
+            "Volcanic eruptions across northern Europe blocking warm winter currents",
+            "Heavy wheat farming cooling highland soils across the Northern Hemisphere"
           ],
-          ans: 1,
-          why: "Охлаждение связывают со снижением солнечной активности и серией мощных тропических извержений вулканов."
+          ans: 0,
+          why: "Похолодание объясняют сочетанием сниженной солнечной активности и серий мощных тропических извержений, чей пепел ослабил солнечный свет."
         },
         {
-          q: "How did some northern European farming regions adapt to colder summers?",
+          q: "What helped certain northern European districts cope better with cold decades?",
           options: [
-            "By building glass greenhouses for winter wheat",
-            "By planting hardier root crops and shorter-season barley",
-            "By abandoning valley fields for alpine pastures",
-            "By exporting fresh grain before late spring frosts"
+            "Moving grain harvests uphill toward pastures cleared by retreating glaciers",
+            "Diversifying beyond wheat into hardy root crops and quick-growing barley",
+            "Storing turnips and potatoes exclusively to replace frozen winter trade",
+            "Raising bread prices early so farmers could plant longer-season wheat"
           ],
           ans: 1,
-          why: "Фермеры переходили на выносливые корнеплоды (репа, картофель) и скороспелый ячмень."
+          why: "Регионы, перешедшие с пшеницы на выносливые корнеплоды (репу, картофель) и скороспелый ячмень, перенесли холодные десятилетия намного успешнее."
         },
         {
           q: "The word 'weathered' in paragraph 2 is closest in meaning to",
-          options: ["predicted", "survived", "caused", "abandoned"],
-          ans: 1,
-          why: "Weathered = выдержали, пережили (survived)."
+          options: ["triggered", "recorded", "predicted", "endured"],
+          ans: 3,
+          why: "Weathered = выдержали, пережили (endured)."
         }
       ]
     },
@@ -474,43 +474,43 @@
       text: "Until the late 1970s, biologists assumed that virtually all complex life on Earth depended directly or indirectly on sunlight and photosynthesis. That assumption was overturned when a research submersible exploring a volcanic ridge two and a half kilometers beneath the Pacific discovered thriving oases of giant tube worms, pale crabs, and dense mussel beds clustered around scorching hydrothermal vents.\n\nInstead of solar energy, these ecosystems run on chemosynthesis. Specialized bacteria oxidize hydrogen sulfide—a compound toxic to most surface animals—gushing from mineral-rich superheated plumes, using the released chemical energy to convert dissolved carbon into food. Giant tube worms lack mouths and digestive tracts altogether; instead, they house billions of symbiotic bacteria inside specialized internal organs and deliver sulfide to them through bright red blood rich in hemoglobin.",
       questions: [
         {
-          q: "What long-held biological belief did the 1970s discovery overturn?",
+          q: "Why was the late-1970s Pacific submersible expedition a turning point in biology?",
           options: [
-            "That volcanic ridges exist only in shallow coastal seas",
-            "That all complex ecosystems rely ultimately on sunlight",
-            "That marine worms cannot survive in cold ocean currents",
-            "That hemoglobin occurs exclusively in warm-blooded mammals"
+            "It disproved the belief that complex life ultimately relies on sunlight",
+            "It revealed that surface animals could tolerate toxic hydrogen sulfide plumes",
+            "It proved photosynthesis still operates two and a half kilometers underwater",
+            "It showed dense mussel beds migrate away from volcanic ridges to feed"
           ],
-          ans: 1,
-          why: "До конца 1970-х считалось, что вся сложная жизнь на Земле в конечном счёте зависит от солнечного света."
+          ans: 0,
+          why: "Экспедиция опровергла давнее убеждение, что любая сложная жизнь на Земле прямо или косвенно зависит от солнечного света."
         },
         {
-          q: "How do hydrothermal vent bacteria generate organic food?",
+          q: "How do vent-dwelling microbes produce nourishment in the absence of sunlight?",
           options: [
-            "By capturing faint bioluminescent flashes from nearby crabs",
-            "By breaking down sunken kelp washed off coastal reefs",
-            "By oxidizing hydrogen sulfide from volcanic water plumes",
-            "By absorbing direct thermal heat through mineral shells"
+            "They collect hemoglobin directly from pale crabs clustered near the vents",
+            "They filter organic debris drifting down from sunlit Pacific surface waters",
+            "They absorb digestive enzymes released by giant tube worms in internal organs",
+            "They harness chemical energy from mineral-laden sulfur compounds to fix carbon"
           ],
-          ans: 2,
-          why: "Бактерии окисляют сероводород из горячих минеральных источников (хемосинтез)."
+          ans: 3,
+          why: "Специализированные бактерии окисляют сероводород из горячих минеральных источников и превращают растворённый углерод в пищу."
         },
         {
-          q: "How do giant tube worms obtain nourishment without a mouth?",
+          q: "How do giant tube worms survive despite having no mouth or gut?",
           options: [
-            "They absorb dissolved sugars directly through hard outer tubes",
-            "They rely on symbiotic bacteria living inside their bodies",
-            "They filter tiny shrimp larvae using feathery gill plumes",
-            "They feed on mineral sediment deposited around vent chimneys"
+            "They absorb superheated volcanic plumes straight through outer shell beds",
+            "They consume specialized bacteria swimming freely around nearby mussel beds",
+            "They convert dissolved carbon directly using bright red pigments without microbes",
+            "Their red blood feeds sulfide to internal bacteria that nourish the worms"
           ],
-          ans: 1,
-          why: "Гигантские трубчатые черви содержат миллиарды симбиотических бактерий внутри специальных органов."
+          ans: 3,
+          why: "Трубчатые черви содержат миллиарды симбиотических бактерий в особых органах и доставляют им сероводород через кровь с гемоглобином."
         },
         {
           q: "The word 'scorching' in paragraph 1 is closest in meaning to",
-          options: ["extremely hot", "deeply frozen", "faintly glowing", "slowly moving"],
-          ans: 0,
-          why: "Scorching = обжигающе горячий (extremely hot)."
+          options: ["tightly packed", "intensely hot", "faintly glowing", "newly formed"],
+          ans: 1,
+          why: "Scorching = обжигающе горячий (intensely hot)."
         }
       ]
     },
@@ -520,43 +520,43 @@
       text: "Travelers crossing arid deserts in Morocco, Oman, or California occasionally hear a low, booming hum that resembles a distant propeller plane or cello note—even when no vehicles are within fifty kilometers. Known as singing sand dunes, this phenomenon occurs at only about three dozen dune fields worldwide when dry sand avalanches down a steep leeward slope.\n\nPhysicists studying the acoustics found that singing dunes share strict physical traits: the grains are unusually smooth, rounded, and nearly identical in diameter, typically around two hundred micrometers, and the air must be exceptionally dry so moisture does not glue grains together. As millions of uniform grains shear past one another in synchronized waves, they vibrate like a massive natural speaker cone. Even a light rainstorm silences the dune until desert winds bake the upper crust dry again.",
       questions: [
         {
-          q: "When does a singing sand dune produce its booming sound?",
+          q: "Under what circumstance do travelers hear a desert dune emit its deep hum?",
           options: [
-            "During heavy midnight gusts across flat gravel plains",
-            "When dry sand slides rapidly down a steep dune slope",
-            "Right after brief rain showers cool heated desert air",
-            "Whenever underground water shifts beneath rocky basins"
+            "When distant aircraft vibrations shake the upper desert crust in Oman",
+            "Whenever strong desert winds sweep across any sandy field worldwide",
+            "Right after light desert showers harden the top layer into a speaker cone",
+            "When arid loose sand cascades down an incline facing away from the wind"
           ],
-          ans: 1,
-          why: "Гул возникает, когда сухой песок лавиной сходит вниз по крутому подветренному склону дюны."
+          ans: 3,
+          why: "Гул «поющих дюн» возникает, когда сухой песок лавиной соскальзывает по крутому подветренному склону."
         },
         {
-          q: "Which grain characteristic is essential for a dune to sing?",
+          q: "Why do physicists emphasize grain geometry and air dryness in singing dunes?",
           options: [
-            "Sharp quartz edges mixed with fine clay dust",
-            "Smooth, rounded grains of nearly uniform size",
-            "Heavy iron particles coated in thin mineral salt",
-            "Moist sand layers packed tightly beneath coarse pebbles"
+            "Rough grains of two hundred micrometers hold dampness inside dune walls",
+            "Smooth, rounded grains in dry desert air oscillate together to make sound",
+            "Synchronized waves occur only when damp sand glues the upper crust together",
+            "Identical grains generate cello-like notes only within fifty kilometers of wind"
           ],
           ans: 1,
-          why: "Песчинки должны быть гладкими, округлыми и почти одинакового диаметра (~200 мкм)."
+          why: "Чтобы песчинки синхронно вибрировали как динамик, они должны быть гладкими, округлыми, почти одинакового размера и сухими."
         },
         {
-          q: "Why does light rain stop a singing dune from humming?",
+          q: "What happens to a singing dune immediately following a brief rainstorm?",
           options: [
-            "Water washes rounded grains off the steepest slopes",
-            "Moisture binds sand grains together and prevents vibration",
-            "Cool air absorbs low-frequency sound waves near ground",
-            "Damp sand sinks too slowly to trigger surface avalanches"
+            "Wet leeward slopes slide faster, shifting the booming hum to a higher note",
+            "Rainwater washes away smooth grains, permanently ending the dune's acoustics",
+            "Moisture glues loose particles together, muting the hum until wind dries it",
+            "Arid air beneath the crust vibrates louder while the top sand remains damp"
           ],
-          ans: 1,
-          why: "Влага склеивает песчинки между собой, мешая им синхронно вибрировать."
+          ans: 2,
+          why: "Даже слабый дождь склеивает песчинки влагой и заставляет дюну умолкнуть, пока ветер снова не высушит верхнюю корку."
         },
         {
           q: "The word 'uniform' in paragraph 2 is closest in meaning to",
-          options: ["identical", "scattered", "ancient", "hollow"],
+          options: ["consistent", "polished", "compact", "shifting"],
           ans: 0,
-          why: "Uniform = однородные, одинаковые (identical)."
+          why: "Uniform = однородные, одинаковые по размеру (consistent)."
         }
       ]
     },
@@ -566,42 +566,42 @@
       text: "Because sound travels nearly five times faster in seawater than in air and carries across entire ocean basins, marine mammals depend heavily on hearing to navigate, locate food, and maintain social bonds. Male humpback whales compose complex, evolving songs lasting up to twenty minutes that are shared across regional populations and gradually change from season to season.\n\nOver the past sixty years, however, rising commercial shipping traffic has steadily increased low-frequency background noise along major coastal lanes. Bioacousticians warn that engine hum overlaps directly with the frequencies used by baleen whales, shrinking the distance over which calls can be heard—an effect called acoustic masking. Fortunately, engineering trials show that slowing cargo vessels by just ten percent and redesigning propeller blades can cut underwater noise dramatically while also reducing fuel consumption.",
       questions: [
         {
-          q: "Why is hearing so important for marine mammals?",
+          q: "Why do marine mammals rely so strongly on auditory signals?",
           options: [
-            "Ocean currents carry chemical scents only short distances",
-            "Sound moves rapidly and travels far underwater",
-            "Whale eyes cannot adjust to bright surface sunlight",
-            "Deep water prevents whales from using touch to socialize"
+            "Coastal shipping lanes carry low-frequency calls across regional pods",
+            "Humpback whale songs stay unchanged across every marine region",
+            "Acoustic signals move far faster in seawater and span entire ocean basins",
+            "Seawater blocks navigation unless baleen whales sing for twenty minutes"
           ],
-          ans: 1,
-          why: "Звук в воде распространяется почти в 5 раз быстрее, чем в воздухе, и проходит целые океанские бассейны."
+          ans: 2,
+          why: "В морской воде звук распространяется почти в пять раз быстрее, чем в воздухе, и проходит целые океанские бассейны."
         },
         {
-          q: "What is 'acoustic masking' as described in the passage?",
+          q: "What problem do bioacousticians refer to as 'acoustic masking'?",
           options: [
-            "Whales mimicking ship engines to confuse competing males",
-            "Background vessel noise shrinking the range of whale calls",
-            "Thick plankton blooms absorbing high-pitched sonar echoes",
-            "Coastal cliffs bouncing loud whale songs back out to sea"
+            "Regional humpback populations altering complex songs from season to season",
+            "Commercial vessels silencing underwater sound completely along major coasts",
+            "Ship noise sharing whale frequencies limits how far their signals carry",
+            "Redesigned propeller blades mimicking low-frequency calls of male whales"
           ],
-          ans: 1,
-          why: "Низкочастотный шум судовых двигателей перекрывает частоты китов и сокращает дальность их общения."
+          ans: 2,
+          why: "Низкочастотный гул судовых двигателей перекрывает частоты усатых китов и сокращает дальность слышимости их сигналов."
         },
         {
-          q: "What bonus benefit accompanies slowing cargo ships by ten percent?",
+          q: "What double advantage did engineering tests find from modest shipping adjustments?",
           options: [
-            "Crews can map migrating whales visually from deck",
-            "Vessels also use less fuel while emitting less noise",
-            "Propeller blades last twice as long in icy harbors",
-            "Shipping lanes can open closer to shallow coral reefs"
+            "Lower underwater engine noise paired with reduced fuel use for vessels",
+            "Faster cargo transit times paired with shorter twenty-minute whale songs",
+            "Complete removal of coastal engine hum without altering vessel speeds",
+            "Wider ocean basins opening for commercial traffic over the next sixty years"
           ],
-          ans: 1,
-          why: "Снижение скорости на 10% и обновлённые винты уменьшают не только шум, но и расход топлива."
+          ans: 0,
+          why: "Снижение скорости грузовых судов на 10% и обновлённые винты резко уменьшают подводный шум и одновременно экономят топливо."
         },
         {
           q: "The word 'evolving' in paragraph 1 is closest in meaning to",
-          options: ["changing", "repeating", "fading", "freezing"],
-          ans: 0,
+          options: ["echoing", "repeating", "softening", "changing"],
+          ans: 3,
           why: "Evolving = постепенно меняющиеся (changing)."
         }
       ]
@@ -612,42 +612,42 @@
       text: "Built atop millions of wooden alder piles driven into muddy islands, Venice has always existed in delicate balance with the Adriatic Sea. For centuries, Venetian engineers diverted major rivers away from the surrounding lagoon so river silt would not fill the shallow basin and turn the island fortress into vulnerable dry land.\n\nIn the twentieth century, however, a reverse threat intensified: sinking ground caused by industrial groundwater pumping, combined with gradually rising sea levels, made seasonal high-water surges—called acqua alta—far more frequent and damaging to historic stone plazas. To protect the city without sealing off the lagoon's vital tidal flushing permanently, engineers installed rows of hollow steel floodgates hinged to the seabed at three lagoon inlets. Most days the barriers rest submerged out of sight, rising with compressed air only when forecast tides exceed a critical threshold.",
       questions: [
         {
-          q: "Why did historical Venetian engineers redirect rivers away from the lagoon?",
+          q: "Why did Venetian engineers historically reroute major rivers away from the lagoon?",
           options: [
-            "To supply fresh irrigation water to mainland farms",
-            "To stop river silt from filling in the shallow lagoon",
-            "To increase tidal heights during winter trading seasons",
-            "To wash salt deposits off wooden building foundations"
+            "To halt seasonal high-water surges that damaged historic stone plazas",
+            "To stop incoming silt from turning their protective basin into land",
+            "To keep Adriatic tidal flushing from reaching wooden alder foundations",
+            "To supply industrial groundwater pumps along three shallow lagoon inlets"
           ],
           ans: 1,
-          why: "Реки отводили, чтобы речной ил не засыпал мелководную лагуну и не лишил город водной защиты."
+          why: "Реки отводили, чтобы речной ил не засыпал мелководную лагуну и не превратил островную крепость в уязвимую сушу."
         },
         {
-          q: "What made acqua alta floods more frequent during the twentieth century?",
+          q: "What caused seasonal flooding in Venice to worsen sharply during the twentieth century?",
           options: [
-            "Diverted rivers eroding the outer sandbar islands",
-            "Ground subsidence from groundwater pumping plus rising seas",
-            "Heavy cruise ships deepening narrow canal bridges",
-            "Colder Adriatic winters blocking natural drainage gates"
-          ],
-          ans: 1,
-          why: "Проседание грунта из-за откачки подземных вод в сочетании с ростом уровня моря."
-        },
-        {
-          q: "Why are Venice's modern floodgates hinged to stay submerged most of the time?",
-          options: [
-            "To allow normal tidal water exchange except during high surges",
-            "To prevent salty sea spray from rusting exposed steel tops",
-            "To let fishermen anchor nets along the seabed barriers",
-            "To lower the electricity cost of permanent lighthouse towers"
+            "Sinking ground from water pumping combined with gradually rising seas",
+            "River silt accumulating inside the basin and blocking natural inlets",
+            "Hollow steel barriers permanently trapping Adriatic tides inside plazas",
+            "Decaying wooden alder piles collapsing rapidly beneath compressed air"
           ],
           ans: 0,
-          why: "Подвижные ворота поднимаются только при угрозе наводнения, сохраняя естественный водообмен лагуны в обычные дни."
+          why: "Проседание грунта из-за промышленной откачки грунтовых вод в сочетании с ростом уровня моря усилило паводки acqua alta."
+        },
+        {
+          q: "Why were Venice's modern sea barriers designed to stay lowered on ordinary days?",
+          options: [
+            "So diverted rivers can carry fresh silt across muddy island foundations",
+            "So regular water circulation continues except when severe surges threaten",
+            "Because compressed air cannot hold steel floodgates upright above water",
+            "Because seabed hinges lock open whenever groundwater pumping slows down"
+          ],
+          ans: 1,
+          why: "Погружённые ворота сохраняют жизненно важный приливный водообмен лагуны и поднимаются сжатым воздухом лишь при угрозе нагона."
         },
         {
           q: "The word 'submerged' in paragraph 2 is closest in meaning to",
-          options: ["underwater", "painted", "repaired", "elevated"],
-          ans: 0,
+          options: ["anchored", "elevated", "underwater", "sealed"],
+          ans: 2,
           why: "Submerged = погружённые под воду (underwater)."
         }
       ]
@@ -658,41 +658,41 @@
       text: "At first glance, modern sweet corn bears almost no resemblance to its wild ancestor, a branching Mexican grass called teosinte. Teosinte produces tiny ears carrying barely a dozen kernels encased in rock-hard shells that shatter and scatter once ripe. Yet genetic studies confirm that indigenous farmers in southern Mexico's Balsas River valley transformed teosinte into early maize roughly nine thousand years ago.\n\nBy patiently saving and replanting seeds from rare natural mutants—plants with softer husks, fewer side branches, and kernels that stayed attached to the cob—early cultivators gradually sculpted a remarkably productive staple crop. Because maize kernels can no longer disperse on their own without human harvesting and planting, the plant's survival became permanently linked to human farming communities, spreading across both American continents long before European contact.",
       questions: [
         {
-          q: "How does wild teosinte differ visibly from modern maize?",
+          q: "How do the ears of wild teosinte contrast with those of modern corn?",
           options: [
-            "It grows exclusively in flooded coastal swamps",
-            "It has small ears with few hard-shelled kernels that scatter",
-            "It produces giant cobs that require heavy winter frost",
-            "It lacks green stalks and spreads only through underground roots"
+            "They grow on single unbranched stalks with soft protective husks",
+            "They require human planting because ripe kernels stay glued to the cob",
+            "They developed only after European arrival in southern Mexico's valleys",
+            "They hold very few hard-cased seeds that break apart upon ripening"
           ],
-          ans: 1,
-          why: "У дикого теосинте крошечные початки с десятком твёрдых зёрен, которые осыпаются при созревании."
+          ans: 3,
+          why: "У дикого теосинте крошечные початки едва ли с десятком зёрен в твёрдой оболочке, которые растрескиваются и осыпаются при созревании."
         },
         {
-          q: "How did early Mesoamerican farmers produce the first domesticated maize?",
+          q: "How did ancient Balsas River valley growers transform teosinte into maize?",
           options: [
-            "By grafting teosinte stems onto imported wheat roots",
-            "By selecting and replanting seeds with softer husks and attached kernels",
-            "By irrigating dry highland canyons with mountain snowmelt",
-            "By burning wild grass fields every autumn to enrich ash soil"
+            "By crossing wild Mexican grass with productive crops brought from overseas",
+            "By favoring bushy multi-branched plants whose shells shattered quickly",
+            "By repeatedly replanting seeds from rare mutants with softer, fixed husks",
+            "By using genetic testing to isolate sweet corn ears from river valleys"
           ],
-          ans: 1,
-          why: "Фермеры отбирали и высаживали семена редких мутантов с более мягкой оболочкой и не осыпающимися зёрнами."
+          ans: 2,
+          why: "Земледельцы отбирали и пересевали семена редких мутантов с более мягкой оболочкой, меньшим числом ветвей и не осыпающимися зёрнами."
         },
         {
-          q: "Why does modern maize depend on human cultivation to survive?",
+          q: "Why is modern maize unable to persist independently in the wild?",
           options: [
-            "Its seeds can no longer disperse naturally from the cob",
-            "Its roots cannot absorb rainfall without stone terraces",
-            "Wild birds consume all immature tassels before pollination",
-            "It grows only inside shaded forest nurseries"
+            "Its rock-hard outer shells prevent young shoots from sprouting",
+            "Maize kernels remain fixed to the cob and need human sowing to spread",
+            "Its roots grow solely inside southern Mexico's Balsas River valley",
+            "Rare natural mutants vanish quickly whenever human villages shift south"
           ],
-          ans: 0,
-          why: "Зёрна кукурузы прочно сидят в початке и не могут рассеиваться самостоятельно без человека."
+          ans: 1,
+          why: "Зёрна кукурузы больше не рассеиваются сами по себе — без сбора и посева человеком культура не выживает."
         },
         {
           q: "The word 'sculpted' in paragraph 2 is closest in meaning to",
-          options: ["shaped", "harvested", "stored", "replaced"],
+          options: ["shaped", "gathered", "planted", "scattered"],
           ans: 0,
           why: "Sculpted = сформировали, «вылепили» (shaped)."
         }
@@ -704,42 +704,42 @@
       text: "Across vast stretches of Alaska, northern Canada, and Siberia, ground known as permafrost remains continuously frozen for at least two consecutive years—and in many basins, for tens of thousands of years. Locked within this icy soil lies an immense store of ancient plant roots, mosses, and organic debris that never fully decayed because subzero temperatures halted microbial digestion.\n\nAs Arctic air warms far faster than the global average, summer thaw layers are creeping deeper into previously frozen soils. Once thawed, dormant microbes awaken and begin decomposing the ancient organic matter, releasing carbon dioxide in dry soils and methane in waterlogged tundra ponds. Because both gases trap additional atmospheric heat, climate scientists study permafrost thaw closely as a self-reinforcing cycle that can amplify warming well beyond initial human emissions.",
       questions: [
         {
-          q: "Why did ancient plant remains stay preserved inside permafrost for millennia?",
+          q: "Why have prehistoric mosses and roots survived intact inside permafrost?",
           options: [
-            "Thick glaciers sealed all oxygen out of Arctic river valleys",
-            "Freezing soil temperatures halted microbial decomposition",
-            "High salt levels prevented tundra mosses from rotting",
-            "Winter winds blew dead roots into deep rocky caves"
+            "Subzero soil halted microbial decay of ancient roots and tundra mosses",
+            "Waterlogged tundra ponds sealed methane around ancient organic layers",
+            "Arctic air stayed cooler than global averages for two consecutive years",
+            "Siberia and Alaska lacked soil microbes until human emissions warmed them"
           ],
-          ans: 1,
-          why: "Минусовые температуры останавливали микробное разложение органики."
+          ans: 0,
+          why: "Отрицательные температуры останавливали микробное разложение, сохранив древние корни и мхи."
         },
         {
-          q: "What determines whether thawing permafrost emits mainly carbon dioxide or methane?",
+          q: "What factor governs whether thawing Arctic ground emits mainly carbon dioxide or methane?",
           options: [
-            "The age of the moss layers trapped below the surface",
-            "Whether the thawed soil is dry or waterlogged",
-            "The amount of winter snowfall covering northern forests",
-            "How rapidly spring rivers carry silt toward the Arctic Ocean"
+            "Whether the frozen basin lies in northern Canada or across Siberia",
+            "Whether thawed Arctic terrain is dry or soaked with waterlogged ponds",
+            "How many tens of thousands of years the plant roots stayed frozen",
+            "Whether summer thaw layers refreeze swiftly after initial human outputs"
           ],
           ans: 1,
-          why: "В сухих почвах выделяется углекислый газ, а в заболоченных водоёмах тундры — метан."
+          why: "В сухих оттаявших почвах выделяется углекислый газ, а в заболоченных тундровых водоёмах — метан."
         },
         {
-          q: "Why do climate researchers describe permafrost thaw as a self-reinforcing cycle?",
+          q: "Why do climate scientists classify permafrost melting as a self-reinforcing cycle?",
           options: [
-            "Thawing soils absorb extra warmth and cool regional summers",
-            "Released gases trap more heat, accelerating further thaw",
-            "Microbes refreeze surface ponds during early autumn nights",
-            "Melting ground reflects more sunlight back into space"
+            "Awakening microbes refreeze dry summer soils once organic matter decays",
+            "Permafrost emissions completely replace human emissions as warming slows",
+            "Ancient mosses absorb extra heat from tundra ponds and halt further thaw",
+            "Released methane and carbon gases trap more heat, accelerating deeper thaw"
           ],
-          ans: 1,
-          why: "Высвобождаемые газы усиливают парниковый эффект, что ещё сильнее ускоряет таяние мерзлоты."
+          ans: 3,
+          why: "Высвобождаемые углекислый газ и метан удерживают дополнительное тепло в атмосфере, ускоряя дальнейшее таяние."
         },
         {
           q: "The word 'dormant' in paragraph 2 is closest in meaning to",
-          options: ["inactive", "harmful", "abundant", "rapid"],
-          ans: 0,
+          options: ["abundant", "fragile", "inactive", "unsettled"],
+          ans: 2,
           why: "Dormant = спящие, неактивные (inactive)."
         }
       ]
@@ -750,43 +750,43 @@
       text: "Before movable metal type spread across Europe in the late fifteenth century, handwritten manuscripts reflected the personal habits and local dialects of individual scribes. A single common English word might appear with three different spellings on the same page without troubling readers. Copying books by hand was so slow that regional variations remained isolated inside small communities.\n\nCommercial printing shops changed reading habits rapidly. Because printers needed to sell hundreds of identical copies across multiple towns to recover their upfront investments in metal type and paper, they favored widely understood vocabulary and consistent page layouts. Typesetters also adjusted word spellings slightly to justify right-hand margins evenly—sometimes adding or dropping a silent final 'e'. Over time, printed dictionaries and schoolbooks crystallized many of those workshop conventions into the standardized spelling rules familiar today.",
       questions: [
         {
-          q: "Why did medieval handwritten books often contain inconsistent spellings?",
+          q: "Why did spelling variations persist before movable metal type spread?",
           options: [
-            "Scribes followed local dialects and personal writing habits",
-            "Parchment makers charged extra fees for long words",
-            "Monasteries prohibited dictionaries in public reading rooms",
-            "Early Latin grammar forbade repeated letters in a sentence"
+            "Typesetters added silent letters whenever right-hand margins grew uneven",
+            "Readers refused to purchase manuscripts containing common English words",
+            "Manual copying was slow and reflected each writer's regional customs",
+            "Early dictionaries enforced three separate rules inside every small town"
           ],
-          ans: 0,
-          why: "Переписчики ориентировались на местные диалекты и личные привычки, стандарта орфографии не было."
+          ans: 2,
+          why: "Рукописное копирование было медленным, а переписчики опирались на местные диалекты и личные привычки."
         },
         {
-          q: "Why did early printers prefer widely recognizable wording?",
+          q: "Why did commercial printers promote broadly recognized wording and uniform layouts?",
           options: [
-            "Royal censors checked every town's dialect separately",
-            "They needed to sell large print runs across many towns",
-            "Metal type molds could cast only short common nouns",
-            "Universities refused to purchase books with illustrations"
+            "Small communities demanded that local dialects remain isolated in schoolbooks",
+            "Movable metal type only printed identical words approved by town scribes",
+            "Fifteenth-century readers rejected printed copies with even right-hand margins",
+            "Selling wide runs across multiple towns was vital to cover metal type and paper"
           ],
-          ans: 1,
-          why: "Чтобы окупить затраты на шрифты и бумагу, типографиям нужно было продавать сотни копий в разных городах."
+          ans: 3,
+          why: "Чтобы окупить вложения в металлический шрифт и бумагу, типографиям требовалось продавать сотни копий в разных городах."
         },
         {
-          q: "Why did typesetters occasionally add or drop a silent final 'e'?",
+          q: "What practical reason led print-shop workers to insert or omit a silent final 'e'?",
           options: [
-            "To mark words borrowed recently from French poetry",
-            "To align right-hand margins cleanly along each line",
-            "To save expensive black ink on crowded pages",
-            "To signal where readers should pause while reading aloud"
+            "Preserving the personal spelling habits of regional English scribes",
+            "Keeping the right edge of every printed text block neatly aligned",
+            "Cutting upfront paper investments by shortening hundreds of copies",
+            "Matching standardized grammar rules published in medieval dictionaries"
           ],
           ans: 1,
-          why: "Наборщики подгоняли ширину строки, чтобы выровнять правый край текста (justify margins)."
+          why: "Наборщики слегка меняли написание слов, чтобы ровно выравнивать правый край строки (justify right-hand margins)."
         },
         {
           q: "The word 'crystallized' in paragraph 2 is closest in meaning to",
-          options: ["erased", "solidified", "translated", "shortened"],
+          options: ["simplified", "solidified", "erased", "transformed"],
           ans: 1,
-          why: "Crystallized = закрепили, оформили в устойчивые правила (solidified)."
+          why: "Crystallized = закрепили, оформили в устойчивые нормы (solidified)."
         }
       ]
     },
@@ -796,42 +796,42 @@
       text: "Rising ocean temperatures and coastal runoff have severely damaged tropical coral reefs, which shelter roughly a quarter of all marine species despite covering less than one percent of the seafloor. Slow-growing boulder corals—key structural builders of reef barriers—can take decades to expand by just a single meter, making natural recovery agonizingly slow after major bleaching events.\n\nMarine biologists recently accelerated regrowth using a technique called micro-fragmentation. Instead of planting large coral colonies, researchers slice a small parent coral into thumbnail-sized pieces mounted side by side on concrete plugs in nursery tanks. Surprisingly, these tiny fragments grow up to twenty times faster than intact colonies as they race to heal their exposed edges. Once transplanted onto degraded reefs, genetically identical fragments fuse seamlessly back into a single broad colony within a couple of years—a process that would normally take half a century.",
       questions: [
         {
-          q: "Why is natural recovery especially slow for boulder corals?",
+          q: "Why do reefs struggle to rebuild naturally after severe bleaching?",
           options: [
-            "They grow only in dark deep-sea trenches below two hundred meters",
-            "They naturally expand very slowly, taking decades to grow a meter",
-            "Tropical fish eat newly settled larvae before shells harden",
-            "Coastal runoff prevents concrete plugs from sinking evenly"
+            "Intact colonies fuse seamlessly only inside protected nursery tanks",
+            "Major reef-forming corals expand by only a meter over several decades",
+            "Marine species occupy more than a quarter of the tropical ocean floor",
+            "Coastal runoff stops genetically identical fragments from healing edges"
           ],
           ans: 1,
-          why: "Крупные массивные кораллы растут крайне медленно — на один метр могут уходить десятилетия."
+          why: "Массивные кораллы — основа каркаса рифов — растут крайне медленно: на один метр уходят десятилетия."
         },
         {
-          q: "Why do thumbnail-sized coral fragments grow much faster than intact colonies?",
+          q: "Why do tiny sliced coral pieces develop far more rapidly than whole parent colonies?",
           options: [
-            "Nursery water contains double the normal salt concentration",
-            "Tiny fragments rapidly accelerate growth to heal cut edges",
-            "Small plugs float closer to bright surface sunlight",
-            "Scientists feed each fragment crushed limestone powder daily"
+            "Small sliced fragments speed up regrowth dramatically to heal cut edges",
+            "Concrete plugs supply coastal nutrients missing from tropical reefs",
+            "Warm nursery water mimics major bleaching events that double growth",
+            "Small parent corals outgrow boulder species by nearly half a century"
           ],
-          ans: 1,
-          why: "Мелкие фрагменты ускоряют рост до 20 раз, стремясь заживить открытые края среза."
+          ans: 0,
+          why: "Мелкие фрагменты ускоряют рост до 20 раз, стремясь быстро заживить открытые края среза."
         },
         {
-          q: "What happens when genetically identical fragments are planted next to each other?",
+          q: "What occurs after closely mounted clones are placed back onto damaged reefs?",
           options: [
-            "They compete for space until only the largest piece survives",
-            "They fuse together into one wide colony in a few years",
-            "They bleach temporarily before adapting to warm currents",
-            "They detach from concrete plugs and drift to deeper reefs"
+            "Tiny fragments expand twenty times slower once removed from nursery tanks",
+            "Transplanted corals require fifty years before sheltering marine species",
+            "Matching pieces merge smoothly into one wide structure in just a few years",
+            "Large intact colonies slice naturally into plugs along reef barrier edges"
           ],
-          ans: 1,
+          ans: 2,
           why: "Генетически идентичные фрагменты срастаются в единую широкую колонию за пару лет вместо полувека."
         },
         {
           q: "The word 'degraded' in paragraph 2 is closest in meaning to",
-          options: ["damaged", "distant", "deep", "charted"],
-          ans: 0,
+          options: ["tropical", "expanding", "isolated", "damaged"],
+          ans: 3,
           why: "Degraded = повреждённые, истощённые (damaged)."
         }
       ]
@@ -874,9 +874,9 @@
       title: "Notice · Campus Shuttle Schedule Change",
       text: "CAMPUS TRANSIT ADVISORY\nEffective Monday, October 12\n\nDue to repaving along Oak Avenue, the Blue Line campus shuttle will bypass the North Residence stop for ten days. Riders from North Residence should board at the Science Plaza shelter, a three-minute walk east. Shuttle frequency remains every 12 minutes from 7:00 a.m. to 10:00 p.m. Weekend Green Line routes are unaffected.",
       questions: [
-        { q: "Why is the Blue Line skipping the North Residence stop?", options: ["Drivers are on holiday", "Oak Avenue is being repaved", "The Science Plaza shelter closed", "Green Line buses replaced it"], ans: 1, why: "Из-за укладки нового асфальта на Oak Avenue." },
-        { q: "Where should North Residence students catch the shuttle?", options: ["At Science Plaza shelter", "Along Oak Avenue west", "Inside the Green Line depot", "At the main library entrance"], ans: 0, why: "Посадка перенесена на остановку Science Plaza (3 мин пешком на восток)." },
-        { q: "What stays unchanged during the ten-day period?", options: ["The North Residence stop location", "Shuttle wait times and weekend Green Line", "Late-night service after midnight", "Parking permits on Oak Avenue"], ans: 1, why: "Интервал 12 минут и маршрут выходного дня Green Line не меняются." }
+        { q: "Why will the Blue Line temporarily skip the North Residence stop?", options: ["Weekend Green Line buses are sharing the same route", "The Science Plaza shelter is closed for ten days", "Road resurfacing work is scheduled on Oak Avenue", "Evening service now ends earlier than 10:00 p.m."], ans: 2, why: "Остановку пропускают на 10 дней из-за укладки нового асфальта на Oak Avenue." },
+        { q: "What should North Residence riders do starting October 12?", options: ["Head briefly east on foot to catch the bus at Science Plaza", "Switch to the Green Line shuttle on weekday mornings", "Allow twelve extra minutes to walk along Oak Avenue", "Wait at North Residence for buses running after 7:00 a.m."], ans: 0, why: "Пассажирам нужно пройти три минуты на восток и садиться у Science Plaza." },
+        { q: "Which aspect of campus transit will NOT change during the ten-day period?", options: ["The regular Blue Line pickup point at North Residence", "Road traffic access along the repaved section of Oak Avenue", "A three-minute gap between shuttles departing Science Plaza", "How often shuttles arrive and weekend Green Line service"], ans: 3, why: "Интервал движения (раз в 12 минут) и маршруты выходного дня Green Line остаются прежними." }
       ]
     },
     {
@@ -884,9 +884,9 @@
       title: "Email · Photography Club Field Trip",
       text: "From: Elena Morales, Photo Club President\nSubject: Saturday Botanical Garden Walk\n\nHi everyone,\nOur autumn photo walk meets this Saturday at 8:30 a.m. outside the Botanical Garden West Gate—please note we moved it thirty minutes earlier to catch softer morning light. Club membership covers admission, so bring your student ID. If it rains heavily, we will shift indoors to the Glass Conservatory at the same time. Reply by Thursday night if you need to borrow a tripod.",
       questions: [
-        { q: "Why was the meeting time moved thirty minutes earlier?", options: ["The garden closes early at noon", "To photograph in softer morning light", "Buses stop running after nine", "The Glass Conservatory is reserved later"], ans: 1, why: "Встречу перенесли на 30 минут раньше ради мягкого утреннего света." },
-        { q: "What will happen if there is heavy rain on Saturday?", options: ["The trip will move to Sunday", "Members will meet inside the Glass Conservatory", "Admission fees will be refunded", "The club will hold an online editing class"], ans: 1, why: "При сильном дожде группа переходит внутрь оранжереи Glass Conservatory." },
-        { q: "Who needs to reply by Thursday night?", options: ["Every member attending the walk", "Students without a valid campus ID", "Anyone who wants to borrow a tripod", "Only first-year club members"], ans: 2, why: "Ответить до вечера четверга нужно тем, кому нужен штатив." }
+        { q: "Why was Saturday's gathering rescheduled to half an hour earlier?", options: ["To enter the Glass Conservatory before heavy rain arrives", "To shoot outdoors in gentler, softer morning light", "To hand out extra tripods before the walk begins", "To qualify for free student ID entry at the West Gate"], ans: 1, why: "Встречу сдвинули на 30 минут раньше ради мягкого утреннего света (softer morning light)." },
+        { q: "What changes if there is a heavy downpour on Saturday morning?", options: ["The photo walk moves back thirty minutes to wait out rain", "Members must pay garden admission at the West Gate booth", "Elena emails a revised weekend date after Thursday", "Members move into the Glass Conservatory at 8:30 a.m."], ans: 3, why: "При сильном дожде группа переходит внутрь Glass Conservatory в то же самое время." },
+        { q: "Who is asked to respond to Elena's message by Thursday evening?", options: ["Every club member planning to attend the Saturday stroll", "Participants hoping to borrow a photography tripod", "Students who forgot to renew their garden membership", "Anyone unable to reach the West Gate by 8:30 a.m."], ans: 1, why: "Написать до вечера четверга нужно тем, кому требуется одолжить штатив (borrow a tripod)." }
       ]
     },
     {
@@ -894,9 +894,9 @@
       title: "Flyer · Free Bike Tune-Up Clinic",
       text: "CAMPUS SUSTAINABILITY OFFICE\nFree Fall Bike Tune-Up · Wednesday 11:00 a.m.–3:00 p.m.\nLocation: Student Union Courtyard\n\nMechanics will inspect brakes, inflate tires, and oil chains free of charge on a first-come, first-served basis. Replacement inner tubes and brake pads are available at cost ($5–$8, card only—no cash). Bring a campus ID. Limit one bicycle per student.",
       questions: [
-        { q: "How are students served at the bike clinic?", options: ["By online appointment only", "In the order they arrive", "By class year starting with seniors", "Through morning raffle tickets"], ans: 1, why: "Обслуживание в порядке живой очереди (first-come, first-served)." },
-        { q: "What requires a small payment?", options: ["Checking brakes and oiling chains", "Registering a campus bicycle ID", "Replacement tubes or brake pads", "Pumping low front tires"], ans: 2, why: "Осмотр и смазка бесплатны, а новые камеры/колодки стоят $5–$8." },
-        { q: "How must students pay for replacement parts?", options: ["Exact cash at the courtyard tent", "By payment card only", "Charged to library accounts", "Using dining meal points"], ans: 1, why: "Указано: card only—no cash." }
+        { q: "How will mechanics determine the order of service at the clinic?", options: ["Students receive tune-ups according to when they arrive", "Bicycles needing replacement parts are serviced after 3:00 p.m.", "Riders must reserve a Wednesday slot with their campus ID", "Quick tire and chain checks go ahead of full brake inspections"], ans: 0, why: "Обслуживание идёт строго в порядке живой очереди (first-come, first-served)." },
+        { q: "Which item or service is NOT included for free at the courtyard event?", options: ["Inspecting existing brakes on a student's bicycle", "Adding air to tires and lubricating chains", "Installing new inner tubes or fresh brake pads", "Bringing one personal bicycle with a campus ID"], ans: 2, why: "Осмотр тормозов, подкачка шин и смазка цепи бесплатны, а новые камеры и колодки оплачиваются по себестоимости ($5–$8)." },
+        { q: "What rule applies if a student buys replacement bicycle parts?", options: ["Students paying by card may tune up two bicycles instead of one", "Exact cash is required inside the Sustainability Office beforehand", "Replacement parts are waived if checked before 11:00 a.m.", "The $5–$8 parts fee must be paid by card rather than in cash"], ans: 3, why: "За запчасти ($5–$8) принимают только банковские карты — наличные не принимаются (card only—no cash)." }
       ]
     },
     {
@@ -904,9 +904,9 @@
       title: "Notice · Residence Hall Laundry Upgrade",
       text: "MAPLE HALL HOUSING NOTICE\n\nNew high-efficiency washers will be installed in the basement laundry room on Tuesday from 9:00 a.m. to 2:00 p.m. All machines will be offline during installation, and any clothing left in baskets after 8:30 a.m. will be moved to the front desk. Residents may use Cedar Hall's laundry room next door with their regular keycard until 2:00 p.m. The new washers accept mobile app payment in addition to laundry cards.",
       questions: [
-        { q: "What will staff do with laundry left in the basement after 8:30 a.m.?", options: ["Wash and fold it for a fee", "Move it to the front desk", "Transfer it to Cedar Hall", "Lock it inside empty dryers"], ans: 1, why: "Оставленные вещи перенесут на стойку регистрации (front desk)." },
-        { q: "Where can Maple Hall residents wash clothes on Tuesday morning?", options: ["In Cedar Hall next door", "On the third-floor lounge", "At the downtown laundromat", "Only after 5:00 p.m."], ans: 0, why: "Разрешён доступ по обычной ключ-карте в соседний Cedar Hall." },
-        { q: "What new payment feature will the upgraded washers offer?", options: ["Free cycles on Tuesdays", "Mobile app payment support", "Coin slots for quarters", "Automatic semester billing"], ans: 1, why: "Новые машины принимают оплату через мобильное приложение вдобавок к картам." }
+        { q: "What happens to laundry baskets left in Maple Hall's basement past 8:30 a.m.?", options: ["They will be transferred next door to Cedar Hall until 2:00 p.m.", "They will stay locked inside offline machines during installation", "Residents must pay a mobile app fee to claim them on Tuesday", "Staff relocate any leftover clothing baskets to the front desk"], ans: 3, why: "Вещи, оставленные в корзинах после 8:30 утра, перенесут на стойку регистрации (front desk)." },
+        { q: "How can Maple Hall residents do laundry on Tuesday morning?", options: ["By using older basement machines that stay online until 2:00 p.m.", "By accessing the adjacent residence hall's room with their usual card", "By requesting a special Cedar Hall keycard at the front desk", "By starting loads before 9:00 a.m. and leaving baskets inside"], ans: 1, why: "До 14:00 жители могут пользоваться прачечной соседнего Cedar Hall по своей обычной ключ-карте." },
+        { q: "What is true about paying for the newly installed washers?", options: ["Both phone-based billing and existing laundry cards will work", "Traditional laundry cards are being replaced completely by an app", "Regular building keycards will cover wash cycles after 2:00 p.m.", "Mobile payments are available only inside Cedar Hall's basement"], ans: 0, why: "Новые стиральные машины принимают оплату через мобильное приложение вдобавок к прежним картам прачечной." }
       ]
     },
     {
@@ -914,9 +914,9 @@
       title: "Email · Writing Center Extended Hours",
       text: "From: University Writing Center\nSubject: Finals Week Drop-In Tutoring\n\nDear Students,\nTo help with final essays, our Writing Center will stay open until 9:00 p.m. Monday through Thursday next week. While 45-minute scheduled sessions are nearly full, we have added 20-minute evening drop-in slots from 6:00 to 9:00 p.m. Please bring a printed or laptop draft along with your assignment prompt—tutors help organize ideas and spot recurring grammar patterns, though we do not proofread entire papers line by line.",
       questions: [
-        { q: "What is available between 6:00 and 9:00 p.m. next week?", options: ["Online grammar exams", "20-minute drop-in tutoring slots", "Two-hour group lectures", "Line-by-line proofreading service"], ans: 1, why: "Вечером с 6 до 9 добавлены 20-минутные сессии без предварительной записи (drop-in)." },
-        { q: "What should students bring to a tutoring session?", options: ["Only a blank notebook", "A draft and the assignment prompt", "A signed letter from their professor", "Three printed bibliography books"], ans: 1, why: "Нужно принести черновик и текст самого задания (assignment prompt)." },
-        { q: "What service does the Writing Center NOT provide?", options: ["Helping organize essay structure", "Identifying recurring grammar patterns", "Proofreading a whole paper line by line", "Working with drafts on a laptop"], ans: 2, why: "Прямо сказано: we do not proofread entire papers line by line." }
+        { q: "How do the newly added evening sessions differ from regular appointments?", options: ["They run all week through Friday to assist with final essays", "They last twenty minutes and welcome drop-in visits after six", "They last 45 minutes and include complete line-by-line editing", "They are reserved strictly for students bringing printed drafts"], ans: 1, why: "В отличие от 45-минутных сессий по записи, вечерние слоты с 18:00 до 21:00 длятся 20 минут и не требуют предварительной записи (drop-in)." },
+        { q: "What should students bring when visiting the Writing Center?", options: ["Both a printed paper copy and a separate laptop file for comparison", "A completed final paper ready for line-by-line grammar correction", "Either a printed or laptop draft together with the essay prompt", "Confirmation of an advance booking before Thursday evening"], ans: 2, why: "Нужно принести черновик (печатный или на ноутбуке) вместе с формулировкой задания (assignment prompt)." },
+        { q: "Which form of assistance will Writing Center tutors decline to perform?", options: ["Correcting every sentence across an entire manuscript", "Reviewing a student's essay draft displayed on a laptop", "Pointing out grammar mistakes that repeat through a draft", "Advising students on how to structure arguments clearly"], ans: 0, why: "В письме прямо указано, что тьюторы не вычитывают весь текст построчно (do not proofread entire papers line by line)." }
       ]
     },
     {
@@ -924,9 +924,9 @@
       title: "Schedule · Community Pool Lap Swim",
       text: "RIVERSIDE AQUATICS CENTER · WINTER HOURS\n• Early Bird Lap Swim: Mon–Fri 6:00–8:30 a.m. (all 8 lanes)\n• Youth Lessons: Mon–Thu 3:30–5:30 p.m. (4 lanes closed; 4 lap lanes open)\n• Evening Adult Swim: Daily 6:00–9:00 p.m.\n\nLocker tokens are free at reception with a membership card. Please note the diving well closes every Wednesday evening at 7:00 p.m. for water-polo club practice.",
       questions: [
-        { q: "When are all eight lanes open for lap swimming?", options: ["Weekday mornings 6:00–8:30 a.m.", "Monday afternoons at 4:00 p.m.", "Wednesday evenings at 7:30 p.m.", "Every Sunday afternoon"], ans: 0, why: "Все 8 дорожек открыты на Early Bird Lap Swim (Пн–Пт 6:00–8:30)." },
-        { q: "What happens during Youth Lessons on weekday afternoons?", options: ["The entire pool closes to adults", "Four lanes stay open for lap swimmers", "Locker tokens cost two dollars", "Water-polo club takes over the main pool"], ans: 1, why: "4 дорожки заняты уроками, но 4 дорожки остаются открыты для плавания." },
-        { q: "Why does the diving well close on Wednesday at 7:00 p.m.?", options: ["Routine water filter testing", "Water-polo club practice", "Evening lifeguard training", "Youth swim competitions"], ans: 1, why: "По средам с 7 вечера там тренируется клуб по водному поло." }
+        { q: "When can lap swimmers access the pool's entire eight-lane capacity?", options: ["During youth lessons from 3:30 to 5:30 p.m.", "Every Wednesday after 7:00 p.m. in the diving well", "During early weekday hours from 6:00 to 8:30 a.m.", "On weekend mornings between 6:00 and 8:30 a.m."], ans: 2, why: "Все 8 дорожек открыты на утреннее плавание с понедельника по пятницу с 6:00 до 8:30." },
+        { q: "What is true about lap swimming during weekday afternoon youth lessons?", options: ["Half of the lanes remain available to lap swimmers", "The entire pool closes Monday through Thursday until six", "Youth classes run every weekday including Friday afternoon", "Members must pay for locker tokens at reception then"], ans: 0, why: "Из восьми дорожек четыре заняты детскими уроками, а оставшиеся четыре открыты для плавания." },
+        { q: "What restriction takes effect every Wednesday night at 7:00 p.m.?", options: ["Evening adult swim ends two hours early for water-polo matches", "Reception stops issuing free locker tokens to cardholders", "Four lap lanes close so youth classes can resume early", "The diving well shuts for weekly water-polo team practice"], ans: 3, why: "Каждую среду в 19:00 прыжковая чаша (diving well) закрывается на тренировку клуба по водному поло." }
       ]
     },
     {
@@ -934,9 +934,9 @@
       title: "Email · Museum Volunteer Orientation",
       text: "From: Hannah Brooks, City Art Museum\nSubject: Welcome New Gallery Guides!\n\nThank you for joining our spring volunteer team. Orientation takes place Sunday, February 7 at 10:00 a.m. in the East Wing Lecture Room. Enter through the Staff Door on Pine Street since public galleries do not open until 11:00 a.m. Coffee and pastries are provided, and you will receive your volunteer badge and gallery handbook at check-in. Please wear comfortable shoes for the 40-minute walking tour.",
       questions: [
-        { q: "Which entrance should volunteers use on Sunday morning?", options: ["The main glass front gate", "The Staff Door on Pine Street", "The underground parking lift", "The garden café patio"], ans: 1, why: "Залы для публики открываются в 11:00, поэтому входить нужно через Staff Door на Pine Street." },
-        { q: "What will volunteers receive at check-in?", options: ["A free annual museum parking pass", "Their badge and gallery handbook", "Tickets for the evening concert", "A blue museum uniform jacket"], ans: 1, why: "На регистрации выдадут бейдж и справочник по галереям." },
-        { q: "Why does Hannah advise wearing comfortable shoes?", options: ["The street outside is under repair", "Orientation includes a 40-minute walking tour", "Lecture chairs have not arrived yet", "Volunteers must carry display boxes"], ans: 1, why: "Запланирована 40-минутная пешая экскурсия по музею." }
+        { q: "Why must new guides enter via Pine Street on Sunday morning?", options: ["Public museum galleries stay locked for an hour after check-in", "The 40-minute walking tour starts outdoors along Pine Street", "Check-in badges and handbooks are only handed out after 11:00 a.m.", "The East Wing Lecture Room is unavailable to spring volunteers"], ans: 0, why: "Ориентация начинается в 10:00, а залы для публики открываются только в 11:00, поэтому нужно заходить через служебный вход." },
+        { q: "What will be supplied to volunteers upon checking in?", options: ["Special footwear for walking across East Wing gallery floors", "Free public admission passes valid starting Sunday at 11:00 a.m.", "Vouchers to purchase coffee and pastries near Pine Street", "Their spring volunteer badge plus an exhibit gallery handbook"], ans: 3, why: "При регистрации волонтёрам выдадут бейдж и справочник по галереям (volunteer badge and gallery handbook)." },
+        { q: "Why does Hannah recommend practical footwear for the orientation?", options: ["Public galleries stay closed until volunteers finish setting up", "Staff must walk forty minutes from Pine Street to the East Wing", "New guides will spend much of the session walking across the museum", "The East Wing Lecture Room offers standing space only at check-in"], ans: 2, why: "В программу ориентации входит 40-минутная пешая экскурсия по музею." }
       ]
     },
     {
@@ -944,9 +944,9 @@
       title: "Notice · Bookstore Textbook Buyback",
       text: "CAMPUS BOOKSTORE · END-OF-SEMESTER BUYBACK\nMay 10–16 · Ground Floor Counter\n\nSell back textbooks used in Fall courses for up to 50% of the new price. Books must have intact bindings and no water damage; light highlighting is accepted. Rental textbooks are NOT eligible for buyback and must be returned by May 17 at 5:00 p.m. to avoid late charges. Students receive instant credit or cash under $100.",
       questions: [
-        { q: "Which book condition is acceptable for buyback?", options: ["Missing cover pages", "Water-stained chapters", "Lightly highlighted text", "Rented course copies"], ans: 2, why: "Допускаются лёгкие пометки маркером (light highlighting), но без повреждений водой и переплёта." },
-        { q: "What must students do with rented textbooks by May 17?", options: ["Sell them at the ground-floor counter", "Return them to avoid late fees", "Keep them for Fall classes", "Exchange them for bookstore credit"], ans: 1, why: "Арендованные учебники не выкупаются — их нужно вернуть до 17 мая 17:00." },
-        { q: "How can students be paid for a $45 buyback?", options: ["Store credit or cash", "Direct bank transfer only", "Tuition discount next year", "Check mailed in June"], ans: 0, why: "До $100 выплачивают наличными или мгновенным кредитом магазина." }
+        { q: "Which book would the bookstore agree to buy back between May 10 and May 16?", options: ["A rented Fall textbook with clean pages and an undamaged spine", "A gently water-stained book bought new at the ground-floor counter", "A Spring rental returned before the 5:00 p.m. deadline on May 17", "A purchased Fall text with solid binding and minimal marker notes"], ans: 3, why: "Принимают купленные (не арендованные) учебники осенних курсов с целым переплётом и без следов воды; лёгкий маркер допустим." },
+        { q: "What distinguishes May 17 from the buyback dates listed at the top?", options: ["It is the only day students receive cash payouts over $100", "It is the cutoff to return rental texts without late charges", "It marks when the bookstore starts paying 50% for Fall books", "It is the deadline to repair loose bindings before selling books"], ans: 1, why: "17 мая в 17:00 — крайний срок возврата арендованных учебников без штрафа за просрочку." },
+        { q: "How will a student selling back $45 worth of eligible books be compensated?", options: ["Only through store credit applied to Fall rental late charges", "By cash exclusively, since credit applies only above $100", "With instant bookstore credit or cash right at the counter", "After May 17 once the ground-floor counter inspects water damage"], ans: 2, why: "За выкуп на сумму до $100 студенты сразу получают мгновенный кредит магазина или наличные." }
       ]
     },
     {
@@ -954,9 +954,9 @@
       title: "Email · Study Abroad Info Session",
       text: "From: Office of Global Programs\nSubject: Spring Exchange Applications Open\n\nThinking about spending a semester abroad next year? Join our 45-minute overview session this Thursday at 4:00 p.m. in Hall 204 or online via the portal link. Returned students from Spain, Japan, and Canada will answer questions about housing, course credits, and scholarship grants. Applications close November 1, and applicants need a minimum 3.0 GPA plus one faculty reference.",
       questions: [
-        { q: "Who will answer questions about housing and credits at the session?", options: ["University housing inspectors", "Students who returned from exchanges", "Foreign embassy visa officers", "First-year department advisors"], ans: 1, why: "На вопросы ответят студенты, вернувшиеся с программ в Испании, Японии и Канаде." },
-        { q: "How can students attend if they cannot come to Hall 204?", options: ["By watching a recording next month", "Online through the portal link", "By scheduling a Friday phone call", "At the library reference desk"], ans: 1, why: "Сессия проходит и в зале 204, и онлайн по ссылке на портале." },
-        { q: "What is required to submit an exchange application by November 1?", options: ["Two semesters of foreign language", "At least a 3.0 GPA and one faculty reference", "Full payment for international flights", "Proof of an overseas bank account"], ans: 1, why: "Требуется GPA не ниже 3.0 и одна рекомендация преподавателя." }
+        { q: "Who will field attendee questions about living arrangements and transfer credits?", options: ["Faculty members writing required references before November 1", "Returned exchange students who completed terms overseas", "Global Programs staff reviewing 3.0 GPA records in Hall 204", "Scholarship grant officers visiting from Spain and Japan"], ans: 1, why: "На вопросы о жилье, перезачёте курсов и стипендиях ответят студенты, вернувшиеся с обменов в Испании, Японии и Канаде." },
+        { q: "What option exists for someone unable to visit Hall 204 on Thursday?", options: ["Attending a second 45-minute session on November 1 instead", "Submitting an early application without a faculty reference", "Joining the live overview remotely through the web portal", "Asking returned exchange students to extend the 4:00 p.m. start"], ans: 2, why: "К 45-минутной обзорной встрече можно подключиться онлайн по ссылке на портале." },
+        { q: "Which two qualifications must exchange candidates meet by November 1?", options: ["At least a 3.0 GPA alongside one official faculty endorsement", "Attendance in Hall 204 plus approval for a scholarship grant", "Prior travel to Canada or Spain and a 45-minute portal review", "Confirmed overseas housing and two references from returned peers"], ans: 0, why: "Для подачи заявки к 1 ноября требуются GPA не ниже 3.0 и одна рекомендация преподавателя." }
       ]
     },
     {
@@ -964,9 +964,9 @@
       title: "Flyer · Neighborhood Repair Café",
       text: "GREENWOOD REPAIR CAFÉ · First Saturday of Every Month\n10:00 a.m.–2:00 p.m. · Community Center Annex\n\nDon't throw away a broken toaster, wobbly chair, or torn jacket! Volunteer fixers help you repair household items, small electronics, and clothing for free—and teach you how to do it yourself. Parts like zippers or power cords are not stocked, so bring any needed replacement piece. Tea and homemade cookies are available by small donation.",
       questions: [
-        { q: "What is the main goal of the Repair Café?", options: ["Selling refurbished kitchen appliances", "Helping residents fix items and learn repair skills", "Collecting old clothes for winter charity drives", "Training certified commercial electricians"], ans: 1, why: "Волонтёры бесплатно помогают чинить вещи и учат делать это самостоятельно." },
-        { q: "What should visitors bring if a jacket needs a new zipper?", options: ["A $15 service voucher", "Their own replacement zipper", "Original store receipts", "A portable sewing machine"], ans: 1, why: "Запчасти вроде молний и шнуров не хранятся на месте — нужно принести свою." },
-        { q: "How often does the Repair Café take place?", options: ["Every Saturday morning", "Once a month on the first Saturday", "Twice a year in spring and fall", "Every weekday afternoon"], ans: 1, why: "В первую субботу каждого месяца." }
+        { q: "What distinguishes the Greenwood Repair Café from an ordinary repair shop?", options: ["It stocks spare power cords and zippers inside the Community Annex", "It opens each Saturday afternoon for paid appliance repair", "Volunteer fixers mend items for free while teaching owners how", "Visitors trade broken chairs and toasters for homemade cookies"], ans: 2, why: "Волонтёры чинят вещи бесплатно и одновременно учат посетителей ремонтировать их самостоятельно." },
+        { q: "What should a resident bring if a lamp needs a new power cord?", options: ["A purchased replacement cord, since the venue supplies no parts", "A small cash donation so volunteer fixers can order the cord", "Only the broken lamp, because small electronics parts are free", "Extra torn jackets or chairs to fix during the four-hour window"], ans: 0, why: "Детали вроде молний и сетевых шнуров на месте не хранятся — нужную запчасть следует принести с собой." },
+        { q: "Which statement accurately reflects the café's schedule and refreshments?", options: ["It meets every Saturday morning and serves free tea to all guests", "It meets monthly for four hours with snacks by small donation", "It closes at noon unless residents bring homemade cookies to share", "It opens monthly exclusively for jacket and chair repairs"], ans: 1, why: "Кафе работает в первую субботу каждого месяца с 10:00 до 14:00, а чай и печенье доступны за небольшое пожертвование." }
       ]
     },
     {
@@ -974,9 +974,9 @@
       title: "Notice · Dining Hall Allergen Station",
       text: "NORTH COMMONS DINING UPDATE\n\nStarting Monday, Station 4 ('Simple Plate') will operate as a dedicated allergen-friendly kitchen free of peanuts, tree nuts, shellfish, and gluten. Menus rotate daily and are posted each morning in the campus dining app with full ingredient lists. Students with severe allergies may also request a private consultation with campus dietitian Maya Patel at dining@university.edu.",
       questions: [
-        { q: "What is special about Station 4 starting Monday?", options: ["It stays open 24 hours a day", "It serves meals free of four common allergens", "It offers half-price breakfast smoothies", "It cooks exclusively vegetarian dishes"], ans: 1, why: "Станция 4 готовит без арахиса, орехов, морепродуктов и глютена." },
-        { q: "Where can students check daily ingredients for Station 4?", options: ["In the campus dining app each morning", "On flyers inside residence halls", "By calling Maya Patel before noon", "In the weekly campus newspaper"], ans: 0, why: "Меню и состав публикуются каждое утро в приложении campus dining app." },
-        { q: "Who can schedule a consultation with Maya Patel?", options: ["Only incoming freshmen", "Students with severe food allergies", "Dining hall student workers", "Club event organizers"], ans: 1, why: "Индивидуальную консультацию с диетологом могут запросить студенты с сильной аллергией." }
+        { q: "What change takes effect at Station 4 beginning Monday?", options: ["It serves the same fixed gluten-free menu throughout the week", "It requires an email appointment with Maya Patel before ordering", "It moves all shellfish and nut dishes into the dining app schedule", "It becomes an allergen-friendly kitchen avoiding four triggers"], ans: 3, why: "С понедельника станция 4 работает как гипоаллергенная кухня без арахиса, древесных орехов, моллюсков и глютена." },
+        { q: "How can diners check what ingredients appear in each day's Simple Plate meals?", options: ["By emailing dining@university.edu before Station 4 opens", "By consulting the mobile dining platform updated every morning", "By picking up rotating weekly menus printed at North Commons", "By scheduling a private consultation with the kitchen staff"], ans: 1, why: "Ежедневные меню с полным списком ингредиентов публикуются каждое утро в приложении столовой (campus dining app)." },
+        { q: "What additional support is available to students facing serious food allergies?", options: ["Requesting custom peanut-free meals delivered through the dining app", "Designing the rotating daily menus served at Station 4 on Mondays", "Booking a one-on-one meeting with the university nutritionist", "Receiving private access to the North Commons kitchen each morning"], ans: 2, why: "Студенты с тяжёлой аллергией могут записаться на индивидуальную консультацию к университетскому диетологу Майе Патель." }
       ]
     },
     {
@@ -984,9 +984,9 @@
       title: "Email · Campus Orchestra Auditions",
       text: "From: Prof. David Cho, Music Department\nSubject: Fall String & Woodwind Auditions\n\nNon-music majors are warmly encouraged to audition for the University Symphony! Five-minute auditions run September 4–5 in Recital Hall B. Prepare one two-minute solo piece of your choice plus two major scales; sight-reading is NOT required this term. Sign up for a time slot on the bulletin board outside Room 112 by noon on September 3.",
       questions: [
-        { q: "Who is welcome to audition for the orchestra?", options: ["Graduate music majors only", "Students from any major", "Returning seniors exclusively", "Local high school guests"], ans: 1, why: "Особенно приглашают студентов не-музыкальных специальностей (non-music majors)." },
-        { q: "What is NOT part of the audition this term?", options: ["A two-minute prepared solo", "Two major scales", "Sight-reading an unseen score", "Signing up in advance"], ans: 2, why: "Чтение с листа (sight-reading) в этом семестре не требуется." },
-        { q: "How do students book an audition slot?", options: ["By emailing Prof. Cho on Sept 4", "On the bulletin board outside Room 112", "Through the student union website", "By arriving early at Recital Hall B"], ans: 1, why: "Запись на доске объявлений у кабинета 112 до полудня 3 сентября." }
+        { q: "What does Professor Cho emphasize about eligibility for the symphony?", options: ["Musicians studying outside the music department are warmly invited", "Only string and woodwind majors may reserve September 4 slots", "Musicians must pass a sight-reading test outside Room 112", "Returning players skip the five-minute Recital Hall B tryout"], ans: 0, why: "Профессор Чо особо приглашает на прослушивание студентов не-музыкальных специальностей (non-music majors)." },
+        { q: "Which task will auditioning students NOT be asked to perform this term?", options: ["Performing a short self-selected solo lasting two minutes", "Demonstrating two major scales during the five-minute slot", "Choosing an audition time before midday on September 3", "Playing an unfamiliar piece of music without prior practice"], ans: 3, why: "В этом семестре чтение с листа (sight-reading) не требуется." },
+        { q: "How and when must candidates reserve an audition appointment?", options: ["By signing the sheet inside Recital Hall B on September 4", "In person near Room 112 no later than 12:00 p.m. on September 3", "By replying to Professor Cho's email before September 5", "By arriving five minutes early outside the Music Department"], ans: 1, why: "Записаться нужно на доске объявлений у кабинета 112 до полудня 3 сентября." }
       ]
     },
     {
@@ -994,9 +994,9 @@
       title: "Notice · City Library Quiet Study Pods",
       text: "CENTRAL PUBLIC LIBRARY · NEW STUDY PODS\n\nSix soundproof solo study pods are now open on Level 2. Library cardholders may reserve a pod for up to two hours per day online or at the kiosk. Reservations are held for 15 minutes past the start time before the pod is released to walk-in visitors. Covered water bottles are permitted inside; food and phone calls are not.",
       questions: [
-        { q: "How long may a cardholder reserve a study pod per day?", options: ["Up to 15 minutes", "Up to two hours", "All afternoon without limit", "Only one hour per week"], ans: 1, why: "Бронь до двух часов в день." },
-        { q: "What happens if a user arrives 20 minutes late?", options: ["A $5 late fee is added", "The pod is released to walk-ins", "Their reservation shifts to Level 3", "Their card is blocked for a week"], ans: 1, why: "Бронь держится 15 минут, затем кабинку отдают другим посетителям." },
-        { q: "What is allowed inside the study pods?", options: ["Hot coffee and sandwiches", "Quiet video calls with headphones", "Covered water bottles", "Group study of three people"], ans: 2, why: "Разрешены только закрытые бутылки с водой; еда и звонки запрещены." }
+        { q: "Who may book a Level 2 pod, and what is the daily time cap?", options: ["Walk-in visitors only, for up to fifteen minutes per booking", "Small groups of up to six readers, using the online kiosk", "Registered library members, for a maximum of two hours daily", "Any Level 2 visitor, with unlimited renewals beyond two hours"], ans: 2, why: "Владельцы читательского билета могут бронировать кабинку максимум на 2 часа в день." },
+        { q: "What happens if a cardholder arrives twenty minutes after their reserved start?", options: ["They must rebook at the kiosk for their next fifteen minutes", "The unclaimed booth is turned over to an unscheduled library guest", "Their daily allowance drops from two hours down to twenty minutes", "Library staff hold the soundproof room until the next online hour"], ans: 1, why: "Бронь удерживается лишь 15 минут после начала слота, затем кабинку отдают посетителям без записи." },
+        { q: "Which behavior is permitted inside the new soundproof pods?", options: ["Making brief phone calls since the booths block outside noise", "Eating quiet snacks provided all containers remain covered", "Studying with a partner after reserving two adjacent kiosks", "Drinking water from a sealed container while working alone"], ans: 3, why: "Кабинки одиночные (solo), внутри разрешены только закрытые бутылки с водой, а еда и звонки запрещены." }
       ]
     },
     {
@@ -1004,29 +1004,14 @@
       title: "Email · Career Fair Resume Review",
       text: "From: Career Services Team\nSubject: Quick Resume Checks Before Wednesday's Fair\n\nBefore Wednesday's Engineering & Science Career Fair, stop by our express resume booth in the Atrium on Tuesday from 1:00 to 5:00 p.m. Advisors will give focused 10-minute feedback on layout and action verbs—no appointment needed. Remember to bring two paper copies so you can jot down notes while your advisor reviews the other. Remember to register your fair badge online beforehand to skip the morning line.",
       questions: [
-        { q: "Why should students bring two paper copies of their resume?", options: ["One is mailed directly to employers", "To take notes on one while the advisor reads the other", "The Atrium printers are out of ink", "Two advisors review every resume simultaneously"], ans: 1, why: "Чтобы делать пометки на своём экземпляре, пока консультант смотрит второй." },
-        { q: "What is the benefit of registering a fair badge online early?", options: ["Getting a longer 30-minute resume session", "Skipping the morning check-in line", "Receiving free printed resume folders", "Booking private employer interviews"], ans: 1, why: "Предварительная онлайн-регистрация позволяет пройти без утренней очереди." },
-        { q: "When is the express resume booth open?", options: ["Wednesday morning during the fair", "Tuesday afternoon 1:00–5:00 p.m.", "All week by appointment only", "Monday evening in Room 101"], ans: 1, why: "Во вторник с 13:00 до 17:00 в Атриуме." }
+        { q: "Why are students asked to carry two printed resumes to the Atrium booth?", options: ["So advisors can submit one copy directly before Wednesday's fair", "So they can jot notes on one copy while an advisor reads the next", "Because two Career Services staff review layout and verbs separately", "Because one printed sheet is exchanged for a registered fair badge"], ans: 1, why: "Второй экземпляр нужен, чтобы делать заметки, пока консультант просматривает первый." },
+        { q: "What advantage comes from completing online badge registration in advance?", options: ["Avoiding the check-in queue when the career event opens", "Booking a reserved 10-minute slot at Tuesday's booth", "Extending Tuesday resume feedback beyond 5:00 p.m.", "Receiving written notes on action verbs by Wednesday"], ans: 0, why: "Предварительная онлайн-регистрация бейджа позволяет пройти без утренней очереди на ярмарку." },
+        { q: "Which detail accurately describes the express resume check?", options: ["It takes place Wednesday morning inside the career fair", "It requires an online appointment before 1:00 p.m. Tuesday", "It offers brief walk-in critiques on Tuesday afternoon", "It provides full resume rewrites for engineering seniors only"], ans: 2, why: "Стенд работает во вторник с 13:00 до 17:00 без предварительной записи и даёт короткий 10-минутный разбор." }
       ]
     }
   ];
 
-  const balanceAns = (qs, seedStart) => {
-    let s = seedStart;
-    qs.forEach((q) => {
-      if (!q || !Array.isArray(q.options) || q.options.length !== 4) return;
-      const target = s % 4;
-      s++;
-      if (q.ans === target) return;
-      const tmp = q.options[target];
-      q.options[target] = q.options[q.ans];
-      q.options[q.ans] = tmp;
-      q.ans = target;
-    });
-  };
-  NEW_ACADEMIC.forEach((it, i) => balanceAns(it.questions, i * 4));
-  NEW_DAILY.forEach((it, i) => balanceAns(it.questions, i * 3 + 1));
-
+  // Позиции правильных ответов (A/B/C/D) уже вручную сбалансированы и нецикличны (18/18/18/18 и 10/11/11/10)
   const pushUnique = (target, items) => {
     const ids = new Set(target.map((x) => String(x.id)));
     items.forEach((it) => { if (!ids.has(String(it.id))) target.push(it); });
