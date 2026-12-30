@@ -307,7 +307,7 @@ window.ETS_DETAIL_GYM = (function () {
       "Назови роль (junior analyst), название фирмы, часы в неделю (20–25 ч) и даты (June–August)!",
       ["as a junior data analyst at BrightWave", "25 hours per week from June to August"],
       "First, I wanted to share one specific detail regarding this offer: I will work 25 hours per week as a junior analyst at BrightWave Marketing from June 15 to August 20.",
-      /\b(analyst|assistant|engineer|intern|developer|designer|marketing|firm|company|lab|hours?|week|june|july|august|summer)\b/i,
+      /\b(analyst|assistant|engineer|intern|developer|programmer|coder|software|designer|marketing|firm|company|lab|hours?|week|june|july|august|september|summer)\b/i,
       "Названы роль, компания и график/даты стажировки"),
 
     mk("dg-e06", "email", "📚 Улучшение", "Предложение для библиотеки кампуса",
@@ -699,9 +699,10 @@ window.ETS_DETAIL_GYM = (function () {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           text: raw,
+          mode: "detail",
           question: item.topic + ": " + item.ask,
-          pattern: "Clear B1+/B2 English with 1 concrete fact/number and result",
-          target_label: "Clean B2 Detail Sentence",
+          pattern: "Any accurate English tense with concrete details (no forced tense)",
+          target_label: "Clean TOEFL Detail Sentence",
           is_spoken: ST.track === "interview",
         }),
       });
@@ -890,10 +891,11 @@ window.ETS_DETAIL_GYM = (function () {
         ` : ""}
 
         ${ST.aiCheck ? (ST.aiCheck.error ? `<div class="dg-bad">${esc(ST.aiCheck.error)}</div>` : `
-          <div class="dg-good" style="${ST.aiCheck.grammar_ok ? "" : "background:var(--warn-bg);border-color:var(--warn-border);color:var(--ink)"}">
-            <b>🤖 Qwen · Грамматика: ${ST.aiCheck.score_5}/5${ST.aiCheck.detected_tense ? " · " + esc(ST.aiCheck.detected_tense) : ""}</b> — ${esc(ST.aiCheck.verdict_ru || "")}
+          <div class="dg-good" style="${ST.aiCheck.score_5 >= 4.5 && ST.aiCheck.grammar_ok ? "" : "background:var(--warn-bg);border-color:var(--warn-border);color:var(--ink)"}">
+            <b>🤖 Qwen · Грамматика TOEFL: ${ST.aiCheck.score_5}/5${ST.aiCheck.detected_tense ? " · " + esc(ST.aiCheck.detected_tense) : ""}</b> — ${esc(ST.aiCheck.verdict_ru || "")}
             ${(ST.aiCheck.errors && ST.aiCheck.errors.length) ? `<div style="margin-top:6px;display:grid;gap:4px">${ST.aiCheck.errors.map((e) => `<div><b style="color:var(--bad-ink)">✕ ${esc(e.wrong)}</b> → <b style="color:var(--ok-ink)">${esc(e.fix)}</b>${e.why_ru ? ` <span class="sub">· ${esc(e.why_ru)}</span>` : ""}</div>`).join("")}</div>` : ""}
-            ${ST.aiCheck.corrected && ST.aiCheck.corrected.toLowerCase().trim() !== (ST.text || "").toLowerCase().trim() ? `<div style="margin-top:6px"><b>✅ Без ошибок:</b> ${esc(ST.aiCheck.corrected)}</div>` : ""}
+            ${ST.aiCheck.score_5 < 5 && ST.aiCheck.how_to_5_ru ? `<div style="margin-top:6px;padding:6px 9px;border-radius:8px;background:var(--bg-card);border:1px solid var(--gold-border)"><b>🎯 Что изменить, чтобы было 5/5:</b> ${esc(ST.aiCheck.how_to_5_ru)}</div>` : ""}
+            ${ST.aiCheck.corrected && ST.aiCheck.corrected.trim() !== (ST.text || "").trim() ? `<div style="margin-top:6px"><b>✅ Твоя фраза на 5/5:</b> ${esc(ST.aiCheck.corrected)}</div>` : ""}
           </div>
         `) : ""}
 

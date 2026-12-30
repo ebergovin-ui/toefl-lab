@@ -104,10 +104,10 @@ Official ETS Write an Email rubric:
 - 3 (Band 3.5): Sub-question/bullet missing, vague, or tone mismatch, OR noticeable grammar/spelling errors.
 - 2: Limited elaboration or frequent errors. 1: minimal; 0: blank/off-topic.
 Rules:
-1. Standard polite frames ("Dear...", "I am writing to...", "Could you please let me know...", "Best regards,") are 100% valid — NEVER penalize them!
+1. Standard polite frames ("Dear...", "I am writing to...", "Could you please let me know...", "Best regards,") are 100% valid — NEVER penalize them! Also ANY accurate English tense (Past Simple, Present Simple, Present Perfect, Present Perfect Continuous, Future, Conditionals) is 100% valid — NEVER penalize a tense as "non-target" if it fits the meaning accurately!
 2. ZERO stylistic nitpicks in "errors": include ONLY real "grammar" or "spelling" errors that hurt ETS accuracy (return [] if clean!). Every "original" MUST be an exact verbatim quote from the student's text.
 3. If all bullets are "done" with concrete details and real errors <= 1 minor slip, award raw_5 = 5!
-4. Fixing "errors" + inserting "upgrades" MUST raise the student's EXACT text to 5/5. In "model_rewrite", KEEP the student's own structure and ideas, simply fixing errors and adding missing details to 5/5!
+4. Whenever raw_5 < 5, "next_step" MUST state the exact 1-2 changes needed to raise THIS email to 5/5. Fixing "errors" + inserting "upgrades" MUST raise the student's EXACT text to 5/5. In "model_rewrite", KEEP the student's own structure and ideas, simply fixing errors and adding missing details to 5/5!
 Return ONLY valid JSON:
 {
   "raw_5": 5,

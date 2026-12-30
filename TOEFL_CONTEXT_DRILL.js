@@ -1814,6 +1814,7 @@ window.ETS_CONTEXT_DRILL = (function () {
         signal: ctrl.signal,
         body: JSON.stringify({
           text: raw,
+          mode: "target",
           question: item.question,
           pattern: item.pattern,
           target_label: meta.label,
@@ -1836,6 +1837,7 @@ window.ETS_CONTEXT_DRILL = (function () {
             errors: Array.isArray(d.errors) ? d.errors : [],
             corrected: d.corrected || "",
             targetVersion: d.target_version || "",
+            howTo5: d.how_to_5_ru || "",
             verdict: d.verdict_ru || "",
           };
           ST.grmAiLoading = false;
@@ -1985,6 +1987,11 @@ window.ETS_CONTEXT_DRILL = (function () {
                   <b style="color:var(--bad-ink)">✕ ${esc(e.wrong)}</b> → <b style="color:var(--ok-ink)">${esc(e.fix)}</b>
                   ${e.why_ru ? `<span class="sub"> · ${esc(e.why_ru)}</span>` : ""}
                 </div>`).join("")}
+              </div>
+            ` : ""}
+            ${chk.score < 5 && chk.howTo5 ? `
+              <div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:var(--bg-card);border:1px solid var(--gold-border);font-size:13px">
+                <b style="color:var(--gold)">🎯 Что изменить, чтобы было 5/5:</b> ${esc(chk.howTo5)}
               </div>
             ` : ""}
             ${chk.corrected && chk.corrected.toLowerCase().trim() !== (ST.grmText || "").toLowerCase().trim() ? `
