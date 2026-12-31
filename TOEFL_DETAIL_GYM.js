@@ -905,11 +905,31 @@ window.ETS_DETAIL_GYM = (function () {
         ` : ""}
 
         ${ST.aiCheck ? (ST.aiCheck.error ? `<div class="dg-bad">${esc(ST.aiCheck.error)}</div>` : `
-          <div class="dg-good" style="${ST.aiCheck.score_5 >= 4.5 && ST.aiCheck.grammar_ok ? "" : "background:var(--warn-bg);border-color:var(--warn-border);color:var(--ink)"}">
-            <b>🤖 Qwen · Грамматика TOEFL: ${ST.aiCheck.score_5}/5${ST.aiCheck.detected_tense ? " · " + esc(ST.aiCheck.detected_tense) : ""}</b> — ${esc(ST.aiCheck.verdict_ru || "")}
-            ${(ST.aiCheck.errors && ST.aiCheck.errors.length) ? `<div style="margin-top:6px;display:grid;gap:4px">${ST.aiCheck.errors.map((e) => `<div><b style="color:var(--bad-ink)">✕ ${esc(e.wrong)}</b> → <b style="color:var(--ok-ink)">${esc(e.fix)}</b>${e.why_ru ? ` <span class="sub">· ${esc(e.why_ru)}</span>` : ""}</div>`).join("")}</div>` : ""}
-            ${ST.aiCheck.score_5 < 5 && ST.aiCheck.how_to_5_ru ? `<div style="margin-top:6px;padding:7px 10px;border-radius:8px;background:var(--bg-card);border:1px solid var(--gold-border);white-space:pre-line;line-height:1.5"><b>🎯 Что изменить, чтобы сразу было 5/5:</b>\n${esc(ST.aiCheck.how_to_5_ru)}</div>` : ""}
-            ${ST.aiCheck.corrected && ST.aiCheck.corrected.trim() !== (ST.text || "").trim() ? `<div style="margin-top:6px"><b>✅ Твоя фраза на 5/5:</b> ${esc(ST.aiCheck.corrected)}</div>` : ""}
+          <div class="dg-good" style="display:grid;gap:8px;${ST.aiCheck.score_5 >= 4.5 && ST.aiCheck.grammar_ok ? "" : (ST.aiCheck.score_5 >= 4 ? "background:var(--surface-sub);border-color:var(--ets-teal);color:var(--ink)" : "background:var(--warn-bg);border-color:var(--warn-border);color:var(--ink)")}">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <b style="font-size:15px">Оценка TOEFL: ${ST.aiCheck.score_5}/5</b>
+              <span class="pill ${ST.aiCheck.score_5 >= 4.5 ? "p-ok" : (ST.aiCheck.score_5 >= 4 ? "p-acc" : "")}">${ST.aiCheck.score_5 >= 4.5 ? "Отлично" : (ST.aiCheck.score_5 >= 4 ? "Зачёт 4.0+" : "Подправить")}</span>
+              ${ST.aiCheck.verdict_ru ? `<span style="color:var(--ink)">${esc(ST.aiCheck.verdict_ru)}</span>` : ""}
+            </div>
+            ${(ST.aiCheck.errors && ST.aiCheck.errors.length) ? `
+              <div style="padding:8px 11px;border-radius:10px;background:var(--bg-card);border:1px solid var(--line);display:grid;gap:5px">
+                <b style="font-size:12.5px;color:var(--ink)">Что поправить (${ST.aiCheck.errors.length}):</b>
+                ${ST.aiCheck.errors.map((e) => `<div style="font-size:13.5px"><b style="color:var(--bad-ink)">✕ ${esc(e.wrong)}</b> → <b style="color:var(--ok-ink)">${esc(e.fix)}</b>${e.why_ru ? ` <span class="sub">— ${esc(e.why_ru)}</span>` : ""}</div>`).join("")}
+              </div>
+            ` : (ST.aiCheck.score_5 >= 5 ? `<div style="font-size:13.5px"><b>✓ Ошибок нет — так и пиши на экзамене!</b></div>` : "")}
+            ${ST.aiCheck.score_5 < 5 && ST.aiCheck.how_to_5_ru ? `<div style="padding:7px 10px;border-radius:9px;background:var(--bg-card);border:1px solid var(--gold-border);font-size:13.5px"><b>💡 По смыслу:</b> ${esc(ST.aiCheck.how_to_5_ru)}</div>` : ""}
+            ${ST.aiCheck.corrected && ST.aiCheck.corrected.trim() !== (ST.text || "").trim() ? `
+              <div style="padding:8px 11px;border-radius:10px;background:var(--bg-card);border:1px solid var(--ok-border);font-size:13.8px;line-height:1.5">
+                <b style="color:var(--ok-ink);display:block;margin-bottom:2px">✏️ Твой вариант без ошибок (5/5):</b>
+                ${esc(ST.aiCheck.corrected)}
+              </div>
+            ` : ""}
+            ${ST.aiCheck.score_5 < 5 && (ST.aiCheck.natural_example || item.good45) ? `
+              <div style="padding:8px 11px;border-radius:10px;background:var(--surface-sub);border:1px solid var(--line);font-size:13.5px;line-height:1.5">
+                <b style="color:var(--ets-teal);display:block;margin-bottom:2px">💡 Как просто сказать на 5/5 (пример):</b>
+                ${esc(ST.aiCheck.natural_example || item.good45)}
+              </div>
+            ` : ""}
           </div>
         `) : ""}
 
