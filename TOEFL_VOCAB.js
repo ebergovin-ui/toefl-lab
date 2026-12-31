@@ -439,16 +439,13 @@ window.ETS_VOCAB = (function () {
   const ARNO_SEED_WORDS = [
     ["impervious", "непроницаемый (для воды/влаги)", "/ɪmˈpɜːr.vi.əs/", "adj", "Concrete roads are impervious surfaces that stop rainwater from soaking into soil."],
     ["rather", "скорее, вернее; вместо того чтобы (НЕ ration!)", "/ˈræð.ər/", "adv", "Rain runs off asphalt rather than soaking into the ground."],
-    ["overwhelm", "переполнять, захлёстывать, перегружать", "/ˌoʊ.vərˈwelm/", "verb", "Heavy storms can overwhelm city drainage systems."],
     ["severe", "сильный, суровый, серьёзный", "/səˈvɪr/", "adj", "Severe flooding occurred after three days of non-stop rain."],
     ["layer", "слой, пласт (НЕ layout — макет!)", "/ˈleɪ.ər/", "noun", "Groundwater filters slowly through layers of sand and gravel."],
     ["aquifer", "водоносный слой, подземный резервуар воды", "/ˈæk.wɪ.fər/", "noun", "Many farms pump fresh water directly from deep underground aquifers."],
     ["downward", "вниз, направленный вниз (НЕ downtown!)", "/ˈdaʊn.wərd/", "adv", "Gravity pulls rainwater downward through tiny cracks in the rock."],
     ["trapped", "запертый, оказавшийся в ловушке", "/træpt/", "adj", "Water can remain trapped between dense clay layers for centuries."],
     ["extract", "извлекать, добывать (воду, ресурсы, данные)", "/ɪkˈstrækt/", "verb", "Engineers use deep wells to extract groundwater during dry periods."],
-    ["aesthetician", "специалист по эстетике, искусствовед", "/ˌes.θəˈtɪʃ.ən/", "noun", "Aestheticians debate what makes an everyday object count as art."],
     ["possess", "обладать, владеть (свойством/качеством)", "/pəˈzes/", "verb", "Critics argued that artworks must possess specific visual qualities."],
-    ["theory", "теория", "/ˈθɪr.i/", "noun", "The institutional theory defines art through galleries and critics."],
     ["achieve", "достигать, добиваться (achieves — 3-е лицо!)", "/əˈtʃiːv/", "verb", "An object achieves the status of art within a museum context."],
     ["established", "устоявшийся, установленный, признанный", "/ɪˈstæb.lɪʃt/", "adj", "The gallery follows established guidelines set by the art community."],
     ["context", "контекст, среда, обстановка (НЕ contact!)", "/ˈkɑːn.tekst/", "noun", "Placing an object in a museum context changes how viewers interpret it."],
@@ -462,11 +459,9 @@ window.ETS_VOCAB = (function () {
     ["hallway", "коридор, холл", "/ˈhɔːl.weɪ/", "noun", "Lockers are available for daily use in the main hallway."],
     ["wipe down", "протирать (поверхность/тренажёр после себя)", "/waɪp daʊn/", "verb", "Please wipe down the equipment immediately after your workout."],
     ["associate", "сотрудник, специалист (на стойке/в офисе)", "/əˈsoʊ.si.ət/", "noun", "If you have questions about your membership, speak to a front desk associate."],
-    ["perimeter", "периметр, внешняя граница", "/pəˈrɪm.ə.tər/", "noun", "A guided bike path runs along the perimeter of the campus."],
     ["liability", "юридическая ответственность (за ущерб)", "/ˌlaɪ.əˈbɪl.ə.ti/", "noun", "The disclaimer limits the repair shop's liability for lost files."],
     ["carry forward", "переносить (остаток на следующий период)", "/ˈkær.i ˈfɔːr.wərd/", "verb", "Unused Dining Dollars carry forward to the next semester."],
     ["run ideas past", "обсудить идеи с кем-то, посоветоваться", "/rʌn aɪˈdɪəz pæst/", "phrase", "Maybe you should run your paper ideas past the teaching assistant."],
-    ["celestial body", "небесное тело (планета, астероид, луна)", "/səˈles.tʃəl ˈbɑː.di/", "noun", "Some argue celestial bodies should be protected as a shared scientific commons."],
   ];
 
   let _arnoSeeded = false;
@@ -531,6 +526,126 @@ window.ETS_VOCAB = (function () {
     }
   }
 
+  /* Одноразовая идемпотентная очистка словаря от 31.12.2026:
+     - Убирает 122 битых выделения, дубля и не-TOEFL слов ТОЛЬКО из активных карточек («Учить» и «Пройдено»).
+     - Карточки в «Выучено» (wordBucket === "learned") НИКОГДА не трогает!
+     - Исправляет 10 опасных опечаток в английском (с tombstone, чтобы опечатка не воскресла с телефона) и 16 неточных переводов. */
+  const VOCAB_CLEAN_TS = 1798718800000;
+  const VOCAB_REMOVE_EN = new Set([
+    // Битые выделения и случайные обрывки текстов
+    "became smaller but remained visible", "would crowd the caf", "while we rest", "bowls a",
+    "demand climbs after", "power grids often", "course drop forms", "department chair directly",
+    "freezes during an assignment", "be filled near", "herb courtyard", "be allowed to mine",
+    "is immediate proof", "that students spot recurring", "the curtain", "rushing through",
+    "steady metronome", "clean cozy kennels", "currently lack outlets", "leaking sink",
+    "regarding trigger", "shed autumn leaves", "retrieving a nearly forgotten", "low incoming waves",
+    "cushion coastal neighborhoods from", "of crop seeds", "still sprout reliably", "shaded cisterns",
+    "ead over to the cafe", "assignment b", "foraging honeybee", "waggle phase",
+    "second source", "empty spot", "renewed at this counter", "leave an",
+    "counter daily", "outdoor patio upstairs",
+    // Дубли и лишние формы уже существующих / выученных слов
+    "adjusting", "adjustments", "courtyard", "leftover", "maintaining", "overwhelm",
+    "fluently", "requirements", "rises", "issue", "responsibility", "urgent problem",
+    "current position", "scatter", "noticeably", "restoring", "tidal", "crowd",
+    "interns", "commuters",
+    // Не-TOEFL: узкая экзотика, интернет-сленг, редкий C2 и A1/когнат-балласт
+    "cortical", "garden shears", "beetle", "plasterwork", "ornate", "spines",
+    "aesthetician", "celestial body", "far-fetched", "outlandish", "excruciating", "wishy-washy",
+    "clunky", "sketchy", "preposterous", "condescending", "petty", "unhinged",
+    "reclining", "coatroom", "woven", "ridges", "slant", "shielded",
+    "janitor", "toggle", "ladders", "lawn", "scoreboard", "prescription", "dawn",
+    "above", "empty", "through", "back row", "flash drives", "inside", "leaf",
+    "description", "appears", "thick", "trivial", "interpret", "theory", "perimeter",
+    "brochures", "archive", "packets", "moths", "blossoms", "meadows", "gutters",
+    "dusk", "marshes", "turquoise", "bedrock", "riverbed", "clay", "grasses",
+    "trunk", "below ground", "thousands", "floor", "customers",
+  ]);
+  const VOCAB_RENAME_EN = {
+    "notiied": ["notified", "уведомлён"],
+    "obvios": ["obvious", "очевидный"],
+    "enxity": ["anxiety", "тревожность, беспокойство"],
+    "where as": ["whereas", "тогда как, в то время как"],
+    "before hand": ["beforehand", "заранее"],
+    "if you could grand": ["if you could grant", "если бы вы могли предоставить / одобрить"],
+    "counts toward my intership": ["counts toward my internship", "засчитывается в мою стажировку"],
+    "soall things considered, that is why i feel this approach works best": ["So, all things considered, that is why I feel this approach works best", null],
+    "there are clearly valid arguments on both sides, but overall l would say that": ["There are clearly valid arguments on both sides, but overall I would say that", null],
+    "thinking about ny own experience, i would definitely lean toward": ["Thinking about my own experience, I would definitely lean toward", null],
+  };
+  const VOCAB_FIX_RU = {
+    "sacrifice": "жертвовать, идти на жертву",
+    "assignment": "задание (учебное)",
+    "relatable": "близкий, понятный (жизненный)",
+    "exposure": "воздействие, подверженность",
+    "prerequisite": "обязательное предварительное условие (курс)",
+    "besides this": "кроме этого",
+    "incur": "нести (расходы, штраф)",
+    "complain": "жаловаться",
+    "essential": "существенный, необходимый",
+    "rent": "аренда (краткосрочная)",
+    "assigned": "назначены, распределены",
+    "lanes": "полосы движения; дорожки",
+    "showcase": "демонстрировать; витрина",
+    "backup": "резерв, запасной вариант",
+    "shelved": "отложенный в долгий ящик",
+    "discreet": "незаметный, тактичный",
+  };
+
+  function applyVocabCleanup(arr) {
+    if (!Array.isArray(arr) || !arr.length) return false;
+    let changed = false;
+    const activeByEn = new Map();
+    for (const w of arr) {
+      if (w && !w.deleted && w.en) activeByEn.set(normKey(w.en), w);
+    }
+    const tombstones = [];
+    for (const w of arr) {
+      if (!w || w.deleted || !w.en) continue;
+      // Строгая защита: слова из «Выучено» НЕ трогаем никогда!
+      if (wordBucket(w) === "learned") continue;
+      const k = normKey(w.en);
+      const upd = Number(w.updatedAt || w.ts || 0);
+      if (VOCAB_REMOVE_EN.has(k) && upd < VOCAB_CLEAN_TS) {
+        w.deleted = true;
+        w.updatedAt = VOCAB_CLEAN_TS;
+        changed = true;
+        continue;
+      }
+      if (VOCAB_RENAME_EN[k] && upd < VOCAB_CLEAN_TS) {
+        const [newEn, newRu] = VOCAB_RENAME_EN[k];
+        const newKey = normKey(newEn);
+        const tomb = Object.assign({}, w, {
+          id: String(w.id || k) + "_typo_tomb",
+          en: w.en,
+          deleted: true,
+          updatedAt: VOCAB_CLEAN_TS,
+        });
+        tombstones.push(tomb);
+        const existing = activeByEn.get(newKey);
+        if (existing && existing !== w) {
+          w.deleted = true;
+          w.updatedAt = VOCAB_CLEAN_TS;
+        } else {
+          w.en = newEn;
+          if (newRu) w.ru = newRu;
+          w.updatedAt = VOCAB_CLEAN_TS;
+          activeByEn.set(newKey, w);
+        }
+        changed = true;
+        continue;
+      }
+      if (VOCAB_FIX_RU[k] && upd < VOCAB_CLEAN_TS && w.ru !== VOCAB_FIX_RU[k]) {
+        w.ru = VOCAB_FIX_RU[k];
+        w.updatedAt = VOCAB_CLEAN_TS;
+        changed = true;
+      }
+    }
+    if (tombstones.length) {
+      for (const t of tombstones) arr.push(t);
+    }
+    return changed;
+  }
+
   function readVocabRaw() {
     if (_vocabCache !== null) return _vocabCache;
     try {
@@ -540,8 +655,9 @@ window.ETS_VOCAB = (function () {
       _vocabCache = [];
     }
     const seeded = maybeSeedArnoWords(_vocabCache);
+    const cleaned = applyVocabCleanup(_vocabCache);
     _rebuildActiveCaches();
-    if (seeded) {
+    if (seeded || cleaned) {
       try { flushNow(); } catch (e) {}
     }
     return _vocabCache;
@@ -2382,6 +2498,7 @@ window.ETS_VOCAB = (function () {
     dueCount,
     totalCount,
     invalidateCache,
+    applyVocabCleanup,
     setOnChanged: (fn) => { _onChanged = fn; },
     hidePopover,
     BUILTIN,

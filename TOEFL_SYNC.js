@@ -271,6 +271,10 @@ window.ETS_SYNC = (function () {
     (Array.isArray(R.vocab) ? R.vocab : []).forEach(putV);
     (Array.isArray(L.vocab) ? L.vocab : []).forEach(putV);
     merged.vocab = Array.from(vMap.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    // Применяем подтверждённую очистку активного словаря (без потери выученных слов) на обеих сторонах синхронизации
+    if (window.ETS_VOCAB && typeof ETS_VOCAB.applyVocabCleanup === "function") {
+      ETS_VOCAB.applyVocabCleanup(merged.vocab);
+    }
     // Синхронизируем безлимитные огоньки и серию дней TOEFL Cards (с зеркалом в days.__cardsMeta от старых вкладок!)
     const pickMeta = (obj) => {
       const a = (obj.vocabMeta && typeof obj.vocabMeta === "object") ? obj.vocabMeta : null;
@@ -534,6 +538,11 @@ window.ETS_SYNC = (function () {
             files: { "toefl_lab_sync.json": { content: JSON.stringify(payload) } },
           }),
         });
+        if (pr.status === 403 || pr.status === 429) {
+          // Пауза 65 с при вторичном лимите GitHub — данные сохранены локально и уйдут следующим тихим циклом
+          _rateLimitUntil = Date.now() + 65000;
+          throw new Error("Gist rate limit HTTP " + pr.status);
+        }
         if (!pr.ok) throw new Error("Gist PATCH HTTP " + pr.status);
         lastEtag = pr.headers.get("ETag") || "";
         STATUS.lastDevice = payload.device;
@@ -553,13 +562,17 @@ window.ETS_SYNC = (function () {
     }
   }
 
+  let _rateLimitUntil = 0;
+
   function schedulePush() {
     if (_suppressHook) return;
     dirtyLocal = true;
     const cfg = loadCfg();
     if (!cfg.gistId || !cfg.token) return;
     clearTimeout(pushTimer);
-    pushTimer = setTimeout(() => syncNow(false, false), 1400);
+    // Группируем частые свайпы карточек (8 с вместо 1.4 с), чтобы не упираться во вторичный rate limit GitHub Gist
+    const waitMs = Math.max(8000, _rateLimitUntil - Date.now());
+    pushTimer = setTimeout(() => syncNow(false, false), waitMs);
   }
 
   /* Перехватываем localStorage.setItem, чтобы ЛЮБОЕ сохранение прогресса автоматически уходило в облако! */
@@ -589,6 +602,10 @@ window.ETS_SYNC = (function () {
     window.addEventListener("online", () => syncNow(false, false));
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") syncNow(false, true);
+      else if (dirtyLocal && Date.now() >= _rateLimitUntil) syncNow(true, true);
+    });
+    window.addEventListener("pagehide", () => {
+      if (dirtyLocal && Date.now() >= _rateLimitUntil) syncNow(true, true);
     });
     // Тихий фоновый авто-пулл каждые 25 сек (ETag 304 = почти 0 трафика) для синхронизации между открытыми ПК и Pixel!
     clearInterval(pollTimer);
@@ -602,6 +619,7 @@ window.ETS_SYNC = (function () {
   return {
     init,
     syncNow,
+    schedulePush,
     loadCfg,
     saveCfg,
     getStatus: () => STATUS,
