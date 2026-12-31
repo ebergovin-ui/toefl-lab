@@ -908,7 +908,7 @@ window.ETS_DETAIL_GYM = (function () {
           <div class="dg-good" style="${ST.aiCheck.score_5 >= 4.5 && ST.aiCheck.grammar_ok ? "" : "background:var(--warn-bg);border-color:var(--warn-border);color:var(--ink)"}">
             <b>🤖 Qwen · Грамматика TOEFL: ${ST.aiCheck.score_5}/5${ST.aiCheck.detected_tense ? " · " + esc(ST.aiCheck.detected_tense) : ""}</b> — ${esc(ST.aiCheck.verdict_ru || "")}
             ${(ST.aiCheck.errors && ST.aiCheck.errors.length) ? `<div style="margin-top:6px;display:grid;gap:4px">${ST.aiCheck.errors.map((e) => `<div><b style="color:var(--bad-ink)">✕ ${esc(e.wrong)}</b> → <b style="color:var(--ok-ink)">${esc(e.fix)}</b>${e.why_ru ? ` <span class="sub">· ${esc(e.why_ru)}</span>` : ""}</div>`).join("")}</div>` : ""}
-            ${ST.aiCheck.score_5 < 5 && ST.aiCheck.how_to_5_ru ? `<div style="margin-top:6px;padding:6px 9px;border-radius:8px;background:var(--bg-card);border:1px solid var(--gold-border)"><b>🎯 Что изменить, чтобы было 5/5:</b> ${esc(ST.aiCheck.how_to_5_ru)}</div>` : ""}
+            ${ST.aiCheck.score_5 < 5 && ST.aiCheck.how_to_5_ru ? `<div style="margin-top:6px;padding:7px 10px;border-radius:8px;background:var(--bg-card);border:1px solid var(--gold-border);white-space:pre-line;line-height:1.5"><b>🎯 Что изменить, чтобы сразу было 5/5:</b>\n${esc(ST.aiCheck.how_to_5_ru)}</div>` : ""}
             ${ST.aiCheck.corrected && ST.aiCheck.corrected.trim() !== (ST.text || "").trim() ? `<div style="margin-top:6px"><b>✅ Твоя фраза на 5/5:</b> ${esc(ST.aiCheck.corrected)}</div>` : ""}
           </div>
         `) : ""}

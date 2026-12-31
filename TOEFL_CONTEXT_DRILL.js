@@ -1991,8 +1991,9 @@ window.ETS_CONTEXT_DRILL = (function () {
               </div>
             ` : ""}
             ${chk.score < 5 && chk.howTo5 ? `
-              <div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:var(--bg-card);border:1px solid var(--gold-border);font-size:13px">
-                <b style="color:var(--gold)">🎯 Что изменить, чтобы было 5/5:</b> ${esc(chk.howTo5)}
+              <div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:var(--bg-card);border:1px solid var(--gold-border);font-size:13px;white-space:pre-line;line-height:1.5">
+                <b style="color:var(--gold)">🎯 Что изменить, чтобы сразу было 5/5:</b>
+${esc(chk.howTo5)}
               </div>
             ` : ""}
             ${chk.corrected && chk.corrected.toLowerCase().trim() !== (ST.grmText || "").toLowerCase().trim() ? `
