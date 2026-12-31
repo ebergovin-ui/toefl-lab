@@ -1807,7 +1807,8 @@ window.ETS_CONTEXT_DRILL = (function () {
     try {
       const base = (window.ETS_AI && ETS_AI.loadCfg ? ETS_AI.loadCfg().serverUrl : "").replace(/\/$/, "");
       const ctrl = new AbortController();
-      const tm = setTimeout(() => ctrl.abort(), 45000);
+      // Увеличенный таймаут (120 с): локальная Strata может прогревать кэш или ждать очередь
+      const tm = setTimeout(() => ctrl.abort(), 120000);
       const resp = await fetch(base + "/api/check-grammar-sentence", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

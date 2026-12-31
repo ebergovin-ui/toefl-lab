@@ -688,11 +688,18 @@ window.ETS_DETAIL_GYM = (function () {
     if (!raw || ST.aiBusy) return;
     ST.aiBusy = true;
     ST.aiCheck = null;
+    ST.aiSec = 0;
     render();
+    const secTick = setInterval(() => {
+      ST.aiSec = (ST.aiSec || 0) + 1;
+      const btn = mountEl && mountEl.querySelector("#dgAiBtn");
+      if (btn) btn.textContent = `⏳ Qwen проверяет (${ST.aiSec} с)…`;
+    }, 1000);
     try {
       const base = (window.ETS_AI && ETS_AI.loadCfg ? ETS_AI.loadCfg().serverUrl : "").replace(/\/$/, "");
       const ctrl = new AbortController();
-      const tm = setTimeout(() => ctrl.abort(), 45000);
+      // Увеличенный таймаут (120 с): локальная Strata может прогревать кэш или ждать очередь
+      const tm = setTimeout(() => ctrl.abort(), 120000);
       const resp = await fetch(base + "/api/check-grammar-sentence", {
         method: "POST",
         signal: ctrl.signal,
@@ -707,18 +714,25 @@ window.ETS_DETAIL_GYM = (function () {
         }),
       });
       clearTimeout(tm);
-      if (resp.ok) {
-        const d = await resp.json();
-        if (d && d.ok) {
-          ST.aiCheck = d;
-          ST.aiBusy = false;
-          render();
-          return;
-        }
+      clearInterval(secTick);
+      let d = null;
+      try { d = await resp.json(); } catch (_) {}
+      if (resp.ok && d && d.ok) {
+        ST.aiCheck = d;
+        ST.aiBusy = false;
+        render();
+        return;
       }
-      ST.aiCheck = { error: "Локальный Qwen сейчас недоступен (порт 8080)." };
-    } catch (_) {
-      ST.aiCheck = { error: "Локальный Qwen не ответил вовремя — базовая проверка деталей работает выше." };
+      const srvErr = (d && d.error) ? String(d.error) : "";
+      ST.aiCheck = { error: srvErr ? `Ошибка локального Qwen: ${srvErr}` : "Локальный Qwen сейчас недоступен (порт 8080)." };
+    } catch (err) {
+      clearInterval(secTick);
+      const aborted = err && err.name === "AbortError";
+      ST.aiCheck = {
+        error: aborted
+          ? "Локальный Qwen не ответил за 120 с — нажми ещё раз, базовая проверка деталей работает выше."
+          : "Нет связи с локальным сервером TOEFL Lab (порт 7878) — запусти Start-TOEFL-Lab.bat.",
+      };
     }
     ST.aiBusy = false;
     render();
