@@ -227,7 +227,7 @@ Return ONLY valid JSON:
     }
     if (STATUS.server) {
       const ctrl = new AbortController();
-      const tm = setTimeout(() => ctrl.abort(), 120000);
+      const tm = setTimeout(() => ctrl.abort(), 240000);
       try {
         const r = await fetch(base + "/api/grade-writing", {
           method: "POST",
@@ -250,7 +250,7 @@ Return ONLY valid JSON:
       } catch (e) {
         clearTimeout(tm);
         if (e && e.name === "AbortError") {
-          return { ai: false, status: "ungraded", reason: "Проверка Writing заняла слишком много времени (таймаут 120 с) — текст сохранён, нажми «Перепроверить»." };
+          return { ai: false, status: "ungraded", reason: "Проверка Writing заняла слишком много времени (таймаут 240 с) — текст сохранён, нажми «Перепроверить»." };
         }
       }
     }
@@ -288,7 +288,7 @@ Return ONLY valid JSON:
     // 1. Локальный сервер (Gemini аудио ИЛИ локальный Whisper EN + локальная LLM) с жёстким таймаутом против зависаний
     if (STATUS.server) {
       const ctrl = new AbortController();
-      const timeoutMs = payload.kind === "lnr" ? 35000 : 95000;
+      const timeoutMs = payload.kind === "lnr" ? 45000 : 160000;
       const tm = setTimeout(() => ctrl.abort(), timeoutMs);
       const onExtAbort = () => ctrl.abort();
       if (signal) {

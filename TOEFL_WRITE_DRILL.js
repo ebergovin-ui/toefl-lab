@@ -1523,7 +1523,7 @@ window.ETS_WRITE_DRILL = (function () {
       } else {
         const base = (window.ETS_AI && ETS_AI.loadCfg ? ETS_AI.loadCfg().serverUrl : "").replace(/\/$/, "");
         const ctrl = new AbortController();
-        const tm = setTimeout(() => ctrl.abort(), 120000);
+        const tm = setTimeout(() => ctrl.abort(), 240000);
         const resp = await fetch(base + "/api/grade-writing", {
           method: "POST",
           signal: ctrl.signal,
