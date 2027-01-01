@@ -129,27 +129,51 @@ window.ETS_PACER = (function () {
     ]);
   }
 
-  /* 3. Reading Daily Life (40с/вопрос) и Academic Passage (55с/вопрос — чтобы успеть Q4–Q5!) */
+  /* 3. Reading Daily Life и Academic Passage — общий таймер модуля как на реальном TOEFL 2026!
+        На Q1 заложено время на первичное чтение всего текста (~1:45 для Academic, ~1:05 для Daily),
+        а на Q2–Q5 текст уже прочитан (цель 45–60 с для Academic, 35–50 с для Daily). */
   function updateReadingQ(id, mode, qElapsedSec, totalElapsedSec, limitSec, qIdx, totalQ) {
     const qs = Math.max(0, Math.floor(qElapsedSec || 0));
-    const optQ = mode === "daily" ? 40 : 55;
-    const warnQ = mode === "daily" ? 28 : 40;
-    const meta = `Вопрос ${qIdx + 1}/${totalQ}: ${qs} с / цель ${optQ} с · текст ${fmt(totalElapsedSec)}/${fmt(limitSec)}`;
+    const tot = Math.max(0, Math.floor(totalElapsedSec || 0));
+    const lim = Math.max(120, Math.floor(limitSec || (mode === "daily" ? 180 : 360)));
+    const left = Math.max(0, lim - tot);
+    const isFirst = qIdx === 0;
+    const isDaily = mode === "daily";
+    const readPhaseEnd = isDaily ? 65 : 105; // 1:05 для Daily, 1:45 для Academic (чтение + Q1)
+    const finStart = Math.max(readPhaseEnd + 30, lim - (isDaily ? 30 : 60));
+
+    const warnQ = isDaily ? (isFirst ? 55 : 35) : (isFirst ? 95 : 45);
+    const redQ = isDaily ? (isFirst ? 80 : 50) : (isFirst ? 130 : 60);
+    const meta = `Общий таймер: ${fmt(tot)} / ${fmt(lim)} · Вопрос ${qIdx + 1}/${totalQ}: ${fmt(qs)}`;
+
     let tone = "green";
-    let msg = mode === "daily"
-      ? "🟢 В темпе — найди ключевое слово вопроса и сверь детали (осторожно с NOT!)"
-      : "🟢 В темпе — читай вопрос первым, сканируй нужный абзац (цель ≤ 55 с/вопрос)";
-    if (qs >= optQ) {
+    let msg = isFirst
+      ? (isDaily
+          ? "🟢 Общий таймер TOEFL · спокойно прочитай текст (30–40 с) и ответь на Q1"
+          : "🟢 Общий таймер TOEFL · спокойно прочитай текст (60–80 с) и ответь на Q1")
+      : (isDaily
+          ? "🟢 В темпе · текст уже знаком, сверь точную деталь (осторожно с NOT!)"
+          : "🟢 В темпе · текст уже прочитан, сканируй нужный абзац (~45–55 с)");
+
+    if (left <= 45) {
       tone = "red";
-      msg = `🔴 ${qs} с на 1 вопрос! Выбирай лучший из 2 и жми Next — не оставь последние вопросы пустыми!`;
+      msg = `🔴 Осталось ${left} с на весь текст! Закрой все оставшиеся вопросы без пропусков!`;
+    } else if (qs >= redQ) {
+      tone = "red";
+      msg = isFirst
+        ? `🔴 ${fmt(qs)} на текст + Q1 — пора выбрать лучший вариант и перейти к Q2!`
+        : `🔴 ${qs} с на вопрос — выбирай лучший из 2 и жми Next, береги общий таймер!`;
     } else if (qs >= warnQ) {
       tone = "amber";
-      msg = `🟡 ${qs} с — отсеки 2 лишних варианта и принимай решение!`;
+      msg = isFirst
+        ? `🟡 ${fmt(qs)} — завершай чтение и закрывай Q1 (на Q2–Q${totalQ} пойдёт быстрее!)`
+        : `🟡 ${qs} с — отсеки 2 лишних варианта и принимай решение!`;
     }
-    paint(id, tone, msg, meta, (qs / optQ) * 100, [
-      { label: `0–${warnQ}с · Поиск`, state: qs < warnQ ? "on" : "done" },
-      { label: `${warnQ}–${optQ}с · Выбор`, state: qs >= warnQ && qs < optQ ? "on" : (qs >= optQ ? "done" : "") },
-      { label: `${optQ}с+ · Next!`, state: qs >= optQ ? "on" : "" },
+
+    paint(id, tone, msg, meta, (tot / lim) * 100, [
+      { label: `0–${fmt(readPhaseEnd)} · Текст + Q1`, state: tot < readPhaseEnd ? "on" : "done" },
+      { label: `${fmt(readPhaseEnd)}–${fmt(finStart)} · Q2–Q${totalQ}`, state: tot >= readPhaseEnd && tot < finStart ? "on" : (tot >= finStart ? "done" : "") },
+      { label: `${fmt(finStart)}–${fmt(lim)} · Финиш`, state: tot >= finStart ? "on" : "" },
     ]);
   }
 

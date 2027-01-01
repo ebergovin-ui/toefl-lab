@@ -346,6 +346,7 @@ window.ETS_STUDIOS = (function () {
           <span class="ets-bar-q">${qLabel}</span>
         </div>
         <div class="ets-bar-right">
+          ${run.stage === "playing" ? `<span class="ets-bar-clock hidden-time" title="Как на реальном TOEFL Listening: во время звучания аудио таймер стоит на паузе">⏸ Пауза (аудио)</span>` : ""}
           ${run.stage === "questions" ? `<span class="ets-bar-clock ${LS.hideTime ? "hidden-time" : ""}" id="lsQClock">${LS.hideTime ? "Hidden" : (short ? "0:15" : "0:30")}</span>
             <button type="button" class="ets-bar-btn" id="lsHideTime">${LS.hideTime ? "Show Time" : "Hide Time"}</button>
             <button type="button" class="ets-bar-btn primary" id="lsBarNext" ${run.selected===null?"disabled":""}>${run.answers.length+1===questions.length?"Finish":"Next →"}</button>` : ""}
@@ -553,7 +554,7 @@ window.ETS_STUDIOS = (function () {
      ========================================================================= */
   const RS_STATE_KEY = "toefl_rs_state_v2";
   // По умолчанию showVocab = false (чистый режим реального TOEFL без подсветки слов; словарь автоматически открывается ПОСЛЕ Submit!)
-  const RS = { question:0, submitted:null, mode: "ctw", idx: 0, picked: {}, ctwChecked: false, ctwDrafts: {}, showVocab: false, hideTime: false, startedAt: 0, timerFor: "", ctwStartedAt: 0, ctwTimerFor: "" };
+  const RS = { question:0, submitted:null, mode: "ctw", idx: 0, picked: {}, ctwChecked: false, ctwDrafts: {}, showVocab: false, hideTime: false, activeMs: 0, qActiveMs: 0, timerFor: "", qTimerFor: "", ctwActiveMs: 0, ctwTimerFor: "" };
   (function loadRsState() {
     try {
       const saved = JSON.parse(localStorage.getItem(RS_STATE_KEY) || "null");
@@ -566,10 +567,10 @@ window.ETS_STUDIOS = (function () {
       if (saved.ctwDrafts && typeof saved.ctwDrafts === "object") RS.ctwDrafts = saved.ctwDrafts;
       if (typeof saved.showVocab === "boolean") RS.showVocab = saved.showVocab;
       if (typeof saved.hideTime === "boolean") RS.hideTime = saved.hideTime;
-      if (saved.startedAt) RS.startedAt = saved.startedAt;
-      if (saved.timerFor) RS.timerFor = saved.timerFor;
-      if (saved.ctwStartedAt) RS.ctwStartedAt = saved.ctwStartedAt;
-      if (saved.ctwTimerFor) RS.ctwTimerFor = saved.ctwTimerFor;
+      // Восстанавливаем накопленное активное время только если уже есть ответы (иначе новый чистый старт с 0:00!)
+      const hasPicked = saved.picked && Object.keys(saved.picked).length > 0;
+      if (hasPicked && Number.isFinite(saved.activeMs)) RS.activeMs = saved.activeMs;
+      if (hasPicked && saved.timerFor) RS.timerFor = saved.timerFor;
     } catch (_) {}
   })();
   function saveRsState() {
@@ -578,8 +579,7 @@ window.ETS_STUDIOS = (function () {
         mode: RS.mode, idx: RS.idx, question: RS.question, submitted: RS.submitted,
         picked: RS.picked || {}, ctwDrafts: RS.ctwDrafts || {},
         showVocab: !!RS.showVocab, hideTime: !!RS.hideTime,
-        startedAt: RS.startedAt || 0, timerFor: RS.timerFor || "",
-        ctwStartedAt: RS.ctwStartedAt || 0, ctwTimerFor: RS.ctwTimerFor || "",
+        activeMs: Math.max(0, Math.floor(RS.activeMs || 0)), timerFor: RS.timerFor || "",
         ts: Date.now(),
       }));
     } catch (_) {}
@@ -675,7 +675,8 @@ window.ETS_STUDIOS = (function () {
     } else {
       const list = R[RS.mode];
       const it = list[RS.idx % list.length];
-      const limitSec = RS.mode === "daily" ? Math.max(120, it.questions.length * 60) : Math.max(300, it.questions.length * 66);
+      // Реалистичный общий лимит модуля ETS: Academic = 6:00 (5 вопр.) / 5:00 (4 вопр.), Daily = 3:00 (3 вопр.) / 2:30 (2 вопр.)
+      const limitSec = RS.mode === "daily" ? Math.max(150, it.questions.length * 60) : Math.max(300, it.questions.length * 72);
       const showHl = RS.submitted === it.id || RS.showVocab;
       const initMm = Math.floor(limitSec / 60) + ":" + String(limitSec % 60).padStart(2, "0");
       const answeredCount = it.questions.filter((_, i) => Number.isInteger(RS.picked[it.id + "-q" + i])).length;
@@ -741,7 +742,7 @@ window.ETS_STUDIOS = (function () {
         : renderQuestionCard(it.questions[RS.question], RS.question);
 
       body = `
-        ${RS.submitted !== it.id && window.ETS_PACER ? window.ETS_PACER.shell("rsPacer", RS.mode === "daily" ? "⏱ Темпометр Daily Life: цель ≤ 40 с на вопрос" : "⏱ Темпометр Academic: цель ≤ 55 с на вопрос (успей Q4–Q5!)") : ""}
+        ${RS.submitted !== it.id && window.ETS_PACER ? window.ETS_PACER.shell("rsPacer", RS.mode === "daily" ? "⏱ Общий таймер TOEFL (3:00 на текст + вопросы · на Q1 заложено ~1:05 с чтением)" : "⏱ Общий таймер TOEFL (6:00 на весь текст + 5 вопросов · на Q1 заложено ~1:45 с чтением)") : ""}
         ${readHackBox}
         <div class="row" style="justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
           <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">
@@ -776,7 +777,7 @@ window.ETS_STUDIOS = (function () {
   function wireReading(rerender) {
     const current = ()=>window.ETS_MEGA.reading[RS.mode][RS.idx];
     const change = index=>{
-      RS.idx=index; RS.question=0; RS.submitted=null; RS.picked={}; RS.timerFor=""; RS.ctwTimerFor="";
+      RS.idx=index; RS.question=0; RS.submitted=null; RS.picked={}; RS.timerFor=""; RS.qTimerFor=""; RS.activeMs=0; RS.qActiveMs=0; RS.ctwTimerFor=""; RS.ctwActiveMs=0;
       saveRsState();
       rerender();
       window.scrollTo(0, 0);
@@ -819,14 +820,23 @@ window.ETS_STUDIOS = (function () {
     if (rsClk && RS.mode !== "ctw") {
       const itNow = current();
       const key = RS.mode + ":" + (itNow?.id || RS.idx);
-      const limitSec = RS.mode === "daily" ? Math.max(120, (itNow?.questions?.length || 2) * 60) : Math.max(300, (itNow?.questions?.length || 5) * 66);
-      if (RS.timerFor !== key) { RS.timerFor = key; RS.startedAt = Date.now(); }
+      const limitSec = RS.mode === "daily" ? Math.max(150, (itNow?.questions?.length || 2) * 60) : Math.max(300, (itNow?.questions?.length || 5) * 72);
+      if (RS.timerFor !== key) { RS.timerFor = key; RS.activeMs = 0; RS.qActiveMs = 0; }
       const qKey = key + ":q" + RS.question;
-      if (RS.qTimerFor !== qKey) { RS.qTimerFor = qKey; RS.qStartedAt = Date.now(); }
+      if (RS.qTimerFor !== qKey) { RS.qTimerFor = qKey; RS.qActiveMs = 0; }
+      // Считаем только активное время на видимой вкладке (ушёл в чат/ETS → таймер на паузе, не сгорает в фоне!)
+      let lastTick = Date.now();
       const tickRs = () => {
         if (!rsClk.isConnected || RS.submitted === itNow?.id) return;
-        const totElapsed = Math.max(0, Math.floor((Date.now() - RS.startedAt) / 1000));
-        const qElapsed = Math.max(0, Math.floor((Date.now() - (RS.qStartedAt || RS.startedAt)) / 1000));
+        const now = Date.now();
+        if (!document.hidden) {
+          const dt = Math.min(1200, Math.max(0, now - lastTick));
+          RS.activeMs = (RS.activeMs || 0) + dt;
+          RS.qActiveMs = (RS.qActiveMs || 0) + dt;
+        }
+        lastTick = now;
+        const totElapsed = Math.floor((RS.activeMs || 0) / 1000);
+        const qElapsed = Math.floor((RS.qActiveMs || 0) / 1000);
         const left = Math.max(0, limitSec - totElapsed);
         if (RS.hideTime) {
           rsClk.textContent = "Hidden";
@@ -864,15 +874,19 @@ window.ETS_STUDIOS = (function () {
       const questions = words.map(wEl => ({ ans: wEl.dataset.ctwAns.toLowerCase() }));
       const ctwLimitSec = Math.max(120, words.length * 18); // 10 пропусков = 3:00 (темп TOEFL 2026)
       const ctwKey = "ctw:" + (item?.id || RS.idx);
-      if (RS.ctwTimerFor !== ctwKey) { RS.ctwTimerFor = ctwKey; RS.ctwStartedAt = Date.now(); }
+      if (RS.ctwTimerFor !== ctwKey) { RS.ctwTimerFor = ctwKey; RS.ctwActiveMs = 0; }
       let ctwTimer = null;
-      // Как на реальном TOEFL: таймер Complete the Words стартует СРАЗУ при показе текста (не ждёт первой буквы!)
+      let ctwLastTick = Date.now();
+      // Как на реальном TOEFL: таймер Complete the Words стартует сразу на видимой вкладке и встаёт на паузу, если переключиться в другое окно
       const startClock = () => {
         if (!clk) return;
         clearTimeout(ctwTimer);
         const tick = () => {
           if (!clk.isConnected || chk.disabled) return;
-          const elapsedCtw = Math.max(0, Math.floor((Date.now() - RS.ctwStartedAt) / 1000));
+          const now = Date.now();
+          if (!document.hidden) RS.ctwActiveMs = (RS.ctwActiveMs || 0) + Math.min(1000, Math.max(0, now - ctwLastTick));
+          ctwLastTick = now;
+          const elapsedCtw = Math.floor((RS.ctwActiveMs || 0) / 1000);
           const left = Math.max(0, ctwLimitSec - elapsedCtw);
           if (RS.hideTime) {
             clk.textContent = "Hidden";
