@@ -220,7 +220,7 @@
         "A nurse will call your name from the middle desk.",
         "Regular checkups happen in the quiet exam rooms back there.",
         "Students needing a quick flu shot can visit the open room ahead.",
-        "Before leaving the clinic, pick up any medicine at the pharmacy on the right."
+        "Before leaving the clinic, please pick up any prescribed medicine from the pharmacy located on the right."
       ],
       zones: ["entrance_kiosk", "entrance_kiosk", "waiting_lounge", "nurse_desk", "exam_room", "vaccine_booth", "pharmacy"],
       speaker: { voice: "en-CA-ClaraNeural", name: "Dr. Sarah Kim", role: "Clinic Coordinator", accent: "Canada · Warm", initials: "SK", hue: "#0D9488" }
@@ -238,7 +238,7 @@
         "Please take a quick shower inside the locker rooms first.",
         "Slow and fast swim lanes are clearly marked across the pool.",
         "Visitors who just want to watch can sit on the upper benches.",
-        "Always follow the lifeguard on the right side whenever you use the deep area."
+        "If you have any questions about deep-water safety, please ask the lifeguard stationed on the right."
       ],
       zones: ["checkin_desk", "checkin_desk", "towels_gear", "locker_rooms", "lap_lanes", "bleachers", "lifeguard"],
       speaker: { voice: "en-AU-WilliamNeural", name: "Liam Walker", role: "Pool Manager", accent: "Australia · Clear", initials: "LW", hue: "#0284C7" }
@@ -256,7 +256,7 @@
         "Check your tire air using the pump on the left.",
         "You can look at the trail map board before you start.",
         "Ride slowly when you cross the narrow stone bridge over the creek.",
-        "After your ride, lock the bicycle back into any open spot at the rack."
+        "Once your ride is finished, please ensure that the bicycle is firmly locked into any open rack."
       ],
       zones: ["bike_rack", "payment_kiosk", "helmet_locker", "repair_pump", "map_board", "stone_bridge", "bike_rack"],
       speaker: { voice: "en-US-GuyNeural", name: "Sam Cooper", role: "Bike Station", accent: "US · Natural", initials: "SC", hue: "#16A34A" }
@@ -274,7 +274,7 @@
         "Check any large suitcases at the luggage desk before boarding.",
         "Hot drinks and sandwiches are sold at the small harbor cafe.",
         "Please line up along the wooden dock ten minutes before the boat leaves.",
-        "Orange life jackets are stored in the cabinet on the right for every passenger."
+        "For passenger safety, orange life jackets are stored inside the marked cabinet located on the right."
       ],
       zones: ["ticket_entrance", "ticket_entrance", "waiting_lounge", "luggage_desk", "harbor_cafe", "boarding_pier", "life_jackets"],
       speaker: { voice: "en-GB-RyanNeural", name: "Oliver Scott", role: "Ferry Staff", accent: "UK · Natural", initials: "OS", hue: "#1D4ED8" }
@@ -292,7 +292,7 @@
         "Old dinosaur bones are on display in the left hall.",
         "You can try fun light games in the small upper lab.",
         "Our thirty-minute star show starts on the hour inside the big round dome.",
-        "If the sky stays clear tonight, come up to the roof deck to view planets."
+        "If the sky stays clear tonight, visitors are welcome to visit the roof deck to view planets."
       ],
       zones: ["lobby_tickets", "lobby_tickets", "cloakroom", "fossil_hall", "optics_lab", "planetarium_dome", "telescope_deck"],
       speaker: { voice: "en-US-JennyNeural", name: "Grace Miller", role: "Science Guide", accent: "US · Clear", initials: "GM", hue: "#4F46E5" }
@@ -310,7 +310,7 @@
         "Local bakers sell warm bread inside the white side tent.",
         "You can taste fresh cheese and honey at the back stall.",
         "Families often sit together at the sunny wooden tables on the right side.",
-        "Please bring your own cloth bag or grab a spare one near the recycle bin."
+        "Please bring your own reusable shopping bag, or pick up a spare one near the main exit."
       ],
       zones: ["entrance_arch", "entrance_arch", "produce_stalls", "bakery_tent", "honey_cheese", "picnic_tables", "compost_totes"],
       speaker: { voice: "en-AU-NatashaNeural", name: "Chloe Adams", role: "Market Host", accent: "Australia · Warm", initials: "CA", hue: "#D97706" }
@@ -328,7 +328,7 @@
         "Small children can play safely on the swings over there.",
         "Cold water and snacks are sold at the small park cafe.",
         "Many visitors stop to feed and watch ducks around the quiet pond.",
-        "Every Saturday afternoon, local music groups play free shows on the right open stage."
+        "Every Saturday afternoon, local student bands perform free outdoor concerts on the stage located on the right."
       ],
       zones: ["park_gate", "park_gate", "jogging_path", "playground", "park_cafe", "duck_pond", "bandstand"],
       speaker: { voice: "en-US-EricNeural", name: "Ben Parker", role: "Park Volunteer", accent: "US · Clear", initials: "BP", hue: "#15803D" }
@@ -346,7 +346,7 @@
         "Free sheet music is kept in the left library room.",
         "Small practice rooms for solo students are along the back wall.",
         "Student concerts are held every Friday night inside the main wooden hall.",
-        "If a string breaks on your guitar, ask for help at the right repair desk."
+        "Students who require extra guitar strings or quick instrument repairs can ask the attendant at the right desk."
       ],
       zones: ["reception", "reception", "instrument_lockers", "sheet_library", "practice_booths", "recital_hall", "repair_bench"],
       speaker: { voice: "en-US-AriaNeural", name: "Claire Foster", role: "Music Office", accent: "US · Clear", initials: "CF", hue: "#9333EA" }

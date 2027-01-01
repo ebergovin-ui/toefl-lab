@@ -5813,13 +5813,13 @@ window.ETS_MEGA = {
         "id": "lc18",
         "prompt": "Sorry to bother you, but is Professor Grant in his office right now?",
         "options": [
-          "Yes, the grant covers airfare too.",
-          "He stepped out for coffee, but he'll be back in ten minutes.",
-          "No, you didn't interrupt us.",
-          "His office overlooks the courtyard."
+          "Yes, the research grant covers conference travel as well.",
+          "He stepped out for coffee, but he'll be back shortly.",
+          "No, you didn't interrupt us during our staff meeting.",
+          "His office is down the hall overlooking the courtyard."
         ],
         "ans": 1,
-        "why": "'stepped out' = 'вышел на минутку'; ловушка на слове Grant (фамилия vs грант)."
+        "why": "'stepped out' = вышел ненадолго; остальные варианты — типичные ETS-ловушки на словах grant, sorry и office."
       },
       {
         "id": "lc19",
@@ -5861,13 +5861,13 @@ window.ETS_MEGA = {
         "id": "lc22",
         "prompt": "I'm afraid all the quiet study rooms are fully booked until four o'clock.",
         "options": [
-          "That's fine—is there a quiet corner on the fourth floor instead?",
-          "The study room has wide windows.",
-          "Yes, I borrowed four history books.",
-          "The library stays open until midnight."
+          "That's fine—is there a quiet corner upstairs instead?",
+          "You shouldn't be afraid to reserve a room online early.",
+          "Yes, I already booked four history books at the desk.",
+          "Actually, the main library stays open until midnight today."
         ],
         "ans": 0,
-        "why": "'I'm afraid...' = вежливое 'к сожалению', а не 'я боюсь' (ловушка в варианте 2!)."
+        "why": "'I'm afraid...' = вежливое 'к сожалению', поэтому логичная реакция — спросить об альтернативном тихом месте."
       },
       {
         "id": "lc23",
@@ -5897,13 +5897,13 @@ window.ETS_MEGA = {
         "id": "lc25",
         "prompt": "I've been trying to reach the housing office all morning, and nobody picks up.",
         "options": [
-          "I walked up to the top floor.",
-          "The office is beside the dining hall.",
-          "Yes, I picked up groceries earlier.",
-          "Try emailing them—they reply much faster than by phone."
+          "I couldn't reach the top shelf in the storage room either.",
+          "The housing office moved right beside the dining hall yesterday.",
+          "Yes, I already picked up my dorm keys earlier this morning.",
+          "Try emailing them—they usually reply much faster than by phone."
         ],
         "ans": 3,
-        "why": "Практический совет; 'picked up groceries' и 'reached the top floor' — Echo Traps!"
+        "why": "Практический совет на жалобу о недозвоне; остальные варианты — Echo Traps на reach / housing office / picked up."
       },
       {
         "id": "lc26",
@@ -5945,13 +5945,13 @@ window.ETS_MEGA = {
         "id": "lc29",
         "prompt": "Sorry I'm five minutes late—the Green Line metro was stuck between stations.",
         "options": [
-          "No problem at all—we literally just opened the first slide.",
-          "The train runs every fifteen minutes.",
-          "I bought the green spiral notebook.",
-          "A metro ticket costs two dollars."
+          "No worries—we actually just opened the first slide.",
+          "The Green Line usually runs every ten minutes downtown.",
+          "I left my green notebook back at the metro station.",
+          "You should apologize to the bus driver before leaving."
         ],
         "ans": 0,
-        "why": "Вежливая реакция на небольшое опоздание."
+        "why": "Естественная вежливая реакция на небольшое опоздание; остальные варианты повторяют слова без ответа на извинение."
       },
       {
         "id": "lc30",
