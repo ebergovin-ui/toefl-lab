@@ -1126,7 +1126,7 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
 <script src="TOEFL_BAS_GENERATOR.js?v=20261230h"></script>
 <script src="TOEFL_STUDIOS.js?v=20270101d"></script>
 <script src="TOEFL_CURRICULUM.js?v=20261227b"></script>
-<script src="TOEFL_COURSE_UI.js?v=20270101c"></script>
+<script src="TOEFL_COURSE_UI.js?v=20270101e"></script>
 <script src="TOEFL_MASCOTS.js?v=20261227b"></script>
 <script src="TOEFL_SYNC.js?v=20261231c"></script>
 <script>
@@ -2073,14 +2073,15 @@ window.ETS_SECTION_SCORE_CARD = function(secKey, taskBand, rawLabel){
 };
 
 function topbar(){
-  const days = Math.max(0, Math.ceil((new Date(2027,0,15)-new Date())/86400000));
+  // Официальный оплаченный слот TOEFL iBT Home Edition: 13 января 2027, 10:00 Минск
+  const days = Math.max(0, Math.ceil((new Date(2027,0,13,10,0,0)-new Date())/86400000));
   $("days").textContent = days;
   const lb = liveSectionBands();
   const ov = lb.overall;
   const ovEl = $("ovtop");
   ovEl.textContent = Number.isFinite(ov) ? ov.toFixed(1) : "—";
   ovEl.title = `Живой расчёт по упражнениям: R ${lb.R.toFixed(1)} · L ${lb.L.toFixed(1)} · W ${lb.W.toFixed(1)} · S ${lb.S.toFixed(1)} (цель 4.5)`;
-  $("hd").textContent = "Home Edition · цель 15–16 янв · срок SFU 31 янв";
+  $("hd").textContent = "Home Edition · 13 янв 10:00 (оплачен) · SFU до 31 янв";
 }
 
 /* ---------- фазы подготовки: план 13.12.2026 → 09.01.2027 ---------- */
