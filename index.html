@@ -1099,12 +1099,12 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
 <script src="TOEFL_MEGA_BANK.js?v=20261227b"></script>
 <script src="TOEFL_SPRINT_BANK.js?v=20261227b"></script>
 <script src="TOEFL_BANK_V12_R.js?v=20261230i"></script>
-<script src="TOEFL_BANK_V12_L.js?v=20261230i"></script>
+<script src="TOEFL_BANK_V12_L.js?v=20270101b"></script>
 <script src="TOEFL_BANK_V12_S.js?v=20261229b"></script>
 <script src="TOEFL_BANK_V13_LNR50.js?v=20261229b"></script>
 <script src="TOEFL_BANK_V14_LNR30.js?v=20261229b"></script>
 <script src="TOEFL_BANK_V15_LNR30.js?v=20261229b"></script>
-<script src="TOEFL_BANK_V16_ETS_FRESH.js?v=20261230i"></script>
+<script src="TOEFL_BANK_V16_ETS_FRESH.js?v=20270101b"></script>
 <script src="TOEFL_LNR_SCENES.js?v=20261229b"></script>
 <script src="TOEFL_LNR_WALK_DATA.js?v=20261227b"></script>
 <script src="TOEFL_LNR_WALK.js?v=20261227b"></script>
@@ -1124,7 +1124,7 @@ body.ets-fullscreen .ets-white-canvas{min-height:calc(100vh - 96px);justify-cont
 <script src="TOEFL_WORD_CARDS.js?v=20261227b"></script>
 <script src="TOEFL_WALK_BANK.js?v=20261227b"></script>
 <script src="TOEFL_BAS_GENERATOR.js?v=20261230h"></script>
-<script src="TOEFL_STUDIOS.js?v=20261230i"></script>
+<script src="TOEFL_STUDIOS.js?v=20270101b"></script>
 <script src="TOEFL_CURRICULUM.js?v=20261227b"></script>
 <script src="TOEFL_COURSE_UI.js?v=20270101a"></script>
 <script src="TOEFL_MASCOTS.js?v=20261227b"></script>
@@ -4292,7 +4292,8 @@ async function fetchExamNeuralUrl(text, {voice, lang = "en-US", rate = "+2%", si
   const base = window.ETS_AI.loadCfg().serverUrl.replace(/\/$/, "");
   const p = (async () => {
     const ctrl = new AbortController();
-    const tm = setTimeout(() => ctrl.abort(), 6500);
+    // Для длинных академических лекций (180–210 слов) Edge-TTS может генерировать 7–12 с — таймаут 20 с исключает срыв на роботизированный speechSynthesis
+    const tm = setTimeout(() => ctrl.abort(), 20000);
     const onExt = () => ctrl.abort();
     if(signal){
       if(signal.aborted){ clearTimeout(tm); return null; }

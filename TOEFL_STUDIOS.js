@@ -45,7 +45,8 @@ window.ETS_STUDIOS = (function () {
       try {
         const base = window.ETS_AI.loadCfg().serverUrl.replace(/\/$/, "");
         const ctrl = new AbortController();
-        const tm = setTimeout(() => ctrl.abort(), 6500);
+        // Длинные академические лекции синтезируются до 8–12 с — даём запас 20 с вместо 6.5 с
+        const tm = setTimeout(() => ctrl.abort(), 20000);
         const r = await fetch(base + "/api/tts", {
           method: "POST",
           signal: ctrl.signal,
@@ -463,13 +464,23 @@ window.ETS_STUDIOS = (function () {
       const signal = run.controller.signal;
       try{
         if(item.turns){
+          // Передаём реальный голос каждого спикера + паузу 450 мс и темп -2% (естественный темп ETS ~145 сл/мин)
+          const fallbackVoices = ["en-US-AriaNeural", "en-US-ChristopherNeural"];
           for(const [i,turn] of item.turns.entries()){
-            const lang = turn.voice?.match(/^en-[A-Z]{2}/)?.[0] || (i%2 ? "en-GB" : "en-US");
-            await window.ETS_PLAY_EXAM_PROMPT(turn.text,{lang,signal});
+            const voice = turn.voice || fallbackVoices[i % 2];
+            const lang = voice.match(/^en-[A-Z]{2}/)?.[0] || (i%2 ? "en-GB" : "en-US");
+            await window.ETS_PLAY_EXAM_PROMPT(turn.text,{voice,lang,rate:"-2%",signal});
+            if(i < item.turns.length - 1 && !signal.aborted){
+              await new Promise((res)=>{
+                const t=setTimeout(res,450);
+                signal.addEventListener("abort",()=>{clearTimeout(t);res();},{once:true});
+              });
+            }
           }
         }else{
-          const lang = item.voice?.match(/^en-[A-Z]{2}/)?.[0];
-          await window.ETS_PLAY_EXAM_PROMPT(item.prompt || item.script,{lang,signal});
+          const voice = item.voice || undefined;
+          const lang = voice?.match(/^en-[A-Z]{2}/)?.[0];
+          await window.ETS_PLAY_EXAM_PROMPT(item.prompt || item.script,{voice,lang,rate:"-2%",signal});
         }
         if(signal.aborted) return;
         run.stage = "questions";
