@@ -245,7 +245,7 @@ window.ETS_HACKS = (function () {
         </div>
         <ul class="hk-list">
           <li><b>Сначала вопрос, потом абзац:</b> не читай весь текст вслепую — найди ключевое слово вопроса и сканируй 2–3 нужные строки.</li>
-          <li><b>Ищи перефраз, а не дословное слово:</b> правильный ответ почти всегда выражает ту же мысль синонимами.</li>
+          <li><b>Ищи перефраз и метод «2 + 2»:</b> сначала выкини 2 мусорных варианта (крайности <code>always / never / only</code> и «словесный салат»), затем из 2 оставшихся проверь знак/пару (<code>Swap Trap</code>) и бери спокойный перефраз!</li>
           <li><b>Красные флаги-ловушки:</b> слова <code>always / never / completely / only / proves</code> в вариантах почти всегда неверны; правильные звучат осторожно (<code>may / likely / suggests / primarily</code>).</li>
           <li><b>Тайминг роутера:</b> застрял больше 60 секунд на 1 вопросе — выбери лучший из 2, отметь и иди дальше (в конце вернёшься через <b>Review</b>).</li>
         </ul>
@@ -253,69 +253,203 @@ window.ETS_HACKS = (function () {
     </div>`;
   }
 
+  /* 8 микро-тренировок «Охотник за ловушками ETS (Метод 2+2)» для Listening */
+  const LIST_TRAP_DRILLS = [
+    {
+      tag: "1/8 · Swap / 180° (как в v12-lt16)",
+      audio: "A healthy salt marsh stores carbon underground several times faster than an inland forest. Wet marsh mud has very little oxygen, so dead grass roots rot very slowly.",
+      q: "Why do dead plant roots last much longer in salt marshes than in dry forests?",
+      opts: [
+        "Marsh grasses always grow taller and thicker than forest trees",
+        "Daily ocean tides push extra oxygen deep into buried grass roots",
+        "Wet marsh mud lacks oxygen, which slows down plant decay greatly",
+        "Dry forests never have microbes that can break down fallen leaves"
+      ],
+      ans: 2,
+      trash: "A и D вылетают за 3 с (крайности «always / never» + не было в аудио).",
+      duel: "B — ловушка на 180° (в аудио мало кислорода, а в B «extra oxygen»!). C — точный перефраз «very little oxygen → rot very slowly»."
+    },
+    {
+      tag: "2/8 · Вопрос «Why does the professor mention…?»",
+      audio: "Real objects often sound flat or fake through a studio microphone. For example, to recreate footsteps on snow, an artist might squeeze cornstarch inside a leather bag.",
+      q: "Why does the professor mention squeezing cornstarch inside a leather bag?",
+      opts: [
+        "To show that substitute props often sound more realistic than real ones",
+        "To explain how leather bags protect studio microphones from snow",
+        "To compare older outdoor recording methods with modern digital filters",
+        "To warn students that cornstarch is difficult to clean in recording rooms"
+      ],
+      ans: 0,
+      trash: "C и D — чистый вымысел (про фильтры и уборку вообще не говорили).",
+      duel: "B — Word Salad (знакомые слова leather bag + microphone + snow склеены в чушь!). Правило ETS: ответ на «Why mention?» — в ПРЕДЫДУЩЕЙ фразе («real objects sound fake» → A)."
+    },
+    {
+      tag: "3/8 · Разворот в Conversations (Было → Стало)",
+      audio: "M: Are we still rehearsing tonight at seven? W: Wait—Sam has orchestra until eight, and 14 slides might pass the 10-minute limit. M: Let's trim the background graphs to two slides and meet tomorrow at noon instead.",
+      q: "When do the students decide to practice together?",
+      opts: [
+        "Tonight at seven o'clock right after finishing fourteen slides",
+        "Tonight at eight o'clock once Sam leaves orchestra rehearsal",
+        "Tomorrow at noon after trimming the background graphs",
+        "Next week after asking the professor for extra presentation time"
+      ],
+      ans: 2,
+      trash: "D не было в диалоге; A — старый отменённый план (7 tonight).",
+      duel: "B — ловушка на цифру из текста (8 часов — это конец оркестра, но встреча НЕ в 8!). После слова «instead» звучит финальное решение: tomorrow at noon (C)."
+    },
+    {
+      tag: "4/8 · Подмена даты старта (Conversations)",
+      audio: "Student: Does the gym freeze start right away? I'd still like to swim until Friday when my flight leaves. Staff: Just set the start date for Saturday, and billing pauses automatically until September first.",
+      q: "When will the student's membership freeze begin?",
+      opts: [
+        "Immediately today before her final swim sessions",
+        "On Saturday, after she finishes swimming through Friday",
+        "On September first, when fall classes begin",
+        "Ninety days after she returns from her summer trip"
+      ],
+      ans: 1,
+      trash: "D — словесный салат с «90 дней»; A — отменено (она хочет плавать до пятницы).",
+      duel: "C — дата ОКОНЧАНИЯ паузы (Sept 1), а не начала! Стрелка «swim thru Fri → freeze starts Sat» сразу даёт B."
+    },
+    {
+      tag: "5/8 · Announcements: Исключение (except / unless)",
+      audio: "Starting Monday, the East Garage closes for repaving until Thursday. Permit holders should park in Lot C instead—except evening lab staff, who may still use the ground level after 6 p.m.",
+      q: "Who is still allowed to park in the East Garage during the repairs?",
+      opts: [
+        "All permit holders who arrive before Monday morning",
+        "Evening lab staff using the ground floor after six o'clock",
+        "Students who normally park in Lot C on Thursday afternoons",
+        "Any driver who leaves the garage before the repaving finishes"
+      ],
+      ans: 1,
+      trash: "A и D содержат крайности («All / Any») и противоречат закрытию гаража.",
+      duel: "C — перепутанные пары (Lot C для обычных водителей, а не наоборот). Триггер «except» сразу выводит на B!"
+    },
+    {
+      tag: "6/8 · Main Topic: Слишком узко (Too Narrow)",
+      audio: "Coastal salt marshes trap carbon fast because wet mud lacks oxygen. Tides also bury old grass deeper under fresh mud. However, when developers drain marshes for shipping lanes, oxygen enters and releases centuries of stored carbon.",
+      q: "What is the main topic of this talk?",
+      opts: [
+        "How new shipping lanes improve daily tide flow through coastal bays",
+        "Why inland rainforests store more carbon per acre than coastal marshes",
+        "How coastal marshes trap carbon and why draining them harms the climate",
+        "Why rising ocean tides wash fresh mud into underground forest roots"
+      ],
+      ans: 2,
+      trash: "A и D — ложные связи (Word Salad); B — переворот знака на 180°.",
+      duel: "На Q1 (Main Topic) верный ответ ETS покрывает ОБЕ части лекции: как работает + почему важно беречь (C)."
+    },
+    {
+      tag: "7/8 · Choose a Response: Анти-Эхо",
+      audio: "Woman: Excuse me, is this the line for picking up replacement student ID cards?",
+      q: "Choose the most natural response:",
+      opts: [
+        "Yes, I replaced my library book yesterday afternoon.",
+        "Actually, this line is for parking passes—IDs are at Window 4.",
+        "No, the student center never prints any cards on campus.",
+        "Yes, I really like the design on the new student cards."
+      ],
+      ans: 1,
+      trash: "A и D — классическое Эхо (повторили «replaced / student cards», но не ответили на вопрос!).",
+      duel: "C — абсурдная крайность («never»). B даёт живую косвенную поправку («Actually…») и сразу решает проблему говорящей!"
+    },
+    {
+      tag: "8/8 · Подмена пары A ↔ B (Academic Talk)",
+      audio: "Unlike bees, which rely on bright colors and sweet nectar, night-blooming cacti attract bats using pale white petals and a strong musty scent.",
+      q: "According to the professor, how do night-blooming cacti attract bats?",
+      opts: [
+        "By producing bright colors that reflect moonlight at night",
+        "By using pale petals together with a strong musty odor",
+        "By competing directly with bees for sweet daytime nectar",
+        "By closing their petals whenever bats fly near the desert"
+      ],
+      ans: 1,
+      trash: "C и D — не было в лекции.",
+      duel: "A — классический Swap Trap (приклеили признак ПЧЁЛ «bright colors» к ЛЕТУЧИМ МЫШАМ!). Запись [Bees: bright+sweet | Bats: white+musty] мгновенно даёт B."
+    }
+  ];
+
   function viewListening() {
     return `<div class="hk-wrap">
       <div class="hk-banner">
         <div>
-          <div class="hk-kicker">ГЛАВНЫЙ КОЗЫРЬ ДЛЯ OVERALL 4.5</div>
-          <div class="hk-big">Listening → <b style="color:var(--ok-ink)">5.0 / 6</b> (с ним для Overall 4.5 хватит даже трёх 4.0!)</div>
-          <div class="sub" style="margin-top:3px">Тренируйся через динамики (без наушников!) с белым листом в прозрачном файле и стираемым маркером — 1-в-1 как на Home Edition.</div>
+          <div class="hk-kicker">ГЛАВНЫЙ КОЗЫРЬ ДЛЯ OVERALL 4.5–5.0</div>
+          <div class="hk-big">Метод <b>«Отсев 2 + 2»</b> + микро-заметки <b>«Стрелки-пары»</b> = Listening <b style="color:var(--ok-ink)">4.5–5.0 / 6</b></div>
+          <div class="sub" style="margin-top:3px">На реальном TOEFL 80–90% вопросов строятся по одной схеме: <b>2 явных мусорных варианта + 1 ловушка на 180°/подмену + 1 точный перефраз</b>. Слушай через динамики с маркером и файлом!</div>
+        </div>
+      </div>
+
+      <div class="card hk-card" style="border-color:var(--ets-teal)">
+        <div class="hk-head">
+          <h2>🎯 Официальная схема ETS · Метод «Отсев 2 + 2» (работает и в Listening, и в Reading!)</h2>
+          <span class="pill p-ok">Спасает +1.0–1.5 балла!</span>
+        </div>
+        <div class="hk-grid2" style="margin-top:8px">
+          <div>
+            <div style="font-weight:800;color:#F87171;margin-bottom:6px">Шаг 1 (5 с) · Сразу выкидываем 2 «мусорных» варианта:</div>
+            <ul class="hk-list">
+              <li><b>1. Крайность / вымысел:</b> слова <code>always / never / only / completely / all</code> или тема, которой вообще не было в записи.</li>
+              <li><b>2. Эхо / «Словесный салат» (Word Salad):</b> знакомые слова из аудио (<code>14 slides</code>, <code>shipping lanes</code>), но склеены в <b>ложное действие</b>!</li>
+            </ul>
+          </div>
+          <div>
+            <div style="font-weight:800;color:#4ADE80;margin-bottom:6px">Шаг 2 (10 с) · Битва 2 оставшихся (где решается 4.0 vs 5.0!):</div>
+            <ul class="hk-list">
+              <li><b>3. Ловушка 180° / Подмена пары (Swap Trap):</b> перевёрнутый знак (<code>faster than</code> ↔ <code>more than</code>) или скрещённые пары (<code>лес + медленно</code>, <code>болото + много O2</code>).</li>
+              <li><b>4. Верный ответ ETS:</b> спокойный <b>перефраз</b> того же смысла простыми словами (<code>very little O2 → lacks oxygen</code>).</li>
+            </ul>
+          </div>
         </div>
       </div>
 
       <div class="hk-grid2">
         <div class="card hk-card">
           <div class="hk-head">
-            <h2>1. Academic Talks · 4 колонки на файле</h2>
+            <h2>1. Academic Talks · Стрелки-пары (не пиши предложения!)</h2>
             <span class="pill p-ok">38% веса Listening</span>
           </div>
           <div class="hk-timeline">
-            <div><b>1. Тема</b><span>Первые 10 сек (2–3 сл.)</span></div>
-            <div><b>2. Причина →</b><span>Почему / как работает</span></div>
-            <div><b>3. Пример</b><span>ex: и ЧТО доказывает</span></div>
+            <div><b>1. Тема</b><span>Первые 10 с (2–3 сл.)</span></div>
+            <div><b>2. Пары A / B</b><span>Знаки + / − и стрелки</span></div>
+            <div><b>3. Пример</b><span>ex: и ЗАЧЕМ назван</span></div>
             <div><b>4. !However</b><span>Поворот и вывод</span></div>
           </div>
-          <ul class="hk-list" style="margin-top:10px">
-            <li><b>Не записывай всё подряд:</b> только стрелки и 2–3 слова в каждую колонку — иначе пропустишь следующий абзац.</li>
-            <li><b>Вопрос «Why does the professor mention X?»</b> — ответ почти всегда за 1 предложение ДО самого примера!</li>
+          <div class="note" style="margin-top:10px;font-family:monospace;line-height:1.55;background:rgba(15,23,42,.35);padding:8px 10px;border-radius:8px">
+            <b>Эталон заметок на всю лекцию (4 строчки → 4/4!):</b><br>
+            • Forest (dry, +O2) → fast rot → C back<br>
+            • Marsh  (wet, -O2) → slow rot → traps C (faster!)<br>
+            • Tides → +mud → buries deeper<br>
+            • !Drain/dig → +O2 → old C back to air
+          </div>
+          <ul class="hk-list" style="margin-top:8px">
+            <li><b>Вопрос «Why does the professor mention X?»</b> — ответ ВСЕГДА за <b>1 фразу ДО</b> примера (идея, которую он иллюстрирует, а не сам пример!).</li>
+            <li><b>Вопрос №1 (Main Topic):</b> верный ответ покрывает <b>всю лекцию целиком</b> (часто 2 части: <i>как работает + почему важно</i>), а не один пример.</li>
           </ul>
         </div>
 
         <div class="card hk-card">
           <div class="hk-head">
-            <h2>2. Announcements · «Было → Стало»</h2>
-            <span class="pill p-acc">27% веса Listening</span>
+            <h2>2. 6 слов-сирен в голосе диктора (сразу ставь «!»)</h2>
+            <span class="pill p-acc">95% попадут в вопросы</span>
           </div>
           <ul class="hk-list">
-            <li><b>Рисуй стрелку:</b> <code>старое время/место → новое</code> (ETS обожает спрашивать именно про подмену!).</li>
-            <li><b>Лови 4 слова-триггера:</b> <code>moved to</code>, <code>rescheduled</code>, <code>required to (!)</code>, <code>except / unless</code> (исключение!).</li>
-            <li><b>Причина (<code>due to / because of</code>):</b> 1–2 слова на полях, об этом спрашивают в каждом втором объявлении.</li>
+            <li><b><code>However / Yet / Surprisingly</code></b> — главный поворот лекции (почти 100% будет вопрос!).</li>
+            <li><b><code>So, why does that happen? / The reason is…</code></b> — диктор прямо диктует ответ на вопрос <i>Why…?</i>.</li>
+            <li><b><code>For example / Similarly</code></b> — жди вопрос <i>Why does the professor mention…?</i>.</li>
+            <li><b><code>Wait— / Actually / Instead</code> (Conversations)</b> — 1-й план отменяется! Рисуй стрелку <code>Было ❌ → Стало ✅</code>.</li>
+            <li><b><code>Moved to / Rescheduled / Except / Unless</code> (Announcements)</b> — подмена времени/места и исключение для особой группы.</li>
+            <li><b><code>This explains why… / As a result</code></b> — финальный вывод (закрывает Q1 и Q4!).</li>
           </ul>
         </div>
       </div>
 
-      <div class="hk-grid2">
-        <div class="card hk-card">
-          <div class="hk-head">
-            <h2>3. Choose a Response · Анти-Echo Trap</h2>
-            <span class="sub">15–20 сек на вопрос</span>
-          </div>
-          <ul class="hk-list">
-            <li><b>Ловушка «Эхо»:</b> вариант, который дословно повторяет слова из аудио, в 80% случаев НЕВЕРНЫЙ.</li>
-            <li><b>Слушай НАМЕРЕНИЕ:</b> просьба, вежливый отказ, совет или уточнение — правильный ответ часто косвенный и живой.</li>
-          </ul>
+      <div class="card hk-card" style="border-color:var(--gold-border)">
+        <div class="hk-head">
+          <h2>🎮 Мини-тренажёр · Охотник за ловушками ETS (8 карточек «Метод 2+2»)</h2>
+          <span class="pill p-acc" id="hk-lt-prog">0 / 8</span>
         </div>
-
-        <div class="card hk-card">
-          <div class="hk-head">
-            <h2>4. Conversations · Разворот в финале</h2>
-            <span class="sub">Диалог 2 человек</span>
-          </div>
-          <ul class="hk-list">
-            <li><b>Первая идея почти всегда отпадает</b> после слов <code>actually / but / instead</code>.</li>
-            <li><b>Вопрос «What will the student do next?»</b> — всегда про последнее решение в финальных 2 репликах.</li>
-          </ul>
-        </div>
+        <div class="sub" style="margin-bottom:10px">Прочитай (или прослушай 🔊) короткий фрагмент, мысленно выкини 2 мусорных варианта и поймай правильный перефраз — сразу увидишь разбор всех 4 ловушек ETS!</div>
+        <div id="hk-lt-box"></div>
       </div>
     </div>`;
   }
@@ -376,7 +510,8 @@ window.ETS_HACKS = (function () {
           <span class="pill p-bad">Проверяй на вычитке!</span>
         </div>
         <ul class="hk-list">
-          <li><b>Build a Sentence — стоп-таймер 30 с:</b> застрял больше 30 с на одном сложном (Third Conditional) → ставь лучший вариант и <b>СРАЗУ NEXT</b>, иначе оставишь 4 лёгких пустыми!</li>
+          <li><b>Правило «скучных деталей» в Email:</b> выдумывай только правдоподобные бытовые факты <b>прямо по 3 пунктам задания</b> (дата, время, отдел, сумма) — никаких случайных сюжетных поворотов вроде «нашёл $100 под кроватью», за уход от темы и странный тон ETS режет балл!</li>
+          <li><b>Build a Sentence — пассив + стоп-таймер 30 с:</b> проверяй связку пассива <code>be + V3</code> (<code>was/were/will be + V3</code>, <code>has been + V3</code>); застрял больше 30 с → ставь лучший вариант и <b>СРАЗУ NEXT</b>!</li>
           <li><b>Email — тон + все 3 буллета + орфография:</b> НЕ пиши <code>a brief issue / Unfortunately</code> на позитивный оффер! На вычитке (последние 70 с) проверяй 3-й буллет и коварные слова: <b><code>internship</code></b> (с буквой n!), <b><code>firm</code></b> (не farm!), <b><code>out</code></b> (не oud!), <b><code>it was</code></b> (не if was!).</li>
           <li><b>Discussion — без «вирусов» и <code>bad things</code>:</b> бери только понятный аргумент (экономика / наука / экология / образование), НЕ пиши <i>«In my view, I believe»</i> (выбери что-то одно!), проверяй <b><code>nobody knows</code></b> (-s!) и полное последнее предложение.</li>
         </ul>
@@ -445,6 +580,84 @@ window.ETS_HACKS = (function () {
         if (typeof onOpenCards === "function") onOpenCards(btn.dataset.hkCards);
       };
     });
+
+    /* Интерактивный мини-тренажёр «Охотник за ловушками ETS (2+2)» в Лайфхаках Listening */
+    const ltBox = root.querySelector("#hk-lt-box");
+    const ltProg = root.querySelector("#hk-lt-prog");
+    if (ltBox) {
+      let ltIdx = 0;
+      let ltScore = 0;
+      const ltDone = {};
+      const renderLt = () => {
+        const d = LIST_TRAP_DRILLS[ltIdx];
+        const chosen = ltDone[ltIdx];
+        const answeredCount = Object.keys(ltDone).length;
+        if (ltProg) ltProg.textContent = `${answeredCount} / ${LIST_TRAP_DRILLS.length} (верно: ${ltScore})`;
+        ltBox.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+            <span class="hk-tag">${esc(d.tag)}</span>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="sm ghost" id="hk-lt-play">🔊 Прослушать фрагмент</button>
+              <button type="button" class="sm ghost" id="hk-lt-prev" ${ltIdx === 0 ? "disabled" : ""}>← Назад</button>
+              <button type="button" class="sm ghost" id="hk-lt-next" ${ltIdx === LIST_TRAP_DRILLS.length - 1 ? "disabled" : ""}>Дальше →</button>
+            </div>
+          </div>
+          <div style="padding:10px 12px;border-radius:10px;background:rgba(15,23,42,.35);border:1px solid rgba(148,163,184,.25);margin-bottom:10px;font-size:13.5px;line-height:1.5">
+            <b>Фрагмент аудио:</b> «${esc(d.audio)}»
+          </div>
+          <div style="font-weight:700;margin-bottom:8px">${esc(d.q)}</div>
+          <div style="display:grid;gap:7px">
+            ${d.opts.map((o, i) => {
+              const letters = ["A", "B", "C", "D"];
+              let st = "";
+              if (chosen !== undefined) {
+                if (i === d.ans) st = "border-color:#22C55E;background:rgba(34,197,94,.16);color:#DCFCE7";
+                else if (i === chosen) st = "border-color:#EF4444;background:rgba(239,68,68,.16);color:#FEE2E2";
+                else st = "opacity:.55";
+              }
+              return `<button type="button" class="opt" data-hk-ltopt="${i}" style="text-align:left;padding:9px 12px;${st}"><b>${letters[i]}.</b> ${esc(o)}</button>`;
+            }).join("")}
+          </div>
+          ${chosen !== undefined ? `
+            <div class="res ${chosen === d.ans ? "ok" : "bad"}" style="margin-top:10px;padding:10px 12px;font-size:13px;line-height:1.5">
+              <div><b>${chosen === d.ans ? "✅ Верно! Ловушка не сработала." : "❌ Попался в ловушку ETS!"}</b></div>
+              <div style="margin-top:4px"><b>Шаг 1 (отсев 2 мусорных):</b> ${esc(d.trash)}</div>
+              <div style="margin-top:3px"><b>Шаг 2 (битва последних 2):</b> ${esc(d.duel)}</div>
+            </div>` : ""}
+        `;
+        const playBtn = ltBox.querySelector("#hk-lt-play");
+        if (playBtn) {
+          playBtn.onclick = async () => {
+            if (activeCtrl) { try { activeCtrl.abort(); } catch (_) {} }
+            activeCtrl = new AbortController();
+            playBtn.disabled = true;
+            playBtn.textContent = "⏳ Звучит...";
+            try {
+              if (window.ETS_PLAY_EXAM_PROMPT) {
+                await window.ETS_PLAY_EXAM_PROMPT(d.audio, { signal: activeCtrl.signal });
+              }
+            } catch (_) {}
+            finally {
+              if (playBtn.isConnected) { playBtn.disabled = false; playBtn.textContent = "🔊 Прослушать фрагмент"; }
+            }
+          };
+        }
+        const prevBtn = ltBox.querySelector("#hk-lt-prev");
+        const nextBtn = ltBox.querySelector("#hk-lt-next");
+        if (prevBtn) prevBtn.onclick = () => { if (ltIdx > 0) { ltIdx--; renderLt(); } };
+        if (nextBtn) nextBtn.onclick = () => { if (ltIdx < LIST_TRAP_DRILLS.length - 1) { ltIdx++; renderLt(); } };
+        ltBox.querySelectorAll("[data-hk-ltopt]").forEach((b) => {
+          b.onclick = () => {
+            if (ltDone[ltIdx] !== undefined) return;
+            const pick = Number(b.dataset.hkLtopt);
+            ltDone[ltIdx] = pick;
+            if (pick === d.ans) ltScore++;
+            renderLt();
+          };
+        });
+      };
+      renderLt();
+    }
   }
 
   return { view, wire, LNR_TOP10, TI_TOP10, EMAIL_TOP8, DISC_TOP8 };
