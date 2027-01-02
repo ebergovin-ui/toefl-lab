@@ -2450,6 +2450,14 @@ function launchPlanStep(step){
     save();
     TAB = targetSec; render(); window.scrollTo(0,0); return;
   }
+  // Универсальное открытие вкладки «⚡ Лайфхаки» для любой секции (Reading / Listening / Writing / Speaking)
+  if(step.submode === "hacks" && ["reading","listening","writing","speaking"].includes(step.tab)){
+    SEC_VIEW[step.tab] = "hacks";
+    LISTENING_WALK = false;
+    S.studioLog.push({kind:"tips_"+step.tab, id:"opened", ts:Date.now(), complete:true});
+    save();
+    TAB = step.tab; render(); window.scrollTo(0,0); return;
+  }
   if(step.tab==="reading"){
     SEC_VIEW.reading = "practice";
     if(ETS_STUDIOS.openReadingMode(step.submode || "daily",true)===false){ showPracticeExhausted(); return; }
