@@ -1050,7 +1050,7 @@ window.ETS_COURSE = (function () {
         "2026-12-31": "P31", // 💬 День 3/3: ACADEMIC DISCUSSION (закрываем на 4.5 простыми словами · компактно ~2 ч!)
         "2027-01-01": "P01", // 🔥 01.01 · Ударный 4.5-часовой марафон по 4 секциям (L-проверка → Speaking → Reading → Writing в таймере!)
         "2027-01-02": "P02", // 🎧🔥 02.01 · Перезагрузка LISTENING (Метод 2+2 + Стрелки-пары) + Reading + Writing/Speaking (~3 ч 40 мин)
-        "2027-01-03": "P03", // 📖🎧 День READING + LISTENING (C-Test 2:30 + Academic 55с + Conversations + Talks)
+        "2027-01-03": "P03", // 🎯 03.01 · ДОЖИМ ПЕРЕД ARNO MOCK #2 (Email 5:30+вычитка · BaS вопросы · Academic 2+2 · свежий Speaking!)
         "2027-01-04": "P04", // 🎯 Контрольный независимый пробник #2 (Arno Mock #2 / ETS TestReady)
         "2027-01-05": "R",
         "2027-01-06": "W",
@@ -1341,26 +1341,41 @@ window.ETS_COURSE = (function () {
             { k: "vocab_rev", need: 70 })
         );
       } else if (slot === "P03") {
-        // 03.01 — 📖🎧 ДЕНЬ READING + LISTENING (закрываем тайминг C-Test/Academic + Conversations перед контрольным моком!)
+        // 03.01 — 🎯 ГЕНЕРАЛЬНЫЙ ДОЖИМ ПЕРЕД КОНТРОЛЬНЫМ ARNO MOCK #2 (04.01) · ~3 ч 20 мин (строго по реальным точкам роста 02.01!)
         deepSteps.push(
-          step("p03-ctw-6", "reading", "R", 34, "📖 Reading · 6 новых Complete the Words (темпометр 2:30 + вычитка -s/-ed!)",
-            "Выходим на стабильные 8/10 за 2:30 без промахов по окончаниям.",
-            { k: "read_ctw", need: 6 }, { submode: "ctw" }),
-          step("p03-acad-2", "reading", "R", 22, "📑 Reading · 2 Academic Passages строго по темпометру ≤ 55 с/вопрос!",
-            "Успеваем все 5 вопросов с запасом 30 секунд (без пустых Q4–Q5 как в Arno).",
-            { k: "read_academic", need: 2 }, { submode: "academic" }),
-          step("p03-conv-4", "listening", "L", 24, "💬 Listening · 4 новых Conversations (главная дыра Listening по Arno!)",
-            "Отрабатываем «Why does the speaker mention…?» и развороты «actually / instead» → 80%+.",
-            { k: "list_conversations", need: 4 }, { submode: "conversations" }),
-          step("p03-talks-3", "listening", "L", 26, "🎧 Listening · 3 Academic Talks (динамики + 4 колонки → Listening 5.0/6!)",
-            "Закрепляем Listening на 5.0/6 перед завтрашним контрольным моком!",
-            { k: "list_talks", need: 3 }, { submode: "talks" }),
-          step("p03-m-lnr", "speaking", "S", 14, "🎤 Поддержка · 2 сета Listen & Repeat",
-            "Короткий разогрев слуха.",
-            { k: "lnr", need: 2, distinct: true }, { submode: "lnr", fresh: true }),
-          step("p03-m-cards", "vocab", "V", 12, "🃏 Словарь · 30 карточек DuoCards",
-            "Закрепляем лексику перед контрольным моком!",
-            { k: "vocab_rev", need: 30 })
+          step("p03-w-bas", "bas", "W", 20, "🧩 Волна 1 · 20 Build a Sentence (закрываем прямые/косвенные вопросы + инфинитив/герундий → 16–18/20!)",
+            "Вчера пассив уже 0 ошибок! Закрываем 2 последние дыры: прямой вопрос («Where does...?») vs косвенный («...where it is» БЕЗ does/did) и глаголы + to/-ing.",
+            { k: "bas", need: 20 }, { basDeep: true }),
+          step("p03-w-email", "email", "W", 28, "✉️ Волна 1 · 3 боевых Write an Email (СХЕМА 0:30 → 5:30 → 1:30 вычитки → 4.5–5.0!)",
+            "0:30 выпиши 3 главных слова из буллетов → к 5:30 закончи 105–115 слов → 90 СЕКУНД сверь ВСЕ 3 буллета и вычисти опечатки (first/already/tracking/occurred/really/appointment)!",
+            { k: "email", need: 3 }, { fresh: true }),
+          step("p03-r-acad", "reading", "R", 36, "📘 Волна 1 · 4 новых Academic Passages (сначала вопрос → 2 строки в тексте → отсев 2+2 → ≥ 15/20!)",
+            "Вчера 2 текста были 4/5 и 4/4 (5.0–6.0!), а 3 просели до 2/5. НЕ отвечай по памяти — на КАЖДЫЙ вопрос пальцем найди 2 строки в тексте и откинь 2 мусорных варианта!",
+            { k: "read_academic", need: 4 }, { submode: "academic" }),
+          step("p03-r-ctw", "reading", "R", 18, "📖 Волна 1 · 3 новых Complete the Words (держим вчерашние 8–10/10!)",
+            "Вчера 7 из 8 текстов были 7–10/10! Поддерживаем точность окончаний -s/-ed.",
+            { k: "read_ctw", need: 3 }, { submode: "ctw" }),
+          step("p03-s-lnr", "speaking", "S", 22, "🎤 Волна 2 (после перерыва — свежая голова!) · 3 свежих сета Listen & Repeat (цель: 24–27/35!)",
+            "НЕ оставляем Speaking на 6-й час усталости! Вчера утром ты спокойно брал 25 и 23/35 на этих же усложнённых сетах — береги #1–#4 на 17+/20!",
+            { k: "lnr", need: 3, distinct: true }, { submode: "lnr", fresh: true }),
+          step("p03-s-ti", "speaking", "S", 22, "🎙 Волна 2 · 2 боевых сета Take an Interview (4 × 45 с · строго по теме вопроса → 14–16/20!)",
+            "Перед стартом 2 секунды проверь главный вопрос (не съезжай на учёбу, если спросили про новости/отдых!) + 1 конкретный пример с цифрой.",
+            { k: "ti", need: 2 }, { submode: "ti", fresh: true }),
+          step("p03-w-disc", "disc", "W", 14, "💬 Волна 2 · 1 боевой Academic Discussion (держим вчерашние 4.5 · строго ≤ 9:45!)",
+            "125–140 слов, 1 конкретный механизм/пример, без «In my view, I believe» и без точки перед Because.",
+            { k: "disc", at: 1 }, { fresh: true }),
+          step("p03-l-conv", "listening", "L", 10, "💬 Волна 2 · 2 новых Conversations (поддержка твоих 5.0!)",
+            "Стрелка Было ❌ → Стало ✅ + метод 2+2 → 3–4/4.",
+            { k: "list_conversations", need: 2 }, { submode: "conversations" }),
+          step("p03-l-talks", "listening", "L", 14, "🎧 Волна 2 · 2 новых Academic Talks (поддержка твоих 5.0!)",
+            "4 строчки стрелок-пар + метод 2+2 → 6–8/8!",
+            { k: "list_talks", need: 2 }, { submode: "talks" }),
+          step("p03-l-ann", "listening", "L", 8, "📢 Волна 2 · 2 новых Announcements (держим 4/4!)",
+            "Триггеры moved to / except / due to → 4/4.",
+            { k: "list_announcements", need: 2 }, { submode: "announcements" }),
+          step("p03-m-cards", "vocab", "V", 12, "🃏 Финал перед моком · 40 карточек DuoCards + сон в 22:00!",
+            "Повторяем словарь и ложимся вовремя, чтобы завтра утром на свежую голову пробить Arno Mock #2 на 4.5+!",
+            { k: "vocab_rev", need: 40 })
         );
       } else if (slot === "P04") {
         // 04.01 — 🎯 КОНТРОЛЬНЫЙ НЕЗАВИСИМЫЙ ПРОБНИК #2 (проверка выхода на 4.5+ Overall, каждая ≥ 4.0!)
@@ -1728,7 +1743,7 @@ window.ETS_COURSE = (function () {
         P31: "💬🎧 31.12 · ДЕНЬ 3/3: ACADEMIC DISCUSSION + Проверка нового ETS-Listening (~2 ч)",
         P01: "🔥 01.01 · Ударный 4.5-ч марафон (L свежей головой → Speaking 4.5 → Reading → Writing в таймере!)",
         P02: "🎧 02.01 · ПЕРЕЗАГРУЗКА LISTENING (Метод 2+2 + Стрелки-пары) + Reading + Writing/Speaking (~3 ч 45 мин)",
-        P03: "📖🎧 03.01 · ДЕНЬ READING + LISTENING (C-Test 2:30 + Academic 55с + Conversations + Talks)",
+        P03: "🎯 03.01 · ДОЖИМ ПЕРЕД ARNO MOCK #2 (Email 5:30+вычитка · BaS вопросы · Academic 2+2 · свежий Speaking!)",
         P04: "🎯 04.01 · КОНТРОЛЬНЫЙ НЕЗАВИСИМЫЙ ПРОБНИК #2 (Arno #2 / ETS TestReady)",
         SW: "🏆 SFU-день · Speaking (с прослушкой!) + Боевой Writing + EN⇄RU (~3 ч 55 мин)",
         RL: "🏆 SFU-день · Speaking №1 (55 мин) + Reading & Listening + Writing (~3 ч 55 мин)",
@@ -1745,7 +1760,7 @@ window.ETS_COURSE = (function () {
         P31: "День 3 из 3 (Academic Discussion · компактно перед Новым годом): 15× простых деталей через 4 линзы → 3× боевых Discussion строго по 1 схеме на 4.5 + 1× контроль Email!",
         P01: "Полный боевой день (~4 ч 38 мин, 4 чередующихся волны): ① Проверяем Listening на свежую голову после вчерашней усталости → ② Закрепляем прорыв Speaking (4× LnR + 2× Interview) → ③ Дожимаем Reading по таймеру → ④ Выводим BaS на 85%+ и пишем Email/Discussion строго в 7:00 и 10:00!",
         P02: "Главный фокус на свежую голову — возвращаем Listening на 4.5–5.0 через метод «2 + 2» (8 интерактивных карточек ловушек → 4 Conv + 3 Talks + 2 Ann + 10 Choose) → затем чистый Reading на новом таймере, 15 BaS (пассив), 1 Email + 1 Discussion в таймере и лёгкая поддержка Speaking!",
-        P03: "Закрываем Reading (C-Test 2:30 + Academic 55 с/вопрос) и Listening (Conversations + Talks → 5.0/6) прямо перед завтрашним контрольным моком!",
+        P03: "Точечный 3.5-часовой прогон перед завтрашним контрольным Arno Mock #2: закрываем 3 главные точки роста (BaS вопросы, Email с 90-сек вычиткой, Academic Passages методом 2+2) + свежий Speaking и поддержка Listening 5.0!",
         P04: "Сдаём независимый контрольный мок #2 (ОБЯЗАТЕЛЬНО после 10-мин разминки!) и фиксируем выход на 4.5+ Overall и ≥ 4.0 в каждой секции!",
       };
       const whyDeep = whyBySlot[slot] || (slot === "M3"
